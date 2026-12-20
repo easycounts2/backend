@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# EasyCounts
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Gastos compartidos conectados al banco. Para pisos, parejas, viajes y coparentalidad, con acceso de solo lectura para un abogado o mediador.
 
-## Get started
+App nativa para iOS y Android (y web de apoyo) hecha con **Expo + React Native + TypeScript**, con **Supabase** (Postgres, autenticación, almacenamiento y funciones en servidor) detrás.
 
-1. Install dependencies
+## Puesta en marcha
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Requisitos: Node 22, npm y la app **Expo Go** en el móvil (o un emulador).
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env      # rellena la URL y la clave pública de Supabase (opcional al principio)
+npm start                 # escanea el QR con la cámara (iOS) o con Expo Go (Android)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Sin `.env`, la app arranca en **modo local**: se puede navegar y diseñar sin backend.
 
-### Other setup steps
+## Comandos
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Comando             | Qué hace                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| `npm start`         | Servidor de desarrollo                                             |
+| `npm run web`       | Abrir en el navegador                                              |
+| `npm run typecheck` | Comprobar tipos de TypeScript                                      |
+| `npm run lint`      | Revisar estilo y errores comunes                                   |
+| `npm test`          | Pruebas (núcleo de cálculo, componentes)                           |
+| `npm run check`     | Todo lo anterior junto, como en CI                                 |
+| `npm run db:test`   | Pruebas de seguridad de la base de datos (necesita `DATABASE_URL`) |
+| `npm run db:types`  | Regenerar los tipos de la base de datos desde Supabase             |
 
-## Learn more
+## Estructura
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+  app/                 Pantallas y navegación (Expo Router: cada archivo es una ruta)
+    (auth)/            Públicas: bienvenida, registro, acceso
+    (app)/(tabs)/      Privadas: Grupos, Movimientos, Actividad, Perfil
+  domain/              Lógica de negocio pura y probada: dinero, repartos, saldos, liquidaciones
+  components/ui/       Sistema de diseño: Text, Button, Card, TextField, Screen, Logo, Amount
+  theme/               Colores, tipografía, espaciado (tokens de marca)
+  lib/                 Supabase, sesión segura, variables de entorno
+  i18n/                Textos en castellano
+  features/            Un módulo por área (auth, groups, expenses, bank, legal, notifications)
+supabase/
+  migrations/          Esquema de base de datos versionado
+  tests/               Pruebas de seguridad (RLS)
+docs/                  Plan por fases, arquitectura y seguridad
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Documentación
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Plan por fases](docs/PLAN.md): qué se construye en cada fase, con fechas y criterios de "hecho".
+- [Arquitectura](docs/ARQUITECTURA.md): decisiones técnicas y por qué.
+- [Seguridad](docs/SEGURIDAD.md): cómo se protegen los datos y el dinero.

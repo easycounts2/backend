@@ -1,0 +1,2 @@
+-- Datos de ejemplo para desarrollo local (supabase db reset).
+-- Se rellenan en la fase 2, cuando exista el flujo de grupos.

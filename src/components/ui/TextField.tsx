@@ -1,0 +1,57 @@
+import { ComponentRef, Ref, useState } from 'react';
+import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+
+import { radius, space, type, useTheme } from '@/theme';
+
+import { Text } from './Text';
+
+interface Props extends TextInputProps {
+  label: string;
+  error?: string | null;
+  hint?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+}
+
+export function TextField({ label, error, hint, style, ref, ...rest }: Props) {
+  const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
+
+  return (
+    <View style={styles.wrap}>
+      <Text variant="caption" tone="muted" style={styles.label}>
+        {label}
+      </Text>
+      <TextInput
+        ref={ref}
+        accessibilityLabel={label}
+        placeholderTextColor={colors.textMuted}
+        onFocus={(e) => {
+          setFocused(true);
+          rest.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          rest.onBlur?.(e);
+        }}
+        style={[styles.input, type.body, { color: colors.text, backgroundColor: colors.surface, borderColor }, style]}
+        {...rest}
+      />
+      {error ? (
+        <Text variant="caption" tone="danger" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text variant="caption" tone="muted">
+          {hint}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: space.xs },
+  label: { marginLeft: space.xs },
+  input: { minHeight: 52, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg },
+});

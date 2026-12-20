@@ -1,0 +1,19 @@
+# Configuración mínima para `supabase start` en local.
+# Se completa al crear el proyecto (supabase init / supabase link).
+project_id = "easycounts"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "easycounts://"
+additional_redirect_urls = ["easycounts://auth/callback", "http://localhost:8081"]
+enable_signup = true
+minimum_password_length = 10
+
+[auth.email]
+enable_confirmations = true
