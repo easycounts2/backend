@@ -41,3 +41,12 @@ example
 # generated native folders
 /ios
 /android
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.branches
+supabase/.temp
