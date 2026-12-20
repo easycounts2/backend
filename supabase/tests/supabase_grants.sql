@@ -1,5 +1,3 @@
--- Permisos que Supabase concede por defecto al rol authenticated (solo para CI).
+-- Antes concedía permisos después de las migraciones y deshacía sus restricciones.
+-- Ahora los permisos por defecto de Supabase se imitan en supabase_stub.sql, antes de migrar.
 grant usage on schema public to anon, authenticated;
-grant all on all tables in schema public to authenticated;
-grant all on all sequences in schema public to authenticated;
-revoke insert, update, delete on public.audit_log from anon, authenticated;

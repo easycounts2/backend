@@ -1,22 +1,104 @@
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Avatar, Card, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n/es';
+import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { env, isBackendConfigured } from '@/lib/env';
+import { useProfile } from '@/lib/profile';
+import { space } from '@/theme';
 
-/** Perfil. En la fase 1: datos, seguridad (PIN/biometría), privacidad, borrar cuenta. */
-export default function Profile() {
+export default function ProfileTab() {
   const { session, signOut } = useAuth();
+  const { profile, avatarUri, setMarketing } = useProfile();
+  const lock = useAppLock();
+  const [notice, setNotice] = useState<string | null>(null);
+  const name = profile?.display_name ?? session?.user.email ?? '';
+  const usesPassword = session?.user.app_metadata?.provider === 'email';
+
+  async function toggleLock(value: boolean) {
+    setNotice(null);
+    const result = await lock.setEnabled(value);
+    if (result === 'unavailable') setNotice(t.profile.appLockUnavailable);
+  }
+
+  async function toggleMarketing(value: boolean) {
+    setNotice(null);
+    try {
+      await setMarketing(value);
+    } catch {
+      setNotice(t.auth.errors.unknown);
+    }
+  }
+
   return (
     <Screen>
-      <Text variant="title">{t.profile.title}</Text>
-      <Card style={{ gap: 6 }}>
-        <Text variant="bodyStrong">{session?.user.email ?? 'Sin sesión'}</Text>
-        {!isBackendConfigured ? <Text tone="muted">{t.profile.localMode}</Text> : null}
-        <Text variant="caption" tone="muted">
-          Entorno: {env.EXPO_PUBLIC_APP_ENV}
-        </Text>
+      <Text variant="title" accessibilityRole="header">
+        {t.profile.title}
+      </Text>
+
+      <Card style={styles.header}>
+        <Avatar uri={avatarUri} name={name} size={64} />
+        <View style={styles.headerText}>
+          <Text variant="heading">{name || '—'}</Text>
+          <Text tone="muted">{session?.user.email ?? ''}</Text>
+          {!isBackendConfigured ? <Text tone="muted">{t.profile.localMode}</Text> : null}
+        </View>
       </Card>
-      <Button label="Cerrar sesión" variant="secondary" onPress={signOut} />
+
+      <Notice message={notice} />
+
+      <Text variant="label" tone="muted">
+        {t.profile.sections.account}
+      </Text>
+      <Card>
+        <ListRow
+          label={t.profile.edit}
+          hint={profile?.default_currency}
+          onPress={() => router.push('/perfil/editar')}
+        />
+        {usesPassword ? (
+          <ListRow label={t.profile.changePassword} onPress={() => router.push('/perfil/contrasena')} />
+        ) : null}
+        <ListRow label={t.profile.signOut} onPress={signOut} />
+      </Card>
+
+      <Text variant="label" tone="muted">
+        {t.profile.sections.security}
+      </Text>
+      <Card>
+        <ListRow
+          label={t.profile.appLock}
+          hint={t.profile.appLockHint}
+          value={lock.enabled}
+          onValueChange={toggleLock}
+        />
+      </Card>
+
+      <Text variant="label" tone="muted">
+        {t.profile.sections.privacy}
+      </Text>
+      <Card>
+        {profile ? (
+          <ListRow label={t.profile.marketing} value={profile.marketing_opt_in} onValueChange={toggleMarketing} />
+        ) : null}
+        <ListRow label={t.profile.legalTerms} onPress={() => router.push('/legal/condiciones')} />
+        <ListRow label={t.profile.legalPrivacy} onPress={() => router.push('/legal/privacidad')} />
+        {profile ? (
+          <ListRow label={t.profile.deleteAccount} danger onPress={() => router.push('/perfil/borrar-cuenta')} />
+        ) : null}
+      </Card>
+
+      <Text variant="caption" tone="muted">
+        Entorno: {env.EXPO_PUBLIC_APP_ENV}
+      </Text>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  headerText: { flex: 1, gap: 2 },
+});

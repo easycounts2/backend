@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "app.easycounts",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -38,6 +39,21 @@
           "dark": {
             "backgroundColor": "#0C120F"
           }
+        }
+      ],
+      "expo-apple-authentication",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "EasyCounts usa Face ID para proteger tus cuentas cuando abres la app."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "EasyCounts necesita acceso a tus fotos para elegir tu foto de perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],

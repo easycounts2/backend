@@ -11,9 +11,30 @@ major_version = 17
 
 [auth]
 site_url = "easycounts://"
-additional_redirect_urls = ["easycounts://auth/callback", "http://localhost:8081"]
+# easycounts:// = app instalada; exp:// = Expo Go en desarrollo; localhost = web en desarrollo.
+additional_redirect_urls = [
+  "easycounts://auth/callback",
+  "easycounts://auth/callback?**",
+  "exp://**",
+  "http://localhost:8081/**",
+]
 enable_signup = true
 minimum_password_length = 10
 
 [auth.email]
 enable_confirmations = true
+secure_password_change = true
+
+# Inicio de sesión con Apple: en iPhone se usa el token nativo (client_id = bundle id).
+# El secreto (clave .p8 firmada) se pone en el panel de Supabase o en supabase/.env, nunca aquí.
+[auth.external.apple]
+enabled = false
+client_id = "app.easycounts"
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+# Inicio de sesión con Google (cliente OAuth "Web" de Google Cloud).
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false
