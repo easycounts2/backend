@@ -1,5 +1,6 @@
-// Comprueba que la app llega al proyecto de Supabase: lee la tabla de prueba `todos`
-// con la misma URL y clave publicable que usa la app (.env).
+// Comprueba que la app llega al proyecto de Supabase con la misma URL y clave publicable
+// que usa la app (.env). Sin sesión iniciada, los permisos por fila devuelven 0 grupos:
+// lo importante es que no haya error.
 // Uso: npm run supabase:comprobar
 import { createClient } from '@supabase/supabase-js';
 
@@ -11,9 +12,9 @@ if (!url || !key) {
 }
 
 const supabase = createClient(url, key, { auth: { persistSession: false } });
-const { data, error } = await supabase.from('todos').select('id, title');
+const { data, error } = await supabase.from('groups').select('id').limit(1);
 if (error) {
   console.error('No se pudo leer de Supabase:', error.message);
   process.exit(1);
 }
-console.log('Conectado a Supabase. Filas en todos:', data);
+console.log(`Conectado a Supabase. Grupos visibles sin sesión: ${data.length} (lo esperado es 0).`);
