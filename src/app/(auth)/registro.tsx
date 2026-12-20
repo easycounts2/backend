@@ -1,0 +1,101 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { PasswordField } from '@/components/PasswordField';
+import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
+import { Button, Checkbox, Notice, Screen, Text, TextField } from '@/components/ui';
+import { t } from '@/i18n/es';
+import { authErrorMessage } from '@/lib/authErrors';
+import { signUpWithEmail } from '@/lib/authActions';
+import { validateEmail, validateName, validatePassword } from '@/lib/validation';
+import { space } from '@/theme';
+
+export default function SignUp() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [terms, setTerms] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const errors = {
+    name: validateName(name),
+    email: validateEmail(email),
+    password: validatePassword(password),
+    terms: terms ? null : t.auth.validation.termsRequired,
+  };
+  const valid = !errors.name && !errors.email && !errors.password && !errors.terms;
+
+  async function submit() {
+    setTouched(true);
+    setError(null);
+    if (!valid) return;
+    setBusy(true);
+    try {
+      const { needsConfirmation } = await signUpWithEmail({ name, email, password, marketing });
+      if (needsConfirmation) router.replace({ pathname: '/revisa-email', params: { email, motivo: 'registro' } });
+    } catch (e) {
+      setError(authErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <Text variant="title" accessibilityRole="header">
+        {t.auth.signUp.title}
+      </Text>
+      <SocialSignIn onError={setError} />
+      <OrDivider />
+      <View style={styles.form}>
+        <TextField
+          label={t.auth.name}
+          placeholder={t.auth.namePlaceholder}
+          value={name}
+          onChangeText={setName}
+          autoComplete="name"
+          textContentType="name"
+          error={touched ? errors.name : null}
+        />
+        <TextField
+          label={t.auth.email}
+          placeholder={t.auth.emailPlaceholder}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          error={touched ? errors.email : null}
+        />
+        <PasswordField
+          label={t.auth.password}
+          value={password}
+          onChangeText={setPassword}
+          autoComplete="new-password"
+          textContentType="newPassword"
+          hint={t.auth.passwordHint}
+          error={touched ? errors.password : null}
+        />
+        <Checkbox
+          label={`${t.consent.terms} y ${t.consent.privacy.charAt(0).toLowerCase()}${t.consent.privacy.slice(1)}`}
+          checked={terms}
+          onChange={setTerms}
+          action={{ label: t.consent.read, onPress: () => router.push('/legal/condiciones') }}
+        />
+        <Checkbox label={t.consent.marketing} checked={marketing} onChange={setMarketing} />
+        {touched && errors.terms ? <Notice message={errors.terms} /> : null}
+        <Notice message={error} />
+        <Button label={t.auth.signUp.submit} loading={busy} onPress={submit} />
+        <Button label={t.auth.signUp.haveAccount} variant="ghost" onPress={() => router.replace('/acceso')} />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({ form: { gap: space.lg } });

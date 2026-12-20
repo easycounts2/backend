@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppLockProvider } from '@/lib/appLock';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -39,6 +40,9 @@ function RootNavigator() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
+        {/* Siempre accesibles: vuelta desde enlaces de email / Apple / Google, y textos legales */}
+        <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       </Stack>
     </>
   );
@@ -52,7 +56,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <AuthProvider>
-          <RootNavigator />
+          <AppLockProvider>
+            <RootNavigator />
+          </AppLockProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>

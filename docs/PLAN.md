@@ -12,18 +12,35 @@ Cada fase termina en un pull request revisable con pruebas en verde.
 - [x] Esquema Supabase: perfiles, grupos, miembros con roles (incluido observador), invitaciones, gastos, pagos, repartos, liquidaciones y auditoría inalterable. RLS en todas las tablas y pruebas de seguridad.
 - [x] Sesión guardada en Keychain/Keystore.
 - [x] CI en GitHub Actions: tipos, lint, pruebas de app, migraciones y RLS.
-- [ ] Crear el proyecto de Supabase (desarrollo y producción) y rellenar `.env`. _(Sergio)_
+- [x] Crear el proyecto de Supabase "EasyCounts" (UE, Irlanda) y conectar la app (PR #2).
 
-## Fase 1 · Entrada y registro (23–28 dic)
+## Fase 1 · Entrada y registro (23–28 dic) · en el PR de la fase 1
 
-- Bienvenida en 3 pasos (qué es, banco de solo lectura, privacidad).
-- Registro e inicio de sesión: email + contraseña con verificación, Iniciar sesión con Apple, Google.
-- Recuperar contraseña con enlace profundo `easycounts://auth/callback`.
-- Perfil: nombre, foto, divisa por defecto.
-- Bloqueo con Face ID / huella / PIN al volver a la app.
-- Consentimientos RGPD guardados con fecha (condiciones, privacidad, marketing opcional).
-- Borrar cuenta desde la app (obligatorio en App Store).
+- [x] Bienvenida en 3 pasos (qué es, banco de solo lectura, privacidad).
+- [x] Registro e inicio de sesión con email + contraseña (mín. 10, letras y números) y verificación por email.
+- [x] Iniciar sesión con Apple (botón nativo en iPhone) y Google. _Código listo; falta activarlos en Supabase (ver abajo)._
+- [x] Recuperar contraseña con enlace profundo `easycounts://auth/callback`.
+- [x] Perfil: nombre, foto (bucket privado `avatars`), divisa por defecto.
+- [x] Bloqueo con Face ID / huella / código del móvil al abrir y al volver tras 30 s.
+- [x] Consentimientos RGPD con fecha y versión (`consent_events`), marketing opcional y revocable.
+- [x] Borrar cuenta desde la app: borra perfil, foto y acceso; los gastos se quedan en el grupo sin datos personales.
+- [x] Funciones internas fuera de la API (esquema `private`).
 - **Hecho cuando:** una persona nueva se registra, verifica el email, cierra la app y al volver entra con Face ID.
+
+### Pendiente para activar del todo la fase 1 (fuera del código)
+
+1. **URLs de redirección** (Supabase > Authentication > URL Configuration): Site URL `easycounts://` y añadir
+   `easycounts://auth/callback`, `easycounts://auth/callback?**`, `exp://**` y `http://localhost:8081/**`.
+   O desde tu ordenador: `npx supabase link --project-ref gwxtdtyazpecindvdmvs` y `npx supabase config push`.
+2. **Contraseña mínima de 10** (Authentication > Providers > Email) para que coincida con la app.
+3. **Google:** crear un cliente OAuth "Web" en Google Cloud, con la URL de retorno
+   `https://gwxtdtyazpecindvdmvs.supabase.co/auth/v1/callback`, y pegar ID y secreto en Supabase > Providers > Google.
+4. **Apple:** con la cuenta de Apple Developer, activar "Sign in with Apple" en el App ID `app.easycounts`;
+   en Supabase > Providers > Apple, poner `app.easycounts` en Client IDs (y un Services ID + clave para web/Android).
+5. **Emails en castellano:** cambiar las plantillas de Confirmación y Recuperación (Authentication > Emails)
+   y, antes del lanzamiento, un SMTP propio (el de Supabase tiene un límite muy bajo de envíos por hora).
+6. Face ID, Apple y la foto necesitan una _development build_ (`npx expo run:ios` o `eas build --profile development`):
+   no funcionan en Expo Go.
 
 ## Fase 2 · Grupos y enlaces (28 dic–3 ene)
 

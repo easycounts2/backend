@@ -1,5 +1,68 @@
 import { Stack } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
+
+import { LockScreen } from '@/components/LockScreen';
+import { t } from '@/i18n/es';
+import { useAppLock } from '@/lib/appLock';
+import { useAuth } from '@/lib/auth';
+import { needsConsent } from '@/lib/legal';
+import { ProfileProvider, useProfile } from '@/lib/profile';
+import { fonts, useTheme } from '@/theme';
+
+function AppNavigator() {
+  const { passwordRecovery } = useAuth();
+  const { profile, loading } = useProfile();
+  const { ready } = useAppLock();
+  const { colors } = useTheme();
+
+  if ((loading && !profile) || !ready) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
+        <ActivityIndicator color={colors.primary} accessibilityLabel={t.common.loading} />
+      </View>
+    );
+  }
+
+  const mustConsent = !passwordRecovery && needsConsent(profile);
+  const free = !passwordRecovery && !mustConsent;
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          headerTitle: '',
+          headerBackTitle: t.common.back,
+          headerShadowVisible: false,
+          headerTintColor: colors.primary,
+          headerStyle: { backgroundColor: colors.background },
+          headerTitleStyle: { fontFamily: fonts.semibold },
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        {/* Tras un enlace de recuperar contraseña: primero, la contraseña nueva */}
+        <Stack.Protected guard={passwordRecovery}>
+          <Stack.Screen name="nueva-contrasena" />
+        </Stack.Protected>
+        {/* Apple / Google o textos legales nuevos: aceptar antes de seguir */}
+        <Stack.Protected guard={mustConsent}>
+          <Stack.Screen name="consentimientos" />
+        </Stack.Protected>
+        <Stack.Protected guard={free}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="perfil/editar" options={{ headerShown: true, title: t.profile.edit }} />
+          <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
+          <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
+        </Stack.Protected>
+      </Stack>
+      <LockScreen />
+    </View>
+  );
+}
 
 export default function AppLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <ProfileProvider>
+      <AppNavigator />
+    </ProfileProvider>
+  );
 }

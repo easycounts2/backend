@@ -1,41 +1,72 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n/es';
 import { useAuth } from '@/lib/auth';
 import { isBackendConfigured } from '@/lib/env';
-import { space } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
-/**
- * Bienvenida. En la fase 1 los botones llevan a registro y acceso reales
- * (email, Apple, Google). Mientras Supabase no esté configurado, entran en modo local.
- */
+/** Bienvenida en 3 pasos: qué es, banco de solo lectura y privacidad. */
 export default function Welcome() {
   const { enterLocalPreview } = useAuth();
+  const { colors } = useTheme();
+  const steps = t.welcome.steps;
+  const [step, setStep] = useState(0);
+  const last = step === steps.length - 1;
+  const current = steps[step];
 
   return (
     <Screen>
-      <View style={styles.hero}>
+      <View style={styles.top}>
+        {!last ? (
+          <Button
+            label={t.welcome.skip}
+            variant="ghost"
+            onPress={() => setStep(steps.length - 1)}
+            style={styles.skip}
+          />
+        ) : null}
+      </View>
+
+      <View style={styles.hero} accessibilityLiveRegion="polite">
         <Logo size={72} />
         <Text variant="label" tone="muted">
-          {t.brand.name}
+          {t.welcome.stepLabel(step + 1, steps.length)}
         </Text>
-        <Text variant="title" style={styles.center}>
-          {t.welcome.title}
+        <Text variant="title" style={styles.center} accessibilityRole="header">
+          {current.title}
         </Text>
         <Text tone="muted" style={styles.center}>
-          {t.welcome.body}
+          {current.body}
         </Text>
+        <View style={styles.dots} importantForAccessibility="no-hide-descendants">
+          {steps.map((_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.dot,
+                { backgroundColor: i === step ? colors.primary : colors.border, width: i === step ? 22 : 8 },
+              ]}
+            />
+          ))}
+        </View>
       </View>
 
       <View style={styles.actions}>
-        <Button label={t.welcome.create} onPress={enterLocalPreview} disabled={isBackendConfigured} />
-        <Button
-          label={t.welcome.login}
-          variant="secondary"
-          onPress={enterLocalPreview}
-          disabled={isBackendConfigured}
-        />
+        {last ? (
+          isBackendConfigured ? (
+            <>
+              <Button label={t.welcome.create} onPress={() => router.push('/registro')} />
+              <Button label={t.welcome.login} variant="secondary" onPress={() => router.push('/acceso')} />
+            </>
+          ) : (
+            <Button label={t.welcome.localPreview} onPress={enterLocalPreview} />
+          )
+        ) : (
+          <Button label={t.welcome.next} onPress={() => setStep((s) => s + 1)} />
+        )}
         <Text variant="caption" tone="muted" style={styles.center}>
           {t.welcome.legal}
         </Text>
@@ -45,7 +76,11 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, paddingTop: space.xxxl },
+  top: { minHeight: 44, alignItems: 'flex-end' },
+  skip: { paddingHorizontal: space.md },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
+  dots: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
+  dot: { height: 8, borderRadius: radius.pill },
   actions: { gap: space.md, paddingBottom: space.lg },
   center: { textAlign: 'center' },
 });

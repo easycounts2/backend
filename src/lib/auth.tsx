@@ -10,6 +10,9 @@ interface AuthValue {
   /** Sin Supabase configurado se puede entrar en modo local para ver y diseñar la app. */
   localPreview: boolean;
   enterLocalPreview: () => void;
+  /** true tras abrir un enlace de "recuperar contraseña": hay que elegir una nueva antes de seguir. */
+  passwordRecovery: boolean;
+  setPasswordRecovery: (value: boolean) => void;
   signOut: () => Promise<void>;
 }
 
@@ -18,6 +21,8 @@ const AuthContext = createContext<AuthValue>({
   loading: true,
   localPreview: false,
   enterLocalPreview: () => {},
+  passwordRecovery: false,
+  setPasswordRecovery: () => {},
   signOut: async () => {},
 });
 
@@ -25,6 +30,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [localPreview, setLocalPreview] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -32,7 +38,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(data.session);
       setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next);
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      if (event === 'SIGNED_OUT') setPasswordRecovery(false);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -43,8 +53,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     enterLocalPreview: () => {
       if (!supabase) setLocalPreview(true);
     },
+    passwordRecovery,
+    setPasswordRecovery,
     signOut: async () => {
       setLocalPreview(false);
+      setPasswordRecovery(false);
       await supabase?.auth.signOut();
     },
   };

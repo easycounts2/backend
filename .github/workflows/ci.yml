@@ -47,3 +47,5 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/supabase_grants.sql
       - name: Pruebas de seguridad
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql
+      - name: Pruebas de la fase 1 (cuentas, consentimientos, borrar cuenta)
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_cuentas_test.sql

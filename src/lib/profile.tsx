@@ -1,0 +1,162 @@
+/**
+ * Perfil de la persona con sesión: datos, foto, consentimientos y borrar cuenta.
+ * Se carga una vez al entrar en la parte privada de la app y se comparte por contexto.
+ */
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react';
+
+import { useAuth } from './auth';
+import { CONSENT_VERSION } from './legal';
+import { supabase } from './supabase';
+
+export interface Profile {
+  id: string;
+  display_name: string;
+  avatar_url: string | null;
+  locale: string;
+  default_currency: string;
+  terms_accepted_at: string | null;
+  privacy_accepted_at: string | null;
+  consent_version: string | null;
+  marketing_opt_in: boolean;
+}
+
+export type ProfileChanges = Partial<Pick<Profile, 'display_name' | 'default_currency' | 'locale'>>;
+
+const AVATAR_BUCKET = 'avatars';
+const COLUMNS =
+  'id, display_name, avatar_url, locale, default_currency, terms_accepted_at, privacy_accepted_at, consent_version, marketing_opt_in';
+
+interface ProfileValue {
+  profile: Profile | null;
+  loading: boolean;
+  error: string | null;
+  /** URL firmada (1 h) de la foto, para mostrarla. */
+  avatarUri: string | null;
+  reload: () => Promise<void>;
+  update: (changes: ProfileChanges) => Promise<void>;
+  uploadAvatar: (file: { uri: string; mimeType?: string | null }) => Promise<void>;
+  removeAvatar: () => Promise<void>;
+  acceptConsents: (marketing: boolean) => Promise<void>;
+  setMarketing: (optIn: boolean) => Promise<void>;
+  deleteAccount: () => Promise<void>;
+}
+
+interface Loaded {
+  profile: Profile | null;
+  avatarUri: string | null;
+  error: string | null;
+}
+
+/** Lee el perfil y firma la URL de la foto. No toca estado de React. */
+async function loadProfile(userId: string | null): Promise<Loaded> {
+  if (!userId || !supabase) return { profile: null, avatarUri: null, error: null };
+  const { data, error } = await supabase.from('profiles').select(COLUMNS).eq('id', userId).single();
+  if (error) return { profile: null, avatarUri: null, error: error.message };
+  let avatarUri: string | null = null;
+  if (data?.avatar_url) {
+    const signed = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(data.avatar_url, 3600);
+    avatarUri = signed.data?.signedUrl ?? null;
+  }
+  return { profile: data as Profile, avatarUri, error: null };
+}
+
+const ProfileContext = createContext<ProfileValue | null>(null);
+
+function db() {
+  if (!supabase) throw new Error('not_configured');
+  return supabase;
+}
+
+export function ProfileProvider({ children }: PropsWithChildren) {
+  const { session, signOut } = useAuth();
+  const userId = session?.user.id ?? null;
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  const [loading, setLoading] = useState(Boolean(userId && supabase));
+  const [error, setError] = useState<string | null>(null);
+
+  const apply = useCallback((r: Loaded) => {
+    setLoading(false);
+    setError(r.error);
+    if (r.profile) setProfile(r.profile);
+    setAvatarUri(r.avatarUri);
+  }, []);
+
+  const reload = useCallback(async () => apply(await loadProfile(userId)), [apply, userId]);
+
+  useEffect(() => {
+    let active = true;
+    loadProfile(userId).then((r) => active && apply(r));
+    return () => {
+      active = false;
+    };
+  }, [apply, userId]);
+
+  const value: ProfileValue = {
+    profile,
+    loading,
+    error,
+    avatarUri,
+    reload,
+    async update(changes) {
+      if (!userId) return;
+      const { error: e } = await db().from('profiles').update(changes).eq('id', userId);
+      if (e) throw e;
+      await reload();
+    },
+    async uploadAvatar(file) {
+      if (!userId) return;
+      const contentType = file.mimeType ?? 'image/jpeg';
+      const ext = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
+      const path = `${userId}/avatar-${Date.now()}.${ext}`;
+      const body = await (await fetch(file.uri)).arrayBuffer();
+      const { error: up } = await db().storage.from(AVATAR_BUCKET).upload(path, body, { contentType, upsert: false });
+      if (up) throw up;
+      const previous = profile?.avatar_url;
+      const { error: e } = await db().from('profiles').update({ avatar_url: path }).eq('id', userId);
+      if (e) throw e;
+      if (previous) await db().storage.from(AVATAR_BUCKET).remove([previous]);
+      await reload();
+    },
+    async removeAvatar() {
+      if (!userId || !profile?.avatar_url) return;
+      await db().storage.from(AVATAR_BUCKET).remove([profile.avatar_url]);
+      const { error: e } = await db().from('profiles').update({ avatar_url: null }).eq('id', userId);
+      if (e) throw e;
+      await reload();
+    },
+    async acceptConsents(marketing) {
+      const { error: e } = await db().rpc('registrar_consentimientos', {
+        p_version: CONSENT_VERSION,
+        p_marketing: marketing,
+      });
+      if (e) throw e;
+      await reload();
+    },
+    async setMarketing(optIn) {
+      const { error: e } = await db().rpc('cambiar_marketing', { p_opt_in: optIn });
+      if (e) throw e;
+      await reload();
+    },
+    async deleteAccount() {
+      if (!userId) return;
+      // Supabase no deja borrar ficheros por SQL: primero las fotos, luego la cuenta.
+      const { data: files } = await db().storage.from(AVATAR_BUCKET).list(userId);
+      if (files?.length)
+        await db()
+          .storage.from(AVATAR_BUCKET)
+          .remove(files.map((f) => `${userId}/${f.name}`));
+      const { error: e } = await db().rpc('borrar_mi_cuenta');
+      if (e) throw e;
+      await signOut();
+    },
+  };
+
+  return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
+}
+
+export function useProfile() {
+  const ctx = useContext(ProfileContext);
+  if (!ctx) throw new Error('useProfile fuera de ProfileProvider');
+  return ctx;
+}

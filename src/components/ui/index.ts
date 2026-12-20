@@ -5,3 +5,7 @@ export * from './Logo';
 export * from './Screen';
 export * from './Text';
 export * from './TextField';
+export * from './Avatar';
+export * from './Checkbox';
+export * from './ListRow';
+export * from './Notice';
