@@ -23,8 +23,9 @@ function since(days: number) {
 }
 
 export function useBank() {
-  const { session } = useAuth();
-  const userId = session?.user.id ?? null;
+  const { session, localPreview } = useAuth();
+  // En modo local (sin Supabase) la bandeja de demo funciona igual, guardada con una clave local.
+  const userId = session?.user.id ?? (localPreview ? 'local' : null);
   const [connection, setConnection] = useState<BankConnection | null>(null);
   const [transactions, setTransactions] = useState<BankTransaction[]>([]);
   const [inbox, setInbox] = useState<InboxState>(emptyInbox);
@@ -55,7 +56,11 @@ export function useBank() {
   );
 
   const load = useCallback(async () => {
-    if (!userId) return;
+    if (!userId) {
+      // Sin sesión no hay bandeja: nunca dejar el indicador girando.
+      setLoading(false);
+      return;
+    }
     const [c, s, r] = await Promise.all([
       bankStore.getConnection(userId),
       bankStore.getInbox(userId),
