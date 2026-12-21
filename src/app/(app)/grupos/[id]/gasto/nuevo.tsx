@@ -6,10 +6,20 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField, useToast } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
-import { expenseErrorMessage, getExpense, listPreapprovals, listRules, saveExpense } from '@/features/expenses/api';
+import {
+  expenseErrorMessage,
+  getExpense,
+  listPreapprovals,
+  listRules,
+  saveExpense,
+  uploadReceipt,
+} from '@/features/expenses/api';
 import { expectedMode } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
+import { ocrAvailable } from '@/features/expenses/ocr';
 import { isNetworkError } from '@/features/expenses/outbox';
+import { itemizedSplit, type LineAssignment } from '@/features/expenses/receipt';
+import { ReceiptLines, ReceiptReadButton, type ScannedReceipt } from '@/features/expenses/ReceiptScan';
 import { suggestCategory } from '@/features/expenses/suggest';
 import { queueExpense } from '@/features/expenses/useOutbox';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
@@ -70,6 +80,10 @@ export default function ExpenseForm() {
     source: 'ecb' | 'manual';
   } | null>(null);
   const [fxLoading, setFxLoading] = useState(false);
+  /** Recibo leído en el dispositivo: líneas, a quién va cada una y si se adjunta la foto al guardar. */
+  const [scan, setScan] = useState<ScannedReceipt | null>(null);
+  const [lineAssign, setLineAssign] = useState<LineAssignment>({});
+  const [attachScan, setAttachScan] = useState(true);
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const members = useMemo(() => (group ? sortMembers(activeMembers(group)) : []), [group]);
@@ -235,6 +249,41 @@ export default function ExpenseForm() {
     }));
   }
 
+  function onReceiptRead(next: ScannedReceipt | null, failed: boolean) {
+    setScan(next);
+    setLineAssign({});
+    setAttachScan(true);
+    if (!next || failed) return toast({ message: f.ocr.failed });
+    const { totalCents, merchant, date: readDate } = next.parsed;
+    const patch: Partial<ExpenseDraft> = {};
+    const filled: string[] = [];
+    if (totalCents && fx === null) {
+      patch.amount = centsText(totalCents);
+      filled.push(f.ocr.parts.amount);
+    }
+    if (merchant && !draft!.description.trim()) {
+      patch.description = merchant;
+      filled.push(f.ocr.parts.description);
+    }
+    if (readDate && readDate <= isoDate()) {
+      setDate(formatDateEs(readDate));
+      filled.push(f.ocr.parts.date);
+    }
+    update(patch);
+    toast({ message: totalCents ? f.ocr.filled(filled.join(', ')) : f.ocr.nothing, duration: 6000 });
+  }
+
+  function applyLines() {
+    if (!scan || !result.total) return toast({ message: f.errors.amount });
+    const split = itemizedSplit(result.total, scan.parsed.lines, lineAssign, draft!.participants);
+    if (!split) return toast({ message: f.ocr.overTotal });
+    update({
+      kind: 'exact',
+      values: Object.fromEntries(draft!.participants.map((mid) => [mid, centsText(split[mid])])),
+    });
+    toast({ message: f.ocr.applied });
+  }
+
   function setKind(kind: SplitKind) {
     update({ kind, values: defaultValues(kind, draft!.participants, { total: result.total, agreed }) });
   }
@@ -331,6 +380,21 @@ export default function ExpenseForm() {
     try {
       const savedId = await saveExpense({ ...input, clientKey: attempt.current.key });
       void catSuggest.learn(input.description, input.category ?? null);
+      if (scan && attachScan && savedId) {
+        // La foto solo sale del dispositivo si la persona la deja adjunta; si falla, el gasto ya está guardado.
+        try {
+          const body = await (await fetch(scan.uri)).arrayBuffer();
+          await uploadReceipt({
+            groupId: group!.id,
+            expenseId: savedId,
+            name: Crypto.randomUUID(),
+            body,
+            mime: scan.mime,
+          });
+        } catch {
+          toast({ message: f.ocr.attachFailed, duration: 6000 });
+        }
+      }
       if (childId !== savedChildId) {
         // El hijo va aparte; si falla, el gasto ya está guardado y se puede asignar desde el detalle.
         await assignChild(savedId ?? expenseId!, childId).catch(() => undefined);
@@ -374,6 +438,21 @@ export default function ExpenseForm() {
         {editing ? f.titleEdit : f.titleNew}
       </Text>
       {editing ? <Notice tone="info" message={f.editWarning} /> : null}
+      {!editing && ocrAvailable() ? <ReceiptReadButton onRead={onReceiptRead} /> : null}
+      {scan ? (
+        <ReceiptLines
+          scan={scan}
+          members={members
+            .filter((m) => draft.participants.includes(m.id))
+            .map((m) => ({ id: m.id, name: m.display_name }))}
+          assignment={lineAssign}
+          onAssign={(i, mid) => setLineAssign((prev) => ({ ...prev, [i]: mid }))}
+          onApply={applyLines}
+          attach={attachScan}
+          onAttach={setAttachScan}
+          currency={currency}
+        />
+      ) : null}
 
       <TextField
         label={f.amount}

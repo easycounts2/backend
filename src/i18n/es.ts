@@ -121,7 +121,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
+      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde jsDelivr); la foto solo se sube si la adjuntas al gasto. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
     close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
@@ -377,6 +377,25 @@ export const es = {
         memory: (word: string, category: string) => `La última vez que apuntaste «${word}» elegiste ${category}.`,
         keyword: (word: string) => `Porque el concepto dice «${word}».`,
         use: 'Usar',
+      },
+      ocr: {
+        read: 'Leer un recibo',
+        reading: 'Leyendo el recibo en tu dispositivo…',
+        privacy:
+          'Se lee en tu dispositivo: la foto no se envía a nadie para leerla. Revisa los datos antes de guardar.',
+        filled: (what: string) => `Hemos rellenado ${what}. Revísalo.`,
+        parts: { amount: 'el importe', description: 'el concepto', date: 'la fecha' },
+        nothing: 'No hemos podido leer el total. Escríbelo a mano; la foto se adjuntará igualmente.',
+        failed: 'No se ha podido leer la foto. Escribe los datos a mano.',
+        linesTitle: 'Líneas del recibo',
+        linesHint:
+          'Asigna cada línea a quien la consumió. Lo que quede en «Todos» y la diferencia con el total se reparte a partes iguales.',
+        everyone: 'Todos',
+        apply: 'Repartir por líneas',
+        applied: 'Reparto por líneas aplicado como importes exactos.',
+        overTotal: 'Las líneas asignadas suman más que el total. Revisa el importe.',
+        attach: 'Adjuntar esta foto como recibo',
+        attachFailed: 'El gasto se guardó, pero la foto no se pudo adjuntar. Añádela desde el detalle del gasto.',
       },
       category: 'Categoría',
       date: 'Fecha',

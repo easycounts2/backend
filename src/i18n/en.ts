@@ -122,7 +122,7 @@ export const en: Messages = {
     termsBody:
       'easycounts helps you record and split expenses with other people. You are responsible for what you record in your groups. easycounts is not a bank, does not move money and today does not connect to any bank account: payments between you happen outside the app and are only recorded here. Expenses only count in balances once the people involved accept them, unless the group turns on automatic acceptance. easycounts does not give legal or financial advice. You can delete your account at any time from Profile.',
     privacyBody:
-      "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. Usage metrics: only if you turn them on (when signing up or in Profile); they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right, write to us. If you delete your account, expenses stay with the group without your personal data.",
+      "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. If you read a receipt with the camera, the text is recognised on your device (on the web, the browser downloads the reading engine once from jsDelivr); the photo is only uploaded if you attach it to the expense. Usage metrics: only if you turn them on (when signing up or in Profile); they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right, write to us. If you delete your account, expenses stay with the group without your personal data.",
     close: 'Close',
   },
   tabs: { groups: 'Groups', movements: 'Transactions', activity: 'Activity', profile: 'Profile' },
@@ -378,6 +378,25 @@ export const en: Messages = {
         memory: (word: string, category: string) => `Last time you wrote “${word}” you chose ${category}.`,
         keyword: (word: string) => `Because the description says “${word}”.`,
         use: 'Use',
+      },
+      ocr: {
+        read: 'Read a receipt',
+        reading: 'Reading the receipt on your device…',
+        privacy:
+          'It is read on your device: the photo is not sent to anyone to be read. Check the details before saving.',
+        filled: (what: string) => `We filled in ${what}. Please check it.`,
+        parts: { amount: 'the amount', description: 'the description', date: 'the date' },
+        nothing: "We couldn't read the total. Type it in; the photo will still be attached.",
+        failed: "The photo couldn't be read. Type the details in.",
+        linesTitle: 'Receipt lines',
+        linesHint:
+          'Assign each line to whoever had it. Anything left on “Everyone” and the difference to the total is split equally.',
+        everyone: 'Everyone',
+        apply: 'Split by lines',
+        applied: 'Split by lines applied as exact amounts.',
+        overTotal: 'The assigned lines add up to more than the total. Check the amount.',
+        attach: 'Attach this photo as the receipt',
+        attachFailed: "The expense was saved, but the photo couldn't be attached. Add it from the expense details.",
       },
       category: 'Category',
       date: 'Date',
