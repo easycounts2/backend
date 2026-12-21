@@ -1,6 +1,512 @@
-/**
- * Tipos de la base de datos.
- * Se regeneran desde Supabase con:  npm run db:types
- * Hasta tener el proyecto de Supabase creado, se deja un tipo genérico.
- */
-export type Database = any;
+// Generado desde Supabase (proyecto EasyCounts) el 21/12/2026 tras la fase 2.
+// Se regenera con: npm run db:types
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '17.2';
+  };
+  public: {
+    Tables: {
+      audit_log: {
+        Row: {
+          action: string;
+          actor: string | null;
+          created_at: string;
+          data: NonNullable<Json>;
+          entity: string;
+          entity_id: string | null;
+          group_id: string | null;
+          id: number;
+        };
+        Insert: {
+          action: string;
+          actor?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          entity: string;
+          entity_id?: string | null;
+          group_id?: string | null;
+          id?: never;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          entity?: string;
+          entity_id?: string | null;
+          group_id?: string | null;
+          id?: never;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audit_log_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      consent_events: {
+        Row: {
+          created_at: string;
+          granted: boolean;
+          id: number;
+          kind: string;
+          source: string;
+          user_id: string;
+          version: string;
+        };
+        Insert: {
+          created_at?: string;
+          granted: boolean;
+          id?: never;
+          kind: string;
+          source?: string;
+          user_id: string;
+          version: string;
+        };
+        Update: {
+          created_at?: string;
+          granted?: boolean;
+          id?: never;
+          kind?: string;
+          source?: string;
+          user_id?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
+      expense_payers: {
+        Row: { amount_cents: number; expense_id: string; member_id: string };
+        Insert: { amount_cents: number; expense_id: string; member_id: string };
+        Update: { amount_cents?: number; expense_id?: string; member_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: 'expense_payers_expense_id_fkey';
+            columns: ['expense_id'];
+            isOneToOne: false;
+            referencedRelation: 'expenses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_payers_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'group_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expense_shares: {
+        Row: { amount_cents: number; expense_id: string; member_id: string; weight: number | null };
+        Insert: {
+          amount_cents: number;
+          expense_id: string;
+          member_id: string;
+          weight?: number | null;
+        };
+        Update: {
+          amount_cents?: number;
+          expense_id?: string;
+          member_id?: string;
+          weight?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expense_shares_expense_id_fkey';
+            columns: ['expense_id'];
+            isOneToOne: false;
+            referencedRelation: 'expenses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_shares_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'group_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          amount_cents: number;
+          bank_transaction_id: string | null;
+          category: string | null;
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          deleted_at: string | null;
+          description: string;
+          fx_rate: number;
+          group_amount_cents: number;
+          group_id: string;
+          id: string;
+          is_extraordinary: boolean;
+          receipt_path: string | null;
+          spent_at: string;
+          split: Database['public']['Enums']['split_kind'];
+          status: Database['public']['Enums']['expense_status'];
+          updated_at: string;
+        };
+        Insert: {
+          amount_cents: number;
+          bank_transaction_id?: string | null;
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency: string;
+          deleted_at?: string | null;
+          description: string;
+          fx_rate?: number;
+          group_amount_cents: number;
+          group_id: string;
+          id?: string;
+          is_extraordinary?: boolean;
+          receipt_path?: string | null;
+          spent_at?: string;
+          split?: Database['public']['Enums']['split_kind'];
+          status?: Database['public']['Enums']['expense_status'];
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          bank_transaction_id?: string | null;
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          deleted_at?: string | null;
+          description?: string;
+          fx_rate?: number;
+          group_amount_cents?: number;
+          group_id?: string;
+          id?: string;
+          is_extraordinary?: boolean;
+          receipt_path?: string | null;
+          spent_at?: string;
+          split?: Database['public']['Enums']['split_kind'];
+          status?: Database['public']['Enums']['expense_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expenses_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      group_invitations: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          expires_at: string;
+          group_id: string;
+          id: string;
+          max_uses: number;
+          revoked_at: string | null;
+          role: Database['public']['Enums']['member_role'];
+          token_hash: string;
+          uses: number;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          group_id: string;
+          id?: string;
+          max_uses?: number;
+          revoked_at?: string | null;
+          role?: Database['public']['Enums']['member_role'];
+          token_hash: string;
+          uses?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          group_id?: string;
+          id?: string;
+          max_uses?: number;
+          revoked_at?: string | null;
+          role?: Database['public']['Enums']['member_role'];
+          token_hash?: string;
+          uses?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'group_invitations_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      group_members: {
+        Row: {
+          default_basis_points: number | null;
+          default_shares: number;
+          display_name: string;
+          group_id: string;
+          id: string;
+          joined_at: string;
+          left_at: string | null;
+          role: Database['public']['Enums']['member_role'];
+          user_id: string | null;
+        };
+        Insert: {
+          default_basis_points?: number | null;
+          default_shares?: number;
+          display_name: string;
+          group_id: string;
+          id?: string;
+          joined_at?: string;
+          left_at?: string | null;
+          role?: Database['public']['Enums']['member_role'];
+          user_id?: string | null;
+        };
+        Update: {
+          default_basis_points?: number | null;
+          default_shares?: number;
+          display_name?: string;
+          group_id?: string;
+          id?: string;
+          joined_at?: string;
+          left_at?: string | null;
+          role?: Database['public']['Enums']['member_role'];
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'group_members_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      groups: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          id: string;
+          kind: Database['public']['Enums']['group_kind'];
+          name: string;
+          requires_approval: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['group_kind'];
+          name: string;
+          requires_approval?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['group_kind'];
+          name?: string;
+          requires_approval?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          avatar_url: string | null;
+          consent_version: string | null;
+          created_at: string;
+          default_currency: string;
+          display_name: string;
+          id: string;
+          locale: string;
+          marketing_opt_in: boolean;
+          marketing_updated_at: string | null;
+          privacy_accepted_at: string | null;
+          terms_accepted_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          avatar_url?: string | null;
+          consent_version?: string | null;
+          created_at?: string;
+          default_currency?: string;
+          display_name: string;
+          id: string;
+          locale?: string;
+          marketing_opt_in?: boolean;
+          marketing_updated_at?: string | null;
+          privacy_accepted_at?: string | null;
+          terms_accepted_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_url?: string | null;
+          consent_version?: string | null;
+          created_at?: string;
+          default_currency?: string;
+          display_name?: string;
+          id?: string;
+          locale?: string;
+          marketing_opt_in?: boolean;
+          marketing_updated_at?: string | null;
+          privacy_accepted_at?: string | null;
+          terms_accepted_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      settlements: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          created_by: string | null;
+          from_member: string;
+          group_id: string;
+          id: string;
+          note: string | null;
+          to_member: string;
+        };
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          created_by?: string | null;
+          from_member: string;
+          group_id: string;
+          id?: string;
+          note?: string | null;
+          to_member: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          created_by?: string | null;
+          from_member?: string;
+          group_id?: string;
+          id?: string;
+          note?: string | null;
+          to_member?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'settlements_from_member_fkey';
+            columns: ['from_member'];
+            isOneToOne: false;
+            referencedRelation: 'group_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'settlements_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'settlements_to_member_fkey';
+            columns: ['to_member'];
+            isOneToOne: false;
+            referencedRelation: 'group_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      anadir_miembro_sin_cuenta: { Args: { p_group: string; p_name: string }; Returns: string };
+      archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
+      borrar_mi_cuenta: { Args: Record<PropertyKey, never>; Returns: undefined };
+      cambiar_marketing: { Args: { p_opt_in: boolean }; Returns: undefined };
+      cambiar_rol: {
+        Args: { p_member: string; p_role: Database['public']['Enums']['member_role'] };
+        Returns: undefined;
+      };
+      crear_grupo: {
+        Args: {
+          p_currency?: string;
+          p_kind?: Database['public']['Enums']['group_kind'];
+          p_name: string;
+          p_requires_approval?: boolean;
+        };
+        Returns: string;
+      };
+      crear_invitacion: {
+        Args: {
+          p_days?: number;
+          p_group: string;
+          p_max_uses?: number;
+          p_role?: Database['public']['Enums']['member_role'];
+        };
+        Returns: { expires_at: string; invitation_id: string; token: string }[];
+      };
+      quitar_miembro: { Args: { p_member: string }; Returns: undefined };
+      registrar_consentimientos: {
+        Args: { p_marketing: boolean; p_version: string };
+        Returns: undefined;
+      };
+      renombrar_miembro: { Args: { p_member: string; p_name: string }; Returns: undefined };
+      revocar_invitacion: { Args: { p_invitation: string }; Returns: undefined };
+      salir_del_grupo: { Args: { p_group: string }; Returns: undefined };
+      unirse_con_invitacion: { Args: { p_member?: string; p_token: string }; Returns: string };
+      ver_invitacion: {
+        Args: { p_token: string };
+        Returns: {
+          already_member: boolean;
+          currency: string;
+          group_id: string;
+          group_kind: Database['public']['Enums']['group_kind'];
+          group_name: string;
+          invited_by: string;
+          members: number;
+          role: Database['public']['Enums']['member_role'];
+          status: string;
+          unclaimed: Json;
+        }[];
+      };
+    };
+    Enums: {
+      expense_status: 'pending' | 'accepted' | 'rejected';
+      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
+      member_role: 'owner' | 'admin' | 'member' | 'observer';
+      split_kind: 'equal' | 'percent' | 'shares' | 'exact';
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+type PublicSchema = Database['public'];
+
+export type Tables<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Row'];
+export type TablesInsert<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Insert'];
+export type TablesUpdate<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Update'];
+export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'][T];
+
+export const Constants = {
+  public: {
+    Enums: {
+      expense_status: ['pending', 'accepted', 'rejected'],
+      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'],
+      member_role: ['owner', 'admin', 'member', 'observer'],
+      split_kind: ['equal', 'percent', 'shares', 'exact'],
+    },
+  },
+} as const;

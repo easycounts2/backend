@@ -6,15 +6,7 @@ import { brand, useTheme } from '@/theme';
  * Símbolo de EasyCounts: dos mitades de un mismo círculo, separadas por una línea.
  * Representa "lo de cada uno" que juntos forman un todo que cuadra.
  */
-export function Logo({
-  size = 56,
-  top,
-  bottom = brand.alba,
-}: {
-  size?: number;
-  top?: string;
-  bottom?: string;
-}) {
+export function Logo({ size = 56, top, bottom = brand.alba }: { size?: number; top?: string; bottom?: string }) {
   const { colors } = useTheme();
   // En modo oscuro el pino se pierde sobre fondo oscuro: usamos el tono claro de la paleta.
   const topColor = top ?? colors.primary;

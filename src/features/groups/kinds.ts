@@ -1,0 +1,17 @@
+import { t } from '@/i18n/es';
+
+import type { GroupKind, MemberRole } from './types';
+
+/** Divisas que ofrece la app (ISO 4217). La base de datos acepta cualquier código de 3 letras. */
+export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'MXN', 'ARS', 'COP', 'CLP'] as const;
+
+export const GROUP_KINDS: GroupKind[] = ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'];
+
+export const kindOptions = GROUP_KINDS.map((k) => ({ value: k, label: t.groups.kinds[k] }));
+
+export const roleLabel = (r: MemberRole) => t.groups.roles[r];
+
+/** Formato corto de fecha para caducidades: «28 dic». */
+export function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+}

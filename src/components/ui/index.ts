@@ -9,3 +9,4 @@ export * from './Avatar';
 export * from './Checkbox';
 export * from './ListRow';
 export * from './Notice';
+export * from './ChipGroup';

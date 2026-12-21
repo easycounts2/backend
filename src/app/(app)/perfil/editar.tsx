@@ -1,20 +1,19 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Avatar, Button, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Avatar, Button, ChipGroup, Notice, Screen, TextField } from '@/components/ui';
 import { t } from '@/i18n/es';
 import { useProfile } from '@/lib/profile';
 import { validateName } from '@/lib/validation';
-import { radius, space, useTheme } from '@/theme';
+import { space } from '@/theme';
 
-const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'MXN', 'ARS', 'COP', 'CLP'] as const;
+import { CURRENCIES } from '@/features/groups/kinds';
 
 export default function EditProfile() {
   const { profile, avatarUri, update, uploadAvatar, removeAvatar } = useProfile();
-  const { colors } = useTheme();
   const [name, setName] = useState(profile?.display_name ?? '');
-  const [currency, setCurrency] = useState(profile?.default_currency ?? 'EUR');
+  const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [busy, setBusy] = useState<'save' | 'photo' | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
@@ -66,33 +65,12 @@ export default function EditProfile() {
 
       <TextField label={t.auth.name} value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
 
-      <Text variant="caption" tone="muted">
-        {t.profile.currency}
-      </Text>
-      <View style={styles.chips} accessibilityRole="radiogroup">
-        {CURRENCIES.map((c) => {
-          const selected = c === currency;
-          return (
-            <Pressable
-              key={c}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={c}
-              onPress={() => setCurrency(c)}
-              style={[
-                styles.chip,
-                {
-                  borderColor: selected ? colors.primary : colors.border,
-                  backgroundColor: selected ? colors.primarySoft : colors.surface,
-                },
-              ]}>
-              <Text variant="bodyStrong" tone={selected ? 'primary' : 'default'}>
-                {c}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ChipGroup
+        label={t.profile.currency}
+        options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+        value={currency}
+        onChange={setCurrency}
+      />
 
       <Notice message={notice?.message} tone={notice?.tone} />
       <Button label={t.profile.save} loading={busy === 'save'} onPress={save} />
@@ -102,14 +80,4 @@ export default function EditProfile() {
 
 const styles = StyleSheet.create({
   photo: { alignItems: 'center', gap: space.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: {
-    minHeight: 44,
-    minWidth: 64,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

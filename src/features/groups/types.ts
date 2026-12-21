@@ -1,0 +1,49 @@
+/** Tipos de grupos y miembros tal como los devuelve Supabase (ver supabase/migrations). */
+export type GroupKind = 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
+export type MemberRole = 'owner' | 'admin' | 'member' | 'observer';
+
+export interface Member {
+  id: string;
+  group_id: string;
+  user_id: string | null;
+  display_name: string;
+  role: MemberRole;
+  joined_at: string;
+  left_at: string | null;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  kind: GroupKind;
+  currency: string;
+  requires_approval: boolean;
+  archived_at: string | null;
+  created_at: string;
+  members: Member[];
+}
+
+export interface Invitation {
+  id: string;
+  role: MemberRole;
+  expires_at: string;
+  max_uses: number;
+  uses: number;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export type InvitationStatus = 'valida' | 'revocada' | 'caducada' | 'agotada' | 'archivado';
+
+export interface InvitationPreview {
+  group_id: string;
+  group_name: string;
+  group_kind: GroupKind;
+  currency: string;
+  role: MemberRole;
+  invited_by: string;
+  members: number;
+  status: InvitationStatus;
+  already_member: boolean;
+  unclaimed: { id: string; display_name: string }[];
+}

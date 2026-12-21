@@ -15,8 +15,8 @@ do $$ begin
   assert (select count(*) from public.profiles) = 3, 'Debe crearse un perfil por usuario';
 end $$;
 
--- Ana crea un grupo de coparentalidad
-set local role authenticated;
+-- Ana crea un grupo de coparentalidad (preparación como administrador de la base: desde la
+-- fase 2 la app crea grupos y miembros con funciones, probadas en fase2_grupos_test.sql)
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 insert into public.groups (id, name, kind, requires_approval, created_by)
 values ('10000000-0000-0000-0000-000000000001', 'Lucas y Martina', 'coparentalidad', true, '00000000-0000-0000-0000-00000000000a');
@@ -25,9 +25,11 @@ do $$ begin
   assert (select count(*) from public.group_members where role = 'owner') = 1, 'La creadora entra como owner';
 end $$;
 
--- Ana añade a la abogada como observadora
+-- La abogada entra como observadora
 insert into public.group_members (group_id, user_id, display_name, role)
 values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000c', 'Abogada', 'observer');
+
+set local role authenticated;
 
 insert into public.expenses (id, group_id, description, amount_cents, currency, group_amount_cents, created_by)
 values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Comedor de enero', 18400, 'EUR', 18400,
