@@ -15,7 +15,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase |
 | 3 | Identidad, perfección visual y capa dinámica | 🟡 identidad y capa dinámica hechas; bucle visual completo en las pantallas sin datos; las de grupo con datos reales, solo revisadas en código (falta verlas con Supabase) |
 | 4 | Crecimiento, retención y viralidad sana | 🟡 en curso: sugerencia de categoría, redacción tranquila, estadísticas y resumen, importar Tricount/Splitwise, plantillas de reglas y gastos sin conexión hechos; varias divisas (migración aplicada) y lectura de recibos en el dispositivo hechas; widgets, pase de grupo y referidos bloqueados (ver abajo) |
-| 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 pruebas SQL y de dominio en CI |
+| 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 hecho lo que se puede probar desde aquí (privacidad por rol, aceptación, accesibilidad web, RGPD); falta el recorrido completo con dos personas reales en móvil y escritorio y aplicar la migración de índices (ver «Fase 5») |
 
 ## Fase 0 · checklist
 
@@ -113,10 +113,23 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 - ✅ Importar desde Tricount y Splitwise además del CSV propio; se saltan los pagos entre personas. 🟡 Formatos montados según su exportación conocida; falta probar con un archivo real de cada app.
 - ✅ Plantillas orientativas de reglas por tipo de grupo (piso, pareja, viaje, coparentalidad, amigos), con aviso de que no son asesoramiento legal; aplicar dos veces no duplica.
 - ✅ Sin conexión: un gasto nuevo se guarda en el móvil y se envía solo (al volver a la app y cada 30 s), en orden y con la misma clave, así que nunca se duplica; no cuenta en el saldo hasta enviarse; los rechazos del servidor se enseñan con su motivo y se descartan a mano. Cambiar o borrar gastos sigue necesitando conexión. 🟡 Lectura sin conexión (ver lo último cargado) pendiente.
-- 🟡 Varias divisas con tipo fechado: hecho en la app (tipo del BCE del día vía Frankfurter o escrito a mano; el importe del grupo se calcula y no se escribe) y migración `20261222000000_fase4_divisas.sql` con prueba SQL (80 £ × 1,1925 = 95,40 €; rechaza importes que no cuadran, fecha futura, misma divisa). Pendiente de aplicar en Supabase con OK. Política de privacidad actualizada.
+- ✅ Varias divisas con tipo fechado: tipo del BCE del día vía Frankfurter o escrito a mano; el importe del grupo se calcula y no se escribe. Migración `20261222000000_fase4_divisas.sql` con prueba SQL (80 £ × 1,1925 = 95,40 €; rechaza importes que no cuadran, fecha futura, misma divisa), aplicada y registrada el 21/12 con OK de Sergio. Política de privacidad actualizada.
 - ✅ Lectura de recibos (OCR) con desglose, EN EL DISPOSITIVO (decisión de Sergio, 21/12): «Leer un recibo» en el alta de gasto. iOS con Apple Vision y Android con ML Kit (expo-text-extractor, necesita compilación de desarrollo con EAS; en Expo Go la opción no aparece); web con tesseract.js en el navegador (descarga una vez el motor y el modelo de jsDelivr; la imagen no sale). `receipt.ts` propone importe, concepto, fecha y líneas solo si se leen con claridad; «Repartir por líneas» asigna cada línea a una persona y reparte lo compartido y la diferencia sin perder céntimos (importes exactos). La foto se adjunta como recibo solo si se deja marcada. Probado: pruebas unitarias y tesseract real sobre un tique sintético (lee comercio, fecha, total 16,55 y 4 líneas). Pendiente: probar con tiques reales y en un móvil con compilación EAS.
 - ⛔ Widgets y atajos: necesitan compilación nativa (EAS) y no se pueden probar desde aquí; van con la publicación en tiendas.
 - ⛔ Pase de grupo y referidos con recompensa: dependen de la monetización (decisión de Sergio y Jorge). Compartir el enlace de invitación ya existe; el enlace de aprobación sin cuenta ya está (invitado).
+
+## Fase 5 · checklist
+
+- ✅ Avisos del asesor de Supabase revisados (21/12): las funciones SECURITY DEFINER son el diseño (toda escritura pasa por ellas y cada una comprueba permisos); `product_events` sin políticas es a propósito (nadie la lee por la API); los avisos de «acceso anónimo» son por el invitado sin cuenta y la prueba de privacidad demuestra que solo ve su grupo.
+- 🟡 Rendimiento: 18 claves ajenas sin índice y `split_presets` sin clave primaria → migración `20261222010000_fase5_indices.sql` con prueba (`fase5_indices_test.sql`). Pendiente de aplicar con OK de Sergio.
+- ✅ Privacidad con dos usuarios de cada rol: `fase5_privacidad_test.sql` (propietario, admin, dos miembros, dos observadores y dos invitados por grupo, más una persona sin grupo y sin sesión). Lee la lista de tablas del catálogo: una tabla nueva sin regla hace fallar la prueba. Comprobado que detecta una fuga si se abre una política.
+- ✅ Pruebas de aceptación innegociables seguidas, en un mismo grupo y contra el servidor: `fase5_aceptacion_test.sql`.
+- ✅ Accesibilidad web: `scripts/a11y-web.cjs` (axe-core, WCAG 2.1 A y AA, más reflujo a 320 px). 11 pantallas sin incidencias en claro, oscuro y 320 px tras corregir: título y `lang` del documento (`+html.tsx`), `aria-checked` en las opciones. Letra grande hasta el 200 % (títulos 150 %).
+- 🟡 Lector de pantalla en el móvil (VoiceOver y TalkBack): etiquetas, roles y estados revisados en código y en la web; falta pasarlo en un móvil real.
+- ✅ RGPD: «Descargar mis datos» (solo tus filas, nunca las de otras personas), borrado en tres toques, derechos con respuesta en un mes y AEPD en la política, minimización de datos de hijos y salud (solo nombre o apodo; aviso en la pantalla de hijos y en la política).
+- ✅ PSD2/AISP preparado: el consentimiento caduca a los 180 días con aviso en los últimos 14 (`src/features/bank/rules.ts`, con prueba). Sin banco real (bloqueo 4).
+- ✅ Sesión: tokens en almacenamiento seguro del móvil, bloqueo con Face ID/huella opcional, el servidor rechaza a quien no tiene sesión o no es del grupo (pruebas SQL).
+- 🟡 Cifrado: en tránsito (HTTPS) y en reposo (Supabase cifra los discos); los datos de cobro y las reglas del banco no salen del dispositivo. No hay cifrado de extremo a extremo de los gastos: el servidor necesita leerlos para calcular saldos.
 
 ## Pruebas de aceptación innegociables
 
@@ -126,11 +139,11 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 | 90 € pagados por la otra parte, 50/50 → 45 € de deuda solo tras aceptar | ✅ | `fase3_gastos_test.sql` |
 | Liquidar 26,75 € registra 26,75 € **una sola vez**, aunque se toque dos veces o se reintente | ✅ probado con la misma clave dos veces (un solo asiento de 26,75 €); aplicado en Supabase | `fase0_confianza_test.sql` |
 | Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
-| Ningún movimiento no compartido llega a otra persona | 🟡 en demo los movimientos no salen del dispositivo y solo se envía la vista previa aprobada; con banco real habrá que probarlo en servidor | `src/features/bank/__tests__/rules.test.ts` |
+| Ningún movimiento no compartido llega a otra persona | ✅ en servidor: 17 personas (dos de cada rol en dos grupos, más una sin grupo y sin sesión) × 26 tablas + recibos + funciones de lectura, sin una sola fila ajena; los movimientos del banco no salen del dispositivo hasta compartirlos. 🟡 Con banco real habrá que repetirlo con su tabla | `fase5_privacidad_test.sql`, `src/features/bank/__tests__/rules.test.ts` |
 | Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
 | Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | ✅ migración `20261221230000_fase1_invitados.sql` aplicada y registrada el 21/12, inicio de sesión anónimo activado (OK de Sergio). Prueba en vivo con sesión anónima real: crear grupo e insertar directamente → 42501; enlace falso → «El enlace no es válido»; borrar acceso de invitado → usuario eliminado | `fase1_invitados_test.sql` |
-| Exportar gratis en menos de 30 s; borrar cuenta en ≤3 toques desde ajustes | ✅ Perfil → Borrar cuenta → confirmar | |
-| Flujos completos en móvil y escritorio | ⬜ fase 5 | |
+| Exportar gratis en menos de 30 s; borrar cuenta en ≤3 toques desde ajustes | ✅ Perfil → «Descargar mis datos» (JSON) y Saldos → CSV/PDF del grupo, en el dispositivo; borrar: Perfil → «Borrar mi cuenta» → confirmar (ya no hay que escribir nada) | `myData.test.ts`, `fase1_cuentas_test.sql` |
+| Flujos completos en móvil y escritorio | 🟡 cada paso probado por separado (servidor y app); el recorrido seguido con dos personas reales necesita un móvil y la vista previa de Vercel con Supabase, que el contenedor no alcanza | `fase5_aceptacion_test.sql` (los siete casos seguidos en un mismo grupo) |
 
 ## Fallos conocidos de la demo y su estado en la app Expo
 
@@ -165,6 +178,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 4. ⛔ Banco real: proveedor AISP autorizado en Europa (y agregador en EEUU), contrato y credenciales. Para enchufarlo: implementar `BankProvider` (`src/features/bank/types.ts`) con el flujo de redirección del proveedor, guardar movimientos en el servidor con acceso solo del dueño (tabla con RLS por usuario) y cambiar `getProvider()` en `src/features/bank/hooks.ts`.
 5. ⛔ Notificaciones push reales: cuenta de Expo/EAS y credenciales de Apple y Google.
 6. ⛔ Textos legales: revisión por un profesional antes del lanzamiento.
+7. ⏸ Migración de índices `20261222010000_fase5_indices.sql`: lista y probada, espera el OK de Sergio para aplicarla.
 
 ## Métricas instrumentadas
 
@@ -219,3 +233,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 3: identidad y movimiento.** Tipografía en negrita, tarjetas de 22 px, `Wordmark`, símbolo animado, botones con respuesta, esqueletos, avisos con deshacer, contador honesto, listas y barras animadas, todo con «reducir movimiento». Arreglado un fallo de carga infinita en las pestañas al entrar. 211 pruebas de la app en verde.
 - **21/12 · Fase 4 (en curso).** Sugerencia de categoría, redacción tranquila, estadísticas y resumen para compartir, importar desde Tricount y Splitwise, plantillas de reglas y bandeja sin conexión. 235 pruebas de la app en verde.
 - **21/12 · Fase 4: divisas y recibos.** Migración de varias divisas aplicada (OK de Sergio, 19:13) y registrada. Lectura de recibos en el dispositivo con reparto por líneas. 249 pruebas de la app en verde.
+- **21/12 · Fase 5.** Privacidad con dos usuarios de cada rol (17 personas × 26 tablas), aceptación innegociable seguida en el servidor, accesibilidad web AA sin incidencias, «Descargar mis datos», borrado en tres toques y política con plazos. 252 pruebas de la app y 16 archivos SQL en verde. Pendiente: aplicar la migración de índices (OK) y el recorrido con dos personas reales en móvil.
