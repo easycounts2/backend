@@ -637,6 +637,12 @@ export type Database = {
       pausar_recurrente: { Args: { p_active: boolean; p_id: string }; Returns: undefined };
       borrar_gasto: { Args: { p_expense: string; p_reason?: string }; Returns: undefined };
       borrar_mi_cuenta: { Args: Record<PropertyKey, never>; Returns: undefined };
+      borrar_mi_cuenta_invitado: { Args: Record<PropertyKey, never>; Returns: undefined };
+      unirse_como_invitado: { Args: { p_token: string; p_member?: string; p_name?: string }; Returns: string };
+      decidir_gasto_invitado: {
+        Args: { p_expense: string; p_accept: boolean; p_reason?: string };
+        Returns: Database['public']['Enums']['expense_status'];
+      };
       cambiar_marketing: { Args: { p_opt_in: boolean }; Returns: undefined };
       cambiar_rol: {
         Args: { p_member: string; p_role: Database['public']['Enums']['member_role'] };

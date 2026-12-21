@@ -63,6 +63,7 @@ function AppNavigator() {
           <Stack.Screen name="perfil/editar" options={{ headerShown: true, title: t.profile.edit }} />
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
+          <Stack.Screen name="perfil/crear-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="empezar" />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />

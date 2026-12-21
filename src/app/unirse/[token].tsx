@@ -11,6 +11,8 @@ import type { InvitationPreview } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { isBackendConfigured } from '@/lib/env';
+import { signInAsGuest } from '@/lib/guest';
 import { space } from '@/theme';
 
 const NEW = '__nuevo__';
@@ -56,6 +58,20 @@ export default function Join() {
       await pendingInvite.clear();
       track('invite_accepted');
       router.replace({ pathname: '/grupos/[id]', params: { id: groupId } });
+    } catch (e) {
+      setError(groupErrorMessage(e));
+      setJoining(false);
+    }
+  }
+
+  // Cuenta diferida (4.2): primero ve y aprueba; la cuenta, después y si quiere.
+  async function joinAsGuest() {
+    if (!token) return;
+    setJoining(true);
+    setError(null);
+    try {
+      await pendingInvite.save(token);
+      await signInAsGuest();
     } catch (e) {
       setError(groupErrorMessage(e));
       setJoining(false);
@@ -136,8 +152,16 @@ export default function Join() {
         </>
       ) : preview && valid ? (
         <>
-          <Button label={t.join.signUp} onPress={() => void goToAuth('/registro')} />
-          <Button label={t.join.signIn} variant="secondary" onPress={() => void goToAuth('/acceso')} />
+          {isBackendConfigured ? (
+            <>
+              <Button label={t.guest.join} loading={joining} onPress={() => void joinAsGuest()} />
+              <Text variant="caption" tone="muted" style={styles.center}>
+                {t.guest.joinHint}
+              </Text>
+            </>
+          ) : null}
+          <Button label={t.join.signUp} variant="secondary" onPress={() => void goToAuth('/registro')} />
+          <Button label={t.join.signIn} variant="ghost" onPress={() => void goToAuth('/acceso')} />
           {Platform.OS === 'web' && token ? (
             <Button
               label={t.join.openInApp}

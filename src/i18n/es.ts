@@ -626,6 +626,18 @@ export const es = {
       },
     },
   },
+  guest: {
+    join: 'Ver y aprobar sin cuenta',
+    joinHint: 'Sin email ni contraseña. Podrás aceptar o rechazar lo que te toca y crear tu cuenta después si quieres.',
+    banner:
+      'Estás como invitado: puedes ver el grupo y aceptar o rechazar lo que te toca. Para apuntar gastos o pagos, crea tu cuenta.',
+    create: 'Crear mi cuenta',
+    title: 'Crea tu cuenta',
+    body: 'Conservas tus grupos y lo que ya has aceptado. Te enviaremos un email para confirmarlo.',
+    submit: 'Guardar mi cuenta',
+    sent: (email: string) =>
+      `Te hemos enviado un email a ${email}. Ábrelo para terminar; mientras tanto sigues como invitado.`,
+  },
   join: {
     title: 'Te han invitado',
     loading: 'Comprobando la invitación…',

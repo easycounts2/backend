@@ -61,3 +61,5 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase0_avisos_test.sql
       - name: Pruebas de métricas sin datos personales
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_metricas_test.sql
+      - name: Pruebas del invitado sin cuenta
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_invitados_test.sql

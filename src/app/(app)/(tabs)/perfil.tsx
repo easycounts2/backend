@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { GuestBanner } from '@/components/GuestBanner';
 import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
@@ -42,6 +43,7 @@ export default function ProfileTab() {
         {t.profile.title}
       </Text>
 
+      <GuestBanner />
       <Card style={styles.header}>
         <Avatar uri={avatarUri} name={name} size={64} />
         <View style={styles.headerText}>

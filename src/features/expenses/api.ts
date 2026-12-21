@@ -5,6 +5,7 @@
 import { GroupError, groupErrorMessage } from '@/features/groups/api';
 import { t } from '@/i18n';
 import type { Json } from '@/lib/database.types';
+import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 
 import type {
@@ -92,8 +93,10 @@ export const saveExpense = (i: SaveExpenseInput) =>
     }),
   ) as Promise<string>;
 
-export const decideExpense = (id: string, accept: boolean, reason?: string) =>
-  run(db().rpc('decidir_gasto', { p_expense: id, p_accept: accept, p_reason: reason })) as Promise<string>;
+export async function decideExpense(id: string, accept: boolean, reason?: string): Promise<string> {
+  const fn = (await isGuestSession()) ? 'decidir_gasto_invitado' : 'decidir_gasto';
+  return run(db().rpc(fn, { p_expense: id, p_accept: accept, p_reason: reason })) as Promise<string>;
+}
 
 export const deleteExpense = (id: string, reason?: string) =>
   run(db().rpc('borrar_gasto', { p_expense: id, p_reason: reason }));

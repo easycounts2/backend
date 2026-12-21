@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
+import { GuestBanner } from '@/components/GuestBanner';
 import { Button, Card, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
@@ -53,8 +54,8 @@ function GroupRow({ group }: { group: Group }) {
 export default function Groups() {
   const { data: groups, loading, error, reload } = useGroups();
 
-  const { session } = useAuth();
-  const userId = session?.user.id;
+  const { session, isGuest } = useAuth();
+  const userId = isGuest ? undefined : session?.user.id;
   const redirected = useRef(false);
 
   // Si llegó con un enlace de invitación antes de tener sesión, se retoma aquí.
@@ -94,6 +95,7 @@ export default function Groups() {
         ) : null}
       </View>
 
+      <GuestBanner />
       <Notice message={error} />
       {error ? <Button label={t.common.retry} variant="ghost" onPress={() => void reload()} /> : null}
 

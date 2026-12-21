@@ -629,6 +629,18 @@ export const en: Messages = {
       },
     },
   },
+  guest: {
+    join: 'View and approve without an account',
+    joinHint:
+      'No email or password. You can accept or reject what concerns you and create your account later if you want.',
+    banner:
+      "You're a guest: you can see the group and accept or reject what concerns you. To add expenses or payments, create your account.",
+    create: 'Create my account',
+    title: 'Create your account',
+    body: "You keep your groups and what you've already accepted. We'll email you to confirm it.",
+    submit: 'Save my account',
+    sent: (email: string) => `We've emailed ${email}. Open it to finish; meanwhile you stay a guest.`,
+  },
   join: {
     title: "You've been invited",
     loading: 'Checking the invitation…',

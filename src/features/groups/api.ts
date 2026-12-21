@@ -3,6 +3,7 @@
  * del servidor (rpc), que comprueban permisos; la app nunca escribe esas tablas directamente.
  */
 import { t } from '@/i18n';
+import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 
 import type { Group, GroupKind, Invitation, InvitationPreview, MemberRole } from './types';
@@ -113,8 +114,14 @@ export async function previewInvitation(token: string): Promise<InvitationPrevie
   return rows?.[0] ?? null;
 }
 
-export const joinWithInvitation = (token: string, memberId?: string | null) =>
-  run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? undefined })) as Promise<string>;
+export async function joinWithInvitation(token: string, memberId?: string | null): Promise<string> {
+  if (await isGuestSession()) {
+    return run(
+      db().rpc('unirse_como_invitado', { p_token: token, p_member: memberId ?? undefined }),
+    ) as Promise<string>;
+  }
+  return run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? undefined })) as Promise<string>;
+}
 
 export const addMemberWithoutAccount = (groupId: string, name: string) =>
   run(db().rpc('anadir_miembro_sin_cuenta', { p_group: groupId, p_name: name })) as Promise<string>;

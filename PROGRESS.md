@@ -59,7 +59,7 @@ Grupos y cuenta
 | Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
 | Ningún movimiento no compartido llega a otra persona | 🟡 en demo los movimientos no salen del dispositivo y solo se envía la vista previa aprobada; con banco real habrá que probarlo en servidor | `src/features/bank/__tests__/rules.test.ts` |
 | Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
-| Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | 🟡 caducidad y revocación hechas; aprobar sin cuenta necesita inicio de sesión anónimo en Supabase | |
+| Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | 🟡 hecho en app y servidor con prueba SQL; falta aplicar la migración `20261221230000_fase1_invitados.sql` y activar el inicio de sesión anónimo (OK de Sergio) | `fase1_invitados_test.sql` |
 | Exportar gratis en menos de 30 s; borrar cuenta en ≤3 toques desde ajustes | ✅ Perfil → Borrar cuenta → confirmar | |
 | Flujos completos en móvil y escritorio | ⬜ fase 5 | |
 
@@ -145,3 +145,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 1: estados.** Revisadas las 38 pantallas: Saldos, Liquidar, Recurrentes, Preaprobaciones e Importar podían quedarse cargando para siempre si el grupo no cargaba; ahora usan `LoadState` (cargando → fallo con reintentar y volver). Microcopy revisado: sin palabras de culpa (deudor, moroso, exigir…); el tono neutro ya estaba aplicado.
 - **21/12 · Fase 1: vista previa del saldo.** En «Nuevo gasto», antes de guardar: «Cuando lo acepten, te deberán X más» o «deberás X más», con la misma regla de reparto (prueba con 90 € a medias = 45 € y 84,20 € entre tres). 174 pruebas de la app en verde.
 - **21/12 · Fase 1 cerrada.** Métricas con permiso (aplicadas), demo sin registro, onboarding de 3 preguntas, grupo con plantilla y nombre sugerido, fotos sin permiso previo, estados de carga y fallo en todas las pantallas de grupo y vista previa del saldo. Bloqueado: invitado sin cuenta y passkey/Apple/Google (Bloqueos 2 y 3). Siguiente: fase 2.
+- **21/12 · Invitado sin cuenta.** «Ver y aprobar sin cuenta» en el enlace de invitación (sesión anónima). En el servidor, un invitado solo puede unirse, aceptar o rechazar con motivo lo que le toca y borrar su acceso; crear grupos, gastos, pagos, invitaciones o recibos se rechaza (prueba SQL). Aviso de invitado en Grupos y Perfil y pantalla «Crea tu cuenta», que conserva grupos y decisiones. Pendiente de aplicar y activar con OK de Sergio.
