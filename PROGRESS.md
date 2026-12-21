@@ -15,7 +15,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase |
 | 3 | Identidad, perfección visual y capa dinámica | 🟡 identidad y capa dinámica hechas; bucle visual completo en las pantallas sin datos; las de grupo con datos reales, solo revisadas en código (falta verlas con Supabase) |
 | 4 | Crecimiento, retención y viralidad sana | 🟡 en curso: sugerencia de categoría, redacción tranquila, estadísticas y resumen, importar Tricount/Splitwise, plantillas de reglas y gastos sin conexión hechos; varias divisas (migración aplicada) y lectura de recibos en el dispositivo hechas; widgets, pase de grupo y referidos bloqueados (ver abajo) |
-| 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 hecho lo que se puede probar desde aquí (privacidad por rol, aceptación, accesibilidad web, RGPD); falta el recorrido completo con dos personas reales en móvil y escritorio y aplicar la migración de índices (ver «Fase 5») |
+| 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 hecho lo que se puede probar desde aquí (privacidad por rol, aceptación, accesibilidad web, RGPD); falta el recorrido completo con dos personas reales en móvil y escritorio (ver «Fase 5») |
 
 ## Fase 0 · checklist
 
@@ -121,7 +121,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 ## Fase 5 · checklist
 
 - ✅ Avisos del asesor de Supabase revisados (21/12): las funciones SECURITY DEFINER son el diseño (toda escritura pasa por ellas y cada una comprueba permisos); `product_events` sin políticas es a propósito (nadie la lee por la API); los avisos de «acceso anónimo» son por el invitado sin cuenta y la prueba de privacidad demuestra que solo ve su grupo.
-- 🟡 Rendimiento: 18 claves ajenas sin índice y `split_presets` sin clave primaria → migración `20261222010000_fase5_indices.sql` con prueba (`fase5_indices_test.sql`). Pendiente de aplicar con OK de Sergio.
+- ✅ Rendimiento: 18 claves ajenas sin índice y `split_presets` sin clave primaria → migración `20261222010000_fase5_indices.sql` con prueba (`fase5_indices_test.sql`). APLICADA el 22/12 a las 00:31 (OK de Sergio) y registrada: 0 claves ajenas sin índice, 0 tablas sin clave primaria.
 - ✅ Privacidad con dos usuarios de cada rol: `fase5_privacidad_test.sql` (propietario, admin, dos miembros, dos observadores y dos invitados por grupo, más una persona sin grupo y sin sesión). Lee la lista de tablas del catálogo: una tabla nueva sin regla hace fallar la prueba. Comprobado que detecta una fuga si se abre una política.
 - ✅ Pruebas de aceptación innegociables seguidas, en un mismo grupo y contra el servidor: `fase5_aceptacion_test.sql`.
 - ✅ Accesibilidad web: `scripts/a11y-web.cjs` (axe-core, WCAG 2.1 A y AA, más reflujo a 320 px). 11 pantallas sin incidencias en claro, oscuro y 320 px tras corregir: título y `lang` del documento (`+html.tsx`), `aria-checked` en las opciones. Letra grande hasta el 200 % (títulos 150 %).
@@ -178,7 +178,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 4. ⛔ Banco real: proveedor AISP autorizado en Europa (y agregador en EEUU), contrato y credenciales. Para enchufarlo: implementar `BankProvider` (`src/features/bank/types.ts`) con el flujo de redirección del proveedor, guardar movimientos en el servidor con acceso solo del dueño (tabla con RLS por usuario) y cambiar `getProvider()` en `src/features/bank/hooks.ts`.
 5. ⛔ Notificaciones push reales: cuenta de Expo/EAS y credenciales de Apple y Google.
 6. ⛔ Textos legales: revisión por un profesional antes del lanzamiento.
-7. ⏸ Migración de índices `20261222010000_fase5_indices.sql`: lista y probada, espera el OK de Sergio para aplicarla.
+7. ✅ Migración de índices aplicada el 22/12 (OK de Sergio).
 
 ## Métricas instrumentadas
 
@@ -233,4 +233,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 3: identidad y movimiento.** Tipografía en negrita, tarjetas de 22 px, `Wordmark`, símbolo animado, botones con respuesta, esqueletos, avisos con deshacer, contador honesto, listas y barras animadas, todo con «reducir movimiento». Arreglado un fallo de carga infinita en las pestañas al entrar. 211 pruebas de la app en verde.
 - **21/12 · Fase 4 (en curso).** Sugerencia de categoría, redacción tranquila, estadísticas y resumen para compartir, importar desde Tricount y Splitwise, plantillas de reglas y bandeja sin conexión. 235 pruebas de la app en verde.
 - **21/12 · Fase 4: divisas y recibos.** Migración de varias divisas aplicada (OK de Sergio, 19:13) y registrada. Lectura de recibos en el dispositivo con reparto por líneas. 249 pruebas de la app en verde.
-- **21/12 · Fase 5.** Privacidad con dos usuarios de cada rol (17 personas × 26 tablas), aceptación innegociable seguida en el servidor, accesibilidad web AA sin incidencias, «Descargar mis datos», borrado en tres toques y política con plazos. 252 pruebas de la app y 16 archivos SQL en verde. Pendiente: aplicar la migración de índices (OK) y el recorrido con dos personas reales en móvil.
+- **21/12 · Fase 5.** Privacidad con dos usuarios de cada rol (17 personas × 26 tablas), aceptación innegociable seguida en el servidor, accesibilidad web AA sin incidencias, «Descargar mis datos», borrado en tres toques y política con plazos. 252 pruebas de la app y 16 archivos SQL en verde. Migración de índices aplicada el 22/12. Pendiente: el recorrido con dos personas reales en móvil.
