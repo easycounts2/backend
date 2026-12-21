@@ -14,7 +14,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12) |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase |
 | 3 | Identidad, perfección visual y capa dinámica | 🟡 identidad y capa dinámica hechas; bucle visual completo en las pantallas sin datos; las de grupo con datos reales, solo revisadas en código (falta verlas con Supabase) |
-| 4 | Crecimiento, retención y viralidad sana | 🟡 en curso: sugerencia de categoría, redacción tranquila, estadísticas y resumen, importar Tricount/Splitwise, plantillas de reglas y gastos sin conexión hechos; multidivisa con tipo fechado en preparación; OCR, widgets, pase de grupo y referidos bloqueados (ver abajo) |
+| 4 | Crecimiento, retención y viralidad sana | 🟡 en curso: sugerencia de categoría, redacción tranquila, estadísticas y resumen, importar Tricount/Splitwise, plantillas de reglas y gastos sin conexión hechos; varias divisas hechas a falta de aplicar su migración; OCR, widgets, pase de grupo y referidos bloqueados (ver abajo) |
 | 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 pruebas SQL y de dominio en CI |
 
 ## Fase 0 · checklist
@@ -113,7 +113,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 - ✅ Importar desde Tricount y Splitwise además del CSV propio; se saltan los pagos entre personas. 🟡 Formatos montados según su exportación conocida; falta probar con un archivo real de cada app.
 - ✅ Plantillas orientativas de reglas por tipo de grupo (piso, pareja, viaje, coparentalidad, amigos), con aviso de que no son asesoramiento legal; aplicar dos veces no duplica.
 - ✅ Sin conexión: un gasto nuevo se guarda en el móvil y se envía solo (al volver a la app y cada 30 s), en orden y con la misma clave, así que nunca se duplica; no cuenta en el saldo hasta enviarse; los rechazos del servidor se enseñan con su motivo y se descartan a mano. Cambiar o borrar gastos sigue necesitando conexión. 🟡 Lectura sin conexión (ver lo último cargado) pendiente.
-- 🟡 Multidivisa con tipo fechado: la tabla ya tiene `fx_rate` (siempre 1). Falta migración (importe y divisa originales, fecha y fuente del tipo) y pantalla; la migración necesitará OK.
+- 🟡 Varias divisas con tipo fechado: hecho en la app (tipo del BCE del día vía Frankfurter o escrito a mano; el importe del grupo se calcula y no se escribe) y migración `20261222000000_fase4_divisas.sql` con prueba SQL (80 £ × 1,1925 = 95,40 €; rechaza importes que no cuadran, fecha futura, misma divisa). Pendiente de aplicar en Supabase con OK. Política de privacidad actualizada.
 - ⛔ Lectura de recibos (OCR) con desglose: necesita decidir entre OCR en el móvil (gratis y privado, pero exige compilación propia con EAS) o un proveedor en la nube (coste y el recibo sale del móvil).
 - ⛔ Widgets y atajos: necesitan compilación nativa (EAS) y no se pueden probar desde aquí; van con la publicación en tiendas.
 - ⛔ Pase de grupo y referidos con recompensa: dependen de la monetización (decisión de Sergio y Jorge). Compartir el enlace de invitación ya existe; el enlace de aprobación sin cuenta ya está (invitado).
