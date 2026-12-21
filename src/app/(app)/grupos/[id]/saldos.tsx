@@ -283,6 +283,13 @@ export default function Balances() {
             onPress={() => void doExport('pdf')}
           />
         </View>
+        {writer ? (
+          <Button
+            label={t.expenses.importCsv.title}
+            variant="ghost"
+            onPress={() => router.push({ pathname: '/grupos/[id]/importar', params: { id: group.id } })}
+          />
+        ) : null}
       </Card>
     </Screen>
   );

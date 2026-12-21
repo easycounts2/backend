@@ -334,6 +334,31 @@ export const es = {
       notCounting: 'No cuenta en los saldos hasta que lo acepten todos.',
       rejectedNotice: 'Rechazado: no cuenta en los saldos. Quien lo apuntó puede editarlo.',
     },
+    importCsv: {
+      title: 'Importar gastos',
+      intro:
+        'Sube un CSV con las columnas Fecha, Concepto, Importe y Pagó (y, si quieres, Categoría). Vale la exportación de easycounts o una hoja de Excel guardada como «CSV UTF-8».',
+      split: 'Cada gasto se reparte a partes iguales entre las personas del grupo y queda pendiente de aceptar.',
+      pick: 'Elegir archivo CSV',
+      ready: (ok: number, bad: number) =>
+        bad ? `${ok} gastos listos · ${bad} con errores (no se importarán)` : `${ok} gastos listos para importar`,
+      line: (n: number) => `Fila ${n}`,
+      confirm: (n: number) => `Importar ${n} gastos`,
+      progress: (done: number, total: number) => `Importando ${done} de ${total}…`,
+      done: (n: number) => `${n} gastos importados. Esperan a que los acepten las demás personas.`,
+      partial: (done: number, total: number) =>
+        `Se importaron ${done} de ${total}. Vuelve a pulsar «Importar» para seguir: no se duplicará nada.`,
+      errors: {
+        empty: 'El archivo no tiene filas de gastos.',
+        headers: 'No encontramos las columnas Fecha, Concepto, Importe y Pagó en la primera fila.',
+        tooMany: (n: number) => `Como máximo ${n} filas por archivo. Divídelo en varios.`,
+        date: 'Fecha no válida',
+        description: 'Falta el concepto',
+        amount: 'Importe no válido',
+        payer: (name: string) => `«${name}» no está en el grupo`,
+        read: 'No hemos podido leer el archivo.',
+      },
+    },
     receipt: {
       title: 'Recibo',
       none: 'Sin recibo.',

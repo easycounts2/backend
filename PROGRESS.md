@@ -10,7 +10,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar y borrar cuenta hechos; faltan idempotencia, recibos, recurrentes, importar CSV, notificaciones, capa bancaria demo, inglés, escritorio |
+| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; faltan recurrentes, notificaciones, inglés, escritorio |
 | 1 | User-flow perfecto de principio a fin | ⬜ |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
@@ -40,7 +40,7 @@ Grupos y cuenta
 - ✅ Roles (admin, miembro, observador) y miembros sin cuenta (p. ej. un hijo).
 - ✅ Perfil, contraseña, consentimientos y borrar cuenta desde Perfil (los asientos compartidos se conservan sin datos personales).
 - ✅ Exportar CSV y PDF gratis desde Saldos.
-- ⬜ Importar CSV.
+- ✅ Importar CSV (Splitwise, Tricount o propio; fecha, concepto, importe, quién pagó). Reparto igual, guardado idempotente, errores por fila, máx. 500 filas.
 - ✅ Recibos con foto o PDF (bucket privado `receipts`, solo miembros del grupo). Aplicado.
 - ⬜ Gastos recurrentes básicos.
 - ⬜ Notificaciones controlables por grupo y tipo.
@@ -113,3 +113,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Prompt «mejor app global» incorporado.** PROGRESS.md reorganizado por sus fases 0–5. Marca visible «easycounts» y eslogan nuevo.
 - **21/12 · Confianza en el dinero.** Migración `20261221150000_fase0_confianza.sql`: gastos y pagos idempotentes, confirmación del pago por quien lo recibe y recibos en Storage. Pruebas SQL nuevas en verde; 97 pruebas de la app en verde. Aplicada en Supabase el 21/12 (OK de Sergio) y registrada en el historial.
 - **21/12 · Movimientos (modo demo).** Capa bancaria intercambiable, bandeja privada y compartir con vista previa y deshacer. 106 pruebas de la app en verde; export web con las rutas nuevas.
+- **21/12 · Importar CSV** desde Saldos: lector con detección de separador y cabeceras en español e inglés, revisión antes de guardar y reintento sin duplicados. 110 pruebas de la app en verde.
