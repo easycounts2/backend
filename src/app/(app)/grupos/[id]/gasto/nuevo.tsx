@@ -19,6 +19,9 @@ import {
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import type { ApprovalRule, Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
+import { assignChild, listChildren, listPresetRows } from '@/features/planning/api';
+import { groupPresets, presetFor } from '@/features/planning/rules';
+import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
@@ -41,6 +44,11 @@ export default function ExpenseForm() {
   const [preapprovalId, setPreapprovalId] = useState<string | null>(null);
   const [preapprovals, setPreapprovals] = useState<Preapproval[]>([]);
   const [rules, setRules] = useState<ApprovalRule[]>([]);
+  const [children, setChildren] = useState<Child[]>([]);
+  const [presets, setPresets] = useState<SplitPreset[]>([]);
+  const [childId, setChildId] = useState<string | null>(null);
+  const [savedChildId, setSavedChildId] = useState<string | null>(null);
+  const [appliedPreset, setAppliedPreset] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -107,6 +115,8 @@ export default function ExpenseForm() {
       setNote(e.note ?? '');
       setExtraordinary(e.is_extraordinary);
       setPreapprovalId(e.preapproval_id);
+      setChildId(e.child_id ?? null);
+      setSavedChildId(e.child_id ?? null);
     });
     return () => {
       alive = false;
@@ -125,6 +135,16 @@ export default function ExpenseForm() {
       void listRules(group.id)
         .then(setRules)
         .catch(() => undefined);
+  }, [group?.id]);
+
+  useEffect(() => {
+    if (!group?.id) return;
+    void Promise.all([listChildren(group.id), listPresetRows(group.id)])
+      .then(([c, rows]) => {
+        setChildren(c);
+        setPresets(groupPresets(rows));
+      })
+      .catch(() => undefined);
   }, [group?.id]);
 
   const draft = edited ?? initial;
@@ -163,6 +183,53 @@ export default function ExpenseForm() {
     update({ participants, values: defaultValues(draft!.kind, participants, { total: result.total, agreed }) });
   }
 
+  const activeIds = new Set(members.map((m) => m.id));
+  const presetLabel = (values: Record<string, number>) =>
+    members
+      .filter((m) => values[m.id])
+      .map((m) => `${m.display_name} ${formatBasisPoints(values[m.id])} %`)
+      .join(' · ');
+  const presetUsable = (preset: SplitPreset | null) =>
+    preset && Object.keys(preset.values).every((mid) => activeIds.has(mid)) ? preset : null;
+  const suggested = presetUsable(presetFor(presets, draft.category, childId));
+
+  /** Al elegir categoría o hijo en un gasto nuevo, se propone el reparto pactado (se puede cambiar). */
+  function choose(category: string | null, child: string | null) {
+    setChildId(child);
+    const preset = presetUsable(presetFor(presets, category, child));
+    if (preset && !editing) {
+      const participants = members.map((m) => m.id).filter((mid) => (preset.values[mid] ?? 0) > 0);
+      setDraft({
+        ...draft!,
+        category,
+        kind: 'percent',
+        participants,
+        values: Object.fromEntries(participants.map((mid) => [mid, formatBasisPoints(preset.values[mid])])),
+      });
+      setAppliedPreset(presetLabel(preset.values));
+    } else {
+      update({ category });
+      setAppliedPreset(null);
+    }
+  }
+
+  function applySuggested() {
+    if (!suggested) return;
+    const participants = members.map((m) => m.id).filter((mid) => (suggested.values[mid] ?? 0) > 0);
+    update({
+      kind: 'percent',
+      participants,
+      values: Object.fromEntries(participants.map((mid) => [mid, formatBasisPoints(suggested.values[mid])])),
+    });
+    setAppliedPreset(presetLabel(suggested.values));
+  }
+
+  const suggestedMatches =
+    suggested &&
+    draft.kind === 'percent' &&
+    draft.participants.length === Object.values(suggested.values).filter((v) => v > 0).length &&
+    draft.participants.every((mid) => draft.values[mid] === formatBasisPoints(suggested.values[mid] ?? 0));
+
   async function save() {
     setTried(true);
     setNotice(null);
@@ -188,7 +255,11 @@ export default function ExpenseForm() {
       attempt.current = { fingerprint, key: Crypto.randomUUID() };
     }
     try {
-      await saveExpense({ ...input, clientKey: attempt.current.key });
+      const savedId = await saveExpense({ ...input, clientKey: attempt.current.key });
+      if (childId !== savedChildId) {
+        // El hijo va aparte; si falla, el gasto ya está guardado y se puede asignar desde el detalle.
+        await assignChild(savedId ?? expenseId!, childId).catch(() => undefined);
+      }
       if (!expenseId) {
         const duration = analytics.stopTimer('expense');
         const payers = result.payers.length > 1 ? 'many' : 'one';
@@ -251,7 +322,7 @@ export default function ExpenseForm() {
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               accessibilityLabel={t.expenses.categories[c]}
-              onPress={() => update({ category: selected ? null : c })}
+              onPress={() => choose(selected ? null : c, childId)}
               style={[
                 styles.category,
                 {
@@ -267,6 +338,18 @@ export default function ExpenseForm() {
           );
         })}
       </View>
+
+      {children.some((c) => !c.archived_at || c.id === childId) ? (
+        <ChipGroup
+          label={t.planning.children.label}
+          options={[
+            { value: '', label: t.planning.children.nobody },
+            ...children.filter((c) => !c.archived_at || c.id === childId).map((c) => ({ value: c.id, label: c.name })),
+          ]}
+          value={childId ?? ''}
+          onChange={(v) => choose(draft.category, v || null)}
+        />
+      ) : null}
 
       <TextField
         label={f.date}
@@ -344,7 +427,19 @@ export default function ExpenseForm() {
         value={draft.kind}
         onChange={setKind}
       />
-      {draft.kind === 'percent' && hasAgreed ? (
+      {appliedPreset && suggestedMatches ? (
+        <Text variant="caption" tone="primary" accessibilityLiveRegion="polite">
+          {t.planning.presets.applied(appliedPreset)}
+        </Text>
+      ) : suggested && !suggestedMatches ? (
+        <View style={styles.row}>
+          <Text variant="caption" tone="muted" style={styles.flex}>
+            {t.planning.presets.apply(presetLabel(suggested.values))}
+          </Text>
+          <Button label={t.planning.presets.applyButton} variant="ghost" onPress={applySuggested} />
+        </View>
+      ) : null}
+      {draft.kind === 'percent' && hasAgreed && !suggested ? (
         <Text variant="caption" tone="muted">
           {f.agreed}
         </Text>

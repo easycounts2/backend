@@ -49,6 +49,8 @@ export interface Expense {
   created_at: string;
   preapproval_id: string | null;
   receipt_path: string | null;
+  /** Hijo al que corresponde (coparentalidad). */
+  child_id?: string | null;
   approval_mode: ApprovalMode | null;
   /** Fecha límite para decidir (pedir permiso) o para disputar (solo informar). */
   decide_by: string | null;

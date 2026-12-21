@@ -36,7 +36,7 @@ async function run<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
 }
 
 const EXPENSE_COLUMNS =
-  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, receipt_path, approval_mode, decide_by, doc_due, disputed_by, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at, by_silence), messages:expense_messages(id, member_id, kind, body, created_at)';
+  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, receipt_path, child_id, approval_mode, decide_by, doc_due, disputed_by, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at, by_silence), messages:expense_messages(id, member_id, kind, body, created_at)';
 
 export async function listExpenses(groupId: string, limit = 200): Promise<Expense[]> {
   const rows = await run(

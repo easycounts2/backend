@@ -82,6 +82,7 @@ function AppNavigator() {
           <Stack.Screen name="grupos/[id]/liquidar" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="grupos/[id]/preaprobaciones" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/reglas" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/presupuesto" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>
       <LockScreen />

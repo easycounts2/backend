@@ -42,6 +42,111 @@ export type Database = {
         };
         Relationships: [];
       };
+      group_budgets: {
+        Row: {
+          amount_cents: number;
+          category: string | null;
+          group_id: string;
+          id: string;
+          updated_at: string;
+        };
+        Insert: {
+          amount_cents: number;
+          category?: string | null;
+          group_id: string;
+          id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          category?: string | null;
+          group_id?: string;
+          id?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      group_children: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          group_id: string;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      month_closings: {
+        Row: {
+          closed_at: string;
+          closed_by: string | null;
+          group_id: string;
+          hash: string;
+          id: string;
+          month: string;
+          snapshot: Json;
+        };
+        Insert: {
+          closed_at?: string;
+          closed_by?: string | null;
+          group_id: string;
+          hash: string;
+          id?: string;
+          month: string;
+          snapshot: Json;
+        };
+        Update: {
+          closed_at?: string;
+          closed_by?: string | null;
+          group_id?: string;
+          hash?: string;
+          id?: string;
+          month?: string;
+          snapshot?: Json;
+        };
+        Relationships: [];
+      };
+      split_presets: {
+        Row: {
+          basis_points: number;
+          category: string | null;
+          child_id: string | null;
+          group_id: string;
+          member_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          basis_points: number;
+          category?: string | null;
+          child_id?: string | null;
+          group_id: string;
+          member_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          basis_points?: number;
+          category?: string | null;
+          child_id?: string | null;
+          group_id?: string;
+          member_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -300,6 +405,7 @@ export type Database = {
         Row: {
           approval_mode: Database['public']['Enums']['approval_mode'] | null;
           decide_by: string | null;
+          child_id: string | null;
           disputed_by: string | null;
           doc_due: string | null;
           rule_id: string | null;
@@ -332,6 +438,7 @@ export type Database = {
         Insert: {
           approval_mode?: Database['public']['Enums']['approval_mode'] | null;
           decide_by?: string | null;
+          child_id?: string | null;
           disputed_by?: string | null;
           doc_due?: string | null;
           rule_id?: string | null;
@@ -364,6 +471,7 @@ export type Database = {
         Update: {
           approval_mode?: Database['public']['Enums']['approval_mode'] | null;
           decide_by?: string | null;
+          child_id?: string | null;
           disputed_by?: string | null;
           doc_due?: string | null;
           rule_id?: string | null;
@@ -717,6 +825,19 @@ export type Database = {
         };
         Returns: string;
       };
+      guardar_hijo: { Args: { p_group: string; p_name: string; p_child?: string }; Returns: string };
+      archivar_hijo: { Args: { p_child: string }; Returns: undefined };
+      asignar_hijo: { Args: { p_expense: string; p_child: string | null }; Returns: undefined };
+      fijar_reparto_pactado: {
+        Args: { p_group: string; p_category: string | null; p_child: string | null; p_values: Json };
+        Returns: undefined;
+      };
+      fijar_presupuesto: {
+        Args: { p_group: string; p_category: string | null; p_amount_cents: number | null };
+        Returns: undefined;
+      };
+      cerrar_mes: { Args: { p_group: string; p_month: string }; Returns: string };
+      verificar_cierre: { Args: { p_closing: string }; Returns: boolean };
       borrar_regla: { Args: { p_rule: string }; Returns: undefined };
       pactar_silencio: { Args: { p_group: string; p_agree: boolean }; Returns: boolean };
       pedir_informacion: { Args: { p_expense: string; p_question: string }; Returns: undefined };
