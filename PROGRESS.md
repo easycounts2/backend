@@ -44,7 +44,7 @@ Grupos y cuenta
 - ✅ Recibos con foto o PDF (bucket privado `receipts`, solo miembros del grupo). Aplicado.
 - ⬜ Gastos recurrentes básicos.
 - ⬜ Notificaciones controlables por grupo y tipo.
-- ⬜ Capa bancaria intercambiable en modo demo identificado: consentimiento, conectar, desconectar, reconectar, sincronizar, bandeja privada.
+- ✅ Capa bancaria intercambiable (`src/features/bank`) con proveedor de demostración siempre marcado «MODO DEMO»: consentimiento eligiendo cuentas una a una, sincronizar, renovar a los 180 días (aviso 14 días antes), desconectar (borra todo del dispositivo), bandeja privada, ocultar y compartir con vista previa exacta (concepto saneado sin tarjeta, IBAN ni referencias), reparto a partes iguales y «Deshacer» 30 s. Sin gestos que compartan solos.
 - ⬜ Inglés completo (hoy solo español).
 - ⬜ Escritorio responsive real y modo oscuro revisado.
 - 🟡 Accesibilidad: roles, etiquetas y avisos en pantallas nuevas; auditoría AA pendiente (fase 5).
@@ -57,7 +57,7 @@ Grupos y cuenta
 | 90 € pagados por la otra parte, 50/50 → 45 € de deuda solo tras aceptar | ✅ | `fase3_gastos_test.sql` |
 | Liquidar 26,75 € registra 26,75 € **una sola vez**, aunque se toque dos veces o se reintente | ✅ probado con la misma clave dos veces (un solo asiento de 26,75 €); aplicado en Supabase | `fase0_confianza_test.sql` |
 | Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
-| Ningún movimiento no compartido llega a otra persona | ⬜ depende de la bandeja bancaria | |
+| Ningún movimiento no compartido llega a otra persona | 🟡 en demo los movimientos no salen del dispositivo y solo se envía la vista previa aprobada; con banco real habrá que probarlo en servidor | `src/features/bank/__tests__/rules.test.ts` |
 | Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
 | Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | 🟡 caducidad y revocación hechas; aprobar sin cuenta necesita inicio de sesión anónimo en Supabase | |
 | Exportar gratis en menos de 30 s; borrar cuenta en ≤3 toques desde ajustes | ✅ Perfil → Borrar cuenta → confirmar | |
@@ -70,9 +70,9 @@ Grupos y cuenta
 | La liquidación registraba el doble | ✅ El servidor rechaza pagos mayores que la deuda. Falta idempotencia (arriba) |
 | Porcentaje e importe fijo no funcionaban | ✅ |
 | Grupo de tres repartido como «tú contra el resto» | ✅ |
-| Deslizar compartía al instante | ✅ No hay gestos que compartan; llegará con la bandeja bancaria, siempre con confirmación y deshacer 30 s |
+| Deslizar compartía al instante | ✅ Compartir siempre pasa por confirmación con grupo, vista previa y «Deshacer» 30 s |
 | Rechazar anunciaba un motivo nunca pedido | ✅ |
-| Privacidad prometía desconectar el banco sin controles | ✅ Los textos ya no prometen banco; los controles llegarán con la capa bancaria |
+| Privacidad prometía desconectar el banco sin controles | ✅ «Desconectar banco» real en Movimientos (revoca y borra del dispositivo) |
 | Sesión simulada afirmaba Face ID sin configurarlo | ✅ El bloqueo con Face ID/huella solo aparece si el usuario lo activa |
 | Faltaban crear grupos, invitar, alta manual, categorías, exportar, perfil | ✅ Hechos. Recibos, notificaciones, estadísticas y escritorio: pendientes |
 
@@ -93,7 +93,7 @@ Grupos y cuenta
 1. ⛔ Enlaces universales: Team ID de Apple y huella SHA-256 de Android.
 2. ⛔ Inicio de sesión con Google y Apple, passkeys y emails en castellano (configuración en Supabase y en las consolas de Google y Apple).
 3. ⛔ Invitado que aprueba sin cuenta: requiere activar el inicio de sesión anónimo en Supabase (ajuste del proyecto alojado).
-4. ⛔ Banco real: proveedor AISP autorizado en Europa (y agregador en EEUU), contrato y credenciales.
+4. ⛔ Banco real: proveedor AISP autorizado en Europa (y agregador en EEUU), contrato y credenciales. Para enchufarlo: implementar `BankProvider` (`src/features/bank/types.ts`) con el flujo de redirección del proveedor, guardar movimientos en el servidor con acceso solo del dueño (tabla con RLS por usuario) y cambiar `getProvider()` en `src/features/bank/hooks.ts`.
 5. ⛔ Notificaciones push reales: cuenta de Expo/EAS y credenciales de Apple y Google.
 6. ⛔ Textos legales: revisión por un profesional antes del lanzamiento.
 
@@ -112,3 +112,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Varios pagadores** en el formulario de gasto.
 - **21/12 · Prompt «mejor app global» incorporado.** PROGRESS.md reorganizado por sus fases 0–5. Marca visible «easycounts» y eslogan nuevo.
 - **21/12 · Confianza en el dinero.** Migración `20261221150000_fase0_confianza.sql`: gastos y pagos idempotentes, confirmación del pago por quien lo recibe y recibos en Storage. Pruebas SQL nuevas en verde; 97 pruebas de la app en verde. Aplicada en Supabase el 21/12 (OK de Sergio) y registrada en el historial.
+- **21/12 · Movimientos (modo demo).** Capa bancaria intercambiable, bandeja privada y compartir con vista previa y deshacer. 106 pruebas de la app en verde; export web con las rutas nuevas.

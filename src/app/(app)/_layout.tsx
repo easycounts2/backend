@@ -53,6 +53,8 @@ function AppNavigator() {
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/index" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, presentation: 'modal' }} />
