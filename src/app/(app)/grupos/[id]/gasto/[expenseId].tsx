@@ -144,6 +144,15 @@ export default function ExpenseDetail() {
           <Text tone="muted">{[categoryLabel(expense.category), formatDateEs(expense.spent_at)].join(' · ')}</Text>
         </View>
         <Text variant="title">{formatCents(expense.amount_cents, expense.currency)}</Text>
+        {expense.orig_currency && expense.orig_amount_cents && expense.fx_rate && expense.fx_date ? (
+          <Text variant="caption" tone="muted">
+            {t.expenses.form.fx.shown(
+              formatCents(expense.orig_amount_cents, expense.orig_currency),
+              String(expense.fx_rate).replace('.', ','),
+              formatDateEs(expense.fx_date),
+            )}
+          </Text>
+        ) : null}
       </View>
 
       <Text variant="bodyStrong" tone={expense.status === 'rejected' ? 'danger' : 'primary'}>

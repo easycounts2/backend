@@ -57,6 +57,12 @@ export interface Expense {
   /** Urgente: fecha límite para adjuntar el recibo. */
   doc_due: string | null;
   disputed_by: string | null;
+  /** Pagado en otra divisa (fase 4): todo lo demás está en la divisa del grupo. */
+  fx_rate?: number | null;
+  orig_amount_cents?: number | null;
+  orig_currency?: string | null;
+  fx_date?: string | null;
+  fx_source?: 'ecb' | 'manual' | null;
   payers: ExpensePart[];
   shares: ExpensePart[];
   approvals: Approval[];

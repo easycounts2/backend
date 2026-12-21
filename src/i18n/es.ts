@@ -121,7 +121,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
+      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
     close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
@@ -354,6 +354,18 @@ export const es = {
       editOffline: 'Para cambiar un gasto que ya existe hace falta conexión. Vuelve a intentarlo cuando la tengas.',
     },
     form: {
+      fx: {
+        toggle: 'Lo pagué en otra divisa',
+        currency: 'Divisa en la que pagaste',
+        amount: (currency: string) => `Importe en ${currency}`,
+        rate: (from: string, to: string) => `Tipo: ${to} por 1 ${from}`,
+        ecb: (date: string) => `Tipo de referencia del BCE del ${date}. Si tu banco te aplicó otro, cámbialo.`,
+        manual: 'Escribe el tipo que te aplicaron (sale en el extracto del banco).',
+        loading: 'Buscando el tipo del BCE…',
+        result: (amount: string) => `En el grupo cuenta ${amount}.`,
+        invalid: 'Revisa el importe y el tipo de cambio.',
+        shown: (original: string, rate: string, date: string) => `Pagado ${original} · tipo ${rate} del ${date}`,
+      },
       titleNew: 'Nuevo gasto',
       titleEdit: 'Editar gasto',
       amount: 'Importe',

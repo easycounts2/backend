@@ -122,7 +122,7 @@ export const en: Messages = {
     termsBody:
       'easycounts helps you record and split expenses with other people. You are responsible for what you record in your groups. easycounts is not a bank, does not move money and today does not connect to any bank account: payments between you happen outside the app and are only recorded here. Expenses only count in balances once the people involved accept them, unless the group turns on automatic acceptance. easycounts does not give legal or financial advice. You can delete your account at any time from Profile.',
     privacyBody:
-      "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. Usage metrics: only if you turn them on (when signing up or in Profile); they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right, write to us. If you delete your account, expenses stay with the group without your personal data.",
+      "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. Usage metrics: only if you turn them on (when signing up or in Profile); they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right, write to us. If you delete your account, expenses stay with the group without your personal data.",
     close: 'Close',
   },
   tabs: { groups: 'Groups', movements: 'Transactions', activity: 'Activity', profile: 'Profile' },
@@ -355,6 +355,18 @@ export const en: Messages = {
       editOffline: 'Changing an existing expense needs a connection. Try again when you have one.',
     },
     form: {
+      fx: {
+        toggle: 'I paid in another currency',
+        currency: 'Currency you paid in',
+        amount: (currency: string) => `Amount in ${currency}`,
+        rate: (from: string, to: string) => `Rate: ${to} per 1 ${from}`,
+        ecb: (date: string) => `ECB reference rate for ${date}. If your bank applied another one, change it.`,
+        manual: 'Type the rate you were charged (it is on your bank statement).',
+        loading: 'Looking up the ECB rate…',
+        result: (amount: string) => `It counts as ${amount} in the group.`,
+        invalid: 'Check the amount and the exchange rate.',
+        shown: (original: string, rate: string, date: string) => `Paid ${original} · rate ${rate} on ${date}`,
+      },
       titleNew: 'New expense',
       titleEdit: 'Edit expense',
       amount: 'Amount',

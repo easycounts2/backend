@@ -537,6 +537,10 @@ export type Database = {
           deleted_reason: string | null;
           description: string;
           fx_rate: number;
+          fx_date: string | null;
+          fx_source: string | null;
+          orig_amount_cents: number | null;
+          orig_currency: string | null;
           group_amount_cents: number;
           group_id: string;
           id: string;
@@ -570,6 +574,10 @@ export type Database = {
           deleted_reason?: string | null;
           description: string;
           fx_rate?: number;
+          fx_date?: string | null;
+          fx_source?: string | null;
+          orig_amount_cents?: number | null;
+          orig_currency?: string | null;
           group_amount_cents: number;
           group_id: string;
           id?: string;
@@ -603,6 +611,10 @@ export type Database = {
           deleted_reason?: string | null;
           description?: string;
           fx_rate?: number;
+          fx_date?: string | null;
+          fx_source?: string | null;
+          orig_amount_cents?: number | null;
+          orig_currency?: string | null;
           group_amount_cents?: number;
           group_id?: string;
           id?: string;
@@ -1046,9 +1058,14 @@ export type Database = {
           p_client_key?: string;
           p_description: string;
           p_expense?: string;
+          p_fx_date?: string;
+          p_fx_rate?: number;
+          p_fx_source?: string;
           p_group: string;
           p_is_extraordinary?: boolean;
           p_note?: string;
+          p_orig_amount_cents?: number;
+          p_orig_currency?: string;
           p_payers: Json;
           p_preapproval?: string;
           p_shares: Json;

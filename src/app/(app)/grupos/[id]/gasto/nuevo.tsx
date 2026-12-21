@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField, useToast } from '@/components/ui';
-import { formatCents } from '@/domain';
+import { formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, getExpense, listPreapprovals, listRules, saveExpense } from '@/features/expenses/api';
 import { expectedMode } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
@@ -20,7 +20,9 @@ import {
   formatBasisPoints,
   myBalanceEffect,
 } from '@/features/expenses/draft';
+import { fetchEcbRate, parseRate, toGroupCents } from '@/features/expenses/fx';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
+import { CURRENCIES } from '@/features/groups/kinds';
 import type { ApprovalRule, Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { assignChild, listChildren, listPresetRows } from '@/features/planning/api';
@@ -59,6 +61,15 @@ export default function ExpenseForm() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
+  /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
+  const [fx, setFx] = useState<{
+    currency: string;
+    amount: string;
+    rate: string;
+    date: string | null;
+    source: 'ecb' | 'manual';
+  } | null>(null);
+  const [fxLoading, setFxLoading] = useState(false);
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const members = useMemo(() => (group ? sortMembers(activeMembers(group)) : []), [group]);
@@ -124,6 +135,14 @@ export default function ExpenseForm() {
       setPreapprovalId(e.preapproval_id);
       setChildId(e.child_id ?? null);
       setSavedChildId(e.child_id ?? null);
+      if (e.orig_currency && e.orig_amount_cents && e.fx_rate && e.fx_date)
+        setFx({
+          currency: e.orig_currency,
+          amount: (e.orig_amount_cents / 100).toFixed(2).replace('.', ','),
+          rate: String(e.fx_rate).replace('.', ','),
+          date: e.fx_date,
+          source: e.fx_source ?? 'manual',
+        });
     });
     return () => {
       alive = false;
@@ -182,6 +201,39 @@ export default function ExpenseForm() {
     catSuggest.enabled && !draft.category ? suggestCategory(draft.description, catSuggest.memory) : null;
   const usable = preapprovals.filter((p) => p.status === 'approved' || (p.status === 'used' && p.id === preapprovalId));
   const update = (patch: Partial<ExpenseDraft>) => setDraft({ ...draft, ...patch });
+
+  // Otra divisa: el importe del grupo sale del original por el tipo (mismo redondeo que el servidor).
+  const fxOrig = fx ? parseAmount(fx.amount) : null;
+  const fxRate = fx ? parseRate(fx.rate) : null;
+  const fxGroupCents = fxOrig && fxOrig > 0 && fxRate ? toGroupCents(fxOrig, fxRate) : null;
+  const centsText = (c: number | null) => (c === null ? '' : (c / 100).toFixed(2).replace('.', ','));
+
+  function changeFx(next: typeof fx) {
+    setFx(next);
+    if (!next) return;
+    const o = parseAmount(next.amount);
+    const r = parseRate(next.rate);
+    update({ amount: centsText(o && o > 0 && r ? toGroupCents(o, r) : null) });
+  }
+
+  async function quoteFx(currency: string, base: NonNullable<typeof fx>) {
+    setFxLoading(true);
+    const q = await fetchEcbRate(currency, group!.currency, spentAt ?? isoDate());
+    setFxLoading(false);
+    const next = {
+      ...base,
+      currency,
+      rate: q ? String(q.rate).replace('.', ',') : '',
+      date: q?.date ?? null,
+      source: q ? ('ecb' as const) : ('manual' as const),
+    };
+    setFx(next);
+    const o = parseAmount(next.amount);
+    setDraft((prev) => ({
+      ...(prev ?? draft!),
+      amount: centsText(o && o > 0 && q ? toGroupCents(o, q.rate) : null),
+    }));
+  }
 
   function setKind(kind: SplitKind) {
     update({ kind, values: defaultValues(kind, draft!.participants, { total: result.total, agreed }) });
@@ -244,6 +296,7 @@ export default function ExpenseForm() {
     setTried(true);
     setNotice(null);
     if (!draft!.description.trim() || result.error || !result.total || !spentAt) return;
+    if (fx && (!fxOrig || !fxRate || fxGroupCents !== result.total)) return setNotice(f.fx.invalid);
     setSaving(true);
     const input = {
       groupId: group!.id,
@@ -258,6 +311,17 @@ export default function ExpenseForm() {
       note: note.trim() || null,
       isExtraordinary: extraordinary,
       preapprovalId: extraordinary ? preapprovalId : null,
+      foreign:
+        fx && fxOrig && fxRate
+          ? {
+              amountCents: fxOrig,
+              currency: fx.currency,
+              rate: fxRate,
+              // El tipo nunca puede ser posterior al gasto; si se escribió a mano, es el del día del gasto.
+              date: fx.source === 'ecb' && fx.date ? fx.date : spentAt,
+              source: fx.source,
+            }
+          : null,
     };
     // Mismo contenido = misma clave: un doble toque o un reintento tras un corte no duplica el gasto.
     const fingerprint = JSON.stringify(input);
@@ -320,8 +384,49 @@ export default function ExpenseForm() {
         onChangeText={(amount) => update({ amount })}
         error={tried && result.total === null ? f.errors.amount : null}
         style={styles.amount}
+        // Con otra divisa el importe del grupo se calcula: no se escribe a mano.
+        editable={fx === null}
         autoFocus={!editing}
       />
+      <Checkbox
+        label={f.fx.toggle}
+        checked={fx !== null}
+        onChange={(on) => {
+          if (!on) return changeFx(null);
+          const currency = CURRENCIES.find((c) => c !== group.currency) ?? 'USD';
+          const base = { currency, amount: '', rate: '', date: null, source: 'manual' as const };
+          setFx(base);
+          void quoteFx(currency, base);
+        }}
+      />
+      {fx ? (
+        <Card style={styles.fxCard}>
+          <ChipGroup
+            label={f.fx.currency}
+            options={CURRENCIES.filter((c) => c !== group.currency).map((c) => ({ value: c, label: c }))}
+            value={fx.currency}
+            onChange={(c) => void quoteFx(c, fx)}
+          />
+          <TextField
+            label={f.fx.amount(fx.currency)}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            value={fx.amount}
+            onChangeText={(amount) => changeFx({ ...fx, amount })}
+          />
+          <TextField
+            label={f.fx.rate(fx.currency, group.currency)}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            value={fx.rate}
+            onChangeText={(rate) => changeFx({ ...fx, rate, source: 'manual', date: null })}
+            hint={
+              fxLoading ? f.fx.loading : fx.source === 'ecb' && fx.date ? f.fx.ecb(formatDateEs(fx.date)) : f.fx.manual
+            }
+          />
+          {fxGroupCents ? <Text variant="bodyStrong">{f.fx.result(formatCents(fxGroupCents, currency))}</Text> : null}
+        </Card>
+      ) : null}
       <TextField
         label={f.description}
         placeholder={f.descriptionPlaceholder}
@@ -597,6 +702,7 @@ const styles = StyleSheet.create({
   gap: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
+  fxCard: { gap: space.md },
   suggest: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   valueInput: { width: 88, textAlign: 'right' },
   result: { minWidth: 84, textAlign: 'right' },

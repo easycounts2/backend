@@ -70,3 +70,5 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_presupuesto_test.sql
       - name: Pruebas SQL de la fase 2 (informe legal y acceso de mediador)
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_mediador_test.sql
+      - name: Pruebas de varias divisas
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase4_divisas_test.sql

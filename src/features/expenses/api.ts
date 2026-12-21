@@ -35,8 +35,10 @@ async function run<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
   return data;
 }
 
+// «*» en vez de la lista de columnas: así la app sigue funcionando antes y después de aplicar una
+// migración que añade columnas (por ejemplo, las de otra divisa de la fase 4).
 const EXPENSE_COLUMNS =
-  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, receipt_path, child_id, approval_mode, decide_by, doc_due, disputed_by, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at, by_silence), messages:expense_messages(id, member_id, kind, body, created_at)';
+  '*, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at, by_silence), messages:expense_messages(id, member_id, kind, body, created_at)';
 
 export async function listExpenses(groupId: string, limit = 200): Promise<Expense[]> {
   const rows = await run(
@@ -74,6 +76,8 @@ export interface SaveExpenseInput {
   preapprovalId: string | null;
   /** Clave del alta: la misma en cada reintento para que el servidor no duplique el gasto. */
   clientKey?: string | null;
+  /** Pagado en otra divisa: importe original, divisa, tipo (divisa del grupo por 1 unidad), fecha y origen. */
+  foreign?: { amountCents: number; currency: string; rate: number; date: string; source: 'ecb' | 'manual' } | null;
 }
 
 export const saveExpense = (i: SaveExpenseInput) =>
@@ -92,6 +96,11 @@ export const saveExpense = (i: SaveExpenseInput) =>
       p_preapproval: i.preapprovalId ?? undefined,
       p_expense: i.expenseId ?? undefined,
       p_client_key: i.expenseId ? undefined : (i.clientKey ?? undefined),
+      p_orig_amount_cents: i.foreign?.amountCents,
+      p_orig_currency: i.foreign?.currency,
+      p_fx_rate: i.foreign?.rate,
+      p_fx_date: i.foreign?.date,
+      p_fx_source: i.foreign?.source,
     }),
   ) as Promise<string>;
 
