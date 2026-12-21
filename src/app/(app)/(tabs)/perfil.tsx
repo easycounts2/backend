@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { GuestBanner } from '@/components/GuestBanner';
 import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text, useToast } from '@/components/ui';
 import { t } from '@/i18n';
+import { useDiscreet } from '@/lib/discreet';
 import { fetchMyData, myDataFileName } from '@/features/account/myData';
 import { shareJson } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
@@ -20,6 +21,7 @@ export default function ProfileTab() {
   const { profile, avatarUri, setMarketing } = useProfile();
   const metrics = useAnalyticsConsent();
   const catSuggest = useCategorySuggest();
+  const discreet = useDiscreet();
   const lock = useAppLock();
   const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
@@ -138,6 +140,12 @@ export default function ProfileTab() {
             onValueChange={(v) => void catSuggest.setEnabled(v)}
           />
         ) : null}
+        <ListRow
+          label={t.design.discreet}
+          hint={t.design.discreetHint}
+          value={discreet.hidden}
+          onValueChange={() => discreet.toggle()}
+        />
         <ListRow label={t.profile.legalTerms} onPress={() => router.push('/legal/condiciones')} />
         <ListRow label={t.profile.legalPrivacy} onPress={() => router.push('/legal/privacidad')} />
         {profile && isBackendConfigured ? (

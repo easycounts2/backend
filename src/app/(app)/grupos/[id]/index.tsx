@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
@@ -18,6 +18,8 @@ import {
   TextField,
 } from '@/components/ui';
 import { formatCents } from '@/domain';
+import { groupCircleState, SplitCircle } from '@/components/brand';
+import { useDiscreet, VEILED } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
@@ -41,6 +43,7 @@ export default function GroupDetail() {
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload } = useGroup(id);
   const ledger = useLedger(id);
+  const discreet = useDiscreet();
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,6 +71,7 @@ export default function GroupDetail() {
   const members = sortMembers(activeMembers(group));
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
+  const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
   const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
   // Primero lo que te toca revisar; después, por fecha.
   const sortedExpenses = [...ledger.data.expenses].sort(
@@ -115,15 +119,30 @@ export default function GroupDetail() {
       ) : null}
 
       <Card style={styles.add}>
-        <Text variant="label" tone="muted">
-          {t.expenses.balances.you}
-        </Text>
+        <View style={styles.member}>
+          <Text variant="label" tone="muted" style={styles.flex}>
+            {t.expenses.balances.you}
+          </Text>
+          {/* Estado del grupo: separado si hay pendientes, desalineado si falta liquidar, logo si al día. */}
+          <Pressable accessibilityRole="button" onPress={discreet.toggle} hitSlop={12} style={styles.veil}>
+            <Text variant="caption" tone="primary">
+              {discreet.hidden ? t.design.discreetOn : t.design.discreetOff}
+            </Text>
+          </Pressable>
+          {/* Con el velo puesto, el círculo se cierra: no deja adivinar el estado del grupo. */}
+          <SplitCircle
+            size={28}
+            apart={discreet.hidden ? 0 : circle.apart}
+            shift={discreet.hidden ? 0 : circle.shift}
+            label={circle.square && circle.pending === 0 ? t.design.groupSquare : t.design.groupOpen(circle.pending)}
+          />
+        </View>
         <View style={styles.member}>
           <Text variant="heading" style={styles.flex}>
             {myNet > 0
-              ? t.expenses.balances.youAreOwed(formatCents(myNet, group.currency))
+              ? t.expenses.balances.youAreOwed(discreet.hidden ? VEILED : formatCents(myNet, group.currency))
               : myNet < 0
-                ? t.expenses.balances.youOwe(formatCents(-myNet, group.currency))
+                ? t.expenses.balances.youOwe(discreet.hidden ? VEILED : formatCents(-myNet, group.currency))
                 : t.expenses.balances.even}
           </Text>
           <AnimatedAmount cents={myNet} currency={group.currency} signed variant="title" />
@@ -253,6 +272,7 @@ export default function GroupDetail() {
 }
 
 const styles = StyleSheet.create({
+  veil: { minHeight: 44, justifyContent: 'center' },
   header: { gap: space.xs },
   member: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },

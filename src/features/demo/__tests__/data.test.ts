@@ -1,6 +1,6 @@
 import { splitExpense } from '@/domain';
 
-import { DEMO_EXPENSES, DEMO_MEMBERS, demoSummary } from '../data';
+import { acceptDemo, DEMO_EXPENSES, DEMO_MEMBERS, demoSummary } from '../data';
 
 describe('demo sin registro', () => {
   it('los saldos suman cero', () => {
@@ -28,5 +28,16 @@ describe('demo sin registro', () => {
     }
     expect(Object.values(after).every((v) => v === 0)).toBe(true);
     expect(transfers.length).toBeLessThanOrEqual(DEMO_MEMBERS.length - 1);
+  });
+
+  it('aceptar y pagar en la demo deja a todos al día, al céntimo', () => {
+    const all = acceptDemo(DEMO_EXPENSES, 'd4');
+    expect(all.every((e) => e.status === 'accepted')).toBe(true);
+    const first = demoSummary(all);
+    // Lo pendiente pasa a contar: 45 € pagados por ti, 15 € son tuyos.
+    expect(first.balances.me - demoSummary().balances.me).toBe(3000);
+    const done = demoSummary(all, first.transfers);
+    expect(Object.values(done.balances).every((v) => v === 0)).toBe(true);
+    expect(done.transfers).toEqual([]);
   });
 });

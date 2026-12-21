@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { OpeningMark, WordWheel } from '@/components/brand';
 import { AnimatedLogo, Button, Screen, Text, Wordmark } from '@/components/ui';
 import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -37,7 +38,7 @@ export default function Welcome() {
       </View>
 
       <View style={styles.hero} accessibilityLiveRegion="polite">
-        <AnimatedLogo size={88} playKey={step} />
+        {step === 0 ? <OpeningMark size={88} label="easycounts" /> : <AnimatedLogo size={88} playKey={step} />}
         <Text variant="label" tone="muted">
           {t.welcome.stepLabel(step + 1, steps.length)}
         </Text>
@@ -47,6 +48,9 @@ export default function Welcome() {
         <Text tone="muted" style={styles.center}>
           {current.body}
         </Text>
+        {step === 0 ? (
+          <WordWheel lead={t.welcome.wheelLead} words={t.welcome.wheel} label={t.welcome.wheelLabel} />
+        ) : null}
         <View style={styles.dots} importantForAccessibility="no-hide-descendants">
           {steps.map((_, i) => (
             <View

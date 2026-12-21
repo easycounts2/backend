@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { CurrencyCode, formatCents } from '@/domain';
 import { countAt, shouldAnimateCount } from '@/lib/countUp';
+import { useDiscreet, VEILED } from '@/lib/discreet';
 import { useMotionAllowed } from '@/lib/motion';
+import { t } from '@/i18n';
 import { motion, type TypeVariant, useTheme } from '@/theme';
 
 import { Text } from './Text';
@@ -24,6 +26,7 @@ export function AnimatedAmount({
 }) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
+  const { hidden } = useDiscreet();
   // Al montar enseña ya el valor real: nunca un "0,00 €" de paso. Solo se anima al cambiar.
   const [shown, setShown] = useState(cents);
   const from = useRef(cents);
@@ -52,6 +55,12 @@ export function AnimatedAmount({
   const color = !signed || cents === 0 ? colors.text : cents > 0 ? colors.positive : colors.negative;
   const prefix = signed && cents > 0 ? '+' : '';
   const finalLabel = `${prefix}${formatCents(cents, currency)}`;
+  if (hidden)
+    return (
+      <Text variant={variant} tone="muted" accessibilityLabel={t.design.hiddenAmount}>
+        {VEILED}
+      </Text>
+    );
   return (
     <Text variant={variant} style={{ color, fontVariant: ['tabular-nums'] }} accessibilityLabel={finalLabel}>
       {prefix}

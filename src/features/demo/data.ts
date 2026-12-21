@@ -32,7 +32,19 @@ export interface DemoSummary {
   pendingTotal: Cents;
 }
 
-export function demoSummary(expenses: readonly DemoExpense[] = DEMO_EXPENSES): DemoSummary {
+/** Acepta en la demo un gasto pendiente (simulación local, nunca se guarda). */
+export function acceptDemo(expenses: readonly DemoExpense[], id: string): DemoExpense[] {
+  return expenses.map((e) => (e.id === id ? { ...e, status: 'accepted' as const, waitingFor: undefined } : e));
+}
+
+/**
+ * Saldos de la demo con los pagos ya apuntados (`paid`): quien paga sube, quien cobra baja.
+ * Los pagos sugeridos se recalculan sobre lo que queda.
+ */
+export function demoSummary(
+  expenses: readonly DemoExpense[] = DEMO_EXPENSES,
+  paid: readonly Transfer[] = [],
+): DemoSummary {
   const accepted = expenses.filter((e) => e.status === 'accepted');
   const balances = computeBalances(
     accepted.map((e) => ({
@@ -43,6 +55,10 @@ export function demoSummary(expenses: readonly DemoExpense[] = DEMO_EXPENSES): D
     })),
   );
   for (const m of DEMO_MEMBERS) balances[m] = balances[m] ?? 0;
+  for (const p of paid) {
+    balances[p.from] += p.amount;
+    balances[p.to] -= p.amount;
+  }
   const pendingTotal = expenses.filter((e) => e.status === 'pending').reduce((a, e) => a + e.amount, 0);
   return { balances, transfers: simplifyDebts(balances), pendingTotal };
 }

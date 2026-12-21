@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { shareFraction, SplitCircle } from '@/components/brand';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -690,12 +691,26 @@ export default function ExpenseForm() {
             </View>
           );
         })}
-        <Text
-          variant="bodyStrong"
-          tone={result.error && result.total ? 'danger' : 'primary'}
-          accessibilityLiveRegion="polite">
-          {result.total === null ? ' ' : (result.error ?? perPerson ?? f.balanced)}
-        </Text>
+        <View style={styles.liveSplit}>
+          {/* Reparto vivo: la mitad de arriba es tu parte, con el área exacta del importe. */}
+          <SplitCircle
+            size={36}
+            fraction={result.total && me ? shareFraction(result.split?.[me.id] ?? 0, result.total) : 0.5}
+            apart={result.error && result.total ? 1 : 0}
+            label={
+              result.total && me && !result.error
+                ? f.liveSplit(formatCents(result.split?.[me.id] ?? 0, currency), formatCents(result.total, currency))
+                : undefined
+            }
+          />
+          <Text
+            variant="bodyStrong"
+            tone={result.error && result.total ? 'danger' : 'primary'}
+            accessibilityLiveRegion="polite"
+            style={styles.flex}>
+            {result.total === null ? ' ' : (result.error ?? perPerson ?? f.balanced)}
+          </Text>
+        </View>
         {effect !== null ? (
           <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
             {effect > 0
@@ -766,6 +781,7 @@ export default function ExpenseForm() {
 }
 
 const styles = StyleSheet.create({
+  liveSplit: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   amount: { fontSize: 28, minHeight: 64 },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   category: {

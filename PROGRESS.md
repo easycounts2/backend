@@ -158,6 +158,20 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 | Sesión simulada afirmaba Face ID sin configurarlo | ✅ El bloqueo con Face ID/huella solo aparece si el usuario lo activa |
 | Faltaban crear grupos, invitar, alta manual, categorías, exportar, perfil | ✅ Hechos. Recibos, preferencias de avisos y escritorio hechos; avisos push y estadísticas: pendientes |
 
+## Máquina de creatividad (rama diseno-creatividad)
+
+Detalle completo en `docs/DISENO.md` (auditoría, rutas, tokens, catálogo de transiciones, descartes) y `docs/CONTENIDO.md` (plantillas y 30 piezas). Capturas en `capturas/diseno/antes` y `capturas/diseno/despues`.
+
+| Fase | Estado |
+| --- | --- |
+| Auditoría visual sin cambios | Hecha (16 capturas) |
+| Tokens de diseño y movimiento | Hechos: duraciones, 4 curvas con nombre, muelle del clímax, distancias del círculo |
+| Momentos firma | Apertura, reparto vivo, sello con cuentakilómetros, clímax «al día», modo discreto, resumen del mes, vacíos |
+| Pantalla por pantalla | Nuevo gasto, detalle, liquidar, grupo, estadísticas, perfil, bienvenida y demo interactiva. Las de grupo no se pueden capturar con datos desde el contenedor |
+| Catálogo de transiciones | Documentado. Pendiente: elemento compartido entre pantallas (sin soporte estable en web) |
+| Sistema de contenido | 5 plantillas grabables desde la demo y 30 piezas. Pendiente: tarjeta PNG (necesita módulo nativo y EAS) |
+| Auditoría final | 7 pruebas del criterio de salida pasadas en web; axe AA sin incidencias; versión con «reducir movimiento» probada. Pendiente: 60 fps y vibración en móvil real |
+
 ## Decisiones
 
 - **Expo (iOS, Android y web)** en vez de solo PWA: el proyecto ya lo usaba y Sergio lo confirmó (21/12). El prompt lo permite.
@@ -234,3 +248,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 4 (en curso).** Sugerencia de categoría, redacción tranquila, estadísticas y resumen para compartir, importar desde Tricount y Splitwise, plantillas de reglas y bandeja sin conexión. 235 pruebas de la app en verde.
 - **21/12 · Fase 4: divisas y recibos.** Migración de varias divisas aplicada (OK de Sergio, 19:13) y registrada. Lectura de recibos en el dispositivo con reparto por líneas. 249 pruebas de la app en verde.
 - **21/12 · Fase 5.** Privacidad con dos usuarios de cada rol (17 personas × 26 tablas), aceptación innegociable seguida en el servidor, accesibilidad web AA sin incidencias, «Descargar mis datos», borrado en tres toques y política con plazos. 252 pruebas de la app y 16 archivos SQL en verde. Migración de índices aplicada el 22/12. Pendiente: el recorrido con dos personas reales en móvil.
+- **21/12 · Máquina de creatividad.** Máquina de creatividad en la rama `diseno-creatividad`. Círculo partido como componente vivo (`src/components/brand`), cuentakilómetros, modo discreto, vibraciones, demo interactiva. Nueva dependencia: expo-haptics (necesita compilación EAS para vibrar en nativo).

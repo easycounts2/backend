@@ -21,6 +21,9 @@ export const en: Messages = {
         body: 'Servers in the EU, encryption, and the app locked with Face ID or fingerprint. You decide what you share and with whom.',
       },
     ],
+    wheelLead: 'Clear accounts for',
+    wheel: ['the flat', 'your partner', 'a trip', 'co-parenting'],
+    wheelLabel: 'Clear accounts for the flat, your partner, a trip or co-parenting',
     next: 'Next',
     skip: 'Skip',
     create: 'Create account',
@@ -154,6 +157,11 @@ export const en: Messages = {
     transfer: (from: string, to: string, amount: string) => `${from} → ${to}: ${amount}`,
     transferNote: "easycounts doesn't move money: you record the payment and the other person confirms they got it.",
     cta: 'Create my free account',
+    simulateAccept: (name: string) => `Simulate ${name} accepting`,
+    slogan: 'Your accounts, clear. No arguments.',
+    restart: 'Start again',
+    simulatePay: 'Simulate the payment',
+    allSquare: 'The whole flat, all square',
     back: 'Back',
   },
   onboarding: {
@@ -421,6 +429,7 @@ export const en: Messages = {
       remainingPercent: (v: string) => `${v} % left to assign`,
       remainingAmount: (v: string) => `${v} left to assign`,
       balanced: 'Adds up to the cent',
+      liveSplit: (mine: string, total: string) => `Your share: ${mine} of ${total}`,
       agreed: "Group's agreed split",
       approvalNote: 'Once saved, the others will need to accept it for it to count in the balance.',
       autoNote: 'This group accepts expenses automatically: it will count in the balance when saved.',
@@ -468,6 +477,7 @@ export const en: Messages = {
       deleteConfirm: 'Yes, delete',
       cancel: 'Cancel',
       accepted: 'Expense accepted. It now counts in the balance.',
+      sealTitle: 'Accepted · your share',
       rejected: 'Expense rejected. Whoever added it will see your reason.',
       deletedOk: 'Expense deleted.',
       notCounting: "It doesn't count in the balances until everyone accepts it.",
@@ -687,6 +697,7 @@ export const en: Messages = {
       confirm: 'Yes, record it',
       back: 'Fix it',
       done: 'Payment recorded.',
+      seal: (a: string, b: string) => `${a} and ${b}, all square`,
       undo: 'Undo',
       undone: 'Payment voided. The debt is back to what it was.',
       void: 'Void payment',
@@ -1275,5 +1286,20 @@ export const en: Messages = {
     close: 'Close',
     undo: 'Undo',
     copied: 'Copied',
+  },
+  design: {
+    hiddenAmount: 'Amount hidden',
+    discreet: 'Discreet mode',
+    discreetHint:
+      'Hides balances and amounts in lists, details and stats (not in forms), for example when showing your phone. Only on this device.',
+    discreetOn: 'Show amounts',
+    discreetOff: 'Hide amounts',
+    groupSquare: 'Group all square',
+    groupOpen: (n: number) =>
+      n === 0
+        ? 'Still to settle'
+        : n === 1
+          ? 'One expense waiting to be accepted'
+          : `${n} expenses waiting to be accepted`,
   },
 };

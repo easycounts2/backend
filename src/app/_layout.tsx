@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components/ui';
 import { lang } from '@/i18n';
 import { AppLockProvider } from '@/lib/appLock';
+import { DiscreetProvider } from '@/lib/discreet';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -69,9 +70,11 @@ export default function RootLayout() {
       <ThemeProvider>
         <AuthProvider>
           <AppLockProvider>
-            <ToastProvider>
-              <RootNavigator />
-            </ToastProvider>
+            <DiscreetProvider>
+              <ToastProvider>
+                <RootNavigator />
+              </ToastProvider>
+            </DiscreetProvider>
           </AppLockProvider>
         </AuthProvider>
       </ThemeProvider>

@@ -4,7 +4,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
-import { AnimatedLogo, Button, Card, ChipGroup, Notice, Screen, Text, TextField, useToast } from '@/components/ui';
+import { SettleMoment } from '@/components/brand';
+import { Button, Card, ChipGroup, Notice, Screen, Text, TextField, useToast } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
@@ -64,6 +65,8 @@ export default function Settle() {
   // Clave del pago: nace al pulsar «Revisar» y se reutiliza si hay que reintentar (doble toque o mala
   // conexión), así el servidor devuelve el pago ya apuntado en vez de apuntarlo dos veces.
   const [clientKey, setClientKey] = useState('');
+  // ¿El pago saldó toda la deuda entre esas dos personas? Solo entonces se dice «al día».
+  const [cleared, setCleared] = useState(false);
 
   // Cambiar cualquier dato obliga a revisar de nuevo (y a generar otra clave).
   function edit<T>(set: (v: T) => void) {
@@ -160,6 +163,7 @@ export default function Settle() {
         clientKey,
       });
       setSavedId(sid);
+      setCleared(cents === max);
       track('settlement_recorded', { method, duration: analytics.stopTimer('settlement') });
       setStep('done');
     } catch (e) {
@@ -187,13 +191,7 @@ export default function Settle() {
     return (
       <Screen>
         <Stack.Screen options={{ title: s.title }} />
-        {/* Al cuadrar, las dos mitades del símbolo se separan y vuelven a juntarse. */}
-        <View style={styles.doneHero}>
-          <AnimatedLogo size={72} />
-          <Text variant="title" accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.center}>
-            {s.done}
-          </Text>
-        </View>
+        <SettleMoment cleared={cleared} title={s.done} seal={s.seal(name(from), name(to))} />
         <Text style={styles.center}>
           {s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}
         </Text>
@@ -339,7 +337,6 @@ export default function Settle() {
 
 const styles = StyleSheet.create({
   gap: { gap: space.md },
-  doneHero: { alignItems: 'center', gap: space.lg, paddingTop: space.xxl, paddingBottom: space.md },
   center: { textAlign: 'center' },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
