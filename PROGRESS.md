@@ -12,7 +12,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
 | 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12) |
-| 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
+| 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) y la aplicación en Supabase de las dos últimas migraciones (esperan OK) |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
 | 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 pruebas SQL y de dominio en CI |
@@ -48,6 +48,36 @@ Grupos y cuenta
 - 🟡 Inglés: toda la interfaz traducida (`src/i18n/en.ts`), se elige por el idioma del móvil o navegador y el castellano es el idioma por defecto. El tipado y una prueba obligan a que los dos idiomas tengan las mismas claves. Pendiente: importes y fechas en formato inglés, mensajes de error que vienen del servidor (siguen en castellano), textos nativos de permisos de iOS y Android, y revisión legal de las condiciones y la privacidad en inglés.
 - ✅ Escritorio y modo oscuro: navegación lateral a partir de 1024 px, contenido centrado a 560 px; tema Como el móvil/Claro/Oscuro en Perfil (se guarda en el dispositivo); contraste AA (4,5:1) comprobado por prueba en 14 pares de colores de ambos temas; indicadores de carga y interruptores con colores de marca. Probado en web a 1280 px y 390 px.
 - 🟡 Accesibilidad: roles, etiquetas y avisos en pantallas nuevas; auditoría AA pendiente (fase 5).
+
+## Fase 2 · checklist
+
+Banco privado
+- ✅ Bandeja privada con sugerencias transparentes: por regla propia o aprendidas de lo que ya compartiste; se pueden descartar o apagar. Las reglas viven solo en el dispositivo.
+- ✅ Compartir selectivo con vista previa exacta (fase 0) y «Compartir siempre así».
+- ✅ Reglas por comercio, categoría e importe con modo «sugerir» o «compartir solo». Lo automático nunca es retroactivo, se puede deshacer y lo deshecho no se vuelve a compartir.
+
+Motor de reglas anti-conflicto (servidor; `20261221232900_fase2_enums` y `20261221233000_fase2_reglas`, aplicadas el 21/12 con OK de Sergio)
+- ✅ Modos por categoría e importe: preaprobado, pedir permiso, solo informar y urgente con recibo después.
+- ✅ Plazos de decisión (1–30 días, por grupo) y de recibo en urgentes; vencido el recibo, pasa a pedir permiso.
+- ✅ Silencio pactado solo si lo registran todas las personas con cuenta; aprueba por silencio de forma visible.
+- ✅ Pedir información sin rechazar, responder, disputar lo informado y retirar la disputa; historial de mensajes en cada gasto.
+
+Acuerdos del grupo (`20261221234500_fase2_presupuesto`, ⏳ espera OK para aplicar)
+- ✅ Hijos del grupo y asignar hijo a un gasto.
+- ✅ Reparto pactado por categoría y/o hijo (debe sumar 100 %); el formulario de gasto lo propone y se puede cambiar.
+- ✅ Presupuesto mensual total o por categoría, con aviso al 80 %.
+- ✅ Cierre de mes con foto (totales por categoría, hijo y persona, saldos) y huella SHA-256 verificable.
+
+Liquidación
+- ✅ Raíl local sin mover dinero: importe y concepto para copiar en la app del banco (Bizum o transferencia), y «Pedir el pago» con móvil de Bizum o IBAN validado, guardados solo en el dispositivo. Confirmación bilateral ya existente («Lo he recibido»). Bizum no ofrece enlace público para iniciar pagos desde otra app.
+
+Informe legal y mediador (`20261221235500_fase2_mediador`, ⏳ espera OK para aplicar)
+- ✅ Informe de un periodo con todo el historial (también borrados y rechazos con motivo, mensajes, pagos y anulaciones), guardado con huella SHA-256, verificable y exportable a PDF.
+- ✅ Acceso de solo lectura para mediador o abogado: 1–30 días, solo se activa cuando lo aprueban todas las personas con cuenta (no observadoras), cualquiera lo revoca, el enlace se muestra una vez (solo se guarda su hash) y cada consulta queda registrada. Vista pública en `/mediador/<token>`.
+- ⚠️ No es asesoramiento legal: la validez del informe ante un juzgado depende del caso; conviene que un profesional revise el formato antes del lanzamiento.
+
+Monetización
+- ⬜ Por familia o grupo con prueba larga sin tarjeta y exenciones. No se ha construido: requiere decidir precios, duración de la prueba, exenciones y proveedor de cobro (Sergio y Jorge). Nada cobra ni pide tarjeta hoy.
 
 ## Pruebas de aceptación innegociables
 
@@ -146,3 +176,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 1: vista previa del saldo.** En «Nuevo gasto», antes de guardar: «Cuando lo acepten, te deberán X más» o «deberás X más», con la misma regla de reparto (prueba con 90 € a medias = 45 € y 84,20 € entre tres). 174 pruebas de la app en verde.
 - **21/12 · Fase 1 cerrada.** Métricas con permiso (aplicadas), demo sin registro, onboarding de 3 preguntas, grupo con plantilla y nombre sugerido, fotos sin permiso previo, estados de carga y fallo en todas las pantallas de grupo y vista previa del saldo. Bloqueado: invitado sin cuenta y passkey/Apple/Google (Bloqueos 2 y 3). Siguiente: fase 2.
 - **21/12 · Invitado sin cuenta.** «Ver y aprobar sin cuenta» en el enlace de invitación (sesión anónima). En el servidor, un invitado solo puede unirse, aceptar o rechazar con motivo lo que le toca y borrar su acceso; crear grupos, gastos, pagos, invitaciones o recibos se rechaza (prueba SQL). Aviso de invitado en Grupos y Perfil y pantalla «Crea tu cuenta», que conserva grupos y decisiones. Aplicado y activado el 21/12 con OK de Sergio; probado en vivo.
+- **21/12 · Fase 2 (casi cerrada).** Motor de reglas aplicado; reglas para compartir desde el banco; hijos, reparto pactado, presupuesto y cierre de mes; raíl local de liquidación; informe legal con huella y acceso de mediador aprobado por todos. 207 pruebas de la app y 12 archivos de pruebas SQL en verde (también en modo una transacción, como el editor de Supabase). Pendiente: OK para aplicar dos migraciones y la decisión de monetización.
