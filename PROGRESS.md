@@ -9,9 +9,9 @@ Plan general y fechas: [docs/PLAN.md](docs/PLAN.md). Auditoría: [docs/AUDITORIA
 |---|------|--------|-------|
 | 1 | Auditoría | Hecha (21/12) | `docs/AUDITORIA.md`, PR 5 |
 | 2 | Base (cuentas, grupos, invitaciones, roles) | Hecha y aplicada en Supabase (21/12) | PR 1–5 |
-| 3 | Núcleo de gastos | Hecha en código; migración pendiente de aplicar | PR de `fase-3-gastos` |
-| 4 | Saldos, aprobación, liquidación y exportar | Hecha en código (exportar CSV/PDF incluido) | PR de `fase-3-gastos` |
-| 5 | Pulir cada apartado | Pendiente | |
+| 3 | Núcleo de gastos | Hecha y aplicada en Supabase (21/12) | PR 6 |
+| 4 | Saldos, aprobación, liquidación y exportar | Hecha y aplicada (exportar CSV/PDF incluido) | PR 6 |
+| 5 | Pulir cada apartado | En curso: Actividad y textos legales hechos | PR 6 |
 | 6 | Bucle visual | Pendiente | |
 | 7 | Capa dinámica y viralidad sana | Pendiente | |
 | 8 | Pruebas, rendimiento, accesibilidad y seguridad | Parcial: pruebas SQL y de dominio en CI | |
@@ -57,7 +57,7 @@ Plan general y fechas: [docs/PLAN.md](docs/PLAN.md). Auditoría: [docs/AUDITORIA
 | Reparto de 3 tratado como «tú contra el resto» | Corregido: cada persona tiene su parte |
 | Compartir con un gesto sin confirmar ni deshacer | No hay gestos: todo pago pasa por «Revisar», confirmación y «Deshacer» |
 | Rechazar un gasto sin pedir motivo | Corregido: el motivo es obligatorio (app y servidor) |
-| Textos de privacidad que no se ajustan a la realidad | Pendiente de revisar en la fase 5 (textos legales de la fase 1) |
+| Textos de privacidad que no se ajustan a la realidad | Corregido: ya no prometen conexión bancaria; mencionan observadores, historial, Supabase/Vercel y exportar. Siguen siendo provisionales: hace falta revisión legal antes del lanzamiento |
 | Iconos pobres | Iconos de categoría propios con el trazo de la marca; revisión completa en la fase 6 |
 | Accesibilidad | Roles, etiquetas y avisos «live» en las pantallas nuevas; auditoría completa en la fase 8 |
 
@@ -75,10 +75,8 @@ Plan general y fechas: [docs/PLAN.md](docs/PLAN.md). Auditoría: [docs/AUDITORIA
 
 ## Bloqueos (necesitan a Sergio)
 
-1. **Aplicar la migración `20261221120000_fase3_gastos.sql` en Supabase.** Cambia el modelo (los gastos pasan a
-   «pendiente» por defecto y se cierran las escrituras directas). Hoy no hay gastos reales, así que no afecta a datos.
-2. Enlaces universales: Team ID de Apple y huella SHA-256 de Android (pendiente de la fase 2).
-3. Proveedores de inicio de sesión (Google y Apple) y emails en castellano (pendiente de la fase 1).
+1. Enlaces universales: Team ID de Apple y huella SHA-256 de Android (pendiente de la fase 2).
+2. Proveedores de inicio de sesión (Google y Apple) y emails en castellano (pendiente de la fase 1).
 
 ## Ideas futuras (fuera de alcance del prompt)
 
@@ -90,3 +88,7 @@ Chat, calendario de custodia, asesoría legal, mediación, tarjetas, préstamos 
 - **21/12 · Fase 3 (y parte de la 4).** Gastos con aprobación, saldos, pagos con deshacer y preaprobaciones.
   92 pruebas de la app y 4 ficheros de pruebas SQL en verde. Falta aplicar la migración.
 - **21/12 · Exportar.** CSV y PDF desde la pantalla de saldos (web: descarga/imprimir; móvil: compartir).
+- **21/12 · Migración de la fase 3 aplicada** desde el editor SQL (OK de Sergio) y registrada en el historial.
+  Asesores de Supabase: solo avisos esperados (funciones de la API e índices aún sin uso).
+- **21/12 · Fase 5 (en curso).** Pestaña Actividad con lo que te toca decidir; textos de bienvenida, condiciones,
+  privacidad y Movimientos ajustados a lo que la app hace hoy (versión de consentimiento 2026-12-21).

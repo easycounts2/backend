@@ -67,7 +67,7 @@ Cada fase termina en un pull request revisable con pruebas en verde.
 
 Estado al detalle en [PROGRESS.md](../PROGRESS.md). Hecho: repartos (iguales, %, partes, importe fijo), categorías,
 aceptación antes de contar, rechazo con motivo, preaprobación de extraordinarios, saldos, pagos con deshacer.
-Pendiente: varios pagadores y divisas en la pantalla, foto del ticket, exportar CSV/PDF, aplicar la migración.
+Migración aplicada el 21/12. Exportar CSV/PDF hecho. Pendiente: varios pagadores y divisas en la pantalla, foto del ticket.
 
 - Añadir gasto en menos de 10 segundos: importe, concepto, quién pagó, reparto.
 - Repartos: iguales, porcentaje, partes, importes exactos; varios pagadores.
