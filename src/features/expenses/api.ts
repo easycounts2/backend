@@ -7,7 +7,17 @@ import { t } from '@/i18n/es';
 import type { Json } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
-import type { BalanceRow, Expense, ExpensePart, Preapproval, Settlement, SettlementMethod, SplitKind } from './types';
+import type {
+  BalanceRow,
+  Expense,
+  ExpensePart,
+  Preapproval,
+  Recurrence,
+  RecurringExpense,
+  Settlement,
+  SettlementMethod,
+  SplitKind,
+} from './types';
 
 export { groupErrorMessage as expenseErrorMessage };
 
@@ -309,4 +319,64 @@ export async function receiptUrl(path: string): Promise<string> {
   const { data, error } = await db().storage.from(RECEIPTS).createSignedUrl(path, 600);
   if (error) throw error;
   return data.signedUrl;
+}
+
+// ---------- Gastos recurrentes ----------
+
+export async function listRecurring(groupId: string): Promise<RecurringExpense[]> {
+  const rows = await run(
+    db()
+      .from('recurring_expenses')
+      .select(
+        'id, group_id, description, category, amount_cents, payer_member, members, frequency, anchor_on, next_on, active, created_by',
+      )
+      .eq('group_id', groupId)
+      .is('deleted_at', null)
+      .order('next_on', { ascending: true }),
+  );
+  return (rows ?? []) as unknown as RecurringExpense[];
+}
+
+export interface SaveRecurringInput {
+  groupId: string;
+  id?: string | null;
+  description: string;
+  amountCents: number;
+  payerMember: string;
+  members: string[];
+  frequency: Recurrence;
+  startOn: string;
+  category: string | null;
+  clientKey?: string | null;
+}
+
+export const saveRecurring = (i: SaveRecurringInput) =>
+  run(
+    db().rpc('guardar_recurrente', {
+      p_group: i.groupId,
+      p_description: i.description,
+      p_amount_cents: i.amountCents,
+      p_payer: i.payerMember,
+      p_members: i.members,
+      p_frequency: i.frequency,
+      p_start_on: i.startOn,
+      p_category: i.category ?? undefined,
+      p_id: i.id ?? undefined,
+      p_client_key: i.id ? undefined : (i.clientKey ?? undefined),
+    }),
+  );
+
+export const pauseRecurring = (id: string, active: boolean) =>
+  run(db().rpc('pausar_recurrente', { p_id: id, p_active: active }));
+
+export const deleteRecurring = (id: string) => run(db().rpc('borrar_recurrente', { p_id: id }));
+
+/**
+ * Apunta los gastos recurrentes que tocan hasta hoy. Es idempotente en el servidor.
+ * Si falla (sin conexión, o la función aún no existe) no bloquea la pantalla: se reintenta al volver.
+ */
+export async function generateRecurring(groupId: string): Promise<number> {
+  if (!supabase) return 0;
+  const { data, error } = await supabase.rpc('generar_recurrentes', { p_group: groupId });
+  return error ? 0 : (data ?? 0);
 }

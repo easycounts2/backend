@@ -65,6 +65,9 @@ describe('fechas', () => {
     expect(parseDateEs('31/02/2026', today)).toBeNull();
     expect(parseDateEs('22/12/2026', today)).toBeNull();
     expect(parseDateEs('ayer', today)).toBeNull();
+    // Las reglas recurrentes pueden empezar en el futuro
+    expect(parseDateEs('22/12/2026', today, { allowFuture: true })).toBe('2026-12-22');
+    expect(parseDateEs('31/02/2027', today, { allowFuture: true })).toBeNull();
   });
   it('formatDateEs', () => {
     expect(formatDateEs('2026-12-21')).toBe('21/12/2026');

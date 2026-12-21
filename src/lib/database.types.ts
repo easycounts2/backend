@@ -242,6 +242,7 @@ export type Database = {
           note: string | null;
           preapproval_id: string | null;
           receipt_path: string | null;
+          recurring_id: string | null;
           client_key: string | null;
           spent_at: string;
           split: Database['public']['Enums']['split_kind'];
@@ -268,6 +269,7 @@ export type Database = {
           note?: string | null;
           preapproval_id?: string | null;
           receipt_path?: string | null;
+          recurring_id?: string | null;
           client_key?: string | null;
           spent_at?: string;
           split?: Database['public']['Enums']['split_kind'];
@@ -294,6 +296,7 @@ export type Database = {
           note?: string | null;
           preapproval_id?: string | null;
           receipt_path?: string | null;
+          recurring_id?: string | null;
           client_key?: string | null;
           spent_at?: string;
           split?: Database['public']['Enums']['split_kind'];
@@ -486,6 +489,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      recurring_expenses: {
+        Row: {
+          active: boolean;
+          amount_cents: number;
+          anchor_on: string;
+          category: string | null;
+          client_key: string | null;
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          description: string;
+          frequency: Database['public']['Enums']['recurrence'];
+          generated_count: number;
+          group_id: string;
+          id: string;
+          members: string[];
+          next_on: string;
+          payer_member: string;
+          updated_at: string;
+        };
+        Insert: { [_ in never]: never };
+        Update: { [_ in never]: never };
+        Relationships: [];
+      };
       settlements: {
         Row: {
           amount_cents: number;
@@ -572,6 +599,24 @@ export type Database = {
       adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
+      borrar_recurrente: { Args: { p_id: string }; Returns: undefined };
+      generar_recurrentes: { Args: { p_group: string }; Returns: number };
+      guardar_recurrente: {
+        Args: {
+          p_amount_cents: number;
+          p_category?: string;
+          p_client_key?: string;
+          p_description: string;
+          p_frequency: Database['public']['Enums']['recurrence'];
+          p_group: string;
+          p_id?: string;
+          p_members: string[];
+          p_payer: string;
+          p_start_on: string;
+        };
+        Returns: string;
+      };
+      pausar_recurrente: { Args: { p_active: boolean; p_id: string }; Returns: undefined };
       borrar_gasto: { Args: { p_expense: string; p_reason?: string }; Returns: undefined };
       borrar_mi_cuenta: { Args: Record<PropertyKey, never>; Returns: undefined };
       cambiar_marketing: { Args: { p_opt_in: boolean }; Returns: undefined };
@@ -689,6 +734,7 @@ export type Database = {
       group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
       preapproval_status: 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
+      recurrence: 'weekly' | 'monthly' | 'yearly';
       settlement_method: 'efectivo' | 'bizum' | 'transferencia' | 'tarjeta' | 'otro';
       split_kind: 'equal' | 'percent' | 'shares' | 'exact';
     };
@@ -711,6 +757,7 @@ export const Constants = {
       group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
       preapproval_status: ['pending', 'approved', 'rejected', 'used', 'cancelled'],
+      recurrence: ['weekly', 'monthly', 'yearly'],
       settlement_method: ['efectivo', 'bizum', 'transferencia', 'tarjeta', 'otro'],
       split_kind: ['equal', 'percent', 'shares', 'exact'],
     },

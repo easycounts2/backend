@@ -40,14 +40,18 @@ export function canManageExpense(
 }
 
 /** "21/12/2026" → "2026-12-21". Null si no es una fecha real o es futura. */
-export function parseDateEs(input: string, today: Date = new Date()): string | null {
+export function parseDateEs(
+  input: string,
+  today: Date = new Date(),
+  opts: { allowFuture?: boolean } = {},
+): string | null {
   const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(input.trim());
   if (!m) return null;
   const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const date = new Date(Date.UTC(y, mo - 1, d));
   if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
   const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  if (iso > isoDate(today)) return null;
+  if (!opts.allowFuture && iso > isoDate(today)) return null;
   if (y < 2000) return null;
   return iso;
 }

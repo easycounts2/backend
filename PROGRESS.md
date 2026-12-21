@@ -10,7 +10,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; faltan recurrentes, notificaciones, inglés, escritorio |
+| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; recurrentes hechos (migración pendiente de aplicar); faltan notificaciones, inglés, escritorio |
 | 1 | User-flow perfecto de principio a fin | ⬜ |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
@@ -42,7 +42,7 @@ Grupos y cuenta
 - ✅ Exportar CSV y PDF gratis desde Saldos.
 - ✅ Importar CSV (Splitwise, Tricount o propio; fecha, concepto, importe, quién pagó). Reparto igual, guardado idempotente, errores por fila, máx. 500 filas.
 - ✅ Recibos con foto o PDF (bucket privado `receipts`, solo miembros del grupo). Aplicado.
-- ⬜ Gastos recurrentes básicos.
+- 🟡 Gastos recurrentes básicos (semanal, mensual, anual; reparto igual; cada vez entran pendientes y los demás los aceptan; pausar, reanudar sin recuperar lo pasado, borrar sin tocar lo apuntado). Código y pruebas listos; migración `20261221180000_fase0_recurrentes.sql` pendiente del OK de Sergio para aplicarla.
 - ⬜ Notificaciones controlables por grupo y tipo.
 - ✅ Capa bancaria intercambiable (`src/features/bank`) con proveedor de demostración siempre marcado «MODO DEMO»: consentimiento eligiendo cuentas una a una, sincronizar, renovar a los 180 días (aviso 14 días antes), desconectar (borra todo del dispositivo), bandeja privada, ocultar y compartir con vista previa exacta (concepto saneado sin tarjeta, IBAN ni referencias), reparto a partes iguales y «Deshacer» 30 s. Sin gestos que compartan solos.
 - ⬜ Inglés completo (hoy solo español).
@@ -114,3 +114,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Confianza en el dinero.** Migración `20261221150000_fase0_confianza.sql`: gastos y pagos idempotentes, confirmación del pago por quien lo recibe y recibos en Storage. Pruebas SQL nuevas en verde; 97 pruebas de la app en verde. Aplicada en Supabase el 21/12 (OK de Sergio) y registrada en el historial.
 - **21/12 · Movimientos (modo demo).** Capa bancaria intercambiable, bandeja privada y compartir con vista previa y deshacer. 106 pruebas de la app en verde; export web con las rutas nuevas.
 - **21/12 · Importar CSV** desde Saldos: lector con detección de separador y cabeceras en español e inglés, revisión antes de guardar y reintento sin duplicados. 110 pruebas de la app en verde.
+- **21/12 · Gastos recurrentes.** Migración `20261221180000_fase0_recurrentes.sql` con prueba SQL (100 € entre 3 al céntimo, sin duplicados al generar dos veces, pendiente hasta aceptar, fin de mes 31→28→31, pausa, nadie de fuera la ve). Pantalla «Gastos recurrentes» en el grupo. 112 pruebas de la app en verde. Sin aplicar en Supabase todavía.

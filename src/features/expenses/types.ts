@@ -79,3 +79,21 @@ export interface Preapproval {
   created_at: string;
   decided_at: string | null;
 }
+
+export type Recurrence = 'weekly' | 'monthly' | 'yearly';
+
+/** Regla que apunta el mismo gasto cada semana, mes o año (ver migración fase0_recurrentes). */
+export interface RecurringExpense {
+  id: string;
+  group_id: string;
+  description: string;
+  category: string | null;
+  amount_cents: number;
+  payer_member: string;
+  members: string[];
+  frequency: Recurrence;
+  anchor_on: string;
+  next_on: string;
+  active: boolean;
+  created_by: string;
+}

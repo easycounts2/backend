@@ -147,6 +147,13 @@ export default function GroupDetail() {
         </Card>
       ) : null}
 
+      <Card>
+        <ListRow
+          label={t.expenses.recurring.title}
+          onPress={() => router.push({ pathname: '/grupos/[id]/recurrentes', params: { id: group.id } })}
+        />
+      </Card>
+
       <Text variant="label" tone="muted">
         {t.expenses.list.title} · {ledger.data.expenses.length}
       </Text>

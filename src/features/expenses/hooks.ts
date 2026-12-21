@@ -1,7 +1,15 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { expenseErrorMessage, getBalances, getExpense, listExpenses, listPreapprovals, listSettlements } from './api';
+import {
+  expenseErrorMessage,
+  generateRecurring,
+  getBalances,
+  getExpense,
+  listExpenses,
+  listPreapprovals,
+  listSettlements,
+} from './api';
 import type { BalanceRow, Expense, Preapproval, Settlement } from './types';
 
 export interface Ledger {
@@ -23,6 +31,8 @@ export function useLedger(groupId: string | undefined) {
     if (!groupId) return;
     try {
       setError(null);
+      // Primero se apuntan los recurrentes que tocan, para que la lista y los saldos ya los incluyan.
+      await generateRecurring(groupId);
       const [expenses, balances, settlements, preapprovals] = await Promise.all([
         listExpenses(groupId),
         getBalances(groupId),

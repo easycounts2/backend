@@ -15,6 +15,7 @@
     { "source": "/grupos/:id/gasto/:expenseId", "destination": "/grupos/[id]/gasto/[expenseId]" },
     { "source": "/grupos/:id/saldos", "destination": "/grupos/[id]/saldos" },
     { "source": "/grupos/:id/importar", "destination": "/grupos/[id]/importar" },
+    { "source": "/grupos/:id/recurrentes", "destination": "/grupos/[id]/recurrentes" },
     { "source": "/grupos/:id/liquidar", "destination": "/grupos/[id]/liquidar" },
     { "source": "/grupos/:id/preaprobaciones", "destination": "/grupos/[id]/preaprobaciones" },
     { "source": "/grupos/:id", "destination": "/grupos/[id]" }
