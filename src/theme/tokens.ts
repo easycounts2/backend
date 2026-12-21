@@ -35,7 +35,8 @@ type PaletteKey =
   | 'dangerSoft'
   | 'positive'
   | 'negative'
-  | 'overlay';
+  | 'overlay'
+  | 'thumb';
 
 const light: Record<PaletteKey, string> = {
   background: brand.tiza,
@@ -55,6 +56,7 @@ const light: Record<PaletteKey, string> = {
   positive: brand.pino,
   negative: '#9A5A22',
   overlay: 'rgba(20,32,27,0.35)',
+  thumb: '#FFFFFF',
 };
 
 export type Palette = Record<PaletteKey, string>;
@@ -77,6 +79,7 @@ const dark: Palette = {
   positive: '#7FBF9A',
   negative: '#F2A25C',
   overlay: 'rgba(0,0,0,0.5)',
+  thumb: '#FFFFFF',
 };
 
 export const palettes = { light, dark } as const;

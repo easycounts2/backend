@@ -1,9 +1,8 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
-import { Button, Card, Checkbox, Notice, Screen, Text } from '@/components/ui';
+import { Button, Card, Checkbox, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { getProvider, useBank } from '@/features/bank/hooks';
 import type { BankAccount } from '@/features/bank/types';
 import { t } from '@/i18n/es';
@@ -50,7 +49,7 @@ export default function ConnectBank() {
       </Text>
       <Text>{s.body}</Text>
       {!accounts ? (
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       ) : (
         <Card>
           {accounts.map((a) => (

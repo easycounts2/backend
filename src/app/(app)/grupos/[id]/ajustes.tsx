@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { setAgreedPercents } from '@/features/expenses/api';
 import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
@@ -32,7 +32,7 @@ export default function GroupSettings() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
-  if (loading && !group) return <ActivityIndicator accessibilityLabel={t.common.loading} />;
+  if (loading && !group) return <Spinner accessibilityLabel={t.common.loading} />;
   if (!group) {
     return (
       <Screen>

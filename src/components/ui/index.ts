@@ -10,3 +10,4 @@ export * from './Checkbox';
 export * from './ListRow';
 export * from './Notice';
 export * from './ChipGroup';
+export * from './Spinner';

@@ -1,8 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { parseAmount } from '@/domain';
 import { decidePreapproval, expenseErrorMessage, requestPreapproval } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
@@ -28,7 +28,7 @@ export default function Preapprovals() {
   if (!group || (loading && data.preapprovals.length === 0 && data.balances.length === 0)) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }

@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
 import { t } from '@/i18n/es';
 import { useAppLock } from '@/lib/appLock';
@@ -18,7 +19,7 @@ function AppNavigator() {
   if ((loading && !profile) || !ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.primary} accessibilityLabel={t.common.loading} />
+        <Spinner color={colors.primary} accessibilityLabel={t.common.loading} />
       </View>
     );
   }

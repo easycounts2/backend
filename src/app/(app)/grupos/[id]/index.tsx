@@ -1,9 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { Amount, Avatar, Button, Card, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Avatar, Button, Card, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
@@ -35,7 +35,7 @@ export default function GroupDetail() {
   if (loading && !group) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }
@@ -160,7 +160,7 @@ export default function GroupDetail() {
       <Notice message={ledger.error} />
       <Card style={styles.add}>
         {ledger.loading && ledger.data.expenses.length === 0 ? (
-          <ActivityIndicator accessibilityLabel={t.common.loading} />
+          <Spinner accessibilityLabel={t.common.loading} />
         ) : ledger.data.expenses.length === 0 ? (
           <Text tone="muted">{t.expenses.list.empty}</Text>
         ) : (

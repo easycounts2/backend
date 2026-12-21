@@ -3,9 +3,9 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Notice, Screen, Text } from '@/components/ui';
+import { Amount, Button, Card, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { splitExpense } from '@/domain';
 import { expenseErrorMessage, saveExpense } from '@/features/expenses/api';
 import { buildImport, type ImportRow } from '@/features/expenses/importCsv';
@@ -35,7 +35,7 @@ export default function ImportExpenses() {
   if (!group) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }

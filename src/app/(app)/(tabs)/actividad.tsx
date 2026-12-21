@@ -1,12 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { Card, Notice, Text } from '@/components/ui';
+import { Card, Notice, Spinner, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
 import { formatDateEs } from '@/features/expenses/rules';
@@ -79,7 +79,7 @@ export default function Activity() {
           {a.title}
         </Text>
         <Notice message={error} />
-        {loading ? <ActivityIndicator accessibilityLabel={t.common.loading} /> : null}
+        {loading ? <Spinner accessibilityLabel={t.common.loading} /> : null}
         {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} /> : null}
 
         {toDecide.length > 0 ? (

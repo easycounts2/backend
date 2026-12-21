@@ -1,9 +1,9 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Card, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { splitExpense } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
@@ -44,7 +44,7 @@ export default function ShareMovement() {
   if (bank.loading || bank.syncing || loadingGroups) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }

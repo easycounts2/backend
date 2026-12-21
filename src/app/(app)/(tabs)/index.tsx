@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
-import { Button, Card, Notice, Screen, Text } from '@/components/ui';
+import { Button, Card, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
@@ -75,7 +75,7 @@ export default function Groups() {
       {error ? <Button label={t.common.retry} variant="ghost" onPress={() => void reload()} /> : null}
 
       {loading && !groups.length ? (
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       ) : !groups.length && !error ? (
         <EmptyState
           title={t.groups.emptyTitle}

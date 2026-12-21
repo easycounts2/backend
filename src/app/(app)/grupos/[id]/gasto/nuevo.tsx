@@ -1,10 +1,10 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, getExpense, listPreapprovals, saveExpense } from '@/features/expenses/api';
 import { CATEGORY_IDS } from '@/features/expenses/categories';
@@ -111,7 +111,7 @@ export default function ExpenseForm() {
   if ((loading && !group) || (group && !draft && !notice)) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }

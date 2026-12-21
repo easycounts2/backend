@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
-import { Amount, Button, Card, Logo, Notice, Screen, Text } from '@/components/ui';
+import { Amount, Button, Card, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { connectionStatus, daysLeft, isShareable, previewForGroup, visibleInbox } from '@/features/bank/rules';
 import { useBank } from '@/features/bank/hooks';
 import { updateInbox } from '@/features/bank/store';
@@ -24,7 +24,7 @@ export default function Movements() {
   if (bank.loading) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }

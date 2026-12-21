@@ -2,18 +2,19 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Avatar, Card, ListRow, Notice, Screen, Text } from '@/components/ui';
+import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n/es';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { env, isBackendConfigured } from '@/lib/env';
 import { useProfile } from '@/lib/profile';
-import { space } from '@/theme';
+import { space, type ThemePreference, useTheme } from '@/theme';
 
 export default function ProfileTab() {
   const { session, signOut } = useAuth();
   const { profile, avatarUri, setMarketing } = useProfile();
   const lock = useAppLock();
+  const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
   const name = profile?.display_name ?? session?.user.email ?? '';
   const usesPassword = session?.user.app_metadata?.provider === 'email';
@@ -63,6 +64,18 @@ export default function ProfileTab() {
           <ListRow label={t.profile.changePassword} onPress={() => router.push('/perfil/contrasena')} />
         ) : null}
         <ListRow label={t.profile.signOut} onPress={signOut} />
+      </Card>
+
+      <Text variant="label" tone="muted">
+        {t.profile.sections.appearance}
+      </Text>
+      <Card>
+        <ChipGroup<ThemePreference>
+          label={t.profile.theme}
+          options={(['system', 'light', 'dark'] as const).map((v) => ({ value: v, label: t.profile.themes[v] }))}
+          value={theme.preference}
+          onChange={theme.setPreference}
+        />
       </Card>
 
       <Text variant="label" tone="muted">

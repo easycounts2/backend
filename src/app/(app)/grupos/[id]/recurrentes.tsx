@@ -1,9 +1,9 @@
 import * as Crypto from 'expo-crypto';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import {
   deleteRecurring,
@@ -64,7 +64,7 @@ export default function RecurringScreen() {
   if (!group || rules === null) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }

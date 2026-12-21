@@ -1,9 +1,9 @@
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, Logo, Notice, Screen, Text } from '@/components/ui';
+import { Button, Card, ChipGroup, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { groupErrorMessage, joinWithInvitation, previewInvitation } from '@/features/groups/api';
 import { buildAppInviteUrl, extractInviteToken, pendingInvite } from '@/features/groups/invites';
 import { roleLabel } from '@/features/groups/kinds';
@@ -78,7 +78,7 @@ export default function Join() {
 
       {loading && token ? (
         <View style={styles.header}>
-          <ActivityIndicator accessibilityLabel={t.join.loading} />
+          <Spinner accessibilityLabel={t.join.loading} />
           <Text tone="muted">{t.join.loading}</Text>
         </View>
       ) : null}

@@ -1,8 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { Button, Card, ListRow, Notice, Text } from '@/components/ui';
+import { Button, Card, ListRow, Notice, Spinner, Text } from '@/components/ui';
 import { t } from '@/i18n/es';
 import { space } from '@/theme';
 
@@ -37,7 +37,7 @@ export function NoticePrefsCard({ groupId, memberId }: { groupId: string; member
     return (
       <Card style={styles.card}>
         <Text variant="bodyStrong">{n.title}</Text>
-        {notice ? <Notice tone={notice.tone} message={notice.message} /> : <ActivityIndicator />}
+        {notice ? <Notice tone={notice.tone} message={notice.message} /> : <Spinner />}
       </Card>
     );
   }

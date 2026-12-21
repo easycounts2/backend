@@ -3,10 +3,10 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { Amount, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { decideExpense, deleteExpense, expenseErrorMessage, receiptUrl, uploadReceipt } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
@@ -33,7 +33,7 @@ export default function ExpenseDetail() {
   if (loading && !expense) {
     return (
       <Screen>
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <Spinner accessibilityLabel={t.common.loading} />
       </Screen>
     );
   }
