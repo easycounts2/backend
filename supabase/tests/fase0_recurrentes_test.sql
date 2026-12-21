@@ -83,8 +83,15 @@ begin
   if (select status from public.expenses where id = eid) <> 'accepted' then
     raise exception 'Tras aceptar, el gasto debería contar';
   end if;
-  if (select net_cents from public.saldos_grupo(current_setting('t.g')::uuid) where member_id = current_setting('t.bruno')::uuid) <> -3333 then
-    raise exception 'Bruno debería deber 33,33';
+  -- Lo que Bruno debe es exactamente su parte de ese gasto (33,33 o 33,34: el céntimo sobrante
+  -- va a quien toque por orden estable).
+  if (select net_cents from public.saldos_grupo(current_setting('t.g')::uuid) where member_id = current_setting('t.bruno')::uuid)
+     <> -(select amount_cents from public.expense_shares where expense_id = eid and member_id = current_setting('t.bruno')::uuid) then
+    raise exception 'Bruno debería deber exactamente su parte';
+  end if;
+  if (select amount_cents from public.expense_shares where expense_id = eid and member_id = current_setting('t.bruno')::uuid)
+     not in (3333, 3334) then
+    raise exception 'La parte de Bruno no es 33,33 ni 33,34';
   end if;
   -- Bruno no creó la regla y no es administrador: no puede pausarla
   begin
