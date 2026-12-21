@@ -212,6 +212,21 @@ export const es = {
       removed: 'Ya no está en el grupo.',
       saved: 'Cambios guardados.',
     },
+    notices: {
+      title: 'Avisos',
+      hint: 'Solo para ti. Silenciar no oculta nada: lo que te toca decidir sigue en Actividad y no cuenta hasta que lo aceptes.',
+      notYet: 'Los avisos al móvil llegarán con la app de las tiendas; tus preferencias ya quedan guardadas.',
+      muteGroup: 'Silenciar este grupo',
+      kinds: {
+        expense_to_decide: 'Gastos que tengo que aceptar',
+        expense_decided: 'Cuando aceptan o rechazan mis gastos',
+        settlement: 'Pagos que me registran o me confirman',
+        recurring: 'Gastos recurrentes apuntados',
+        reminder: 'Recordatorios de lo pendiente',
+      },
+      save: 'Guardar avisos',
+      saved: 'Avisos guardados.',
+    },
     settings: {
       title: 'Ajustes del grupo',
       save: 'Guardar',

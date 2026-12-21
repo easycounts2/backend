@@ -444,6 +444,19 @@ export type Database = {
         };
         Relationships: [];
       };
+      notification_prefs: {
+        Row: {
+          group_id: string;
+          member_id: string;
+          muted: boolean;
+          muted_kinds: Database['public']['Enums']['notice_kind'][];
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: { [_ in never]: never };
+        Update: { [_ in never]: never };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -600,6 +613,10 @@ export type Database = {
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
       borrar_recurrente: { Args: { p_id: string }; Returns: undefined };
+      guardar_avisos: {
+        Args: { p_group: string; p_muted: boolean; p_muted_kinds: Database['public']['Enums']['notice_kind'][] };
+        Returns: undefined;
+      };
       generar_recurrentes: { Args: { p_group: string }; Returns: number };
       guardar_recurrente: {
         Args: {
@@ -733,6 +750,7 @@ export type Database = {
       expense_status: 'pending' | 'accepted' | 'rejected';
       group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
+      notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder';
       preapproval_status: 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
       recurrence: 'weekly' | 'monthly' | 'yearly';
       settlement_method: 'efectivo' | 'bizum' | 'transferencia' | 'tarjeta' | 'otro';
@@ -756,6 +774,7 @@ export const Constants = {
       expense_status: ['pending', 'accepted', 'rejected'],
       group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
+      notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder'],
       preapproval_status: ['pending', 'approved', 'rejected', 'used', 'cancelled'],
       recurrence: ['weekly', 'monthly', 'yearly'],
       settlement_method: ['efectivo', 'bizum', 'transferencia', 'tarjeta', 'otro'],

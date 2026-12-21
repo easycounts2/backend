@@ -8,6 +8,7 @@ import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
+import { NoticePrefsCard } from '@/features/groups/NoticePrefsCard';
 import { activeMembers, isAdminRole, mustTransferBeforeLeaving, myMember, sortMembers } from '@/features/groups/rules';
 import type { GroupKind } from '@/features/groups/types';
 import { t } from '@/i18n/es';
@@ -211,6 +212,8 @@ export default function GroupSettings() {
           ) : null}
         </Card>
       ) : null}
+
+      {me ? <NoticePrefsCard groupId={group.id} memberId={me.id} /> : null}
 
       {me?.role === 'owner' ? (
         <Card style={styles.card}>

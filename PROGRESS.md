@@ -10,7 +10,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; recurrentes hechos; faltan notificaciones, inglés, escritorio |
+| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; recurrentes y preferencias de avisos hechos (avisos push bloqueados); faltan inglés, escritorio |
 | 1 | User-flow perfecto de principio a fin | ⬜ |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
@@ -43,7 +43,7 @@ Grupos y cuenta
 - ✅ Importar CSV (Splitwise, Tricount o propio; fecha, concepto, importe, quién pagó). Reparto igual, guardado idempotente, errores por fila, máx. 500 filas.
 - ✅ Recibos con foto o PDF (bucket privado `receipts`, solo miembros del grupo). Aplicado.
 - ✅ Gastos recurrentes básicos (semanal, mensual, anual; reparto igual; cada vez entran pendientes y los demás los aceptan; pausar, reanudar sin recuperar lo pasado, borrar sin tocar lo apuntado). Migración `20261221180000_fase0_recurrentes.sql` aplicada el 21/12 (OK de Sergio) y registrada en el historial.
-- ⬜ Notificaciones controlables por grupo y tipo.
+- 🟡 Notificaciones controlables por grupo y tipo: preferencias privadas por grupo (silenciar grupo o 5 tipos) en Ajustes del grupo, y `private.quiere_aviso()` para que el futuro envío las respete. Silenciar no oculta lo pendiente en Actividad. Migración `20261221200000_fase0_avisos.sql` pendiente del OK de Sergio. El envío push real sigue bloqueado (punto 5 de Bloqueos).
 - ✅ Capa bancaria intercambiable (`src/features/bank`) con proveedor de demostración siempre marcado «MODO DEMO»: consentimiento eligiendo cuentas una a una, sincronizar, renovar a los 180 días (aviso 14 días antes), desconectar (borra todo del dispositivo), bandeja privada, ocultar y compartir con vista previa exacta (concepto saneado sin tarjeta, IBAN ni referencias), reparto a partes iguales y «Deshacer» 30 s. Sin gestos que compartan solos.
 - ⬜ Inglés completo (hoy solo español).
 - ⬜ Escritorio responsive real y modo oscuro revisado.
@@ -74,7 +74,7 @@ Grupos y cuenta
 | Rechazar anunciaba un motivo nunca pedido | ✅ |
 | Privacidad prometía desconectar el banco sin controles | ✅ «Desconectar banco» real en Movimientos (revoca y borra del dispositivo) |
 | Sesión simulada afirmaba Face ID sin configurarlo | ✅ El bloqueo con Face ID/huella solo aparece si el usuario lo activa |
-| Faltaban crear grupos, invitar, alta manual, categorías, exportar, perfil | ✅ Hechos. Recibos, notificaciones, estadísticas y escritorio: pendientes |
+| Faltaban crear grupos, invitar, alta manual, categorías, exportar, perfil | ✅ Hechos. Recibos y preferencias de avisos hechos; avisos push, estadísticas y escritorio: pendientes |
 
 ## Decisiones
 
@@ -115,3 +115,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Movimientos (modo demo).** Capa bancaria intercambiable, bandeja privada y compartir con vista previa y deshacer. 106 pruebas de la app en verde; export web con las rutas nuevas.
 - **21/12 · Importar CSV** desde Saldos: lector con detección de separador y cabeceras en español e inglés, revisión antes de guardar y reintento sin duplicados. 110 pruebas de la app en verde.
 - **21/12 · Gastos recurrentes.** Migración `20261221180000_fase0_recurrentes.sql` con prueba SQL (100 € entre 3 al céntimo, sin duplicados al generar dos veces, pendiente hasta aceptar, fin de mes 31→28→31, pausa, nadie de fuera la ve). Pantalla «Gastos recurrentes» en el grupo. 110 pruebas de la app en verde. Aplicada en Supabase el 21/12 (OK de Sergio): 4 funciones, tabla con RLS, anon sin acceso.
+- **21/12 · Avisos por grupo y tipo.** Migración `20261221200000_fase0_avisos.sql` con prueba SQL (por defecto todo activo, silenciar tipo o grupo, privacidad entre miembros). Tarjeta «Avisos» en Ajustes del grupo. 112 pruebas de la app en verde. Sin aplicar en Supabase todavía.
