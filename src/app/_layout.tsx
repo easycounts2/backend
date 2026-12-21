@@ -45,6 +45,8 @@ function RootNavigator() {
         {/* Enlaces de invitación: con o sin sesión */}
         <Stack.Screen name="unirse/[token]" />
         <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
+        {/* Enlace de solo lectura para mediador: sin cuenta, solo si todo el grupo lo aprobó */}
+        <Stack.Screen name="mediador/[token]" />
       </Stack>
     </>
   );

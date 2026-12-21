@@ -116,6 +116,11 @@ export default function GroupSettings() {
           hint={t.planning.openHint}
           onPress={() => router.push({ pathname: '/grupos/[id]/presupuesto', params: { id: group.id } })}
         />
+        <ListRow
+          label={t.legalReport.open}
+          hint={t.legalReport.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}
+        />
       </Card>
 
       {admin ? (

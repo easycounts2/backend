@@ -147,6 +147,123 @@ export type Database = {
         };
         Relationships: [];
       };
+      legal_reports: {
+        Row: {
+          content: Json;
+          created_at: string;
+          created_by: string | null;
+          group_id: string;
+          hash: string;
+          id: string;
+          period_from: string;
+          period_to: string;
+        };
+        Insert: {
+          content: Json;
+          created_at?: string;
+          created_by?: string | null;
+          group_id: string;
+          hash: string;
+          id?: string;
+          period_from: string;
+          period_to: string;
+        };
+        Update: {
+          content?: Json;
+          created_at?: string;
+          created_by?: string | null;
+          group_id?: string;
+          hash?: string;
+          id?: string;
+          period_from?: string;
+          period_to?: string;
+        };
+        Relationships: [];
+      };
+      mediator_access_log: {
+        Row: {
+          accessed_at: string;
+          grant_id: string;
+          group_id: string;
+          id: number;
+        };
+        Insert: {
+          accessed_at?: string;
+          grant_id: string;
+          group_id: string;
+          id?: number;
+        };
+        Update: {
+          accessed_at?: string;
+          grant_id?: string;
+          group_id?: string;
+          id?: number;
+        };
+        Relationships: [];
+      };
+      mediator_approvals: {
+        Row: {
+          approved_at: string;
+          grant_id: string;
+          group_id: string;
+          member_id: string;
+        };
+        Insert: {
+          approved_at?: string;
+          grant_id: string;
+          group_id: string;
+          member_id: string;
+        };
+        Update: {
+          approved_at?: string;
+          grant_id?: string;
+          group_id?: string;
+          member_id?: string;
+        };
+        Relationships: [];
+      };
+      mediator_grants: {
+        Row: {
+          activated_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          days: number;
+          expires_at: string | null;
+          group_id: string;
+          id: string;
+          label: string;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          token_hash: string;
+        };
+        Insert: {
+          activated_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          days: number;
+          expires_at?: string | null;
+          group_id: string;
+          id?: string;
+          label: string;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          token_hash: string;
+        };
+        Update: {
+          activated_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          days?: number;
+          expires_at?: string | null;
+          group_id?: string;
+          id?: string;
+          label?: string;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          token_hash?: string;
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -838,6 +955,15 @@ export type Database = {
       };
       cerrar_mes: { Args: { p_group: string; p_month: string }; Returns: string };
       verificar_cierre: { Args: { p_closing: string }; Returns: boolean };
+      generar_informe: { Args: { p_group: string; p_from: string; p_to: string }; Returns: string };
+      verificar_informe: { Args: { p_report: string }; Returns: boolean };
+      proponer_mediador: {
+        Args: { p_group: string; p_label: string; p_days?: number };
+        Returns: { grant_id: string; token: string }[];
+      };
+      aprobar_mediador: { Args: { p_grant: string }; Returns: number };
+      revocar_mediador: { Args: { p_grant: string }; Returns: undefined };
+      ver_como_mediador: { Args: { p_token: string }; Returns: Json };
       borrar_regla: { Args: { p_rule: string }; Returns: undefined };
       pactar_silencio: { Args: { p_group: string; p_agree: boolean }; Returns: boolean };
       pedir_informacion: { Args: { p_expense: string; p_question: string }; Returns: undefined };
