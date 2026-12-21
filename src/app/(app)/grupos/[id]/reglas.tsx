@@ -16,6 +16,7 @@ import {
 } from '@/features/expenses/api';
 import { silenceMissing } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
+import { missingRules, templatesFor, type RuleTemplate } from '@/features/expenses/ruleTemplates';
 import type { ApprovalMode, ApprovalRule } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
@@ -108,6 +109,25 @@ export default function GroupRules() {
   const daysValue = days === null ? decisionDays : Number(days);
   const daysOk = Number.isInteger(daysValue) && daysValue >= 1 && daysValue <= 30;
 
+  async function applyTemplate(tpl: RuleTemplate) {
+    const todo = missingRules(tpl, rules ?? []);
+    await act(
+      `tpl-${tpl.id}`,
+      async () => {
+        // Una a una: si alguna falla, las anteriores quedan y reintentar no las duplica.
+        for (const x of todo)
+          await saveRule({
+            groupId: group!.id,
+            mode: x.mode,
+            category: x.category,
+            maxAmountCents: x.maxAmountCents,
+            docDays: x.docDays,
+          });
+      },
+      r.templates.applied,
+    );
+  }
+
   async function act(key: string, fn: () => Promise<unknown>, done: string, after?: () => void) {
     setBusy(key);
     setNotice(null);
@@ -173,6 +193,47 @@ export default function GroupRules() {
         ))}
         {admin && !form ? <Button label={r.add} variant="secondary" onPress={() => setForm(newForm)} /> : null}
       </Card>
+
+      {admin && !form ? (
+        <>
+          <Text variant="label" tone="muted">
+            {r.templates.title}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {r.templates.intro}
+          </Text>
+          {templatesFor(group.kind).map((tpl) => {
+            const todo = missingRules(tpl, rules);
+            return (
+              <Card key={tpl.id} style={styles.gap}>
+                <Text variant="bodyStrong">{r.templates.names[tpl.id]}</Text>
+                {tpl.rules.map((x, i) => (
+                  <Text key={i} variant="caption" tone="muted">
+                    ·{' '}
+                    {describe({
+                      category: x.category,
+                      max_amount_cents: x.maxAmountCents,
+                      mode: x.mode,
+                      doc_days: x.docDays,
+                    } as ApprovalRule)}
+                  </Text>
+                ))}
+                {todo.length ? (
+                  <Button
+                    label={r.templates.apply(todo.length)}
+                    variant="secondary"
+                    loading={busy === `tpl-${tpl.id}`}
+                    disabled={busy !== null}
+                    onPress={() => void applyTemplate(tpl)}
+                  />
+                ) : (
+                  <Text variant="caption">{r.templates.allThere}</Text>
+                )}
+              </Card>
+            );
+          })}
+        </>
+      ) : null}
 
       {admin && form ? (
         <Card style={styles.gap}>

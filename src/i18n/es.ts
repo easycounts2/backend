@@ -483,6 +483,21 @@ export const es = {
       systemAuthor: 'easycounts',
     },
     rules: {
+      templates: {
+        title: 'Plantillas',
+        intro:
+          'Un punto de partida habitual. Es orientativo, no es asesoramiento legal: si tenéis convenio o acuerdo, manda lo que diga. Después puedes cambiar cualquier regla.',
+        names: {
+          piso: 'Piso compartido',
+          pareja: 'Pareja',
+          viaje: 'Viaje',
+          coparentalidad: 'Coparentalidad: ordinarios y extraordinarios',
+          amigos: 'Amigos',
+        },
+        apply: (n: number) => (n === 1 ? 'Añadir 1 regla' : `Añadir ${n} reglas`),
+        applied: 'Plantilla aplicada. Revisa los importes por si queréis otros.',
+        allThere: 'Ya tenéis todas las reglas de esta plantilla.',
+      },
       title: 'Reglas de aprobación',
       intro:
         'Decidid juntos qué gastos cuentan sin preguntar y cuáles necesitan permiso. Manda la regla de la categoría; dentro de ella, la de importe más bajo que cubre el gasto.',

@@ -485,6 +485,21 @@ export const en: Messages = {
       systemAuthor: 'easycounts',
     },
     rules: {
+      templates: {
+        title: 'Templates',
+        intro:
+          'A common starting point. It is guidance, not legal advice: if you have an agreement, it comes first. You can change any rule afterwards.',
+        names: {
+          piso: 'Shared flat',
+          pareja: 'Couple',
+          viaje: 'Trip',
+          coparentalidad: 'Co-parenting: ordinary and extraordinary',
+          amigos: 'Friends',
+        },
+        apply: (n: number) => (n === 1 ? 'Add 1 rule' : `Add ${n} rules`),
+        applied: 'Template applied. Check the amounts in case you want others.',
+        allThere: 'You already have every rule in this template.',
+      },
       title: 'Approval rules',
       intro:
         "Decide together which expenses count without asking and which need permission. The category's rule wins; within it, the lowest amount that covers the expense.",
