@@ -11,7 +11,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
-| 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo lo bloqueado por terceros: invitado que aprueba sin cuenta (inicio de sesión anónimo) y registro con passkey, Apple o Google |
+| 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12) |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
@@ -59,7 +59,7 @@ Grupos y cuenta
 | Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
 | Ningún movimiento no compartido llega a otra persona | 🟡 en demo los movimientos no salen del dispositivo y solo se envía la vista previa aprobada; con banco real habrá que probarlo en servidor | `src/features/bank/__tests__/rules.test.ts` |
 | Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
-| Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | 🟡 hecho en app y servidor con prueba SQL; falta aplicar la migración `20261221230000_fase1_invitados.sql` y activar el inicio de sesión anónimo (OK de Sergio) | `fase1_invitados_test.sql` |
+| Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | ✅ migración `20261221230000_fase1_invitados.sql` aplicada y registrada el 21/12, inicio de sesión anónimo activado (OK de Sergio). Prueba en vivo con sesión anónima real: crear grupo e insertar directamente → 42501; enlace falso → «El enlace no es válido»; borrar acceso de invitado → usuario eliminado | `fase1_invitados_test.sql` |
 | Exportar gratis en menos de 30 s; borrar cuenta en ≤3 toques desde ajustes | ✅ Perfil → Borrar cuenta → confirmar | |
 | Flujos completos en móvil y escritorio | ⬜ fase 5 | |
 
@@ -92,7 +92,7 @@ Grupos y cuenta
 
 1. ⛔ Enlaces universales: Team ID de Apple y huella SHA-256 de Android.
 2. ⛔ Inicio de sesión con Google y Apple, passkeys y emails en castellano (configuración en Supabase y en las consolas de Google y Apple).
-3. ⛔ Invitado que aprueba sin cuenta: requiere activar el inicio de sesión anónimo en Supabase (ajuste del proyecto alojado).
+3. ✅ Invitado que aprueba sin cuenta: resuelto el 21/12 (migración aplicada e inicio de sesión anónimo activado). Pendiente recomendado antes de abrir al público: activar CAPTCHA para sesiones anónimas (límite actual de Supabase: 30 por hora e IP).
 4. ⛔ Banco real: proveedor AISP autorizado en Europa (y agregador en EEUU), contrato y credenciales. Para enchufarlo: implementar `BankProvider` (`src/features/bank/types.ts`) con el flujo de redirección del proveedor, guardar movimientos en el servidor con acceso solo del dueño (tabla con RLS por usuario) y cambiar `getProvider()` en `src/features/bank/hooks.ts`.
 5. ⛔ Notificaciones push reales: cuenta de Expo/EAS y credenciales de Apple y Google.
 6. ⛔ Textos legales: revisión por un profesional antes del lanzamiento.
@@ -145,4 +145,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 1: estados.** Revisadas las 38 pantallas: Saldos, Liquidar, Recurrentes, Preaprobaciones e Importar podían quedarse cargando para siempre si el grupo no cargaba; ahora usan `LoadState` (cargando → fallo con reintentar y volver). Microcopy revisado: sin palabras de culpa (deudor, moroso, exigir…); el tono neutro ya estaba aplicado.
 - **21/12 · Fase 1: vista previa del saldo.** En «Nuevo gasto», antes de guardar: «Cuando lo acepten, te deberán X más» o «deberás X más», con la misma regla de reparto (prueba con 90 € a medias = 45 € y 84,20 € entre tres). 174 pruebas de la app en verde.
 - **21/12 · Fase 1 cerrada.** Métricas con permiso (aplicadas), demo sin registro, onboarding de 3 preguntas, grupo con plantilla y nombre sugerido, fotos sin permiso previo, estados de carga y fallo en todas las pantallas de grupo y vista previa del saldo. Bloqueado: invitado sin cuenta y passkey/Apple/Google (Bloqueos 2 y 3). Siguiente: fase 2.
-- **21/12 · Invitado sin cuenta.** «Ver y aprobar sin cuenta» en el enlace de invitación (sesión anónima). En el servidor, un invitado solo puede unirse, aceptar o rechazar con motivo lo que le toca y borrar su acceso; crear grupos, gastos, pagos, invitaciones o recibos se rechaza (prueba SQL). Aviso de invitado en Grupos y Perfil y pantalla «Crea tu cuenta», que conserva grupos y decisiones. Pendiente de aplicar y activar con OK de Sergio.
+- **21/12 · Invitado sin cuenta.** «Ver y aprobar sin cuenta» en el enlace de invitación (sesión anónima). En el servidor, un invitado solo puede unirse, aceptar o rechazar con motivo lo que le toca y borrar su acceso; crear grupos, gastos, pagos, invitaciones o recibos se rechaza (prueba SQL). Aviso de invitado en Grupos y Perfil y pantalla «Crea tu cuenta», que conserva grupos y decisiones. Aplicado y activado el 21/12 con OK de Sergio; probado en vivo.
