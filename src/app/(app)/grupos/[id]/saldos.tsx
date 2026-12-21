@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Amount, AnimatedAmount, Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
-import { formatCents } from '@/domain';
 import { confirmSettlement, expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
 import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
 import { useLedger } from '@/features/expenses/hooks';
@@ -16,8 +15,10 @@ import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { useMoney } from '@/lib/discreet';
 
 export default function Balances() {
+  const money = useMoney();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
@@ -78,9 +79,7 @@ export default function Balances() {
               <Text variant="caption" tone="muted">
                 {[
                   formatDateEs(l.date),
-                  l.kind === 'expense'
-                    ? b.explainExpense(formatCents(l.paid, currency), formatCents(l.share, currency))
-                    : null,
+                  l.kind === 'expense' ? b.explainExpense(money(l.paid, currency), money(l.share, currency)) : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -167,7 +166,7 @@ export default function Balances() {
                 {r.member_id === me?.id ? ` · ${t.groups.you}` : ''}
               </Text>
               <Text variant="caption" tone="muted">
-                {`${b.paid} ${formatCents(r.paid_cents, currency)} · ${b.owed} ${formatCents(r.owed_cents, currency)}`}
+                {`${b.paid} ${money(r.paid_cents, currency)} · ${b.owed} ${money(r.owed_cents, currency)}`}
               </Text>
             </View>
             <AnimatedAmount cents={r.net_cents} currency={currency} signed />
@@ -263,7 +262,7 @@ export default function Balances() {
       </Card>
 
       <Text variant="caption" tone="muted">
-        {b.you}: {formatCents(netOf(data.balances, me?.id), currency)}
+        {b.you}: {money(netOf(data.balances, me?.id), currency)}
       </Text>
       {me ? (
         <Button label={explain ? b.hideExplain : b.explain} variant="ghost" onPress={() => setExplain((v) => !v)} />

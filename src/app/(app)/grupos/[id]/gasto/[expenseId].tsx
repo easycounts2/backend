@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import { ApprovalSeal } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
-import { type CurrencyCode, formatCents } from '@/domain';
+import { type CurrencyCode } from '@/domain';
 import {
   answerInfo,
   askInfo,
@@ -31,8 +31,10 @@ import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
+import { useMoney } from '@/lib/discreet';
 
 export default function ExpenseDetail() {
+  const money = useMoney();
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
@@ -147,11 +149,11 @@ export default function ExpenseDetail() {
           </Text>
           <Text tone="muted">{[categoryLabel(expense.category), formatDateEs(expense.spent_at)].join(' · ')}</Text>
         </View>
-        <Text variant="title">{formatCents(expense.amount_cents, expense.currency)}</Text>
+        <Text variant="title">{money(expense.amount_cents, expense.currency)}</Text>
         {expense.orig_currency && expense.orig_amount_cents && expense.fx_rate && expense.fx_date ? (
           <Text variant="caption" tone="muted">
             {t.expenses.form.fx.shown(
-              formatCents(expense.orig_amount_cents, expense.orig_currency),
+              money(expense.orig_amount_cents, expense.orig_currency),
               String(expense.fx_rate).replace('.', ','),
               formatDateEs(expense.fx_date),
             )}

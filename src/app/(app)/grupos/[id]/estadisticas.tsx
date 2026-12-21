@@ -5,7 +5,6 @@ import { Share, StyleSheet, View } from 'react-native';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
 import { AnimatedAmount, BarFill, Button, Card, Notice, Screen, Text } from '@/components/ui';
-import { formatCents } from '@/domain';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useLedger } from '@/features/expenses/hooks';
 import { isoDate } from '@/features/expenses/rules';
@@ -15,6 +14,9 @@ import { monthOf, previousMonth } from '@/features/planning/rules';
 import { monthlyTrend, monthStats, shareableSummary } from '@/features/stats/stats';
 import { t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
+import { useMoney } from '@/lib/discreet';
+import { SplitCircle } from '@/components/brand';
+import { EmptyState } from '@/components/EmptyState';
 
 function nextMonth(month: string): string {
   const [y, m] = month.split('-').map(Number);
@@ -23,6 +25,7 @@ function nextMonth(month: string): string {
 
 /** Estadísticas del grupo: solo gastos aceptados, como los saldos. */
 export default function GroupStats() {
+  const money = useMoney();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const s = t.stats;
@@ -74,16 +77,26 @@ export default function GroupStats() {
       <Notice message={ledger.error} />
 
       <Card style={styles.gap}>
-        <Text variant="label" tone="muted">
-          {s.total}
-        </Text>
+        <View style={styles.row}>
+          <Text variant="label" tone="muted" style={styles.flex}>
+            {s.total}
+          </Text>
+          {/* Resumen sobrio: el círculo cerrado si el grupo está al día, abierto si no. */}
+          <SplitCircle
+            size={32}
+            apart={settled ? 0 : 0.5}
+            shift={settled ? 0 : 0.4}
+            settle={settled}
+            label={settled ? t.design.groupSquare : t.design.groupOpen(0)}
+          />
+        </View>
         <AnimatedAmount cents={stats.totalCents} currency={currency} variant="display" />
         <Text tone="muted">{s.countLine(stats.count)}</Text>
         {stats.pendingCount > 0 ? <Text variant="caption">{s.pending(stats.pendingCount)}</Text> : null}
       </Card>
 
       {stats.count === 0 ? (
-        <Text tone="muted">{s.empty}</Text>
+        <EmptyState title={monthLabel(month)} body={s.empty} />
       ) : (
         <>
           <Text variant="label" tone="muted">
@@ -98,7 +111,7 @@ export default function GroupStats() {
                   <Text variant="caption" tone="muted">
                     {c.percent} %
                   </Text>
-                  <Text variant="amount">{formatCents(c.cents, currency)}</Text>
+                  <Text variant="amount">{money(c.cents, currency)}</Text>
                 </View>
                 <View
                   style={[styles.track, { backgroundColor: colors.surfaceMuted }]}
@@ -117,7 +130,7 @@ export default function GroupStats() {
             {payers.map(([mid, cents]) => (
               <View key={mid} style={styles.row}>
                 <Text style={styles.flex}>{nameOf(mid)}</Text>
-                <Text variant="amount">{formatCents(cents, currency)}</Text>
+                <Text variant="amount">{money(cents, currency)}</Text>
               </View>
             ))}
           </Card>
@@ -140,7 +153,7 @@ export default function GroupStats() {
               <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.primary : colors.accent} />
             </View>
             <Text variant="caption" style={styles.trendAmount}>
-              {formatCents(m.cents, currency)}
+              {money(m.cents, currency)}
             </Text>
           </View>
         ))}

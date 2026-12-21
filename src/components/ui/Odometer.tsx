@@ -3,7 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { CurrencyCode, formatCents } from '@/domain';
+import { useDiscreet, VEILED } from '@/lib/discreet';
 import { useMotionAllowed } from '@/lib/motion';
+import { t } from '@/i18n';
 import { curves, motion, type as typeScale, type TypeVariant, useTheme } from '@/theme';
 
 import { Text } from './Text';
@@ -72,6 +74,13 @@ export function Odometer({
   const lineHeight = typeScale[variant].lineHeight;
   const color = !signed || cents === 0 ? colors.text : cents > 0 ? colors.positive : colors.negative;
   const chars = label.split('');
+  const { hidden } = useDiscreet();
+  if (hidden)
+    return (
+      <Text variant={variant} tone="muted" accessibilityLabel={t.design.hiddenAmount}>
+        {VEILED}
+      </Text>
+    );
   return (
     <View style={styles.row} accessible accessibilityRole="text" accessibilityLabel={label}>
       {chars.map((c, i) => {

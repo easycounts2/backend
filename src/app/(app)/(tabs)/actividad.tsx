@@ -7,7 +7,6 @@ import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { Card, MotionItem, Notice, SkeletonList, Text } from '@/components/ui';
-import { formatCents } from '@/domain';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
 import { formatDateEs } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
@@ -18,9 +17,11 @@ import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, touchTarget, useTheme } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
+import { useMoney } from '@/lib/discreet';
 
 /** Actividad: lo que te toca decidir en todos tus grupos y lo último que se ha apuntado. */
 export default function Activity() {
+  const money = useMoney();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { colors } = useTheme();
@@ -89,7 +90,7 @@ export default function Activity() {
                 <MotionItem key={`${item.kind}-${item.id}`}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${item.description}, ${formatCents(item.amountCents, item.currency)}, ${item.groupName}`}
+                    accessibilityLabel={`${item.description}, ${money(item.amountCents, item.currency)}, ${item.groupName}`}
                     onPress={() =>
                       item.kind === 'expense'
                         ? router.push({
@@ -114,7 +115,7 @@ export default function Activity() {
                         ].join(' · ')}
                       </Text>
                     </View>
-                    <Text variant="amount">{formatCents(item.amountCents, item.currency)}</Text>
+                    <Text variant="amount">{money(item.amountCents, item.currency)}</Text>
                   </Pressable>
                 </MotionItem>
               ))}

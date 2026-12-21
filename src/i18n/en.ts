@@ -154,6 +154,9 @@ export const en: Messages = {
     transfer: (from: string, to: string, amount: string) => `${from} → ${to}: ${amount}`,
     transferNote: "easycounts doesn't move money: you record the payment and the other person confirms they got it.",
     cta: 'Create my free account',
+    simulateAccept: (name: string) => `Simulate ${name} accepting`,
+    simulatePay: 'Simulate the payment',
+    allSquare: 'The whole flat, all square',
     back: 'Back',
   },
   onboarding: {
@@ -1280,6 +1283,12 @@ export const en: Messages = {
     copied: 'Copied',
   },
   design: {
+    hiddenAmount: 'Amount hidden',
+    discreet: 'Discreet mode',
+    discreetHint:
+      'Hides balances and amounts in lists, details and stats (not in forms), for example when showing your phone. Only on this device.',
+    discreetOn: 'Show amounts',
+    discreetOff: 'Hide amounts',
     groupSquare: 'Group all square',
     groupOpen: (n: number) =>
       n === 0

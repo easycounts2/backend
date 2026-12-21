@@ -153,6 +153,9 @@ export const es = {
     transfer: (from: string, to: string, amount: string) => `${from} → ${to}: ${amount}`,
     transferNote: 'easycounts no mueve dinero: apunta el pago y la otra persona confirma que lo ha recibido.',
     cta: 'Crear mi cuenta gratis',
+    simulateAccept: (name: string) => `Simular que acepta ${name}`,
+    simulatePay: 'Simular el pago',
+    allSquare: 'Todo el piso, al día',
     back: 'Volver',
   },
   onboarding: {
@@ -1280,6 +1283,12 @@ export const es = {
     copied: 'Copiado',
   },
   design: {
+    hiddenAmount: 'Importe oculto',
+    discreet: 'Modo discreto',
+    discreetHint:
+      'Oculta saldos e importes en listas, detalles y estadísticas (no en los formularios), por ejemplo al enseñar el móvil. Solo en este dispositivo.',
+    discreetOn: 'Mostrar importes',
+    discreetOff: 'Ocultar importes',
     groupSquare: 'Grupo al día',
     groupOpen: (n: number) =>
       n === 0 ? 'Falta liquidar' : n === 1 ? 'Un gasto pendiente de aceptar' : `${n} gastos pendientes de aceptar`,

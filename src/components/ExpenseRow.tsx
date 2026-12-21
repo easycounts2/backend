@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { formatCents } from '@/domain';
 import { formatDateEs } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
 import { t } from '@/i18n';
@@ -8,6 +7,7 @@ import { radius, space, touchTarget, useTheme } from '@/theme';
 
 import { CategoryIcon } from './CategoryIcon';
 import { Text } from './ui';
+import { useMoney } from '@/lib/discreet';
 
 interface Props {
   expense: Expense;
@@ -18,6 +18,7 @@ interface Props {
 
 /** Fila de la lista de gastos: icono de categoría, concepto, quién pagó, estado e importe. */
 export function ExpenseRow({ expense, payerName, needsMe, onPress }: Props) {
+  const money = useMoney();
   const { colors } = useTheme();
   const status =
     expense.status === 'accepted' ? null : needsMe ? t.expenses.list.needsYou : t.expenses.status[expense.status];
@@ -25,7 +26,7 @@ export function ExpenseRow({ expense, payerName, needsMe, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${expense.description}, ${formatCents(expense.amount_cents, expense.currency)}, ${meta}`}
+      accessibilityLabel={`${expense.description}, ${money(expense.amount_cents, expense.currency)}, ${meta}`}
       onPress={onPress}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
       <View style={[styles.icon, { backgroundColor: needsMe ? colors.accentSoft : colors.primarySoft }]}>
@@ -40,7 +41,7 @@ export function ExpenseRow({ expense, payerName, needsMe, onPress }: Props) {
         </Text>
       </View>
       <Text variant="amount" style={expense.status === 'accepted' ? undefined : { color: colors.textMuted }}>
-        {formatCents(expense.amount_cents, expense.currency)}
+        {money(expense.amount_cents, expense.currency)}
       </Text>
     </Pressable>
   );
