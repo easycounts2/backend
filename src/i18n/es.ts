@@ -454,7 +454,6 @@ export const es = {
       hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo y queda en el historial.',
       badType: 'Ese formato no vale. Usa una foto (JPG, PNG, WebP, HEIC) o un PDF.',
       tooBig: 'El recibo pesa más de 10 MB.',
-      permission: 'Para elegir la foto, permite el acceso a tus fotos. También puedes apuntar el gasto sin recibo.',
     },
     balances: {
       title: 'Saldos',
@@ -747,7 +746,6 @@ export const es = {
     photo: 'Foto de perfil',
     changePhoto: 'Cambiar foto',
     removePhoto: 'Quitar foto',
-    photoPermission: 'Necesitamos acceso a tus fotos para elegir una.',
     currency: 'Divisa por defecto',
     sections: { account: 'Cuenta', appearance: 'Apariencia', security: 'Seguridad', privacy: 'Privacidad' },
     theme: 'Tema',

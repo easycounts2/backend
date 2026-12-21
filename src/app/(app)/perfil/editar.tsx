@@ -34,8 +34,7 @@ export default function EditProfile() {
 
   async function pickPhoto() {
     setNotice(null);
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return setNotice({ message: t.profile.photoPermission, tone: 'danger' });
+    // El selector del sistema no necesita permiso (iOS 11+ y Android): nada de avisos previos.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,

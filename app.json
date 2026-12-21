@@ -51,7 +51,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "easycounts necesita acceso a tus fotos para elegir tu foto de perfil.",
+          "photosPermission": "easycounts abre tus fotos solo cuando eliges una foto de perfil o adjuntas un recibo a un gasto.",
           "cameraPermission": false,
           "microphonePermission": false
         }

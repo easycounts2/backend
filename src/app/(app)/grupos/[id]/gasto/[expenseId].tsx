@@ -58,8 +58,7 @@ export default function ExpenseDetail() {
 
   async function pickReceipt() {
     setNotice(null);
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return setNotice({ message: r.permission, tone: 'danger' });
+    // El selector del sistema no necesita permiso (iOS 11+ y Android): nada de avisos previos.
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
     const asset = result.canceled ? null : result.assets[0];
     if (!asset) return;

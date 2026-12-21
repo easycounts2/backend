@@ -456,8 +456,6 @@ export const en: Messages = {
       hint: 'Photo or PDF up to 10 MB. Only people in this group can see it, and it stays in the history.',
       badType: "That format won't work. Use a photo (JPG, PNG, WebP, HEIC) or a PDF.",
       tooBig: 'The receipt is larger than 10 MB.',
-      permission:
-        'To choose the photo, allow access to your photos. You can also record the expense without a receipt.',
     },
     balances: {
       title: 'Balances',
@@ -752,7 +750,6 @@ export const en: Messages = {
     photo: 'Profile photo',
     changePhoto: 'Change photo',
     removePhoto: 'Remove photo',
-    photoPermission: 'We need access to your photos to choose one.',
     currency: 'Default currency',
     sections: { account: 'Account', appearance: 'Appearance', security: 'Security', privacy: 'Privacy' },
     theme: 'Theme',
