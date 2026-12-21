@@ -59,7 +59,7 @@ export async function createGroup(input: {
       p_name: input.name,
       p_kind: input.kind,
       p_currency: input.currency,
-      p_requires_approval: input.requiresApproval ?? null,
+      p_requires_approval: input.requiresApproval,
     }),
   ) as Promise<string>;
 }
@@ -108,7 +108,7 @@ export async function previewInvitation(token: string): Promise<InvitationPrevie
 }
 
 export const joinWithInvitation = (token: string, memberId?: string | null) =>
-  run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? null })) as Promise<string>;
+  run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? undefined })) as Promise<string>;
 
 export const addMemberWithoutAccount = (groupId: string, name: string) =>
   run(db().rpc('anadir_miembro_sin_cuenta', { p_group: groupId, p_name: name })) as Promise<string>;

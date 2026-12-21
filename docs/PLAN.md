@@ -58,7 +58,7 @@ Cada fase termina en un pull request revisable con pruebas en verde.
 
 ### Pendiente para cerrar del todo la fase 2 (fuera del código)
 
-1. Subir la migración `fase2_grupos` a Supabase y regenerar los tipos.
+1. ~~Subir la migración `fase2_grupos` a Supabase y regenerar los tipos.~~ Hecho el 21/12 (editor SQL; registrada en el historial de migraciones).
 2. Enlaces universales (que el enlace https abra la app y no la web): necesita el **Team ID** de Apple
    (`associatedDomains` + `apple-app-site-association` en Vercel) y la **huella SHA-256** del certificado
    de Android (`assetlinks.json`). Mientras tanto el enlace abre la web, que funciona igual.
