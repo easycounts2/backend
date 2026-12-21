@@ -78,12 +78,13 @@ do $$ begin
 end $$;
 
 -- Eva crea un grupo con Dani y un gasto; después borra su cuenta
-set local role authenticated;
+reset role;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e1';
 insert into public.groups (id, name, created_by)
 values ('10000000-0000-0000-0000-0000000000e1', 'Piso', '00000000-0000-0000-0000-0000000000e1');
 insert into public.group_members (group_id, user_id, display_name)
 values ('10000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000d1', 'Dani');
+set local role authenticated;
 insert into public.expenses (group_id, description, amount_cents, currency, group_amount_cents, created_by)
 values ('10000000-0000-0000-0000-0000000000e1', 'Luz', 6000, 'EUR', 6000, '00000000-0000-0000-0000-0000000000e1');
 
@@ -102,6 +103,9 @@ do $$ begin
   assert (select display_name from public.group_members
           where group_id = '10000000-0000-0000-0000-0000000000e1' and user_id is null) = 'Cuenta borrada',
     'El miembro queda como cuenta borrada, sin datos personales';
+  assert (select role from public.group_members
+          where group_id = '10000000-0000-0000-0000-0000000000e1' and user_id = '00000000-0000-0000-0000-0000000000d1') = 'owner',
+    'Fase 2: el grupo pasa a Dani en vez de quedarse sin propietario';
 end $$;
 
 -- Dani sigue viendo el grupo y el gasto

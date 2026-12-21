@@ -52,6 +52,12 @@ function AppNavigator() {
           <Stack.Screen name="perfil/editar" options={{ headerShown: true, title: t.profile.edit }} />
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/index" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="grupos/[id]/ajustes" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/miembro/[memberId]" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>
       <LockScreen />

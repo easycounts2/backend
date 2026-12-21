@@ -10,6 +10,7 @@
     "expo": "~58.1.4",
     "expo-apple-authentication": "~58.0.3",
     "expo-auth-session": "~58.0.20",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
@@ -27,6 +28,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -42,6 +44,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -62,7 +65,7 @@
     "test:watch": "jest --watch",
     "format": "prettier --write .",
     "check": "npm run typecheck && npm run lint && npm test -- --ci",
-    "db:test": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_cuentas_test.sql",
+    "db:test": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_cuentas_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_grupos_test.sql",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "supabase:comprobar": "node --env-file=.env scripts/comprobar-supabase.mjs"
   },

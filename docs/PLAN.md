@@ -3,7 +3,7 @@
 Sigue el calendario compartido "EasyCounts · Calendario de plazos · Jorge y Sergio". Lanzamiento público: **30 de enero de 2027**.
 Cada fase termina en un pull request revisable con pruebas en verde.
 
-## Fase 0 · Cimientos (21–23 dic) ✅ en este PR
+## Fase 0 · Cimientos (21–23 dic) ✅
 
 - [x] App Expo + TypeScript estricto + Expo Router, iOS/Android/web.
 - [x] Sistema de diseño con la marca: Pino, Alba, Tinta, Tiza; tipografía Onest; modo claro y oscuro.
@@ -14,7 +14,7 @@ Cada fase termina en un pull request revisable con pruebas en verde.
 - [x] CI en GitHub Actions: tipos, lint, pruebas de app, migraciones y RLS.
 - [x] Crear el proyecto de Supabase "EasyCounts" (UE, Irlanda) y conectar la app (PR #2).
 
-## Fase 1 · Entrada y registro (23–28 dic) · en el PR de la fase 1
+## Fase 1 · Entrada y registro (23–28 dic) ✅
 
 - [x] Bienvenida en 3 pasos (qué es, banco de solo lectura, privacidad).
 - [x] Registro e inicio de sesión con email + contraseña (mín. 10, letras y números) y verificación por email.
@@ -42,13 +42,26 @@ Cada fase termina en un pull request revisable con pruebas en verde.
 6. Face ID, Apple y la foto necesitan una _development build_ (`npx expo run:ios` o `eas build --profile development`):
    no funcionan en Expo Go.
 
-## Fase 2 · Grupos y enlaces (28 dic–3 ene)
+## Fase 2 · Grupos y enlaces (28 dic–3 ene) · adelantada al 21 dic, en el PR de la fase 2
 
-- Crear grupo con tipo (piso, pareja, viaje, coparentalidad, amigos) y divisa.
-- Invitar por enlace universal, QR o compartir por WhatsApp; el enlace caduca y se puede revocar.
-- Unirse desde el enlace aunque no tengas la app (web → tienda → vuelve al grupo).
-- Miembros sin cuenta (p. ej. hijos) y roles: owner, admin, miembro, observador (abogado/mediador, solo lectura).
+- [x] Crear grupo con tipo (piso, pareja, viaje, coparentalidad, amigos, otro) y divisa. Coparentalidad activa
+      la aprobación previa de gastos extraordinarios.
+- [x] Invitar por enlace, QR o WhatsApp; el enlace caduca (7 días), tiene usos máximos y se puede anular.
+      Solo se guarda el hash del token.
+- [x] Unirse desde el enlace aunque no tengas la app: la web (`/unirse/<token>`) enseña el grupo, deja registrarse
+      y retoma la invitación al entrar. También se puede pegar el enlace dentro de la app.
+- [x] Miembros sin cuenta (p. ej. hijos) que luego se pueden reclamar al unirse ("soy Bruno").
+- [x] Roles owner, admin, miembro y observador con jerarquía; traspasar el grupo, quitar miembros, salir y archivar.
+- [x] Auditoría de altas, bajas y cambios de rol.
+- [x] Correcciones de la auditoría del 21/12 (ver [AUDITORIA.md](AUDITORIA.md)).
 - **Hecho cuando:** Ana crea un grupo, manda el enlace por WhatsApp y Bruno entra en el grupo en menos de 1 minuto.
+
+### Pendiente para cerrar del todo la fase 2 (fuera del código)
+
+1. Subir la migración `fase2_grupos` a Supabase y regenerar los tipos.
+2. Enlaces universales (que el enlace https abra la app y no la web): necesita el **Team ID** de Apple
+   (`associatedDomains` + `apple-app-site-association` en Vercel) y la **huella SHA-256** del certificado
+   de Android (`assetlinks.json`). Mientras tanto el enlace abre la web, que funciona igual.
 
 ## Fase 3 · Gastos y saldos (3–9 ene)
 

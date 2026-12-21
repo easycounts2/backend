@@ -40,8 +40,10 @@ function RootNavigator() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
-        {/* Siempre accesibles: vuelta desde enlaces de email / Apple / Google, y textos legales */}
+        {/* Siempre accesibles: vuelta desde enlaces de email / Apple / Google, invitaciones y textos legales */}
         <Stack.Screen name="auth/callback" />
+        {/* Enlaces de invitación: con o sin sesión */}
+        <Stack.Screen name="unirse/[token]" />
         <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
       </Stack>
     </>

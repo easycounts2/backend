@@ -53,3 +53,4 @@ docs/                  Plan por fases, arquitectura y seguridad
 - [Plan por fases](docs/PLAN.md): qué se construye en cada fase, con fechas y criterios de "hecho".
 - [Arquitectura](docs/ARQUITECTURA.md): decisiones técnicas y por qué.
 - [Seguridad](docs/SEGURIDAD.md): cómo se protegen los datos y el dinero.
+- [Auditoría](docs/AUDITORIA.md): revisión del 21/12/2026, hallazgos, riesgos y cómo continuar.

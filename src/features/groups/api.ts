@@ -1,0 +1,127 @@
+/**
+ * Acceso a grupos en Supabase. Todo lo que cambia miembros o invitaciones va por funciones
+ * del servidor (rpc), que comprueban permisos; la app nunca escribe esas tablas directamente.
+ */
+import { t } from '@/i18n/es';
+import { supabase } from '@/lib/supabase';
+
+import type { Group, GroupKind, Invitation, InvitationPreview, MemberRole } from './types';
+
+const GROUP_COLUMNS =
+  'id, name, kind, currency, requires_approval, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at)';
+
+export class GroupError extends Error {}
+
+function db() {
+  if (!supabase) throw new GroupError(t.auth.errors.notConfigured);
+  return supabase;
+}
+
+/** Los mensajes de las funciones del servidor ya están en castellano; el resto se traduce aquí. */
+export function groupErrorMessage(e: unknown): string {
+  const err = e as { code?: string; message?: string } | null;
+  if (e instanceof GroupError) return e.message;
+  if (!err) return t.auth.errors.unknown;
+  if (err.message?.toLowerCase().includes('network')) return t.auth.errors.network;
+  if (['42501', '22023', 'P0002'].includes(err.code ?? '') && err.message) return err.message;
+  return t.auth.errors.unknown;
+}
+
+async function run<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+  const { data, error } = await p;
+  if (error) throw error;
+  return data;
+}
+
+export async function listGroups(): Promise<Group[]> {
+  if (!supabase) return [];
+  const rows = await run(
+    db().from('groups').select(GROUP_COLUMNS).order('archived_at', { nullsFirst: true }).order('created_at', {
+      ascending: false,
+    }),
+  );
+  return (rows ?? []) as Group[];
+}
+
+export async function getGroup(id: string): Promise<Group | null> {
+  const row = await run(db().from('groups').select(GROUP_COLUMNS).eq('id', id).maybeSingle());
+  return (row as Group | null) ?? null;
+}
+
+export async function createGroup(input: {
+  name: string;
+  kind: GroupKind;
+  currency: string;
+  requiresApproval?: boolean;
+}): Promise<string> {
+  return run(
+    db().rpc('crear_grupo', {
+      p_name: input.name,
+      p_kind: input.kind,
+      p_currency: input.currency,
+      p_requires_approval: input.requiresApproval ?? null,
+    }),
+  ) as Promise<string>;
+}
+
+export async function updateGroup(
+  id: string,
+  changes: Partial<{ name: string; kind: GroupKind; currency: string; requires_approval: boolean }>,
+) {
+  await run(db().from('groups').update(changes).eq('id', id));
+}
+
+export async function listInvitations(groupId: string): Promise<Invitation[]> {
+  const rows = await run(
+    db()
+      .from('group_invitations')
+      .select('id, role, expires_at, max_uses, uses, revoked_at, created_at')
+      .eq('group_id', groupId)
+      .is('revoked_at', null)
+      .order('created_at', { ascending: false }),
+  );
+  return (rows ?? []) as Invitation[];
+}
+
+export async function createInvitation(
+  groupId: string,
+  role: MemberRole,
+  opts: { days?: number; maxUses?: number } = {},
+): Promise<{ invitation_id: string; token: string; expires_at: string }> {
+  const rows = (await run(
+    db().rpc('crear_invitacion', {
+      p_group: groupId,
+      p_role: role,
+      p_days: opts.days ?? 7,
+      p_max_uses: opts.maxUses ?? 20,
+    }),
+  )) as { invitation_id: string; token: string; expires_at: string }[];
+  if (!rows?.[0]) throw new GroupError(t.auth.errors.unknown);
+  return rows[0];
+}
+
+export const revokeInvitation = (id: string) => run(db().rpc('revocar_invitacion', { p_invitation: id }));
+
+export async function previewInvitation(token: string): Promise<InvitationPreview | null> {
+  const rows = (await run(db().rpc('ver_invitacion', { p_token: token }))) as InvitationPreview[];
+  return rows?.[0] ?? null;
+}
+
+export const joinWithInvitation = (token: string, memberId?: string | null) =>
+  run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? null })) as Promise<string>;
+
+export const addMemberWithoutAccount = (groupId: string, name: string) =>
+  run(db().rpc('anadir_miembro_sin_cuenta', { p_group: groupId, p_name: name })) as Promise<string>;
+
+export const renameMember = (memberId: string, name: string) =>
+  run(db().rpc('renombrar_miembro', { p_member: memberId, p_name: name }));
+
+export const changeRole = (memberId: string, role: MemberRole) =>
+  run(db().rpc('cambiar_rol', { p_member: memberId, p_role: role }));
+
+export const removeMember = (memberId: string) => run(db().rpc('quitar_miembro', { p_member: memberId }));
+
+export const leaveGroup = (groupId: string) => run(db().rpc('salir_del_grupo', { p_group: groupId }));
+
+export const archiveGroup = (groupId: string, archived: boolean) =>
+  run(db().rpc('archivar_grupo', { p_group: groupId, p_archived: archived }));
