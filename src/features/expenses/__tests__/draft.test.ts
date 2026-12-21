@@ -73,6 +73,16 @@ describe('computeDraft', () => {
     expect(r.split).toEqual({ ana: 2000, bruno: 2000, carla: 1000 });
   });
 
+  it('varios pagadores: deben sumar el total', () => {
+    const ok = computeDraft({ ...base, payerAmounts: { ana: '40', bruno: '44,20', carla: '' } });
+    expect(ok.payers).toEqual([
+      { member_id: 'ana', amount_cents: 4000 },
+      { member_id: 'bruno', amount_cents: 4420 },
+    ]);
+    const bad = computeDraft({ ...base, payerAmounts: { ana: '40', bruno: '40' } });
+    expect(bad.error).toContain('faltan');
+  });
+
   it('rechaza importes y datos que no valen', () => {
     expect(computeDraft({ ...base, amount: '' }).error).not.toBeNull();
     expect(computeDraft({ ...base, amount: '-5' }).error).not.toBeNull();

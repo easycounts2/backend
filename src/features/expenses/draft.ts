@@ -14,6 +14,8 @@ export interface ExpenseDraft {
   amount: string;
   category: string | null;
   payerId: string | null;
+  /** Varios pagadores: importe que puso cada uno ("40", "44,20"). Null = pagó solo `payerId`. */
+  payerAmounts?: Record<string, string> | null;
   kind: SplitKind;
   /** Personas incluidas en el reparto, en el orden del grupo. */
   participants: string[];
@@ -70,7 +72,28 @@ export function computeDraft(draft: ExpenseDraft, currency = 'EUR'): DraftResult
   const total = parseAmount(draft.amount);
   if (total === null || total <= 0) return fail(null, m.amount);
   if (total > 100000000) return fail(total, m.tooHigh);
-  if (!draft.payerId) return fail(total, m.payer);
+  let payers: ExpensePart[];
+  if (draft.payerAmounts) {
+    payers = [];
+    for (const [id, raw] of Object.entries(draft.payerAmounts)) {
+      const v = raw.trim() === '' ? 0 : parseAmount(raw);
+      if (v === null || v < 0) return fail(total, m.exactInvalid);
+      if (v > 0) payers.push({ member_id: id, amount_cents: v });
+    }
+    const paid = payers.reduce((a, p) => a + p.amount_cents, 0);
+    if (payers.length === 0) return fail(total, m.payer);
+    if (paid !== total) {
+      return fail(
+        total,
+        paid < total
+          ? m.payersMissing(formatCents(total - paid, currency))
+          : m.payersExtra(formatCents(paid - total, currency)),
+      );
+    }
+  } else {
+    if (!draft.payerId) return fail(total, m.payer);
+    payers = [{ member_id: draft.payerId, amount_cents: total }];
+  }
   const ids = draft.participants;
   if (ids.length === 0) return fail(total, m.participants);
 
@@ -155,7 +178,7 @@ export function computeDraft(draft: ExpenseDraft, currency = 'EUR'): DraftResult
     split,
     remaining: draft.kind === 'percent' || draft.kind === 'exact' ? 0 : null,
     error: null,
-    payers: [{ member_id: draft.payerId, amount_cents: total }],
+    payers,
     shares: ids.map((id) => ({ member_id: id, amount_cents: split[id] ?? 0, weight: weight(id) })),
   };
 }

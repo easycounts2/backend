@@ -77,6 +77,12 @@ export default function ExpenseForm() {
         amount: (e.amount_cents / 100).toFixed(2).replace('.', ','),
         category: e.category,
         payerId: e.payers[0]?.member_id ?? null,
+        payerAmounts:
+          e.payers.length > 1
+            ? Object.fromEntries(
+                e.payers.map((p) => [p.member_id, (p.amount_cents / 100).toFixed(2).replace('.', ',')]),
+              )
+            : null,
         kind: e.split,
         participants: e.shares.map((s) => s.member_id),
         values,
@@ -233,12 +239,52 @@ export default function ExpenseForm() {
         error={tried && !spentAt ? f.dateInvalid : null}
       />
 
-      <ChipGroup
-        label={f.paidBy}
-        options={members.map((m) => ({ value: m.id, label: m.display_name }))}
-        value={draft.payerId ?? ''}
-        onChange={(payerId) => update({ payerId })}
-      />
+      {draft.payerAmounts ? (
+        <Card style={styles.gap}>
+          <Text variant="label" tone="muted">
+            {f.paidBy}
+          </Text>
+          {members.map((m) => (
+            <View key={m.id} style={styles.row}>
+              <Text style={styles.flex} numberOfLines={1}>
+                {m.display_name}
+              </Text>
+              <TextField
+                label={f.paidAmount(m.display_name)}
+                hideLabel
+                value={draft.payerAmounts?.[m.id] ?? ''}
+                onChangeText={(v) => update({ payerAmounts: { ...draft.payerAmounts, [m.id]: v } })}
+                keyboardType="decimal-pad"
+                placeholder="0,00"
+                style={styles.valueInput}
+              />
+            </View>
+          ))}
+          <Button label={f.onePayer} variant="ghost" onPress={() => update({ payerAmounts: null })} />
+        </Card>
+      ) : (
+        <>
+          <ChipGroup
+            label={f.paidBy}
+            options={members.map((m) => ({ value: m.id, label: m.display_name }))}
+            value={draft.payerId ?? ''}
+            onChange={(payerId) => update({ payerId })}
+          />
+          {members.length > 1 ? (
+            <Button
+              label={f.severalPayers}
+              variant="ghost"
+              onPress={() =>
+                update({
+                  payerAmounts: Object.fromEntries(
+                    members.map((m) => [m.id, m.id === draft.payerId && draft.amount ? draft.amount : '']),
+                  ),
+                })
+              }
+            />
+          ) : null}
+        </>
+      )}
 
       <Card style={styles.gap}>
         <Text variant="label" tone="muted">
