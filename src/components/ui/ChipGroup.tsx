@@ -29,7 +29,8 @@ export function ChipGroup<T extends string>({ label, options, value, onChange, d
             <Pressable
               key={o.value}
               accessibilityRole="radio"
-              accessibilityState={{ selected, disabled }}
+              accessibilityState={{ checked: selected, selected, disabled }}
+              aria-checked={selected}
               accessibilityLabel={o.label}
               disabled={disabled}
               onPress={() => onChange(o.value)}

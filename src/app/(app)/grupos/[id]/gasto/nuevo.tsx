@@ -539,7 +539,8 @@ export default function ExpenseForm() {
             <Pressable
               key={c}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ checked: selected, selected }}
+              aria-checked={selected}
               accessibilityLabel={t.expenses.categories[c]}
               onPress={() => choose(selected ? null : c, childId)}
               style={[
