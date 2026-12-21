@@ -9,6 +9,7 @@ import {
   listExpenses,
   listPreapprovals,
   listSettlements,
+  reviewDeadlines,
 } from './api';
 import type { BalanceRow, Expense, Preapproval, Settlement } from './types';
 
@@ -33,6 +34,8 @@ export function useLedger(groupId: string | undefined) {
       setError(null);
       // Primero se apuntan los recurrentes que tocan, para que la lista y los saldos ya los incluyan.
       await generateRecurring(groupId);
+      // Después, los plazos vencidos (urgentes sin recibo y silencio pactado).
+      await reviewDeadlines(groupId);
       const [expenses, balances, settlements, preapprovals] = await Promise.all([
         listExpenses(groupId),
         getBalances(groupId),

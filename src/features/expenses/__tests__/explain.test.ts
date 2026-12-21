@@ -26,6 +26,11 @@ const exp = (
   payers: payers.map(([member_id, amount_cents]) => ({ member_id, amount_cents })),
   shares: shares.map(([member_id, amount_cents]) => ({ member_id, amount_cents })),
   approvals: [],
+  messages: [],
+  approval_mode: null,
+  decide_by: null,
+  doc_due: null,
+  disputed_by: null,
 });
 
 const pay = (id: string, from: string, to: string, amount: number, voided = false): Settlement => ({

@@ -35,6 +35,11 @@ const ledger: Ledger = {
         { member_id: 'b', amount_cents: 4210 },
       ],
       approvals: [],
+      messages: [],
+      approval_mode: null,
+      decide_by: null,
+      doc_due: null,
+      disputed_by: null,
     },
   ],
   balances: [

@@ -8,10 +8,21 @@ import { StyleSheet, View } from 'react-native';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
-import { decideExpense, deleteExpense, expenseErrorMessage, receiptUrl, uploadReceipt } from '@/features/expenses/api';
+import {
+  answerInfo,
+  askInfo,
+  decideExpense,
+  deleteExpense,
+  disputeExpense,
+  expenseErrorMessage,
+  receiptUrl,
+  uploadReceipt,
+  withdrawDispute,
+} from '@/features/expenses/api';
+import { canDispute, hasOpenQuestion } from '@/features/expenses/approvalRules';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense } from '@/features/expenses/hooks';
-import { canManageExpense, formatDateEs, needsMyDecision } from '@/features/expenses/rules';
+import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
@@ -26,7 +37,7 @@ export default function ExpenseDetail() {
   const { colors } = useTheme();
   const { data: group } = useGroup(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
-  const [mode, setMode] = useState<'idle' | 'reject' | 'delete'>('idle');
+  const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
@@ -52,7 +63,13 @@ export default function ExpenseDetail() {
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const name = (mid: string) => names.get(mid) ?? '?';
   const creator = group.members.find((m) => m.user_id === expense.created_by)?.display_name ?? '—';
-  const mine = needsMyDecision(expense, me?.id) && !group.archived_at;
+  const myApproval = expense.approvals.find((a) => a.member_id === me?.id);
+  const mine =
+    (needsMyDecision(expense, me?.id) || myApproval?.decision === 'info') &&
+    expense.status === 'pending' &&
+    !group.archived_at;
+  const localDate = (ts: string) => formatDateEs(isoDate(new Date(ts)));
+  const now = Date.now();
   const writer = canWrite(me?.role) && !group.archived_at;
   const r = t.expenses.receipt;
 
@@ -83,6 +100,10 @@ export default function ExpenseDetail() {
   }
 
   const manage = canManageExpense(expense, userId, me?.role) && !group.archived_at;
+  const openQuestion = hasOpenQuestion(expense);
+  const disputable = canDispute(expense, me?.id, userId) && !group.archived_at;
+  const myDispute = expense.status === 'disputed' && !!me && expense.disputed_by === me.id;
+  const messages = [...(expense.messages ?? [])].sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
 
   function decided(decision: 'accepted' | 'rejected') {
     analytics
@@ -128,8 +149,34 @@ export default function ExpenseDetail() {
         {t.expenses.status[expense.status]}
         {expense.is_extraordinary ? ` · ${t.expenses.list.extraordinary}` : ''}
       </Text>
+      {expense.approval_mode ? (
+        <Text variant="caption" tone="muted">
+          {d.modes[expense.approval_mode]}
+        </Text>
+      ) : null}
       {expense.status === 'pending' ? <Notice tone="info" message={d.notCounting} /> : null}
+      {expense.status === 'pending' && expense.decide_by ? (
+        <Text variant="caption" tone="muted">
+          {d.decideBy(localDate(expense.decide_by))}
+        </Text>
+      ) : null}
+      {expense.status === 'accepted' &&
+      expense.approval_mode === 'inform' &&
+      expense.decide_by &&
+      Date.parse(expense.decide_by) > now ? (
+        <Text variant="caption" tone="muted">
+          {d.disputeBy(localDate(expense.decide_by))}
+        </Text>
+      ) : null}
+      {expense.status === 'accepted' &&
+      expense.approval_mode === 'urgent' &&
+      expense.doc_due &&
+      !expense.receipt_path ? (
+        <Notice tone="info" message={d.docDue(formatDateEs(expense.doc_due))} />
+      ) : null}
       {expense.status === 'rejected' ? <Notice message={d.rejectedNotice} /> : null}
+      {expense.status === 'disputed' ? <Notice message={d.disputedNotice} /> : null}
+      {openQuestion && manage ? <Notice tone="info" message={d.waitingAnswer} /> : null}
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 
       {mine && mode === 'idle' ? (
@@ -142,6 +189,54 @@ export default function ExpenseDetail() {
           />
           <Button label={d.reject} variant="secondary" style={styles.flex} onPress={() => setMode('reject')} />
         </View>
+      ) : null}
+      {mine && mode === 'idle' && myApproval?.decision !== 'info' ? (
+        <Button label={d.askInfo} variant="ghost" onPress={() => setMode('ask')} />
+      ) : null}
+      {openQuestion && manage && mode === 'idle' ? (
+        <Button label={d.answer} variant="secondary" onPress={() => setMode('answer')} />
+      ) : null}
+      {disputable && mode === 'idle' ? (
+        <Button label={d.dispute} variant="ghost" onPress={() => setMode('dispute')} />
+      ) : null}
+      {myDispute && mode === 'idle' ? (
+        <Button
+          label={d.withdraw}
+          variant="secondary"
+          loading={busy}
+          onPress={() => act(() => withdrawDispute(expense.id), d.withdrawn)}
+        />
+      ) : null}
+
+      {mode === 'ask' || mode === 'answer' || mode === 'dispute' ? (
+        <Card style={styles.gap}>
+          <TextField
+            label={mode === 'ask' ? d.askInfoLabel : mode === 'answer' ? d.answerLabel : d.disputeLabel}
+            hint={mode === 'ask' ? d.askInfoHint : mode === 'dispute' ? d.disputeHint : undefined}
+            value={reason}
+            onChangeText={setReason}
+            maxLength={500}
+            multiline
+            autoFocus
+          />
+          <View style={styles.actions}>
+            <Button label={d.cancel} variant="ghost" style={styles.flex} onPress={() => setMode('idle')} />
+            <Button
+              label={mode === 'ask' ? d.askInfoConfirm : mode === 'answer' ? d.answerConfirm : d.disputeConfirm}
+              variant={mode === 'dispute' ? 'danger' : 'primary'}
+              style={styles.flex}
+              loading={busy}
+              disabled={reason.trim().length < (mode === 'answer' ? 2 : 3)}
+              onPress={() =>
+                mode === 'ask'
+                  ? act(() => askInfo(expense.id, reason.trim()), d.asked)
+                  : mode === 'answer'
+                    ? act(() => answerInfo(expense.id, reason.trim()), d.answered)
+                    : act(() => disputeExpense(expense.id, reason.trim()), d.disputed)
+              }
+            />
+          </View>
+        </Card>
       ) : null}
 
       {mode === 'reject' ? (
@@ -205,13 +300,17 @@ export default function ExpenseDetail() {
               <View key={a.member_id} style={styles.row}>
                 <Text style={styles.flex}>{name(a.member_id)}</Text>
                 <Text
-                  tone={a.decision === 'rejected' ? 'danger' : a.decision ? 'primary' : 'muted'}
+                  tone={a.decision === 'rejected' ? 'danger' : a.decision === 'accepted' ? 'primary' : 'muted'}
                   style={styles.flex}>
                   {a.decision === 'accepted'
-                    ? d.approvalAccepted
+                    ? a.by_silence
+                      ? d.approvalSilence
+                      : d.approvalAccepted
                     : a.decision === 'rejected'
                       ? d.approvalRejected(a.reason ?? '')
-                      : d.approvalPending}
+                      : a.decision === 'info'
+                        ? d.approvalInfo(a.reason ?? '')
+                        : d.approvalPending}
                 </Text>
               </View>
             ))}
@@ -242,6 +341,28 @@ export default function ExpenseDetail() {
           </>
         ) : null}
       </Card>
+
+      {messages.length > 0 ? (
+        <>
+          <Text variant="label" tone="muted">
+            {d.history}
+          </Text>
+          <Card style={styles.gap}>
+            {messages.map((m) => (
+              <View key={m.id} style={styles.message}>
+                <Text variant="caption" tone="muted">
+                  {[
+                    d.messageKinds[m.kind],
+                    m.member_id ? name(m.member_id) : d.systemAuthor,
+                    localDate(m.created_at),
+                  ].join(' · ')}
+                </Text>
+                <Text>{m.body}</Text>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
 
       {expense.note ? <Text tone="muted">{expense.note}</Text> : null}
       <Text variant="caption" tone="muted">
@@ -290,4 +411,5 @@ const styles = StyleSheet.create({
   gap: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   actions: { flexDirection: 'row', gap: space.md },
+  message: { gap: space.xs },
 });

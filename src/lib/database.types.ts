@@ -9,6 +9,39 @@ export type Database = {
   };
   public: {
     Tables: {
+      approval_rules: {
+        Row: {
+          category: string | null;
+          created_at: string;
+          created_by: string | null;
+          doc_days: number | null;
+          group_id: string;
+          id: string;
+          max_amount_cents: number | null;
+          mode: Database['public']['Enums']['approval_mode'];
+        };
+        Insert: {
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          doc_days?: number | null;
+          group_id: string;
+          id?: string;
+          max_amount_cents?: number | null;
+          mode: Database['public']['Enums']['approval_mode'];
+        };
+        Update: {
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          doc_days?: number | null;
+          group_id?: string;
+          id?: string;
+          max_amount_cents?: number | null;
+          mode?: Database['public']['Enums']['approval_mode'];
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -82,6 +115,7 @@ export type Database = {
       };
       expense_approvals: {
         Row: {
+          by_silence: boolean;
           decided_at: string | null;
           decision: Database['public']['Enums']['approval_decision'] | null;
           expense_id: string;
@@ -91,6 +125,7 @@ export type Database = {
           version: number;
         };
         Insert: {
+          by_silence?: boolean;
           decided_at?: string | null;
           decision?: Database['public']['Enums']['approval_decision'] | null;
           expense_id: string;
@@ -100,6 +135,7 @@ export type Database = {
           version: number;
         };
         Update: {
+          by_silence?: boolean;
           decided_at?: string | null;
           decision?: Database['public']['Enums']['approval_decision'] | null;
           expense_id?: string;
@@ -121,6 +157,44 @@ export type Database = {
             columns: ['member_id'];
             isOneToOne: false;
             referencedRelation: 'group_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expense_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          expense_id: string;
+          group_id: string;
+          id: string;
+          kind: Database['public']['Enums']['expense_message_kind'];
+          member_id: string | null;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          expense_id: string;
+          group_id: string;
+          id?: string;
+          kind: Database['public']['Enums']['expense_message_kind'];
+          member_id?: string | null;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          expense_id?: string;
+          group_id?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['expense_message_kind'];
+          member_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expense_messages_expense_id_fkey';
+            columns: ['expense_id'];
+            isOneToOne: false;
+            referencedRelation: 'expenses';
             referencedColumns: ['id'];
           },
         ];
@@ -224,6 +298,11 @@ export type Database = {
       };
       expenses: {
         Row: {
+          approval_mode: Database['public']['Enums']['approval_mode'] | null;
+          decide_by: string | null;
+          disputed_by: string | null;
+          doc_due: string | null;
+          rule_id: string | null;
           amount_cents: number;
           bank_transaction_id: string | null;
           category: string | null;
@@ -251,6 +330,11 @@ export type Database = {
           version: number;
         };
         Insert: {
+          approval_mode?: Database['public']['Enums']['approval_mode'] | null;
+          decide_by?: string | null;
+          disputed_by?: string | null;
+          doc_due?: string | null;
+          rule_id?: string | null;
           amount_cents: number;
           bank_transaction_id?: string | null;
           category?: string | null;
@@ -278,6 +362,11 @@ export type Database = {
           version?: number;
         };
         Update: {
+          approval_mode?: Database['public']['Enums']['approval_mode'] | null;
+          decide_by?: string | null;
+          disputed_by?: string | null;
+          doc_due?: string | null;
+          rule_id?: string | null;
           amount_cents?: number;
           bank_transaction_id?: string | null;
           category?: string | null;
@@ -313,6 +402,12 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      group_agreements: {
+        Row: { agreed_at: string; group_id: string; kind: string; member_id: string };
+        Insert: { agreed_at?: string; group_id: string; kind: string; member_id: string };
+        Update: { agreed_at?: string; group_id?: string; kind?: string; member_id?: string };
+        Relationships: [];
       };
       group_invitations: {
         Row: {
@@ -412,6 +507,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           currency: string;
+          decision_days: number;
           id: string;
           kind: Database['public']['Enums']['group_kind'];
           name: string;
@@ -424,6 +520,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           currency?: string;
+          decision_days?: number;
           id?: string;
           kind?: Database['public']['Enums']['group_kind'];
           name: string;
@@ -436,6 +533,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           currency?: string;
+          decision_days?: number;
           id?: string;
           kind?: Database['public']['Enums']['group_kind'];
           name?: string;
@@ -608,6 +706,24 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      guardar_regla: {
+        Args: {
+          p_group: string;
+          p_mode: Database['public']['Enums']['approval_mode'];
+          p_category?: string;
+          p_max_amount_cents?: number;
+          p_doc_days?: number;
+          p_rule?: string;
+        };
+        Returns: string;
+      };
+      borrar_regla: { Args: { p_rule: string }; Returns: undefined };
+      pactar_silencio: { Args: { p_group: string; p_agree: boolean }; Returns: boolean };
+      pedir_informacion: { Args: { p_expense: string; p_question: string }; Returns: undefined };
+      responder_informacion: { Args: { p_expense: string; p_answer: string }; Returns: undefined };
+      disputar_gasto: { Args: { p_expense: string; p_reason: string }; Returns: undefined };
+      retirar_disputa: { Args: { p_expense: string }; Returns: undefined };
+      revisar_plazos: { Args: { p_group: string }; Returns: number };
       anadir_miembro_sin_cuenta: { Args: { p_group: string; p_name: string }; Returns: string };
       adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
@@ -753,8 +869,10 @@ export type Database = {
       };
     };
     Enums: {
-      approval_decision: 'accepted' | 'rejected';
-      expense_status: 'pending' | 'accepted' | 'rejected';
+      approval_decision: 'accepted' | 'rejected' | 'info';
+      approval_mode: 'preapproved' | 'ask' | 'inform' | 'urgent';
+      expense_message_kind: 'question' | 'answer' | 'dispute' | 'withdrawn' | 'system';
+      expense_status: 'pending' | 'accepted' | 'rejected' | 'disputed';
       group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
       notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder';
@@ -777,8 +895,10 @@ export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums']
 export const Constants = {
   public: {
     Enums: {
-      approval_decision: ['accepted', 'rejected'],
-      expense_status: ['pending', 'accepted', 'rejected'],
+      approval_decision: ['accepted', 'rejected', 'info'],
+      approval_mode: ['preapproved', 'ask', 'inform', 'urgent'],
+      expense_message_kind: ['question', 'answer', 'dispute', 'withdrawn', 'system'],
+      expense_status: ['pending', 'accepted', 'rejected', 'disputed'],
       group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
       notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder'],

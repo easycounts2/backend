@@ -1,7 +1,11 @@
 /** Gastos, aprobaciones, saldos y liquidaciones tal como los devuelve Supabase (fase 3). */
 export type SplitKind = 'equal' | 'percent' | 'shares' | 'exact';
-export type ExpenseStatus = 'pending' | 'accepted' | 'rejected';
-export type ApprovalDecision = 'accepted' | 'rejected';
+export type ExpenseStatus = 'pending' | 'accepted' | 'rejected' | 'disputed';
+/** 'info' = pidió información sin rechazar; sigue pendiente. */
+export type ApprovalDecision = 'accepted' | 'rejected' | 'info';
+/** Cómo se aprueba un gasto según las reglas del grupo (migración fase2_reglas). */
+export type ApprovalMode = 'preapproved' | 'ask' | 'inform' | 'urgent';
+export type ExpenseMessageKind = 'question' | 'answer' | 'dispute' | 'withdrawn' | 'system';
 export type SettlementMethod = 'efectivo' | 'bizum' | 'transferencia' | 'tarjeta' | 'otro';
 export type PreapprovalStatus = 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
 
@@ -16,6 +20,16 @@ export interface Approval {
   decision: ApprovalDecision | null;
   reason: string | null;
   decided_at: string | null;
+  /** Aceptado porque venció el plazo con silencio pactado. */
+  by_silence: boolean;
+}
+
+export interface ExpenseMessage {
+  id: string;
+  member_id: string | null;
+  kind: ExpenseMessageKind;
+  body: string;
+  created_at: string;
 }
 
 export interface Expense {
@@ -35,9 +49,16 @@ export interface Expense {
   created_at: string;
   preapproval_id: string | null;
   receipt_path: string | null;
+  approval_mode: ApprovalMode | null;
+  /** Fecha límite para decidir (pedir permiso) o para disputar (solo informar). */
+  decide_by: string | null;
+  /** Urgente: fecha límite para adjuntar el recibo. */
+  doc_due: string | null;
+  disputed_by: string | null;
   payers: ExpensePart[];
   shares: ExpensePart[];
   approvals: Approval[];
+  messages: ExpenseMessage[];
 }
 
 export interface BalanceRow {
@@ -96,4 +117,15 @@ export interface RecurringExpense {
   next_on: string;
   active: boolean;
   created_by: string;
+}
+
+/** Regla del grupo: la de su categoría manda sobre la general; dentro, la de umbral más bajo. */
+export interface ApprovalRule {
+  id: string;
+  group_id: string;
+  category: string | null;
+  max_amount_cents: number | null;
+  mode: ApprovalMode;
+  doc_days: number | null;
+  created_at: string;
 }

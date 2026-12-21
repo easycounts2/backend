@@ -105,6 +105,14 @@ export default function GroupSettings() {
       </Text>
       <Notice message={notice?.message} tone={notice?.tone} />
 
+      <Card>
+        <ListRow
+          label={t.expenses.rules.open}
+          hint={t.expenses.rules.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/reglas', params: { id: group.id } })}
+        />
+      </Card>
+
       {admin ? (
         <Card style={styles.card}>
           <TextField

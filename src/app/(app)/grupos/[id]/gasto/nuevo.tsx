@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
-import { expenseErrorMessage, getExpense, listPreapprovals, saveExpense } from '@/features/expenses/api';
+import { expenseErrorMessage, getExpense, listPreapprovals, listRules, saveExpense } from '@/features/expenses/api';
+import { expectedMode } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS } from '@/features/expenses/categories';
 import {
   computeDraft,
@@ -16,7 +17,7 @@ import {
   myBalanceEffect,
 } from '@/features/expenses/draft';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
-import type { Preapproval, SplitKind } from '@/features/expenses/types';
+import type { ApprovalRule, Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { t } from '@/i18n';
@@ -39,6 +40,7 @@ export default function ExpenseForm() {
   const [extraordinary, setExtraordinary] = useState(false);
   const [preapprovalId, setPreapprovalId] = useState<string | null>(null);
   const [preapprovals, setPreapprovals] = useState<Preapproval[]>([]);
+  const [rules, setRules] = useState<ApprovalRule[]>([]);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -117,6 +119,13 @@ export default function ExpenseForm() {
         .then(setPreapprovals)
         .catch(() => undefined);
   }, [group?.id, group?.requires_approval]);
+
+  useEffect(() => {
+    if (group?.id)
+      void listRules(group.id)
+        .then(setRules)
+        .catch(() => undefined);
+  }, [group?.id]);
 
   const draft = edited ?? initial;
 
@@ -379,6 +388,17 @@ export default function ExpenseForm() {
               : effect < 0
                 ? f.effectOwe(formatCents(-effect, currency))
                 : f.effectNone}
+          </Text>
+        ) : null}
+        {result.total ? (
+          <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
+            {t.expenses.rules.preview(
+              t.expenses.detail.modes[
+                extraordinary && preapprovalId
+                  ? 'preapproved'
+                  : expectedMode(rules, draft.category, result.total, Boolean(group.auto_accept))
+              ],
+            )}
           </Text>
         ) : null}
       </Card>

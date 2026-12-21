@@ -21,6 +21,8 @@ export interface Group {
   currency: string;
   requires_approval: boolean;
   auto_accept?: boolean;
+  /** Días para decidir un gasto pendiente (reglas de aprobación). */
+  decision_days?: number;
   archived_at: string | null;
   created_at: string;
   members: Member[];

@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import type { Group, GroupKind, Invitation, InvitationPreview, MemberRole } from './types';
 
 const GROUP_COLUMNS =
-  'id, name, kind, currency, requires_approval, auto_accept, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at, default_basis_points)';
+  'id, name, kind, currency, requires_approval, auto_accept, decision_days, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at, default_basis_points)';
 
 export class GroupError extends Error {}
 

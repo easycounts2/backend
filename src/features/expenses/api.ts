@@ -9,6 +9,8 @@ import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 
 import type {
+  ApprovalMode,
+  ApprovalRule,
   BalanceRow,
   Expense,
   ExpensePart,
@@ -34,7 +36,7 @@ async function run<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
 }
 
 const EXPENSE_COLUMNS =
-  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, receipt_path, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at)';
+  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, receipt_path, approval_mode, decide_by, doc_due, disputed_by, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at, by_silence), messages:expense_messages(id, member_id, kind, body, created_at)';
 
 export async function listExpenses(groupId: string, limit = 200): Promise<Expense[]> {
   const rows = await run(
@@ -381,5 +383,76 @@ export const deleteRecurring = (id: string) => run(db().rpc('borrar_recurrente',
 export async function generateRecurring(groupId: string): Promise<number> {
   if (!supabase) return 0;
   const { data, error } = await supabase.rpc('generar_recurrentes', { p_group: groupId });
+  return error ? 0 : (data ?? 0);
+}
+
+// ---------- Reglas de aprobación (fase 2) ----------
+
+export async function listRules(groupId: string): Promise<ApprovalRule[]> {
+  const rows = await run(
+    db().from('approval_rules').select('*').eq('group_id', groupId).order('created_at', { ascending: true }),
+  );
+  return ((rows ?? []) as ApprovalRule[]).map((r) => ({
+    ...r,
+    max_amount_cents: r.max_amount_cents === null ? null : Number(r.max_amount_cents),
+  }));
+}
+
+export interface SaveRuleInput {
+  groupId: string;
+  mode: ApprovalMode;
+  category: string | null;
+  maxAmountCents: number | null;
+  docDays: number | null;
+  ruleId?: string | null;
+}
+
+export const saveRule = (i: SaveRuleInput) =>
+  run(
+    db().rpc('guardar_regla', {
+      p_group: i.groupId,
+      p_mode: i.mode,
+      p_category: i.category ?? undefined,
+      p_max_amount_cents: i.maxAmountCents ?? undefined,
+      p_doc_days: i.mode === 'urgent' ? (i.docDays ?? undefined) : undefined,
+      p_rule: i.ruleId ?? undefined,
+    }),
+  ) as Promise<string>;
+
+export const deleteRule = (id: string) => run(db().rpc('borrar_regla', { p_rule: id }));
+
+export const setDecisionDays = (groupId: string, days: number) =>
+  run(db().from('groups').update({ decision_days: days }).eq('id', groupId));
+
+/** Miembros que han aceptado el silencio pactado. */
+export async function listSilenceAgreements(groupId: string): Promise<string[]> {
+  const rows = await run(
+    db().from('group_agreements').select('member_id').eq('group_id', groupId).eq('kind', 'silence'),
+  );
+  return ((rows ?? []) as { member_id: string }[]).map((r) => r.member_id);
+}
+
+/** Devuelve si el silencio pactado queda activo (todos lo han aceptado). */
+export const agreeSilence = (groupId: string, agree: boolean) =>
+  run(db().rpc('pactar_silencio', { p_group: groupId, p_agree: agree })) as Promise<boolean>;
+
+export const askInfo = (expenseId: string, question: string) =>
+  run(db().rpc('pedir_informacion', { p_expense: expenseId, p_question: question }));
+
+export const answerInfo = (expenseId: string, answer: string) =>
+  run(db().rpc('responder_informacion', { p_expense: expenseId, p_answer: answer }));
+
+export const disputeExpense = (expenseId: string, reason: string) =>
+  run(db().rpc('disputar_gasto', { p_expense: expenseId, p_reason: reason }));
+
+export const withdrawDispute = (expenseId: string) => run(db().rpc('retirar_disputa', { p_expense: expenseId }));
+
+/**
+ * Aplica los plazos vencidos del grupo (urgentes sin recibo, silencio pactado). Idempotente.
+ * Si falla no bloquea la pantalla: se reintenta al volver.
+ */
+export async function reviewDeadlines(groupId: string): Promise<number> {
+  if (!supabase) return 0;
+  const { data, error } = await supabase.rpc('revisar_plazos', { p_group: groupId });
   return error ? 0 : (data ?? 0);
 }

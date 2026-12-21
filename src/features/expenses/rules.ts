@@ -27,7 +27,9 @@ export function needsMyDecision(expense: Expense, meId: string | null | undefine
 
 export function waitingFor(expense: Expense, members: readonly Member[]): string[] {
   const names = new Map(members.map((m) => [m.id, m.display_name]));
-  return expense.approvals.filter((a) => a.decision === null).map((a) => names.get(a.member_id) ?? '?');
+  return expense.approvals
+    .filter((a) => a.decision === null || a.decision === 'info')
+    .map((a) => names.get(a.member_id) ?? '?');
 }
 
 export function canManageExpense(
