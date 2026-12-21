@@ -6,6 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { emptyInbox, type InboxState } from './rules';
+import type { ShareRule } from './shareRules';
 import type { BankConnection } from './types';
 
 const key = (userId: string, what: string) => `easycounts.bank.${userId}.${what}`;
@@ -25,9 +26,11 @@ export const bankStore = {
     AsyncStorage.setItem(key(userId, 'connection'), JSON.stringify(c)),
   getInbox: (userId: string) => read<InboxState>(key(userId, 'inbox'), emptyInbox),
   setInbox: (userId: string, s: InboxState) => AsyncStorage.setItem(key(userId, 'inbox'), JSON.stringify(s)),
-  /** Desconectar borra del dispositivo la conexión y la bandeja. Los gastos ya compartidos siguen en sus grupos. */
+  getRules: (userId: string) => read<ShareRule[]>(key(userId, 'rules'), []),
+  setRules: (userId: string, r: ShareRule[]) => AsyncStorage.setItem(key(userId, 'rules'), JSON.stringify(r)),
+  /** Desconectar borra del dispositivo la conexión, la bandeja y las reglas. Los gastos ya compartidos siguen en sus grupos. */
   async clear(userId: string) {
-    await AsyncStorage.multiRemove([key(userId, 'connection'), key(userId, 'inbox')]);
+    await AsyncStorage.multiRemove([key(userId, 'connection'), key(userId, 'inbox'), key(userId, 'rules')]);
   },
 };
 

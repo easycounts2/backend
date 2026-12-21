@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 
 import { createDemoProvider } from './demoProvider';
 import { consentExpiry, emptyInbox, type InboxState } from './rules';
+import type { ShareRule } from './shareRules';
 import { bankStore } from './store';
 import type { BankConnection, BankProvider, BankTransaction } from './types';
 
@@ -27,6 +28,7 @@ export function useBank() {
   const [connection, setConnection] = useState<BankConnection | null>(null);
   const [transactions, setTransactions] = useState<BankTransaction[]>([]);
   const [inbox, setInbox] = useState<InboxState>(emptyInbox);
+  const [rules, setRules] = useState<ShareRule[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
@@ -54,9 +56,14 @@ export function useBank() {
 
   const load = useCallback(async () => {
     if (!userId) return;
-    const [c, s] = await Promise.all([bankStore.getConnection(userId), bankStore.getInbox(userId)]);
+    const [c, s, r] = await Promise.all([
+      bankStore.getConnection(userId),
+      bankStore.getInbox(userId),
+      bankStore.getRules(userId),
+    ]);
     setConnection(c);
     setInbox(s);
+    setRules(r);
     setLoading(false);
     if (c && new Date(c.consentExpiresAt) > new Date()) await sync(c);
   }, [userId, sync]);
@@ -93,6 +100,7 @@ export function useBank() {
     setConnection(null);
     setTransactions([]);
     setInbox(emptyInbox);
+    setRules([]);
   }
 
   async function saveInbox(next: InboxState) {
@@ -101,11 +109,19 @@ export function useBank() {
     await bankStore.setInbox(userId, next);
   }
 
+  async function saveRules(next: ShareRule[]) {
+    if (!userId) return;
+    setRules(next);
+    await bankStore.setRules(userId, next);
+  }
+
   return {
     userId,
     connection,
     transactions,
     inbox,
+    rules,
+    saveRules,
     loading,
     syncing,
     connect,

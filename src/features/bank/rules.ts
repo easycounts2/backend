@@ -74,9 +74,13 @@ export interface InboxState {
   shared: Record<string, { groupId: string; expenseId: string; at: string }>;
   /** Movimientos que el usuario ocultó de su bandeja (siguen siendo solo suyos). */
   hidden: string[];
+  /** Sugerencias descartadas («No sugerir esto»). */
+  dismissed?: string[];
+  /** El usuario desactivó todas las sugerencias. */
+  suggestionsOff?: boolean;
 }
 
-export const emptyInbox: InboxState = { shared: {}, hidden: [] };
+export const emptyInbox: InboxState = { shared: {}, hidden: [], dismissed: [], suggestionsOff: false };
 
 export function visibleInbox(txs: readonly BankTransaction[], state: InboxState, showHidden = false) {
   return txs.filter((tx) => showHidden || !state.hidden.includes(tx.id));

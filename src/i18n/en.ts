@@ -834,6 +834,61 @@ export const en: Messages = {
       notFound: "That transaction isn't in your inbox anymore.",
       already: 'You already shared this transaction.',
     },
+    shareRules: {
+      title: 'Sharing rules',
+      intro:
+        'Your rules, only on this device: nobody else sees them. Choose which transactions we suggest sharing and, if you want, which ones are shared on their own.',
+      open: 'Sharing rules',
+      openHint: (n: number) => (n === 0 ? 'None yet' : n === 1 ? '1 rule' : `${n} rules`),
+      none: "No rules. We only suggest merchants you've shared before.",
+      merchant: 'Merchant (optional)',
+      merchantHint: 'A word from the description, e.g. "mercadona". Empty = any.',
+      category: 'Category',
+      anyCategory: 'Any',
+      maxAmount: 'Up to (optional)',
+      maxAmountHint: 'Only charges of this amount or less. Empty = any.',
+      group: 'With which group',
+      action: 'What we do',
+      actions: {
+        suggest: { title: 'Suggest it', body: "You'll see it marked in your inbox; sharing is still a tap of yours." },
+        auto: {
+          title: 'Share on its own',
+          body: 'Shared when syncing, only transactions from today on, and always with "Undo" for 30 seconds.',
+        },
+      },
+      summary: (what: string, group: string, action: string) => `${what} → ${group} · ${action}`,
+      anyMerchant: 'Any merchant',
+      upTo: (amount: string) => `up to ${amount}`,
+      add: 'Add rule',
+      save: 'Save rule',
+      saved: 'Rule saved.',
+      delete: 'Remove',
+      deleted: 'Rule removed.',
+      cancel: 'Cancel',
+      invalidAmount: 'Enter a valid amount or leave it empty.',
+      noGroups: 'You need a group where you can add expenses.',
+      suggestions: 'Suggestions in the inbox',
+      suggestionsHint: 'We mark what you could share and why. Nothing is ever shared without you or a rule of yours.',
+      fromShare: 'Always share like this',
+    },
+    suggestion: {
+      byRule: (group: string) => `Suggestion: share with ${group} (your rule)`,
+      byHistory: (group: string, merchant: string) =>
+        `Suggestion: share with ${group} (you've shared "${merchant}" with this group)`,
+      share: (group: string) => `Share with ${group}`,
+      dismiss: "Don't suggest this",
+    },
+    autoShare: {
+      done: (n: number, group: string) =>
+        n === 1
+          ? `Shared 1 transaction with ${group} by your rule.`
+          : `Shared ${n} transactions with ${group} by your rules.`,
+      doneMany: (n: number) => `Shared ${n} transactions by your rules.`,
+      undo: (s: number) => `Undo (${s} s)`,
+      undone: "Undone. Those transactions are back in your inbox and won't be shared on their own again.",
+      undoReason: 'Shared by an automatic rule (undone right away)',
+      failed: "We couldn't share some automatic transaction. It's still in your inbox.",
+    },
   },
   activity: {
     title: 'Activity',

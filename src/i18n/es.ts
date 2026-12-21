@@ -830,6 +830,65 @@ export const es = {
       notFound: 'Ese movimiento ya no está en tu bandeja.',
       already: 'Ya compartiste este movimiento.',
     },
+    shareRules: {
+      title: 'Reglas para compartir',
+      intro:
+        'Tus reglas, solo en este dispositivo: nadie más las ve. Elige qué movimientos te sugerimos compartir y, si quieres, cuáles se comparten solos.',
+      open: 'Reglas para compartir',
+      openHint: (n: number) => (n === 0 ? 'Ninguna todavía' : n === 1 ? '1 regla' : `${n} reglas`),
+      none: 'Sin reglas. Solo te sugerimos comercios que ya compartiste antes.',
+      merchant: 'Comercio (opcional)',
+      merchantHint: 'Una palabra del concepto, por ejemplo «mercadona». Vacío = cualquiera.',
+      category: 'Categoría',
+      anyCategory: 'Cualquiera',
+      maxAmount: 'Hasta (opcional)',
+      maxAmountHint: 'Solo cargos de este importe o menos. Vacío = cualquiera.',
+      group: 'Con qué grupo',
+      action: 'Qué hacemos',
+      actions: {
+        suggest: {
+          title: 'Sugerírmelo',
+          body: 'Lo verás marcado en tu bandeja; compartir sigue siendo un toque tuyo.',
+        },
+        auto: {
+          title: 'Compartir solo',
+          body: 'Se comparte al sincronizar, solo con movimientos desde hoy y siempre con «Deshacer» durante 30 segundos.',
+        },
+      },
+      summary: (what: string, group: string, action: string) => `${what} → ${group} · ${action}`,
+      anyMerchant: 'Cualquier comercio',
+      upTo: (amount: string) => `hasta ${amount}`,
+      add: 'Añadir regla',
+      save: 'Guardar regla',
+      saved: 'Regla guardada.',
+      delete: 'Quitar',
+      deleted: 'Regla quitada.',
+      cancel: 'Cancelar',
+      invalidAmount: 'Escribe un importe válido o déjalo vacío.',
+      noGroups: 'Necesitas un grupo donde puedas apuntar gastos.',
+      suggestions: 'Sugerencias en la bandeja',
+      suggestionsHint:
+        'Te marcamos qué podrías compartir y por qué. Nunca se comparte nada sin ti o sin una regla tuya.',
+      fromShare: 'Compartir siempre así',
+    },
+    suggestion: {
+      byRule: (group: string) => `Sugerencia: compartir con ${group} (por tu regla)`,
+      byHistory: (group: string, merchant: string) =>
+        `Sugerencia: compartir con ${group} (ya compartiste «${merchant}» con este grupo)`,
+      share: (group: string) => `Compartir con ${group}`,
+      dismiss: 'No sugerir esto',
+    },
+    autoShare: {
+      done: (n: number, group: string) =>
+        n === 1
+          ? `Compartido 1 movimiento con ${group} por tu regla.`
+          : `Compartidos ${n} movimientos con ${group} por tus reglas.`,
+      doneMany: (n: number) => `Compartidos ${n} movimientos por tus reglas.`,
+      undo: (s: number) => `Deshacer (${s} s)`,
+      undone: 'Deshecho. Esos movimientos vuelven a tu bandeja y no se compartirán solos otra vez.',
+      undoReason: 'Compartido por una regla automática (deshecho al momento)',
+      failed: 'No hemos podido compartir algún movimiento automático. Sigue en tu bandeja.',
+    },
   },
   activity: {
     title: 'Actividad',

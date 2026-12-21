@@ -18,8 +18,8 @@
 -- Todo se escribe con funciones; las tablas son de solo lectura para la app.
 -- =====================================================================
 
-alter type public.expense_status add value if not exists 'disputed';
-alter type public.approval_decision add value if not exists 'info';
+-- Los valores nuevos de los enums ('disputed', 'info') van en 20261221232900_fase2_enums.sql:
+-- Postgres no deja usarlos en la misma transacción en que se añaden.
 create type public.approval_mode as enum ('preapproved', 'ask', 'inform', 'urgent');
 
 -- ---------- Ajustes de grupo ----------
