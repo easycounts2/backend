@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Avatar, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Amount, Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { confirmSettlement, expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
 import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
@@ -11,6 +11,7 @@ import { shareCsv, sharePdf } from '@/features/expenses/share';
 import { explainBalance, formatDateEs, isoDate, netOf, suggestedTransfers } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
+import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -20,7 +21,7 @@ export default function Balances() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const { data: group } = useGroup(id);
+  const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { data, loading, error, reload } = useLedger(id);
   const [voiding, setVoiding] = useState<string | null>(null);
   const [explain, setExplain] = useState(false);
@@ -30,9 +31,14 @@ export default function Balances() {
 
   if (!group || (loading && data.balances.length === 0)) {
     return (
-      <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
-      </Screen>
+      <LoadState
+        loading={groupLoading || loading}
+        error={groupError ?? error}
+        onRetry={() => {
+          void reloadGroup();
+          void reload();
+        }}
+      />
     );
   }
 

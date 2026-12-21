@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
@@ -11,6 +11,7 @@ import { formatDateEs, isoDate, maxSettlement, parseDateEs } from '@/features/ex
 import type { SettlementMethod } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
+import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -21,8 +22,8 @@ const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarj
 export default function Settle() {
   const params = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
   const { session } = useAuth();
-  const { data: group } = useGroup(params.id);
-  const { data, loading } = useLedger(params.id);
+  const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(params.id);
+  const { data, loading, error: ledgerError, reload } = useLedger(params.id);
   const [from, setFrom] = useState(params.from ?? '');
   const [to, setTo] = useState(params.to ?? '');
   const [typed, setAmount] = useState<string | null>(null);
@@ -56,9 +57,14 @@ export default function Settle() {
 
   if (!group || (loading && data.balances.length === 0)) {
     return (
-      <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
-      </Screen>
+      <LoadState
+        loading={groupLoading || loading}
+        error={groupError ?? ledgerError}
+        onRetry={() => {
+          void reloadGroup();
+          void reload();
+        }}
+      />
     );
   }
 

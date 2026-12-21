@@ -2,13 +2,14 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Amount, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { parseAmount } from '@/domain';
 import { decidePreapproval, expenseErrorMessage, requestPreapproval } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
+import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
@@ -16,8 +17,8 @@ import { space } from '@/theme';
 export default function Preapprovals() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
-  const { data: group } = useGroup(id);
-  const { data, loading, reload } = useLedger(id);
+  const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
+  const { data, loading, error, reload } = useLedger(id);
   const [description, setDescription] = useState('');
   const [max, setMax] = useState('');
   const [rejecting, setRejecting] = useState<string | null>(null);
@@ -27,9 +28,14 @@ export default function Preapprovals() {
 
   if (!group || (loading && data.preapprovals.length === 0 && data.balances.length === 0)) {
     return (
-      <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
-      </Screen>
+      <LoadState
+        loading={groupLoading || loading}
+        error={groupError ?? error}
+        onRetry={() => {
+          void reloadGroup();
+          void reload();
+        }}
+      />
     );
   }
 

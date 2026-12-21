@@ -5,13 +5,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Notice, Screen, Spinner, Text } from '@/components/ui';
+import { Amount, Button, Card, Notice, Screen, Text } from '@/components/ui';
 import { splitExpense } from '@/domain';
 import { expenseErrorMessage, saveExpense } from '@/features/expenses/api';
 import { buildImport, type ImportRow } from '@/features/expenses/importCsv';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember } from '@/features/groups/rules';
+import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
@@ -26,7 +27,7 @@ async function readText(uri: string): Promise<string> {
 export default function ImportExpenses() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
-  const { data: group } = useGroup(id);
+  const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const [rows, setRows] = useState<Keyed[] | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
@@ -34,9 +35,13 @@ export default function ImportExpenses() {
 
   if (!group) {
     return (
-      <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
-      </Screen>
+      <LoadState
+        loading={groupLoading}
+        error={groupError}
+        onRetry={() => {
+          void reloadGroup();
+        }}
+      />
     );
   }
   const me = myMember(group, session?.user.id ?? null);

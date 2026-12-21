@@ -3,7 +3,7 @@ import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Amount, Button, Card, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import {
   deleteRecurring,
@@ -16,6 +16,7 @@ import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import type { Recurrence, RecurringExpense } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
+import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
@@ -37,7 +38,7 @@ const FREQS: readonly Recurrence[] = ['monthly', 'weekly', 'yearly'];
 export default function RecurringScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
-  const { data: group } = useGroup(id);
+  const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const [rules, setRules] = useState<RecurringExpense[] | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [tried, setTried] = useState(false);
@@ -63,9 +64,14 @@ export default function RecurringScreen() {
 
   if (!group || rules === null) {
     return (
-      <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
-      </Screen>
+      <LoadState
+        loading={groupLoading || (Boolean(group) && rules === null)}
+        error={groupError}
+        onRetry={() => {
+          void reloadGroup();
+          void reload();
+        }}
+      />
     );
   }
 
