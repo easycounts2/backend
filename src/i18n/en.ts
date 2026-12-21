@@ -537,7 +537,7 @@ export const en: Messages = {
     importCsv: {
       title: 'Import expenses',
       intro:
-        'Upload a CSV with the columns Date, Description, Amount and Paid by (and Category if you like). An easycounts export or an Excel sheet saved as "CSV UTF-8" works.',
+        'Upload a CSV with the columns Date, Description, Amount and Paid by (and Category if you like). An easycounts, Tricount or Splitwise export works, or an Excel sheet saved as "CSV UTF-8". Payments between people are not imported.',
       split: 'Each expense is split equally among the group and stays pending acceptance.',
       pick: 'Choose CSV file',
       ready: (ok: number, bad: number) =>

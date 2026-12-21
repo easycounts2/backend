@@ -56,6 +56,10 @@ const KEYWORDS: Record<Exclude<CategoryId, 'otros'>, string[]> = {
     'water',
     'wifi',
     'bills',
+    'utilities',
+    'household',
+    'cleaning',
+    'furniture',
   ],
   alquiler: ['alquiler', 'renta', 'rent', 'hipoteca', 'fianza', 'mortgage'],
   restaurantes: [
@@ -78,6 +82,8 @@ const KEYWORDS: Record<Exclude<CategoryId, 'otros'>, string[]> = {
     'lunch',
     'brunch',
     'menu',
+    'dining',
+    'restaurant',
   ],
   transporte: [
     'gasolina',
@@ -98,6 +104,8 @@ const KEYWORDS: Record<Exclude<CategoryId, 'otros'>, string[]> = {
     'fuel',
     'train',
     'itv',
+    'plane',
+    'transportation',
   ],
   viajes: [
     'hotel',
@@ -135,6 +143,10 @@ const KEYWORDS: Record<Exclude<CategoryId, 'otros'>, string[]> = {
     'copas',
     'cinema',
     'tickets',
+    'entertainment',
+    'movies',
+    'sports',
+    'games',
   ],
   salud: [
     'farmacia',
@@ -147,6 +159,7 @@ const KEYWORDS: Record<Exclude<CategoryId, 'otros'>, string[]> = {
     'pharmacy',
     'doctor',
     'pediatra',
+    'medical',
   ],
   educacion: [
     'colegio',
@@ -163,9 +176,23 @@ const KEYWORDS: Record<Exclude<CategoryId, 'otros'>, string[]> = {
     'school',
     'tuition',
     'books',
+    'education',
+    'childcare',
   ],
-  ropa: ['ropa', 'zapatos', 'zapatillas', 'zara', 'primark', 'decathlon', 'mango', 'hm', 'clothes', 'shoes'],
-  regalos: ['regalo', 'cumple', 'cumpleanos', 'boda', 'navidad', 'reyes', 'gift', 'birthday'],
+  ropa: [
+    'ropa',
+    'zapatos',
+    'zapatillas',
+    'zara',
+    'primark',
+    'decathlon',
+    'mango',
+    'hm',
+    'clothes',
+    'shoes',
+    'clothing',
+  ],
+  regalos: ['regalo', 'cumple', 'cumpleanos', 'boda', 'navidad', 'reyes', 'gift', 'birthday', 'gifts'],
 };
 
 export const normalizeText = (s: string) =>

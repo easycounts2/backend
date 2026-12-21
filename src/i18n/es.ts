@@ -535,7 +535,7 @@ export const es = {
     importCsv: {
       title: 'Importar gastos',
       intro:
-        'Sube un CSV con las columnas Fecha, Concepto, Importe y Pagó (y, si quieres, Categoría). Vale la exportación de easycounts o una hoja de Excel guardada como «CSV UTF-8».',
+        'Sube un CSV con las columnas Fecha, Concepto, Importe y Pagó (y, si quieres, Categoría). Vale la exportación de easycounts, Tricount o Splitwise, o una hoja de Excel guardada como «CSV UTF-8». Los pagos entre personas no se importan.',
       split: 'Cada gasto se reparte a partes iguales entre las personas del grupo y queda pendiente de aceptar.',
       pick: 'Elegir archivo CSV',
       ready: (ok: number, bad: number) =>

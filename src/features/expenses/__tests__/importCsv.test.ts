@@ -46,4 +46,31 @@ describe('importar CSV', () => {
   it('avisa si faltan columnas', () => {
     expect(buildImport('a,b\n1,2', members, today).error).toMatch(/columnas/);
   });
+
+  it('importa la exportación de Splitwise: quien pagó es quien tiene saldo positivo', () => {
+    const csv = [
+      'Date,Description,Category,Cost,Currency,Ana,Bruno',
+      '2026-12-20,Mercadona,Groceries,84.20,EUR,42.10,-42.10',
+      '2026-12-19,Dinner,Dining out,90.00,EUR,-45.00,45.00',
+      '2026-12-21,Payment,Payment,26.75,EUR,-26.75,26.75',
+      ',Total balance,,,EUR,-2.90,2.90',
+    ].join('\n');
+    const { rows, error } = buildImport(csv, members, today);
+    expect(error).toBeNull();
+    expect(rows.map((r) => [r.date, r.description, r.amountCents, r.payerId, r.category, r.error])).toEqual([
+      ['2026-12-20', 'Mercadona', 8420, 'a', 'supermercado', null],
+      ['2026-12-19', 'Dinner', 9000, 'b', 'restaurantes', null],
+    ]);
+  });
+
+  it('importa la exportación de Tricount y salta las transferencias', () => {
+    const csv = [
+      'Title,Amount,Currency,Date,Paid by,Type',
+      'Supermarket,84.20,EUR,20/12/2026,Ana,Normal',
+      'Bruno pays Ana,26.75,EUR,21/12/2026,Bruno,Money transfer',
+    ].join('\n');
+    const { rows } = buildImport(csv, members, today);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ description: 'Supermarket', amountCents: 8420, payerId: 'a', error: null });
+  });
 });
