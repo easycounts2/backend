@@ -610,6 +610,40 @@ export const es = {
       voidBody: 'La deuda vuelve a estar como antes. El pago queda en el historial como anulado.',
       voidReason: 'Motivo (opcional)',
       nothingToSettle: 'No hay nada pendiente entre estas dos personas.',
+      rail: {
+        title: 'Cómo pagarlo',
+        body: (to: string) =>
+          `Haz el Bizum o la transferencia desde la app de tu banco y después regístralo aquí: ${to} confirmará que lo ha recibido. easycounts no mueve dinero.`,
+        amount: (v: string) => `Importe: ${v}`,
+        concept: (v: string) => `Concepto: ${v}`,
+        copyAmount: 'Copiar importe',
+        copyConcept: 'Copiar concepto',
+        copied: 'Copiado.',
+        requestTitle: 'Pedir el pago',
+        requestBody:
+          'Si quieres, añade tu móvil de Bizum o tu IBAN y envía la petición por WhatsApp, correo o lo que uséis. Se guardan solo en este dispositivo; easycounts no los sube.',
+        phone: 'Móvil para Bizum (opcional)',
+        iban: 'IBAN para transferencia (opcional)',
+        invalidPhone: 'Escribe un móvil español de 9 cifras.',
+        invalidIban: 'Ese IBAN no es válido: revisa las cifras.',
+        send: 'Enviar petición',
+        message: (
+          to: string,
+          amount: string,
+          group: string,
+          concept: string,
+          bizum: string | null,
+          iban: string | null,
+        ) =>
+          [
+            `Hola ${to}: según easycounts (${group}) tienes pendiente pagarme ${amount}.`,
+            bizum ? `Bizum al ${bizum}.` : null,
+            iban ? `Transferencia a ${iban}.` : null,
+            `Concepto: «${concept}». Cuando lo hagas, regístralo en la app y lo confirmo.`,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+      },
       errors: {
         same: 'Quien paga y quien cobra deben ser distintos.',
         amount: 'Escribe un importe mayor que cero.',

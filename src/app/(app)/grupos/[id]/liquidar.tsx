@@ -1,7 +1,8 @@
+import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
 import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
@@ -15,6 +16,17 @@ import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import {
+  amountForBank,
+  formatIban,
+  formatPhone,
+  getPayout,
+  isValidIban,
+  normalizeIban,
+  normalizePhone,
+  paymentConcept,
+  setPayout,
+} from '@/features/settle/payout';
 import { space } from '@/theme';
 
 const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarjeta', 'otro'];
@@ -34,6 +46,16 @@ export default function Settle() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const [phone, setPhone] = useState('');
+  const [iban, setIban] = useState('');
+  const [railNotice, setRailNotice] = useState<string | null>(null);
+  useEffect(() => {
+    void getPayout().then((p) => {
+      setPhone(p.bizumPhone ? formatPhone(p.bizumPhone) : '');
+      setIban(p.iban ? formatIban(p.iban) : '');
+    });
+  }, []);
 
   // Liquidación en menos de 60 s (objetivo 4.11): se cronometra desde que se abre la pantalla.
   useEffect(() => {
@@ -95,6 +117,33 @@ export default function Settle() {
             ? s.errors.tooMuch(formatCents(max, currency))
             : null;
   const ready = Boolean(from && to && cents && cents > 0 && !error && settledOn);
+
+  const meId = me?.id ?? null;
+  const concept = paymentConcept(group.name);
+  const phoneOk = !phone.trim() || normalizePhone(phone) !== null;
+  const ibanOk = !iban.trim() || isValidIban(iban);
+  const showRail = Boolean(from && to && from !== to && cents && cents > 0 && !error);
+
+  async function copy(text: string) {
+    await Clipboard.setStringAsync(text);
+    setRailNotice(s.rail.copied);
+  }
+
+  async function sendRequest() {
+    const bizum = phone.trim() ? normalizePhone(phone) : null;
+    const account = iban.trim() ? normalizeIban(iban) : null;
+    await setPayout({ bizumPhone: bizum, iban: account });
+    await Share.share({
+      message: s.rail.message(
+        name(from),
+        formatCents(cents ?? 0, currency),
+        group!.name,
+        concept,
+        bizum ? formatPhone(bizum) : null,
+        account ? formatIban(account) : null,
+      ),
+    });
+  }
 
   async function confirm() {
     setBusy(true);
@@ -197,6 +246,65 @@ export default function Settle() {
       />
       <TextField label={s.note} value={note} onChangeText={edit(setNote)} maxLength={300} />
       <Notice message={notice} />
+
+      {showRail && (method === 'bizum' || method === 'transferencia') ? (
+        <Card style={styles.gap}>
+          {to === meId ? (
+            <>
+              <Text variant="bodyStrong">{s.rail.requestTitle}</Text>
+              <Text variant="caption" tone="muted">
+                {s.rail.requestBody}
+              </Text>
+              <TextField
+                label={s.rail.phone}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                error={phoneOk ? null : s.rail.invalidPhone}
+              />
+              <TextField
+                label={s.rail.iban}
+                value={iban}
+                onChangeText={setIban}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                error={ibanOk ? null : s.rail.invalidIban}
+              />
+              <Button
+                label={s.rail.send}
+                variant="secondary"
+                disabled={!phoneOk || !ibanOk}
+                onPress={() => void sendRequest()}
+              />
+            </>
+          ) : (
+            <>
+              <Text variant="bodyStrong">{s.rail.title}</Text>
+              <Text variant="caption" tone="muted">
+                {s.rail.body(name(to))}
+              </Text>
+              <Text>{s.rail.amount(formatCents(cents ?? 0, currency))}</Text>
+              <Text>{s.rail.concept(concept)}</Text>
+              <View style={styles.row}>
+                <Button
+                  label={s.rail.copyAmount}
+                  variant="ghost"
+                  style={styles.flex}
+                  onPress={() => void copy(amountForBank(cents ?? 0))}
+                />
+                <Button
+                  label={s.rail.copyConcept}
+                  variant="ghost"
+                  style={styles.flex}
+                  onPress={() => void copy(concept)}
+                />
+              </View>
+            </>
+          )}
+          <Notice tone="info" message={railNotice} />
+        </Card>
+      ) : null}
 
       {step === 'form' ? (
         <Button

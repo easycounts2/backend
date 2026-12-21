@@ -612,6 +612,40 @@ export const en: Messages = {
       voidBody: 'The debt goes back to what it was. The payment stays in the history as voided.',
       voidReason: 'Reason (optional)',
       nothingToSettle: 'Nothing is pending between these two people.',
+      rail: {
+        title: 'How to pay',
+        body: (to: string) =>
+          `Send the Bizum or bank transfer from your bank’s app, then record it here: ${to} will confirm receiving it. easycounts never moves money.`,
+        amount: (v: string) => `Amount: ${v}`,
+        concept: (v: string) => `Reference: ${v}`,
+        copyAmount: 'Copy amount',
+        copyConcept: 'Copy reference',
+        copied: 'Copied.',
+        requestTitle: 'Request payment',
+        requestBody:
+          'Optionally add your Bizum phone or IBAN and send the request by WhatsApp, email or whatever you use. They are stored only on this device; easycounts never uploads them.',
+        phone: 'Bizum phone (optional)',
+        iban: 'IBAN for transfers (optional)',
+        invalidPhone: 'Enter a 9-digit Spanish mobile number.',
+        invalidIban: 'That IBAN is not valid: check the digits.',
+        send: 'Send request',
+        message: (
+          to: string,
+          amount: string,
+          group: string,
+          concept: string,
+          bizum: string | null,
+          iban: string | null,
+        ) =>
+          [
+            `Hi ${to}: according to easycounts (${group}) you owe me ${amount}.`,
+            bizum ? `Bizum to ${bizum}.` : null,
+            iban ? `Bank transfer to ${iban}.` : null,
+            `Reference: “${concept}”. Once you pay, record it in the app and I’ll confirm.`,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+      },
       errors: {
         same: 'Payer and receiver must be different people.',
         amount: 'Enter an amount greater than zero.',
