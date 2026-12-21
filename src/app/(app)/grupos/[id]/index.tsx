@@ -18,6 +18,7 @@ import {
   TextField,
 } from '@/components/ui';
 import { formatCents } from '@/domain';
+import { groupCircleState, SplitCircle } from '@/components/brand';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
@@ -68,6 +69,7 @@ export default function GroupDetail() {
   const members = sortMembers(activeMembers(group));
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
+  const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
   const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
   // Primero lo que te toca revisar; después, por fecha.
   const sortedExpenses = [...ledger.data.expenses].sort(
@@ -115,9 +117,18 @@ export default function GroupDetail() {
       ) : null}
 
       <Card style={styles.add}>
-        <Text variant="label" tone="muted">
-          {t.expenses.balances.you}
-        </Text>
+        <View style={styles.member}>
+          <Text variant="label" tone="muted" style={styles.flex}>
+            {t.expenses.balances.you}
+          </Text>
+          {/* Estado del grupo: separado si hay pendientes, desalineado si falta liquidar, logo si al día. */}
+          <SplitCircle
+            size={28}
+            apart={circle.apart}
+            shift={circle.shift}
+            label={circle.square && circle.pending === 0 ? t.design.groupSquare : t.design.groupOpen(circle.pending)}
+          />
+        </View>
         <View style={styles.member}>
           <Text variant="heading" style={styles.flex}>
             {myNet > 0

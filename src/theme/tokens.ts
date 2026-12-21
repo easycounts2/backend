@@ -91,18 +91,53 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
 export const radius = { sm: 10, md: 14, lg: 18, card: 22, xl: 26, pill: 999 } as const;
 
 /**
- * Movimiento. Duraciones cortas y una sola familia de curvas: la app responde, no "baila".
- * Con "reducir movimiento" activo, los componentes saltan al estado final (ver src/lib/motion.ts).
+ * Movimiento de easycounts. Se define como los colores: con nombre propio y pocas piezas.
+ * Regla: cada animación explica un cambio (repartir, aprobar, liquidar, ocultar), usa solo
+ * transform y opacity, dura entre 150 y 450 ms (la liquidación, el clímax, hasta 900 ms) y se
+ * puede interrumpir. Con «reducir movimiento» todo salta al estado final con un fundido corto
+ * (ver src/lib/motion.ts). Catálogo completo: docs/DISENO.md.
  */
 export const motion = {
   /** Pulsaciones, cambios de color. */
-  fast: 140,
+  fast: 150,
   /** Aparecer, desaparecer, reordenar. */
-  base: 220,
-  /** Contadores de saldo y el símbolo al cuadrar. */
-  slow: 480,
+  base: 240,
+  /** Contadores de saldo, el círculo al moverse. */
+  slow: 420,
+  /** Clímax: las mitades se unen al liquidar. Único caso por encima de 450 ms. */
+  climax: 900,
   /** Escala al pulsar un botón o una fila. */
   pressScale: 0.97,
+  /** Fundido que sustituye a cualquier movimiento con «reducir movimiento». */
+  reduced: 150,
+} as const;
+
+/**
+ * Curvas con nombre (cubic-bezier). Todas «salen» rápido y aterrizan suave: nada rebota
+ * salvo el encaje, que asienta con un único, pequeño rebase.
+ *   reparto → las mitades se mueven cuando cambia un importe: responde ya y se posa.
+ *   encaje  → algo queda decidido (aprobar, cuadrar): un 3 % de rebase y quieto.
+ *   velo    → ocultar o desvelar lo privado: lento al principio, como una cortina.
+ *   salida  → lo que se va: acelera hacia fuera, sin llamar la atención.
+ */
+export const curves = {
+  reparto: [0.2, 0.8, 0.2, 1],
+  encaje: [0.34, 1.36, 0.64, 1],
+  velo: [0.65, 0, 0.35, 1],
+  salida: [0.4, 0, 1, 1],
+} as const;
+
+/** Muelle del clímax (liquidar): firme, sin oscilar más de una vez. */
+export const climaxSpring = { damping: 16, stiffness: 140, mass: 1 } as const;
+
+/** Distancias del círculo, en proporción a su diámetro. */
+export const circle = {
+  /** Grosor de la línea que separa las mitades (como en el logo: 4/40). */
+  gap: 0.1,
+  /** Separación máxima entre mitades cuando algo está pendiente. */
+  apart: 0.18,
+  /** Desalineado horizontal máximo cuando el grupo no está al día. */
+  shift: 0.12,
 } as const;
 
 export const fonts = {

@@ -18,3 +18,4 @@ export * from './Skeleton';
 export * from './Toast';
 export * from './MotionItem';
 export * from './Bar';
+export * from './Odometer';

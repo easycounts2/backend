@@ -421,6 +421,7 @@ export const en: Messages = {
       remainingPercent: (v: string) => `${v} % left to assign`,
       remainingAmount: (v: string) => `${v} left to assign`,
       balanced: 'Adds up to the cent',
+      liveSplit: (mine: string, total: string) => `Your share: ${mine} of ${total}`,
       agreed: "Group's agreed split",
       approvalNote: 'Once saved, the others will need to accept it for it to count in the balance.',
       autoNote: 'This group accepts expenses automatically: it will count in the balance when saved.',
@@ -468,6 +469,7 @@ export const en: Messages = {
       deleteConfirm: 'Yes, delete',
       cancel: 'Cancel',
       accepted: 'Expense accepted. It now counts in the balance.',
+      sealTitle: 'Accepted · your share',
       rejected: 'Expense rejected. Whoever added it will see your reason.',
       deletedOk: 'Expense deleted.',
       notCounting: "It doesn't count in the balances until everyone accepts it.",
@@ -687,6 +689,7 @@ export const en: Messages = {
       confirm: 'Yes, record it',
       back: 'Fix it',
       done: 'Payment recorded.',
+      seal: (a: string, b: string) => `${a} and ${b}, all square`,
       undo: 'Undo',
       undone: 'Payment voided. The debt is back to what it was.',
       void: 'Void payment',
@@ -1275,5 +1278,14 @@ export const en: Messages = {
     close: 'Close',
     undo: 'Undo',
     copied: 'Copied',
+  },
+  design: {
+    groupSquare: 'Group all square',
+    groupOpen: (n: number) =>
+      n === 0
+        ? 'Still to settle'
+        : n === 1
+          ? 'One expense waiting to be accepted'
+          : `${n} expenses waiting to be accepted`,
   },
 };

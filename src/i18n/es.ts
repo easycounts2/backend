@@ -420,6 +420,7 @@ export const es = {
       remainingPercent: (v: string) => `Falta asignar ${v} %`,
       remainingAmount: (v: string) => `Falta asignar ${v}`,
       balanced: 'Cuadra al céntimo',
+      liveSplit: (mine: string, total: string) => `Tu parte: ${mine} de ${total}`,
       agreed: 'Reparto acordado del grupo',
       approvalNote: 'Cuando lo guardes, las demás personas tendrán que aceptarlo para que cuente en el saldo.',
       autoNote: 'Este grupo acepta los gastos automáticamente: contará en el saldo al guardarlo.',
@@ -467,6 +468,7 @@ export const es = {
       deleteConfirm: 'Sí, borrar',
       cancel: 'Cancelar',
       accepted: 'Gasto aceptado. Ya cuenta en el saldo.',
+      sealTitle: 'Aceptado · tu parte',
       rejected: 'Gasto rechazado. Quien lo apuntó verá tu motivo.',
       deletedOk: 'Gasto borrado.',
       notCounting: 'No cuenta en los saldos hasta que lo acepten todos.',
@@ -686,6 +688,7 @@ export const es = {
       confirm: 'Sí, registrar',
       back: 'Corregir',
       done: 'Pago registrado.',
+      seal: (a: string, b: string) => `${a} y ${b}, al día`,
       undo: 'Deshacer',
       undone: 'Pago anulado. La deuda vuelve a estar como antes.',
       void: 'Anular pago',
@@ -1275,5 +1278,10 @@ export const es = {
     close: 'Cerrar',
     undo: 'Deshacer',
     copied: 'Copiado',
+  },
+  design: {
+    groupSquare: 'Grupo al día',
+    groupOpen: (n: number) =>
+      n === 0 ? 'Falta liquidar' : n === 1 ? 'Un gasto pendiente de aceptar' : `${n} gastos pendientes de aceptar`,
   },
 } as const;

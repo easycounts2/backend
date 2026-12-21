@@ -5,9 +5,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ApprovalSeal } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
-import { formatCents } from '@/domain';
+import { type CurrencyCode, formatCents } from '@/domain';
 import {
   answerInfo,
   askInfo,
@@ -41,6 +42,8 @@ export default function ExpenseDetail() {
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  // Tras aceptar: el sello con tu parte entrando en el saldo (en vez de un aviso de texto).
+  const [sealed, setSealed] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   if (loading && !expense) {
@@ -113,14 +116,15 @@ export default function ExpenseDetail() {
       .catch(() => undefined);
   }
 
-  async function act(fn: () => Promise<unknown>, ok: string, after?: () => void) {
+  async function act(fn: () => Promise<unknown>, ok: string, after?: () => void, seal = false) {
     setBusy(true);
     setNotice(null);
     try {
       await fn();
       setMode('idle');
       setReason('');
-      setNotice({ message: ok, tone: 'info' });
+      if (seal) setSealed(true);
+      else setNotice({ message: ok, tone: 'info' });
       if (after) after();
       else await reload();
     } catch (e) {
@@ -188,6 +192,14 @@ export default function ExpenseDetail() {
       {expense.status === 'disputed' ? <Notice message={d.disputedNotice} /> : null}
       {openQuestion && manage ? <Notice tone="info" message={d.waitingAnswer} /> : null}
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
+      {sealed && me ? (
+        <ApprovalSeal
+          shareCents={expense.shares.find((x) => x.member_id === me.id)?.amount_cents ?? 0}
+          currency={expense.currency as CurrencyCode}
+          title={d.sealTitle}
+          body={d.accepted}
+        />
+      ) : null}
 
       {mine && mode === 'idle' ? (
         <View style={styles.actions}>
@@ -195,7 +207,9 @@ export default function ExpenseDetail() {
             label={d.accept}
             loading={busy}
             style={styles.flex}
-            onPress={() => act(() => decideExpense(expense.id, true).then(() => decided('accepted')), d.accepted)}
+            onPress={() =>
+              act(() => decideExpense(expense.id, true).then(() => decided('accepted')), d.accepted, undefined, true)
+            }
           />
           <Button label={d.reject} variant="secondary" style={styles.flex} onPress={() => setMode('reject')} />
         </View>
