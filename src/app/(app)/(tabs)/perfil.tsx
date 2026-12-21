@@ -14,6 +14,7 @@ import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { env, isBackendConfigured } from '@/lib/env';
 import { useProfile } from '@/lib/profile';
+import { usePush } from '@/lib/push';
 import { space, type ThemePreference, useTheme } from '@/theme';
 
 export default function ProfileTab() {
@@ -23,6 +24,7 @@ export default function ProfileTab() {
   const catSuggest = useCategorySuggest();
   const discreet = useDiscreet();
   const lock = useAppLock();
+  const push = usePush();
   const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -34,6 +36,14 @@ export default function ProfileTab() {
     setNotice(null);
     const result = await lock.setEnabled(value);
     if (result === 'unavailable') setNotice(t.profile.appLockUnavailable);
+  }
+
+  async function togglePush(value: boolean) {
+    setNotice(null);
+    const result = await push.set(value);
+    if (result === 'denied') setNotice(t.profile.pushDenied);
+    if (result === 'unavailable') setNotice(t.profile.pushUnavailable);
+    if (result === 'error') setNotice(t.auth.errors.unknown);
   }
 
   async function toggleMarketing(value: boolean) {
@@ -115,6 +125,9 @@ export default function ProfileTab() {
           value={lock.enabled}
           onValueChange={toggleLock}
         />
+        {push.supported ? (
+          <ListRow label={t.profile.push} hint={t.profile.pushHint} value={push.enabled} onValueChange={togglePush} />
+        ) : null}
       </Card>
 
       <Text variant="label" tone="muted">

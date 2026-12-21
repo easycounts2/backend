@@ -169,7 +169,7 @@ insert into reglas values
   ('group_invitations', 'admin'), ('group_members', 'grupo'), ('groups', 'grupos'),
   ('legal_reports', 'grupo'), ('mediator_access_log', 'grupo'), ('mediator_approvals', 'grupo'),
   ('mediator_grants', 'grupo'), ('month_closings', 'grupo'), ('notification_prefs', 'mio'),
-  ('product_events', 'nadie'), ('profiles', 'perfiles'), ('recurring_expenses', 'grupo'),
+  ('product_events', 'nadie'), ('profiles', 'perfiles'), ('push_tokens', 'nadie'), ('recurring_expenses', 'grupo'),
   ('settlements', 'grupo'), ('split_presets', 'grupo');
 grant select on reglas to authenticated, anon;
 
