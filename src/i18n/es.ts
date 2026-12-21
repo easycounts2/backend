@@ -339,6 +339,20 @@ export const es = {
       extraordinary: 'Extraordinario',
       seeAll: 'Ver todos',
     },
+    outbox: {
+      queued:
+        'Sin conexión. Lo hemos guardado en el móvil y se enviará solo cuando vuelva. Hasta entonces no cuenta en el saldo.',
+      pending: (n: number) =>
+        n === 1
+          ? '1 gasto esperando conexión. Aún no cuenta en el saldo.'
+          : `${n} gastos esperando conexión. Aún no cuentan en el saldo.`,
+      retry: 'Reintentar ahora',
+      failed: (description: string, reason: string) => `«${description}» no se pudo enviar: ${reason}`,
+      discard: 'Descartar',
+      sent: (n: number) =>
+        n === 1 ? 'Enviado el gasto que esperaba conexión.' : `Enviados ${n} gastos que esperaban conexión.`,
+      editOffline: 'Para cambiar un gasto que ya existe hace falta conexión. Vuelve a intentarlo cuando la tengas.',
+    },
     form: {
       titleNew: 'Nuevo gasto',
       titleEdit: 'Editar gasto',

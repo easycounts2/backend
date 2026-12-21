@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ExpenseRow } from '@/components/ExpenseRow';
+import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import {
   AnimatedAmount,
   Avatar,
@@ -170,6 +171,7 @@ export default function GroupDetail() {
         {t.expenses.list.title} · {ledger.data.expenses.length}
       </Text>
       <Notice message={ledger.error} />
+      <OutboxBanner groupId={group.id} />
       <Card style={styles.add}>
         {ledger.loading && ledger.data.expenses.length === 0 ? (
           <SkeletonList rows={3} />

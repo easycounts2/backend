@@ -341,6 +341,19 @@ export const en: Messages = {
       extraordinary: 'Extraordinary',
       seeAll: 'See all',
     },
+    outbox: {
+      queued:
+        "You're offline. We saved it on this device and it will be sent automatically when you're back. Until then it doesn't count in the balance.",
+      pending: (n: number) =>
+        n === 1
+          ? "1 expense waiting for a connection. It doesn't count in the balance yet."
+          : `${n} expenses waiting for a connection. They don't count in the balance yet.`,
+      retry: 'Retry now',
+      failed: (description: string, reason: string) => `“${description}” couldn't be sent: ${reason}`,
+      discard: 'Discard',
+      sent: (n: number) => (n === 1 ? 'Sent the expense that was waiting.' : `Sent ${n} expenses that were waiting.`),
+      editOffline: 'Changing an existing expense needs a connection. Try again when you have one.',
+    },
     form: {
       titleNew: 'New expense',
       titleEdit: 'Edit expense',

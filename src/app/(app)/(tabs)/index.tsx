@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
+import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { GuestBanner } from '@/components/GuestBanner';
 import { Button, Card, MotionItem, Notice, Screen, SkeletonList, Text } from '@/components/ui';
 import { useGroups } from '@/features/groups/hooks';
@@ -96,6 +97,7 @@ export default function Groups() {
       </View>
 
       <GuestBanner />
+      <OutboxBanner />
       <Notice message={error} />
       {error ? <Button label={t.common.retry} variant="ghost" onPress={() => void reload()} /> : null}
 

@@ -4,12 +4,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField, useToast } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, getExpense, listPreapprovals, listRules, saveExpense } from '@/features/expenses/api';
 import { expectedMode } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
+import { isNetworkError } from '@/features/expenses/outbox';
 import { suggestCategory } from '@/features/expenses/suggest';
+import { queueExpense } from '@/features/expenses/useOutbox';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import {
   computeDraft,
@@ -35,8 +37,10 @@ const KINDS: SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
 export default function ExpenseForm() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId?: string }>();
   const { session } = useAuth();
+  const userId = session?.user.id ?? null;
   const { colors } = useTheme();
   const catSuggest = useCategorySuggest();
+  const toast = useToast();
   const { data: group, loading } = useGroup(id);
   const editing = Boolean(expenseId);
 
@@ -277,7 +281,17 @@ export default function ExpenseForm() {
       }
       router.back();
     } catch (e) {
-      setNotice(expenseErrorMessage(e));
+      if (isNetworkError(e) && userId) {
+        if (expenseId) {
+          setNotice(t.expenses.outbox.editOffline);
+        } else {
+          // Sin conexión: se guarda en el móvil con la misma clave y se envía solo después.
+          await queueExpense(userId, { ...input, clientKey: attempt.current.key });
+          void catSuggest.learn(input.description, input.category ?? null);
+          toast({ message: t.expenses.outbox.queued, duration: 6000 });
+          router.back();
+        }
+      } else setNotice(expenseErrorMessage(e));
     } finally {
       setSaving(false);
     }
