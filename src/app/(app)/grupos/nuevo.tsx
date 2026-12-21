@@ -1,10 +1,11 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
 import { createGroup, groupErrorMessage } from '@/features/groups/api';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
+import { readPreset } from '@/features/onboarding/plan';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { TEMPLATE_OF } from '@/lib/analytics/mapping';
@@ -12,8 +13,10 @@ import { useProfile } from '@/lib/profile';
 
 export default function NewGroup() {
   const { profile } = useProfile();
+  const params = useLocalSearchParams();
+  const [preset] = useState(() => readPreset(params));
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<GroupKind>('piso');
+  const [kind, setKind] = useState<GroupKind>(preset?.kind ?? 'piso');
   const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [approval, setApproval] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,18 +27,19 @@ export default function NewGroup() {
     : [currency, ...CURRENCIES];
 
   async function submit() {
-    if (!name.trim()) return setError(t.groups.new.nameRequired);
+    const finalName = name.trim() || t.groups.new.suggested[kind];
     setBusy(true);
     setError(null);
     try {
-      const id = await createGroup({ name: name.trim(), kind, currency, requiresApproval });
+      const id = await createGroup({ name: finalName, kind, currency, requiresApproval });
       analytics
         .isFirst('group_created')
         .then((first) => track('group_created', { template: TEMPLATE_OF[kind], first }))
         .catch(() => undefined);
       // Recién creado, lo lógico es invitar: se abre el grupo y, encima, la invitación.
       router.replace({ pathname: '/grupos/[id]', params: { id } });
-      router.push({ pathname: '/grupos/[id]/invitar', params: { id } });
+      if (preset?.start === 'bank') router.push('/movimientos/conectar');
+      else router.push({ pathname: '/grupos/[id]/invitar', params: { id } });
     } catch (e) {
       setError(groupErrorMessage(e));
       setBusy(false);
@@ -49,7 +53,8 @@ export default function NewGroup() {
       </Text>
       <TextField
         label={t.groups.new.name}
-        placeholder={t.groups.new.namePlaceholder}
+        placeholder={t.groups.new.suggested[kind]}
+        hint={name.trim() ? undefined : t.groups.new.suggestedHint(t.groups.new.suggested[kind])}
         value={name}
         onChangeText={setName}
         maxLength={60}
@@ -72,6 +77,7 @@ export default function NewGroup() {
         value={requiresApproval}
         onValueChange={setApproval}
       />
+      {preset?.split === 'percent' ? <Notice tone="info" message={t.onboarding.percentLater} /> : null}
       <Notice message={error} />
       <Button label={t.groups.new.submit} loading={busy} onPress={submit} />
     </Screen>
