@@ -10,7 +10,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; recurrentes y preferencias de avisos hechos (avisos push bloqueados); escritorio, modo oscuro e inglés hechos |
+| 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
 | 1 | User-flow perfecto de principio a fin | ⬜ |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
@@ -119,3 +119,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Escritorio y modo oscuro.** Navegación lateral en pantallas anchas, selector de tema en Perfil, prueba de contraste WCAG para los dos temas, `Spinner` con color de marca en vez del azul de serie. 141 pruebas de la app en verde.
 - **21/12 · Prompt en PDF.** Sergio lo envió en PDF; comparado con el mensaje de las 11:21 (secciones 1–8, 3.1 y prompts auxiliares, objetivos numéricos y pruebas innegociables): es el mismo texto. Este PROGRESS.md sigue siendo la referencia.
 - **21/12 · Inglés.** Traducción completa de la interfaz, selección por idioma del dispositivo, prueba de paridad de claves. Probado en web con navegador en inglés. 145 pruebas de la app en verde.
+- **21/12 · Fase 0 cerrada.** Dinero, aprobación y privacidad con pruebas SQL y de app en verde; 4 migraciones de fase 0 aplicadas con OK de Sergio. Siguiente: fase 1 (user-flow medible).
