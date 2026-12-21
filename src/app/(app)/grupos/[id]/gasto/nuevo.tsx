@@ -8,7 +8,9 @@ import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextF
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, getExpense, listPreapprovals, listRules, saveExpense } from '@/features/expenses/api';
 import { expectedMode } from '@/features/expenses/approvalRules';
-import { CATEGORY_IDS } from '@/features/expenses/categories';
+import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
+import { suggestCategory } from '@/features/expenses/suggest';
+import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import {
   computeDraft,
   defaultValues,
@@ -34,6 +36,7 @@ export default function ExpenseForm() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId?: string }>();
   const { session } = useAuth();
   const { colors } = useTheme();
+  const catSuggest = useCategorySuggest();
   const { data: group, loading } = useGroup(id);
   const editing = Boolean(expenseId);
 
@@ -170,6 +173,9 @@ export default function ExpenseForm() {
   const result = computeDraft(draft, currency);
   const spentAt = parseDateEs(date);
   const descriptionError = tried && !draft.description.trim() ? f.errors.description : null;
+  // Sugerencia solo si aún no hay categoría elegida y está activada en Perfil.
+  const suggestion =
+    catSuggest.enabled && !draft.category ? suggestCategory(draft.description, catSuggest.memory) : null;
   const usable = preapprovals.filter((p) => p.status === 'approved' || (p.status === 'used' && p.id === preapprovalId));
   const update = (patch: Partial<ExpenseDraft>) => setDraft({ ...draft, ...patch });
 
@@ -256,6 +262,7 @@ export default function ExpenseForm() {
     }
     try {
       const savedId = await saveExpense({ ...input, clientKey: attempt.current.key });
+      void catSuggest.learn(input.description, input.category ?? null);
       if (childId !== savedChildId) {
         // El hijo va aparte; si falla, el gasto ya está guardado y se puede asignar desde el detalle.
         await assignChild(savedId ?? expenseId!, childId).catch(() => undefined);
@@ -309,6 +316,20 @@ export default function ExpenseForm() {
         maxLength={120}
         error={descriptionError}
       />
+
+      {suggestion ? (
+        <Card style={styles.suggest}>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{f.suggest.question(categoryLabel(suggestion.category))}</Text>
+            <Text variant="caption" tone="muted">
+              {suggestion.reason === 'memory'
+                ? f.suggest.memory(suggestion.word, categoryLabel(suggestion.category))
+                : f.suggest.keyword(suggestion.word)}
+            </Text>
+          </View>
+          <Button label={f.suggest.use} variant="secondary" onPress={() => choose(suggestion.category, childId)} />
+        </Card>
+      ) : null}
 
       <Text variant="caption" tone="muted">
         {f.category}
@@ -562,6 +583,7 @@ const styles = StyleSheet.create({
   gap: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
+  suggest: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   valueInput: { width: 88, textAlign: 'right' },
   result: { minWidth: 84, textAlign: 'right' },
 });

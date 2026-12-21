@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { GuestBanner } from '@/components/GuestBanner';
 import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
+import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
@@ -16,6 +17,7 @@ export default function ProfileTab() {
   const { session, signOut } = useAuth();
   const { profile, avatarUri, setMarketing } = useProfile();
   const metrics = useAnalyticsConsent();
+  const catSuggest = useCategorySuggest();
   const lock = useAppLock();
   const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
@@ -107,6 +109,14 @@ export default function ProfileTab() {
             hint={t.profile.analyticsHint}
             value={metrics.granted}
             onValueChange={(v) => void metrics.set(v)}
+          />
+        ) : null}
+        {catSuggest.enabled !== null ? (
+          <ListRow
+            label={t.profile.suggestCategories}
+            hint={t.profile.suggestCategoriesHint}
+            value={catSuggest.enabled}
+            onValueChange={(v) => void catSuggest.setEnabled(v)}
           />
         ) : null}
         <ListRow label={t.profile.legalTerms} onPress={() => router.push('/legal/condiciones')} />

@@ -348,6 +348,12 @@ export const en: Messages = {
       amountPlaceholder: '0,00',
       description: 'Description',
       descriptionPlaceholder: 'Groceries, electricity, dinner…',
+      suggest: {
+        question: (category: string) => `Is it ${category}?`,
+        memory: (word: string, category: string) => `Last time you wrote “${word}” you chose ${category}.`,
+        keyword: (word: string) => `Because the description says “${word}”.`,
+        use: 'Use',
+      },
       category: 'Category',
       date: 'Date',
       datePlaceholder: 'dd/mm/yyyy',
@@ -1142,6 +1148,8 @@ export const en: Messages = {
     analytics: 'Anonymous usage metrics',
     analyticsHint:
       'Only which screens you use and how long things take, in ranges. Never amounts, descriptions or personal data.',
+    suggestCategories: 'Suggest a category as you type',
+    suggestCategoriesHint: 'Learns from your choices and keeps it on this device only. Turning it off erases it.',
     legalTerms: 'Terms of use',
     legalPrivacy: 'Privacy Policy',
     deleteAccount: 'Delete my account',
