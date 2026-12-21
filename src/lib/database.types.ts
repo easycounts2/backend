@@ -242,6 +242,7 @@ export type Database = {
           note: string | null;
           preapproval_id: string | null;
           receipt_path: string | null;
+          client_key: string | null;
           spent_at: string;
           split: Database['public']['Enums']['split_kind'];
           status: Database['public']['Enums']['expense_status'];
@@ -267,6 +268,7 @@ export type Database = {
           note?: string | null;
           preapproval_id?: string | null;
           receipt_path?: string | null;
+          client_key?: string | null;
           spent_at?: string;
           split?: Database['public']['Enums']['split_kind'];
           status?: Database['public']['Enums']['expense_status'];
@@ -292,6 +294,7 @@ export type Database = {
           note?: string | null;
           preapproval_id?: string | null;
           receipt_path?: string | null;
+          client_key?: string | null;
           spent_at?: string;
           split?: Database['public']['Enums']['split_kind'];
           status?: Database['public']['Enums']['expense_status'];
@@ -496,6 +499,9 @@ export type Database = {
           settled_on: string;
           to_member: string;
           void_reason: string | null;
+          client_key: string | null;
+          confirmed_at: string | null;
+          confirmed_by: string | null;
           voided_at: string | null;
           voided_by: string | null;
         };
@@ -511,6 +517,9 @@ export type Database = {
           settled_on?: string;
           to_member: string;
           void_reason?: string | null;
+          client_key?: string | null;
+          confirmed_at?: string | null;
+          confirmed_by?: string | null;
           voided_at?: string | null;
           voided_by?: string | null;
         };
@@ -526,6 +535,9 @@ export type Database = {
           settled_on?: string;
           to_member?: string;
           void_reason?: string | null;
+          client_key?: string | null;
+          confirmed_at?: string | null;
+          confirmed_by?: string | null;
           voided_at?: string | null;
           voided_by?: string | null;
         };
@@ -557,6 +569,7 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       anadir_miembro_sin_cuenta: { Args: { p_group: string; p_name: string }; Returns: string };
+      adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
       borrar_gasto: { Args: { p_expense: string; p_reason?: string }; Returns: undefined };
@@ -566,6 +579,7 @@ export type Database = {
         Args: { p_member: string; p_role: Database['public']['Enums']['member_role'] };
         Returns: undefined;
       };
+      confirmar_liquidacion: { Args: { p_settlement: string }; Returns: undefined };
       crear_grupo: {
         Args: {
           p_currency?: string;
@@ -597,6 +611,7 @@ export type Database = {
         Args: {
           p_amount_cents: number;
           p_category?: string;
+          p_client_key?: string;
           p_description: string;
           p_expense?: string;
           p_group: string;
@@ -624,6 +639,7 @@ export type Database = {
       registrar_liquidacion: {
         Args: {
           p_amount_cents: number;
+          p_client_key?: string;
           p_from: string;
           p_group: string;
           p_method?: Database['public']['Enums']['settlement_method'];

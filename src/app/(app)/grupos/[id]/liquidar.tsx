@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -31,6 +32,17 @@ export default function Settle() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // Clave del pago: nace al pulsar «Revisar» y se reutiliza si hay que reintentar (doble toque o mala
+  // conexión), así el servidor devuelve el pago ya apuntado en vez de apuntarlo dos veces.
+  const [clientKey, setClientKey] = useState('');
+
+  // Cambiar cualquier dato obliga a revisar de nuevo (y a generar otra clave).
+  function edit<T>(set: (v: T) => void) {
+    return (v: T) => {
+      set(v);
+      if (step === 'confirm') setStep('form');
+    };
+  }
 
   const max = from && to ? maxSettlement(data.balances, from, to) : 0;
   // Mientras no se escriba otra cosa, se propone la deuda exacta: así no se apunta de más ni de menos.
@@ -84,12 +96,13 @@ export default function Settle() {
         method,
         settledOn: settledOn!,
         note: note.trim() || null,
+        clientKey,
       });
       setSavedId(sid);
       setStep('done');
     } catch (e) {
+      // Se queda en «Confirmar» con la misma clave: reintentar nunca duplica el pago.
       setNotice(expenseErrorMessage(e));
-      setStep('form');
     } finally {
       setBusy(false);
     }
@@ -133,24 +146,24 @@ export default function Settle() {
         label={s.from}
         options={options}
         value={from}
-        onChange={(v) => {
+        onChange={edit((v: string) => {
           setFrom(v);
           setAmount(null);
-        }}
+        })}
       />
       <ChipGroup
         label={s.to}
         options={options}
         value={to}
-        onChange={(v) => {
+        onChange={edit((v: string) => {
           setTo(v);
           setAmount(null);
-        }}
+        })}
       />
       <TextField
         label={s.amount}
         value={amount}
-        onChangeText={setAmount}
+        onChangeText={edit(setAmount)}
         keyboardType="decimal-pad"
         inputMode="decimal"
         hint={max > 0 ? s.max(formatCents(max, currency)) : undefined}
@@ -160,27 +173,35 @@ export default function Settle() {
         label={s.method}
         options={METHODS.map((m) => ({ value: m, label: s.methods[m] }))}
         value={method}
-        onChange={setMethod}
+        onChange={edit(setMethod)}
       />
       <TextField
         label={s.date}
         value={date}
-        onChangeText={setDate}
+        onChangeText={edit(setDate)}
         keyboardType="numbers-and-punctuation"
         error={date && !settledOn ? t.expenses.form.dateInvalid : null}
       />
-      <TextField label={s.note} value={note} onChangeText={setNote} maxLength={300} />
+      <TextField label={s.note} value={note} onChangeText={edit(setNote)} maxLength={300} />
       <Notice message={notice} />
 
       {step === 'form' ? (
-        <Button label={s.review} disabled={!ready} onPress={() => setStep('confirm')} />
+        <Button
+          label={s.review}
+          disabled={!ready}
+          onPress={() => {
+            setClientKey(Crypto.randomUUID());
+            setNotice(null);
+            setStep('confirm');
+          }}
+        />
       ) : (
         <Card style={styles.gap}>
           <Text variant="bodyStrong">{s.confirmTitle}</Text>
           <Text>{s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}</Text>
           <View style={styles.row}>
             <Button label={s.back} variant="ghost" style={styles.flex} onPress={() => setStep('form')} />
-            <Button label={s.confirm} style={styles.flex} loading={busy} onPress={confirm} />
+            <Button label={s.confirm} style={styles.flex} loading={busy} disabled={busy} onPress={confirm} />
           </View>
         </Card>
       )}

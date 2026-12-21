@@ -53,3 +53,5 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_grupos_test.sql
       - name: Pruebas de la fase 3 (gastos, aprobación, saldos y liquidaciones)
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase3_gastos_test.sql
+      - name: Pruebas de confianza (pagos y gastos idempotentes, confirmación, recibos)
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase0_confianza_test.sql

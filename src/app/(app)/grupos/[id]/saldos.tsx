@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Amount, Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
-import { expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
+import { confirmSettlement, expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
 import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
 import { useLedger } from '@/features/expenses/hooks';
 import { shareCsv, sharePdf } from '@/features/expenses/share';
@@ -56,6 +56,20 @@ export default function Balances() {
       const today = isoDate();
       if (kind === 'csv') await shareCsv(exportFileName(group!.name, 'csv', today), buildCsv(group!, data));
       else await sharePdf(buildReportHtml(group!, data, formatDateEs(today)));
+    } catch (e) {
+      setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function doConfirm(sid: string) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await confirmSettlement(sid);
+      setNotice({ message: b.confirmedOk, tone: 'info' });
+      await reload();
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
     } finally {
@@ -150,13 +164,21 @@ export default function Balances() {
                   {b.pays(name(st.from_member), name(st.to_member))}
                 </Text>
                 <Text variant="caption" tone="muted">
-                  {[s.methods[st.method], formatDateEs(st.settled_on), st.voided_at ? b.voided : null, st.note]
+                  {[
+                    s.methods[st.method],
+                    formatDateEs(st.settled_on),
+                    st.voided_at ? b.voided : st.confirmed_at ? b.confirmed : b.unconfirmed,
+                    st.note,
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </Text>
               </View>
               <Amount cents={st.amount_cents} currency={currency} />
             </View>
+            {!st.voided_at && !st.confirmed_at && me?.id === st.to_member && !group.archived_at ? (
+              <Button label={b.confirmReceived} variant="secondary" loading={busy} onPress={() => doConfirm(st.id)} />
+            ) : null}
             {!st.voided_at && canVoid(st.created_by, st.from_member, st.to_member) && voiding !== st.id ? (
               <Button label={s.void} variant="ghost" onPress={() => setVoiding(st.id)} />
             ) : null}

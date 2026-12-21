@@ -1,5 +1,6 @@
+import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -34,6 +35,7 @@ export default function ExpenseForm() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
+  const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const members = useMemo(() => (group ? sortMembers(activeMembers(group)) : []), [group]);
   const me = group ? myMember(group, session?.user.id ?? null) : null;
@@ -145,21 +147,27 @@ export default function ExpenseForm() {
     setNotice(null);
     if (!draft!.description.trim() || result.error || !result.total || !spentAt) return;
     setSaving(true);
+    const input = {
+      groupId: group!.id,
+      expenseId: expenseId ?? null,
+      description: draft!.description.trim(),
+      amountCents: result.total,
+      payers: result.payers,
+      shares: result.shares,
+      split: draft!.kind,
+      category: draft!.category,
+      spentAt,
+      note: note.trim() || null,
+      isExtraordinary: extraordinary,
+      preapprovalId: extraordinary ? preapprovalId : null,
+    };
+    // Mismo contenido = misma clave: un doble toque o un reintento tras un corte no duplica el gasto.
+    const fingerprint = JSON.stringify(input);
+    if (attempt.current?.fingerprint !== fingerprint) {
+      attempt.current = { fingerprint, key: Crypto.randomUUID() };
+    }
     try {
-      await saveExpense({
-        groupId: group!.id,
-        expenseId: expenseId ?? null,
-        description: draft!.description.trim(),
-        amountCents: result.total,
-        payers: result.payers,
-        shares: result.shares,
-        split: draft!.kind,
-        category: draft!.category,
-        spentAt,
-        note: note.trim() || null,
-        isExtraordinary: extraordinary,
-        preapprovalId: extraordinary ? preapprovalId : null,
-      });
+      await saveExpense({ ...input, clientKey: attempt.current.key });
       router.back();
     } catch (e) {
       setNotice(expenseErrorMessage(e));

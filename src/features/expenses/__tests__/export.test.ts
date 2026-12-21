@@ -28,6 +28,7 @@ const ledger: Ledger = {
       created_by: 'u',
       created_at: '2026-12-20',
       preapproval_id: null,
+      receipt_path: null,
       payers: [{ member_id: 'a', amount_cents: 8420 }],
       shares: [
         { member_id: 'a', amount_cents: 4210 },
@@ -54,6 +55,8 @@ const ledger: Ledger = {
       created_at: '2026-12-21',
       voided_at: null,
       void_reason: null,
+      confirmed_at: null,
+      confirmed_by: null,
     },
   ],
   preapprovals: [],

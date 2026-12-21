@@ -34,6 +34,7 @@ export interface Expense {
   created_by: string | null;
   created_at: string;
   preapproval_id: string | null;
+  receipt_path: string | null;
   payers: ExpensePart[];
   shares: ExpensePart[];
   approvals: Approval[];
@@ -60,6 +61,8 @@ export interface Settlement {
   created_at: string;
   voided_at: string | null;
   void_reason: string | null;
+  confirmed_at: string | null;
+  confirmed_by: string | null;
 }
 
 export interface Preapproval {

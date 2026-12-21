@@ -23,7 +23,7 @@ async function run<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
 }
 
 const EXPENSE_COLUMNS =
-  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at)';
+  'id, group_id, description, category, amount_cents, currency, split, status, is_extraordinary, spent_at, note, version, created_by, created_at, preapproval_id, receipt_path, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at)';
 
 export async function listExpenses(groupId: string, limit = 200): Promise<Expense[]> {
   const rows = await run(
@@ -59,6 +59,8 @@ export interface SaveExpenseInput {
   note: string | null;
   isExtraordinary: boolean;
   preapprovalId: string | null;
+  /** Clave del alta: la misma en cada reintento para que el servidor no duplique el gasto. */
+  clientKey?: string | null;
 }
 
 export const saveExpense = (i: SaveExpenseInput) =>
@@ -76,6 +78,7 @@ export const saveExpense = (i: SaveExpenseInput) =>
       p_is_extraordinary: i.isExtraordinary,
       p_preapproval: i.preapprovalId ?? undefined,
       p_expense: i.expenseId ?? undefined,
+      p_client_key: i.expenseId ? undefined : (i.clientKey ?? undefined),
     }),
   ) as Promise<string>;
 
@@ -101,7 +104,7 @@ export async function listSettlements(groupId: string): Promise<Settlement[]> {
     db()
       .from('settlements')
       .select(
-        'id, group_id, from_member, to_member, amount_cents, method, settled_on, note, created_by, created_at, voided_at, void_reason',
+        'id, group_id, from_member, to_member, amount_cents, method, settled_on, note, created_by, created_at, voided_at, void_reason, confirmed_at, confirmed_by',
       )
       .eq('group_id', groupId)
       .order('settled_on', { ascending: false })
@@ -118,6 +121,8 @@ export const registerSettlement = (i: {
   method: SettlementMethod;
   settledOn: string;
   note: string | null;
+  /** La misma en cada reintento: el servidor devuelve el pago ya apuntado en vez de apuntarlo dos veces. */
+  clientKey: string;
 }) =>
   run(
     db().rpc('registrar_liquidacion', {
@@ -128,8 +133,11 @@ export const registerSettlement = (i: {
       p_method: i.method,
       p_settled_on: i.settledOn,
       p_note: i.note ?? undefined,
+      p_client_key: i.clientKey,
     }),
   ) as Promise<string>;
+
+export const confirmSettlement = (id: string) => run(db().rpc('confirmar_liquidacion', { p_settlement: id }));
 
 export const voidSettlement = (id: string, reason?: string) =>
   run(db().rpc('anular_liquidacion', { p_settlement: id, p_reason: reason }));
@@ -259,4 +267,46 @@ export async function listInbox(groups: { id: string; name: string; currency: st
   }
   toDecide.sort((a, b) => b.date.localeCompare(a.date));
   return { toDecide, recent: (recent ?? []) as unknown as Expense[] };
+}
+
+// ---------- Recibos ----------
+
+const RECEIPTS = 'receipts';
+const RECEIPT_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/heic': 'heic',
+  'application/pdf': 'pdf',
+};
+export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
+
+/** Ruta del recibo dentro del bucket: <grupo>/<gasto>/<nombre>. Las políticas de Storage dependen de ella. */
+export function receiptPath(groupId: string, expenseId: string, name: string, mime: string) {
+  const ext = RECEIPT_TYPES[mime];
+  if (!ext) throw new GroupError(t.expenses.receipt.badType);
+  return `${groupId}/${expenseId}/${name}.${ext}`;
+}
+
+/** Sube la foto o el PDF y lo deja adjunto al gasto. */
+export async function uploadReceipt(i: {
+  groupId: string;
+  expenseId: string;
+  name: string;
+  body: ArrayBuffer;
+  mime: string;
+}) {
+  if (i.body.byteLength > RECEIPT_MAX_BYTES) throw new GroupError(t.expenses.receipt.tooBig);
+  const path = receiptPath(i.groupId, i.expenseId, i.name, i.mime);
+  const { error } = await db().storage.from(RECEIPTS).upload(path, i.body, { contentType: i.mime, upsert: false });
+  if (error) throw error;
+  await run(db().rpc('adjuntar_recibo', { p_expense: i.expenseId, p_path: path }));
+  return path;
+}
+
+/** Enlace temporal (10 minutos) para ver un recibo. Solo funciona para miembros del grupo. */
+export async function receiptUrl(path: string): Promise<string> {
+  const { data, error } = await db().storage.from(RECEIPTS).createSignedUrl(path, 600);
+  if (error) throw error;
+  return data.signedUrl;
 }

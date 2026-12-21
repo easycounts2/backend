@@ -3,7 +3,7 @@
  * Todos los textos visibles salen de aquí, para poder revisarlos y traducirlos (catalán, inglés…) más adelante.
  */
 export const es = {
-  brand: { name: 'EasyCounts', claim: 'Comparte gastos, no tensiones.' },
+  brand: { name: 'easycounts', claim: 'Tus cuentas, claras. Sin discutir.' },
   welcome: {
     steps: [
       {
@@ -12,7 +12,7 @@ export const es = {
       },
       {
         title: 'Nada cuenta sin tu visto bueno',
-        body: 'Cada gasto compartido espera a que lo aceptes. Si no estás de acuerdo, lo rechazas explicando por qué. EasyCounts no mueve dinero.',
+        body: 'Cada gasto compartido espera a que lo aceptes. Si no estás de acuerdo, lo rechazas explicando por qué. easycounts no mueve dinero.',
       },
       {
         title: 'Tus datos, bajo llave',
@@ -57,7 +57,7 @@ export const es = {
       bodySignUp: (email: string) =>
         `Te hemos enviado un enlace a ${email} para confirmar tu cuenta. Ábrelo desde este móvil.`,
       bodyReset: (email: string) =>
-        `Si ${email} tiene cuenta en EasyCounts, te llegará un enlace para elegir una contraseña nueva.`,
+        `Si ${email} tiene cuenta en easycounts, te llegará un enlace para elegir una contraseña nueva.`,
       resend: 'Reenviar el email',
       resent: 'Enviado de nuevo. Mira también en spam.',
       back: 'Volver a iniciar sesión',
@@ -106,7 +106,7 @@ export const es = {
     body: 'Necesitamos tu permiso para guardar tus datos y tus gastos compartidos.',
     terms: 'Acepto las Condiciones de uso',
     privacy: 'He leído la Política de privacidad',
-    marketing: 'Quiero recibir novedades de EasyCounts (opcional)',
+    marketing: 'Quiero recibir novedades de easycounts (opcional)',
     read: 'Leer',
     submit: 'Aceptar y continuar',
     signOut: 'Salir',
@@ -116,9 +116,9 @@ export const es = {
     privacy: 'Política de privacidad',
     draft: 'Versión provisional. El texto definitivo se publicará antes del lanzamiento.',
     termsBody:
-      'EasyCounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. EasyCounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. EasyCounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
+      'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (EasyCounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
+      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
     close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
@@ -193,7 +193,7 @@ export const es = {
       qrHint: 'Que lo escanee con la cámara del móvil.',
       qrLabel: 'Código QR del enlace de invitación',
       message: (group: string, url: string) =>
-        `Únete a «${group}» en EasyCounts para llevar las cuentas juntos: ${url}`,
+        `Únete a «${group}» en easycounts para llevar las cuentas juntos: ${url}`,
       active: 'Enlaces activos',
       expires: (date: string, uses: number, max: number) => `Caduca el ${date} · ${uses} de ${max} usos`,
       revoke: 'Anular',
@@ -334,6 +334,19 @@ export const es = {
       notCounting: 'No cuenta en los saldos hasta que lo acepten todos.',
       rejectedNotice: 'Rechazado: no cuenta en los saldos. Quien lo apuntó puede editarlo.',
     },
+    receipt: {
+      title: 'Recibo',
+      none: 'Sin recibo.',
+      add: 'Adjuntar foto del tique',
+      replace: 'Cambiar recibo',
+      view: 'Ver recibo',
+      uploading: 'Subiendo…',
+      added: 'Recibo adjuntado. Lo ven las personas del grupo.',
+      hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo y queda en el historial.',
+      badType: 'Ese formato no vale. Usa una foto (JPG, PNG, WebP, HEIC) o un PDF.',
+      tooBig: 'El recibo pesa más de 10 MB.',
+      permission: 'Para elegir la foto, permite el acceso a tus fotos. También puedes apuntar el gasto sin recibo.',
+    },
     balances: {
       title: 'Saldos',
       you: 'Tu saldo',
@@ -348,6 +361,10 @@ export const es = {
       history: 'Pagos registrados',
       noHistory: 'Aún no hay pagos registrados.',
       voided: 'Anulado',
+      unconfirmed: 'Sin confirmar',
+      confirmed: 'Confirmado',
+      confirmReceived: 'Lo he recibido',
+      confirmedOk: 'Pago confirmado.',
       paid: 'Ha pagado',
       owed: 'Le toca',
       settledLabel: 'Pagos',
@@ -356,7 +373,7 @@ export const es = {
     settle: {
       title: 'Registrar pago',
       intro:
-        'Apunta un pago que ya habéis hecho fuera de la app (Bizum, transferencia, efectivo…). EasyCounts no mueve dinero.',
+        'Apunta un pago que ya habéis hecho fuera de la app (Bizum, transferencia, efectivo…). easycounts no mueve dinero.',
       from: 'Quién paga',
       to: 'Quién cobra',
       amount: 'Importe',
@@ -432,7 +449,7 @@ export const es = {
       csv: 'Exportar CSV (Excel)',
       pdf: 'Exportar PDF',
       done: 'Exportación lista.',
-      generated: (date: string) => `Generado el ${date} con EasyCounts`,
+      generated: (date: string) => `Generado el ${date} con easycounts`,
       onlyAccepted: 'Los saldos solo incluyen gastos aceptados y pagos no anulados',
       columns: {
         date: 'Fecha',
@@ -486,7 +503,7 @@ export const es = {
     title: 'Movimientos',
     emptyTitle: 'Conexión bancaria: próximamente',
     emptyBody:
-      'Más adelante podrás ver aquí tus cargos y compartir cualquiera con un grupo en un toque, siempre en modo lectura y con tu permiso. Hoy EasyCounts no se conecta a ningún banco.',
+      'Más adelante podrás ver aquí tus cargos y compartir cualquiera con un grupo en un toque, siempre en modo lectura y con tu permiso. Hoy easycounts no se conecta a ningún banco.',
     connect: 'Conectar banco',
   },
   activity: {
@@ -529,10 +546,10 @@ export const es = {
     cancel: 'Cancelar',
   },
   lock: {
-    title: 'EasyCounts está bloqueada',
+    title: 'easycounts está bloqueada',
     body: 'Desbloquéala para ver tus cuentas.',
     unlock: 'Desbloquear',
-    prompt: 'Desbloquear EasyCounts',
+    prompt: 'Desbloquear easycounts',
     signOut: 'Cerrar sesión',
   },
   common: { comingSoon: 'En desarrollo', back: 'Atrás', loading: 'Cargando…', retry: 'Reintentar' },

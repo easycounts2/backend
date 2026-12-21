@@ -1,3 +1,6 @@
+import * as Crypto from 'expo-crypto';
+import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -5,12 +8,12 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Amount, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
-import { decideExpense, deleteExpense, expenseErrorMessage } from '@/features/expenses/api';
+import { decideExpense, deleteExpense, expenseErrorMessage, receiptUrl, uploadReceipt } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, needsMyDecision } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
-import { myMember } from '@/features/groups/rules';
+import { canWrite, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n/es';
 import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
@@ -49,6 +52,36 @@ export default function ExpenseDetail() {
   const name = (mid: string) => names.get(mid) ?? '?';
   const creator = group.members.find((m) => m.user_id === expense.created_by)?.display_name ?? '—';
   const mine = needsMyDecision(expense, me?.id) && !group.archived_at;
+  const writer = canWrite(me?.role) && !group.archived_at;
+  const r = t.expenses.receipt;
+
+  async function pickReceipt() {
+    setNotice(null);
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return setNotice({ message: r.permission, tone: 'danger' });
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    const asset = result.canceled ? null : result.assets[0];
+    if (!asset) return;
+    await act(async () => {
+      const body = await (await fetch(asset.uri)).arrayBuffer();
+      await uploadReceipt({
+        groupId: group!.id,
+        expenseId: expense!.id,
+        name: Crypto.randomUUID(),
+        body,
+        mime: asset.mimeType ?? 'image/jpeg',
+      });
+    }, r.added);
+  }
+
+  async function openReceipt(path: string) {
+    try {
+      await Linking.openURL(await receiptUrl(path));
+    } catch (e) {
+      setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+    }
+  }
+
   const manage = canManageExpense(expense, userId, me?.role) && !group.archived_at;
 
   async function act(fn: () => Promise<unknown>, ok: string, after?: () => void) {
@@ -176,6 +209,30 @@ export default function ExpenseDetail() {
           </Card>
         </>
       ) : null}
+
+      <Text variant="label" tone="muted">
+        {r.title}
+      </Text>
+      <Card style={styles.gap}>
+        {expense.receipt_path ? (
+          <Button label={r.view} variant="secondary" onPress={() => openReceipt(expense.receipt_path!)} />
+        ) : (
+          <Text tone="muted">{r.none}</Text>
+        )}
+        {writer ? (
+          <>
+            <Button
+              label={expense.receipt_path ? r.replace : r.add}
+              variant="ghost"
+              loading={busy}
+              onPress={pickReceipt}
+            />
+            <Text variant="caption" tone="muted">
+              {r.hint}
+            </Text>
+          </>
+        ) : null}
+      </Card>
 
       {expense.note ? <Text tone="muted">{expense.note}</Text> : null}
       <Text variant="caption" tone="muted">
