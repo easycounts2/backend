@@ -1,8 +1,11 @@
 import { Stack } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect } from 'react';
+import { View } from 'react-native';
 
+import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
+import { analytics } from '@/lib/analytics';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { needsConsent } from '@/lib/legal';
@@ -13,12 +16,20 @@ function AppNavigator() {
   const { passwordRecovery } = useAuth();
   const { profile, loading } = useProfile();
   const { ready } = useAppLock();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+
+  // Retención: como mucho un «abrió la app» por día y solo con permiso de métricas.
+  useEffect(() => {
+    analytics
+      .opened({ theme: scheme })
+      .then(() => analytics.flush())
+      .catch(() => undefined);
+  }, [scheme]);
 
   if ((loading && !profile) || !ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.primary} accessibilityLabel={t.common.loading} />
+        <Spinner color={colors.primary} accessibilityLabel={t.common.loading} />
       </View>
     );
   }
@@ -52,12 +63,28 @@ function AppNavigator() {
           <Stack.Screen name="perfil/editar" options={{ headerShown: true, title: t.profile.edit }} />
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
+          <Stack.Screen name="perfil/crear-cuenta" options={{ headerShown: true }} />
+          <Stack.Screen name="empezar" />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="movimientos/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/index" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="grupos/[id]/ajustes" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/importar" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/recurrentes" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/miembro/[memberId]" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/gasto/nuevo" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="grupos/[id]/gasto/[expenseId]" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/saldos" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/liquidar" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="grupos/[id]/preaprobaciones" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/reglas" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/presupuesto" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/informe" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/estadisticas" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>
       <LockScreen />

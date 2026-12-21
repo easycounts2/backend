@@ -37,8 +37,9 @@ export function ListRow({ label, hint, onPress, value, onValueChange, danger, di
           onValueChange={onValueChange}
           disabled={disabled}
           accessibilityLabel={label}
-          trackColor={{ true: colors.primary, false: colors.border }}
-          thumbColor={colors.surface}
+          // Apagado con contraste suficiente (3:1) también en modo oscuro.
+          trackColor={{ true: colors.primary, false: colors.textMuted }}
+          thumbColor={colors.thumb}
         />
       ) : onPress ? (
         <Text tone="muted" importantForAccessibility="no">

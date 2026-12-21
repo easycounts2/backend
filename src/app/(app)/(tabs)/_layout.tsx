@@ -1,18 +1,41 @@
 import { Tabs } from 'expo-router';
+import { BottomTabBar } from 'expo-router/tabs';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { TabIcon } from '@/components/TabIcon';
-import { t } from '@/i18n/es';
-import { fonts, useTheme } from '@/theme';
+import { Logo } from '@/components/ui';
+import { t } from '@/i18n';
+import { fonts, space, useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  // En escritorio y tablet en horizontal, la navegación pasa a un lateral: más cómodo con ratón.
+  const wide = useWindowDimensions().width >= 1024;
   return (
     <Tabs
+      // En escritorio, el lateral lleva el símbolo arriba, como la barra de una app de escritorio.
+      tabBar={
+        wide
+          ? (props) => (
+              <View style={[styles.side, { backgroundColor: colors.background, borderRightColor: colors.border }]}>
+                <View style={styles.brand}>
+                  <Logo size={30} />
+                </View>
+                <BottomTabBar {...props} />
+              </View>
+            )
+          : undefined
+      }
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
+        tabBarPosition: wide ? 'left' : 'bottom',
+        tabBarVariant: wide ? 'material' : 'uikit',
+        tabBarLabelPosition: wide ? 'below-icon' : undefined,
+        tabBarStyle: wide
+          ? { backgroundColor: colors.background, borderRightWidth: 0, minWidth: 96, flex: 1 }
+          : { backgroundColor: colors.background, borderTopColor: colors.border },
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
       }}>
       <Tabs.Screen
@@ -40,3 +63,8 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  side: { borderRightWidth: StyleSheet.hairlineWidth, paddingTop: space.xl },
+  brand: { alignItems: 'center', paddingBottom: space.lg },
+});

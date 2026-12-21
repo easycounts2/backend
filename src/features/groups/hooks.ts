@@ -1,8 +1,8 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { getGroup, groupErrorMessage, listGroups } from './api';
 import type { Group } from './types';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 interface Loadable<T> {
   data: T;
@@ -28,11 +28,7 @@ function useLoader<T>(load: () => Promise<T>, initial: T): Loadable<T> {
     }
   }, [load]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  useFocusLoad(reload);
 
   return { data, loading, error, reload };
 }

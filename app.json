@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "EasyCounts",
+    "name": "easycounts",
     "slug": "easycounts",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -45,13 +45,13 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "EasyCounts usa Face ID para proteger tus cuentas cuando abres la app."
+          "faceIDPermission": "easycounts usa Face ID para proteger tus cuentas cuando abres la app."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "EasyCounts necesita acceso a tus fotos para elegir tu foto de perfil.",
+          "photosPermission": "easycounts abre tus fotos solo cuando eliges una foto de perfil o adjuntas un recibo a un gasto.",
           "cameraPermission": false,
           "microphonePermission": false
         }

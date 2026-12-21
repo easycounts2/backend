@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { space, useTheme } from '@/theme';

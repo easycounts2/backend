@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { PasswordField } from '@/components/PasswordField';
 import { Button, Notice } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { updatePassword } from '@/lib/authActions';
 import { validatePassword } from '@/lib/validation';

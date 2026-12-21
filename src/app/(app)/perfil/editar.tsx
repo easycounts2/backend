@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, ChipGroup, Notice, Screen, TextField } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useProfile } from '@/lib/profile';
 import { validateName } from '@/lib/validation';
 import { space } from '@/theme';
@@ -34,8 +34,7 @@ export default function EditProfile() {
 
   async function pickPhoto() {
     setNotice(null);
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return setNotice({ message: t.profile.photoPermission, tone: 'danger' });
+    // El selector del sistema no necesita permiso (iOS 11+ y Android): nada de avisos previos.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,

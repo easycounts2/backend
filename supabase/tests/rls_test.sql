@@ -29,11 +29,13 @@ end $$;
 insert into public.group_members (group_id, user_id, display_name, role)
 values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000c', 'Abogada', 'observer');
 
-set local role authenticated;
-
+-- Los gastos se preparan como superusuario: desde la fase 3 solo se escriben con funciones.
 insert into public.expenses (id, group_id, description, amount_cents, currency, group_amount_cents, created_by)
 values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Comedor de enero', 18400, 'EUR', 18400,
         '00000000-0000-0000-0000-00000000000a');
+
+set local role authenticated;
+
 
 -- Bruno no es miembro: no ve nada
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
@@ -80,9 +82,12 @@ end $$;
 
 -- Los gastos no se borran físicamente
 do $$ declare n int; begin
-  delete from public.expenses;
-  get diagnostics n = row_count;
-  assert n = 0, 'Los gastos no deben poder borrarse físicamente';
+  begin
+    delete from public.expenses;
+    get diagnostics n = row_count;
+    assert n = 0, 'Los gastos no deben poder borrarse físicamente';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 \echo 'RLS: todas las pruebas pasan'

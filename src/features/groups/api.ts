@@ -2,13 +2,14 @@
  * Acceso a grupos en Supabase. Todo lo que cambia miembros o invitaciones va por funciones
  * del servidor (rpc), que comprueban permisos; la app nunca escribe esas tablas directamente.
  */
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
+import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 
 import type { Group, GroupKind, Invitation, InvitationPreview, MemberRole } from './types';
 
 const GROUP_COLUMNS =
-  'id, name, kind, currency, requires_approval, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at)';
+  'id, name, kind, currency, requires_approval, auto_accept, decision_days, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at, default_basis_points)';
 
 export class GroupError extends Error {}
 
@@ -66,7 +67,13 @@ export async function createGroup(input: {
 
 export async function updateGroup(
   id: string,
-  changes: Partial<{ name: string; kind: GroupKind; currency: string; requires_approval: boolean }>,
+  changes: Partial<{
+    name: string;
+    kind: GroupKind;
+    currency: string;
+    requires_approval: boolean;
+    auto_accept: boolean;
+  }>,
 ) {
   await run(db().from('groups').update(changes).eq('id', id));
 }
@@ -107,8 +114,14 @@ export async function previewInvitation(token: string): Promise<InvitationPrevie
   return rows?.[0] ?? null;
 }
 
-export const joinWithInvitation = (token: string, memberId?: string | null) =>
-  run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? undefined })) as Promise<string>;
+export async function joinWithInvitation(token: string, memberId?: string | null): Promise<string> {
+  if (await isGuestSession()) {
+    return run(
+      db().rpc('unirse_como_invitado', { p_token: token, p_member: memberId ?? undefined }),
+    ) as Promise<string>;
+  }
+  return run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? undefined })) as Promise<string>;
+}
 
 export const addMemberWithoutAccount = (groupId: string, name: string) =>
   run(db().rpc('anadir_miembro_sin_cuenta', { p_group: groupId, p_name: name })) as Promise<string>;

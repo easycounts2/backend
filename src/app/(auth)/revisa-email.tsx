@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Notice, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { resendConfirmation, sendPasswordReset } from '@/lib/authActions';
 import { space } from '@/theme';

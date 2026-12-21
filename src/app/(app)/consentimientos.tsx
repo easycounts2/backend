@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Checkbox, Logo, Notice, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
+import { analytics } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 import { space } from '@/theme';
@@ -15,6 +16,7 @@ export default function Consents() {
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const [metrics, setMetrics] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,6 +25,7 @@ export default function Consents() {
     setError(null);
     try {
       await acceptConsents(marketing);
+      await analytics.setConsent(metrics).catch(() => undefined);
     } catch {
       setError(t.auth.errors.unknown);
     } finally {
@@ -52,6 +55,7 @@ export default function Consents() {
         action={{ label: t.consent.read, onPress: () => router.push('/legal/privacidad') }}
       />
       <Checkbox label={t.consent.marketing} checked={marketing} onChange={setMarketing} />
+      <Checkbox label={t.consent.analytics} checked={metrics} onChange={setMetrics} />
       <Notice message={error} />
       <Button label={t.consent.submit} disabled={!terms || !privacy} loading={busy} onPress={submit} />
       <Button label={t.consent.signOut} variant="ghost" onPress={signOut} />

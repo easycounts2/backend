@@ -5,6 +5,8 @@ import { supabase } from './supabase';
 
 interface AuthValue {
   session: Session | null;
+  /** Sesión anónima de invitado (entró por un enlace sin crear cuenta). */
+  isGuest: boolean;
   /** true mientras se lee la sesión guardada al abrir la app. */
   loading: boolean;
   /** Sin Supabase configurado se puede entrar en modo local para ver y diseñar la app. */
@@ -18,6 +20,7 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue>({
   session: null,
+  isGuest: false,
   loading: true,
   localPreview: false,
   enterLocalPreview: () => {},
@@ -48,6 +51,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const value: AuthValue = {
     session,
+    isGuest: Boolean(session?.user.is_anonymous),
     loading,
     localPreview,
     enterLocalPreview: () => {

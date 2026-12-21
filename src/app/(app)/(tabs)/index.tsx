@@ -1,14 +1,18 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
-import { Button, Card, Notice, Screen, Text } from '@/components/ui';
+import { OutboxBanner } from '@/features/expenses/OutboxBanner';
+import { GuestBanner } from '@/components/GuestBanner';
+import { Button, Card, MotionItem, Notice, Screen, SkeletonList, Text } from '@/components/ui';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { onboardingStore } from '@/features/onboarding/store';
+import { t } from '@/i18n';
+import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
 
 function GroupRow({ group }: { group: Group }) {
@@ -51,12 +55,33 @@ function GroupRow({ group }: { group: Group }) {
 export default function Groups() {
   const { data: groups, loading, error, reload } = useGroups();
 
+  const { session, isGuest } = useAuth();
+  const userId = isGuest ? undefined : session?.user.id;
+  const redirected = useRef(false);
+
   // Si llegó con un enlace de invitación antes de tener sesión, se retoma aquí.
   useEffect(() => {
     pendingInvite.take().then((token) => {
-      if (token) router.push({ pathname: '/unirse/[token]', params: { token } });
+      if (!token) return;
+      redirected.current = true;
+      router.push({ pathname: '/unirse/[token]', params: { token } });
     });
   }, []);
+
+  // Sin grupos y sin onboarding hecho en este dispositivo: las tres preguntas (saltables).
+  const empty = !loading && !error && groups.length === 0;
+  useEffect(() => {
+    if (!empty || !userId || redirected.current) return;
+    let alive = true;
+    void onboardingStore.isDone(userId).then((done) => {
+      if (!alive || done || redirected.current) return;
+      redirected.current = true;
+      router.push('/empezar');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [empty, userId]);
   const active = groups.filter((g) => !g.archived_at);
   const archived = groups.filter((g) => g.archived_at);
 
@@ -71,11 +96,13 @@ export default function Groups() {
         ) : null}
       </View>
 
+      <GuestBanner />
+      <OutboxBanner />
       <Notice message={error} />
       {error ? <Button label={t.common.retry} variant="ghost" onPress={() => void reload()} /> : null}
 
       {loading && !groups.length ? (
-        <ActivityIndicator accessibilityLabel={t.common.loading} />
+        <SkeletonList rows={3} />
       ) : !groups.length && !error ? (
         <EmptyState
           title={t.groups.emptyTitle}
@@ -85,7 +112,9 @@ export default function Groups() {
       ) : (
         <View style={styles.list}>
           {active.map((g) => (
-            <GroupRow key={g.id} group={g} />
+            <MotionItem key={g.id}>
+              <GroupRow group={g} />
+            </MotionItem>
           ))}
           {archived.length ? (
             <Text variant="label" tone="muted" style={styles.section}>
@@ -93,7 +122,9 @@ export default function Groups() {
             </Text>
           ) : null}
           {archived.map((g) => (
-            <GroupRow key={g.id} group={g} />
+            <MotionItem key={g.id}>
+              <GroupRow group={g} />
+            </MotionItem>
           ))}
         </View>
       )}
@@ -115,7 +146,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     padding: space.md,
     minHeight: 64,
   },

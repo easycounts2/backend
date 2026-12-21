@@ -1,15 +1,18 @@
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, Logo, Notice, Screen, Text } from '@/components/ui';
+import { Button, Card, ChipGroup, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { groupErrorMessage, joinWithInvitation, previewInvitation } from '@/features/groups/api';
 import { buildAppInviteUrl, extractInviteToken, pendingInvite } from '@/features/groups/invites';
 import { roleLabel } from '@/features/groups/kinds';
 import type { InvitationPreview } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { isBackendConfigured } from '@/lib/env';
+import { signInAsGuest } from '@/lib/guest';
 import { space } from '@/theme';
 
 const NEW = '__nuevo__';
@@ -53,7 +56,22 @@ export default function Join() {
     try {
       const groupId = await joinWithInvitation(token, claim === NEW ? null : claim);
       await pendingInvite.clear();
+      track('invite_accepted');
       router.replace({ pathname: '/grupos/[id]', params: { id: groupId } });
+    } catch (e) {
+      setError(groupErrorMessage(e));
+      setJoining(false);
+    }
+  }
+
+  // Cuenta diferida (4.2): primero ve y aprueba; la cuenta, después y si quiere.
+  async function joinAsGuest() {
+    if (!token) return;
+    setJoining(true);
+    setError(null);
+    try {
+      await pendingInvite.save(token);
+      await signInAsGuest();
     } catch (e) {
       setError(groupErrorMessage(e));
       setJoining(false);
@@ -78,7 +96,7 @@ export default function Join() {
 
       {loading && token ? (
         <View style={styles.header}>
-          <ActivityIndicator accessibilityLabel={t.join.loading} />
+          <Spinner accessibilityLabel={t.join.loading} />
           <Text tone="muted">{t.join.loading}</Text>
         </View>
       ) : null}
@@ -134,8 +152,16 @@ export default function Join() {
         </>
       ) : preview && valid ? (
         <>
-          <Button label={t.join.signUp} onPress={() => void goToAuth('/registro')} />
-          <Button label={t.join.signIn} variant="secondary" onPress={() => void goToAuth('/acceso')} />
+          {isBackendConfigured ? (
+            <>
+              <Button label={t.guest.join} loading={joining} onPress={() => void joinAsGuest()} />
+              <Text variant="caption" tone="muted" style={styles.center}>
+                {t.guest.joinHint}
+              </Text>
+            </>
+          ) : null}
+          <Button label={t.join.signUp} variant="secondary" onPress={() => void goToAuth('/registro')} />
+          <Button label={t.join.signIn} variant="ghost" onPress={() => void goToAuth('/acceso')} />
           {Platform.OS === 'web' && token ? (
             <Button
               label={t.join.openInApp}

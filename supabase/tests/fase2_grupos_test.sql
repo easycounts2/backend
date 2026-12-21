@@ -263,6 +263,8 @@ end $$;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000002a0';
 update public.groups set currency = 'USD' where id = current_setting('t.gid')::uuid;
 update public.groups set currency = 'EUR' where id = current_setting('t.gid')::uuid;
+-- Desde la fase 3 los gastos solo se escriben con funciones: se preparan como superusuario.
+reset role;
 insert into public.expenses (id, group_id, description, amount_cents, currency, group_amount_cents, created_by)
 values ('20000000-0000-0000-0000-0000000002a0', current_setting('t.gid')::uuid, 'Luz', 6000, 'EUR', 6000, '00000000-0000-0000-0000-0000000002a0');
 do $$ begin
@@ -282,6 +284,7 @@ do $$ begin
 end $$;
 insert into public.expense_payers (expense_id, member_id, amount_cents)
 values ('20000000-0000-0000-0000-0000000002a0', current_setting('t.ana_member')::uuid, 6000);
+set local role authenticated;
 
 -- ---------- Salir y archivar ----------
 do $$ begin

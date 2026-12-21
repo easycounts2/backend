@@ -35,7 +35,8 @@ type PaletteKey =
   | 'dangerSoft'
   | 'positive'
   | 'negative'
-  | 'overlay';
+  | 'overlay'
+  | 'thumb';
 
 const light: Record<PaletteKey, string> = {
   background: brand.tiza,
@@ -55,6 +56,7 @@ const light: Record<PaletteKey, string> = {
   positive: brand.pino,
   negative: '#9A5A22',
   overlay: 'rgba(20,32,27,0.35)',
+  thumb: '#FFFFFF',
 };
 
 export type Palette = Record<PaletteKey, string>;
@@ -77,6 +79,7 @@ const dark: Palette = {
   positive: '#7FBF9A',
   negative: '#F2A25C',
   overlay: 'rgba(0,0,0,0.5)',
+  thumb: '#FFFFFF',
 };
 
 export const palettes = { light, dark } as const;
@@ -84,7 +87,23 @@ export const palettes = { light, dark } as const;
 /** Escala de espaciado en múltiplos de 4. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 18, xl: 26, pill: 999 } as const;
+/** Radios: las tarjetas son muy redondeadas (identidad), los campos algo menos. */
+export const radius = { sm: 10, md: 14, lg: 18, card: 22, xl: 26, pill: 999 } as const;
+
+/**
+ * Movimiento. Duraciones cortas y una sola familia de curvas: la app responde, no "baila".
+ * Con "reducir movimiento" activo, los componentes saltan al estado final (ver src/lib/motion.ts).
+ */
+export const motion = {
+  /** Pulsaciones, cambios de color. */
+  fast: 140,
+  /** Aparecer, desaparecer, reordenar. */
+  base: 220,
+  /** Contadores de saldo y el símbolo al cuadrar. */
+  slow: 480,
+  /** Escala al pulsar un botón o una fila. */
+  pressScale: 0.97,
+} as const;
 
 export const fonts = {
   regular: 'Onest_400Regular',
@@ -95,9 +114,9 @@ export const fonts = {
 
 /** Escala tipográfica. Los importes usan cifras tabulares para que no "bailen". */
 export const type = {
-  display: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 38, letterSpacing: -1 },
-  title: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 30, letterSpacing: -0.6 },
-  heading: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 24, letterSpacing: -0.3 },
+  display: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 40, letterSpacing: -1.2 },
+  title: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 32, letterSpacing: -0.8 },
+  heading: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, letterSpacing: -0.4 },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 },

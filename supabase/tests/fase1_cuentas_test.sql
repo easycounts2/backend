@@ -84,9 +84,9 @@ insert into public.groups (id, name, created_by)
 values ('10000000-0000-0000-0000-0000000000e1', 'Piso', '00000000-0000-0000-0000-0000000000e1');
 insert into public.group_members (group_id, user_id, display_name)
 values ('10000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000d1', 'Dani');
-set local role authenticated;
 insert into public.expenses (group_id, description, amount_cents, currency, group_amount_cents, created_by)
 values ('10000000-0000-0000-0000-0000000000e1', 'Luz', 6000, 'EUR', 6000, '00000000-0000-0000-0000-0000000000e1');
+set local role authenticated;
 
 select public.borrar_mi_cuenta();
 

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { space } from '@/theme';
 
-import { Button, Logo, Text } from './ui';
+import { AnimatedLogo, Button, Text } from './ui';
 
 interface Props {
   title: string;
@@ -13,7 +13,7 @@ interface Props {
 export function EmptyState({ title, body, action }: Props) {
   return (
     <View style={styles.wrap}>
-      <Logo size={44} />
+      <AnimatedLogo size={48} />
       <Text variant="heading" style={styles.center}>
         {title}
       </Text>

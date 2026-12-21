@@ -9,8 +9,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ToastProvider } from '@/components/ui';
+import { lang } from '@/i18n';
 import { AppLockProvider } from '@/lib/appLock';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -25,6 +28,11 @@ function RootNavigator() {
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
+
+  // Web: el lector de pantalla pronuncia según el idioma del documento (WCAG 3.1.1).
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.lang = lang;
+  }, []);
 
   if (loading) return null;
 
@@ -45,6 +53,8 @@ function RootNavigator() {
         {/* Enlaces de invitación: con o sin sesión */}
         <Stack.Screen name="unirse/[token]" />
         <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
+        {/* Enlace de solo lectura para mediador: sin cuenta, solo si todo el grupo lo aprobó */}
+        <Stack.Screen name="mediador/[token]" />
       </Stack>
     </>
   );
@@ -59,7 +69,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <AuthProvider>
           <AppLockProvider>
-            <RootNavigator />
+            <ToastProvider>
+              <RootNavigator />
+            </ToastProvider>
           </AppLockProvider>
         </AuthProvider>
       </ThemeProvider>

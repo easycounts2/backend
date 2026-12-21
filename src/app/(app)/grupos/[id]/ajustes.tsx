@@ -1,14 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Card, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { setAgreedPercents } from '@/features/expenses/api';
+import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
-import { isAdminRole, mustTransferBeforeLeaving, myMember } from '@/features/groups/rules';
+import { NoticePrefsCard } from '@/features/groups/NoticePrefsCard';
+import { activeMembers, isAdminRole, mustTransferBeforeLeaving, myMember, sortMembers } from '@/features/groups/rules';
 import type { GroupKind } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 
@@ -17,12 +20,19 @@ export default function GroupSettings() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, reload } = useGroup(id);
-  const [draft, setDraft] = useState<{ name?: string; kind?: GroupKind; currency?: string; approval?: boolean }>({});
+  const [draft, setDraft] = useState<{
+    name?: string;
+    kind?: GroupKind;
+    currency?: string;
+    approval?: boolean;
+    autoAccept?: boolean;
+  }>({});
+  const [percents, setPercents] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
-  if (loading && !group) return <ActivityIndicator accessibilityLabel={t.common.loading} />;
+  if (loading && !group) return <Spinner accessibilityLabel={t.common.loading} />;
   if (!group) {
     return (
       <Screen>
@@ -38,11 +48,23 @@ export default function GroupSettings() {
   const kind = draft.kind ?? group.kind;
   const currency = draft.currency ?? group.currency;
   const approval = draft.approval ?? group.requires_approval;
+  const autoAccept = draft.autoAccept ?? Boolean(group.auto_accept);
   const dirty =
     name.trim() !== group.name ||
     kind !== group.kind ||
     currency !== group.currency ||
-    approval !== group.requires_approval;
+    approval !== group.requires_approval ||
+    autoAccept !== Boolean(group.auto_accept);
+  const members = sortMembers(activeMembers(group));
+  const percentText = (mid: string) =>
+    percents[mid] ??
+    (members.find((m) => m.id === mid)?.default_basis_points != null
+      ? formatBasisPoints(members.find((m) => m.id === mid)!.default_basis_points!)
+      : '');
+  const parsedPercents = members.map((m) => [m.id, parsePercent(percentText(m.id) || '0')] as const);
+  const percentSum = parsedPercents.reduce((a, [, v]) => a + (v ?? 0), 0);
+  const percentsValid = parsedPercents.every(([, v]) => v !== null) && percentSum === 10000;
+  const hasAgreed = members.some((m) => m.default_basis_points != null);
   const blockedLeave = mustTransferBeforeLeaving(group, userId);
   const currencies = CURRENCIES.includes(currency as (typeof CURRENCIES)[number])
     ? CURRENCIES
@@ -55,6 +77,7 @@ export default function GroupSettings() {
       await fn();
       if (done) setNotice({ message: done, tone: 'info' });
       setDraft({});
+      setPercents({});
       await reload();
     } catch (e) {
       setNotice({ message: groupErrorMessage(e), tone: 'danger' });
@@ -81,6 +104,29 @@ export default function GroupSettings() {
         {t.groups.settings.title}
       </Text>
       <Notice message={notice?.message} tone={notice?.tone} />
+
+      <Card>
+        <ListRow
+          label={t.expenses.rules.open}
+          hint={t.expenses.rules.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/reglas', params: { id: group.id } })}
+        />
+        <ListRow
+          label={t.planning.open}
+          hint={t.planning.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/presupuesto', params: { id: group.id } })}
+        />
+        <ListRow
+          label={t.stats.open}
+          hint={t.stats.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/estadisticas', params: { id: group.id } })}
+        />
+        <ListRow
+          label={t.legalReport.open}
+          hint={t.legalReport.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}
+        />
+      </Card>
 
       {admin ? (
         <Card style={styles.card}>
@@ -111,6 +157,12 @@ export default function GroupSettings() {
             value={approval}
             onValueChange={(v) => setDraft((d) => ({ ...d, approval: v }))}
           />
+          <ListRow
+            label={t.expenses.autoAccept}
+            hint={t.expenses.autoAcceptHint}
+            value={autoAccept}
+            onValueChange={(v) => setDraft((d) => ({ ...d, autoAccept: v }))}
+          />
           <Button
             label={t.groups.settings.save}
             loading={busy === 'save'}
@@ -118,13 +170,73 @@ export default function GroupSettings() {
             onPress={() =>
               void act(
                 'save',
-                () => updateGroup(group.id, { name: name.trim(), kind, currency, requires_approval: approval }),
+                () =>
+                  updateGroup(group.id, {
+                    name: name.trim(),
+                    kind,
+                    currency,
+                    requires_approval: approval,
+                    auto_accept: autoAccept,
+                  }),
                 t.groups.settings.saved,
               )
             }
           />
         </Card>
       ) : null}
+
+      {admin && members.length > 1 ? (
+        <Card style={styles.card}>
+          <Text variant="bodyStrong">{t.expenses.agreed.title}</Text>
+          <Text variant="caption" tone="muted">
+            {t.expenses.agreed.hint}
+          </Text>
+          {members.map((m) => (
+            <View key={m.id} style={styles.row}>
+              <Text style={styles.flex}>{m.display_name}</Text>
+              <TextField
+                label={t.expenses.form.perPersonLabel(m.display_name)}
+                hideLabel
+                value={percentText(m.id)}
+                onChangeText={(v) => setPercents((p) => ({ ...p, [m.id]: v }))}
+                keyboardType="decimal-pad"
+                style={styles.percent}
+              />
+              <Text>%</Text>
+            </View>
+          ))}
+          {!percentsValid && Object.keys(percents).length > 0 ? (
+            <Text variant="caption" tone="danger">
+              {percentSum < 10000
+                ? t.expenses.form.errors.percentMissing(formatBasisPoints(10000 - percentSum))
+                : t.expenses.form.errors.percentExtra(formatBasisPoints(percentSum - 10000))}
+            </Text>
+          ) : null}
+          <Button
+            label={t.expenses.agreed.save}
+            variant="secondary"
+            loading={busy === 'agreed'}
+            disabled={!percentsValid || Object.keys(percents).length === 0}
+            onPress={() =>
+              void act(
+                'agreed',
+                () => setAgreedPercents(group.id, Object.fromEntries(parsedPercents.map(([k, v]) => [k, v ?? 0]))),
+                t.expenses.agreed.saved,
+              )
+            }
+          />
+          {hasAgreed ? (
+            <Button
+              label={t.expenses.agreed.clear}
+              variant="ghost"
+              loading={busy === 'agreedClear'}
+              onPress={() => void act('agreedClear', () => setAgreedPercents(group.id, {}), t.expenses.agreed.saved)}
+            />
+          ) : null}
+        </Card>
+      ) : null}
+
+      {me ? <NoticePrefsCard groupId={group.id} memberId={me.id} /> : null}
 
       {me?.role === 'owner' ? (
         <Card style={styles.card}>
@@ -162,4 +274,9 @@ export default function GroupSettings() {
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: space.md } });
+const styles = StyleSheet.create({
+  card: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
+  percent: { width: 88, textAlign: 'right' },
+});

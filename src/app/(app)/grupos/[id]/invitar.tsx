@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
@@ -17,9 +17,11 @@ import { buildInviteUrl, whatsappUrl } from '@/features/groups/invites';
 import { roleLabel, shortDate } from '@/features/groups/kinds';
 import { invitableRoles, isInvitationActive, myMember } from '@/features/groups/rules';
 import type { Group, Invitation, MemberRole } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 export default function Invite() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,11 +43,7 @@ export default function Invite() {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   const mine = group ? myMember(group, session?.user.id)?.role : null;
   const roles = invitableRoles(mine);
@@ -70,11 +68,13 @@ export default function Invite() {
     // En web, el menú de compartir no siempre existe: se copia.
     if (Platform.OS === 'web' && !('share' in globalThis.navigator)) return copy();
     await Share.share(Platform.OS === 'ios' ? { message, url: link } : { message });
+    track('invite_shared', { channel: 'system', role });
   }
 
   async function copy() {
     if (!link) return;
     await Clipboard.setStringAsync(link);
+    track('invite_shared', { channel: 'link', role });
     setNotice({ message: t.groups.invite.copied, tone: 'info' });
   }
 

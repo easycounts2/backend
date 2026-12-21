@@ -63,7 +63,11 @@ Cada fase termina en un pull request revisable con pruebas en verde.
    (`associatedDomains` + `apple-app-site-association` en Vercel) y la **huella SHA-256** del certificado
    de Android (`assetlinks.json`). Mientras tanto el enlace abre la web, que funciona igual.
 
-## Fase 3 · Gastos y saldos (3–9 ene)
+## Fase 3 · Gastos y saldos (3–9 ene) · adelantada al 21 dic, en la rama fase-3-gastos
+
+Estado al detalle en [PROGRESS.md](../PROGRESS.md). Hecho: repartos (iguales, %, partes, importe fijo), categorías,
+aceptación antes de contar, rechazo con motivo, preaprobación de extraordinarios, saldos, pagos con deshacer.
+Migración aplicada el 21/12. Exportar CSV/PDF hecho. Pendiente: varios pagadores y divisas en la pantalla, foto del ticket.
 
 - Añadir gasto en menos de 10 segundos: importe, concepto, quién pagó, reparto.
 - Repartos: iguales, porcentaje, partes, importes exactos; varios pagadores.

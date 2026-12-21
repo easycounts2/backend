@@ -9,7 +9,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 import { shouldLock } from './lockPolicy';
 

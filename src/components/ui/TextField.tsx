@@ -9,19 +9,23 @@ interface Props extends TextInputProps {
   label: string;
   error?: string | null;
   hint?: string;
+  /** Oculta la etiqueta visible (se mantiene para lectores de pantalla). */
+  hideLabel?: boolean;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
-export function TextField({ label, error, hint, style, ref, ...rest }: Props) {
+export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }: Props) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
 
   return (
     <View style={styles.wrap}>
-      <Text variant="caption" tone="muted" style={styles.label}>
-        {label}
-      </Text>
+      {hideLabel ? null : (
+        <Text variant="caption" tone="muted" style={styles.label}>
+          {label}
+        </Text>
+      )}
       <TextInput
         ref={ref}
         accessibilityLabel={label}

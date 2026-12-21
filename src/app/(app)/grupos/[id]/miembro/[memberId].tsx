@@ -1,14 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Avatar, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { changeRole, groupErrorMessage, removeMember, renameMember } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
 import { assignableRoles, canRemove, canWrite, myMember } from '@/features/groups/rules';
 import type { MemberRole } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 
@@ -22,7 +22,7 @@ export default function MemberDetail() {
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   const member = group?.members.find((m) => m.id === memberId) ?? null;
-  if (loading && !member) return <ActivityIndicator accessibilityLabel={t.common.loading} />;
+  if (loading && !member) return <Spinner accessibilityLabel={t.common.loading} />;
   if (!group || !member) {
     return (
       <Screen>

@@ -6,19 +6,108 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/legal/:doc", "destination": "/legal/[doc]" },
-    { "source": "/unirse/:token", "destination": "/unirse/[token]" },
-    { "source": "/grupos/:id/invitar", "destination": "/grupos/[id]/invitar" },
-    { "source": "/grupos/:id/ajustes", "destination": "/grupos/[id]/ajustes" },
-    { "source": "/grupos/:id/miembro/:memberId", "destination": "/grupos/[id]/miembro/[memberId]" },
-    { "source": "/grupos/:id", "destination": "/grupos/[id]" }
+    {
+      "source": "/grupos/:id/estadisticas",
+      "destination": "/grupos/[id]/estadisticas"
+    },
+    {
+      "source": "/legal/:doc",
+      "destination": "/legal/[doc]"
+    },
+    {
+      "source": "/unirse/:token",
+      "destination": "/unirse/[token]"
+    },
+    {
+      "source": "/grupos/:id/invitar",
+      "destination": "/grupos/[id]/invitar"
+    },
+    {
+      "source": "/grupos/:id/ajustes",
+      "destination": "/grupos/[id]/ajustes"
+    },
+    {
+      "source": "/grupos/:id/miembro/:memberId",
+      "destination": "/grupos/[id]/miembro/[memberId]"
+    },
+    {
+      "source": "/grupos/:id/gasto/nuevo",
+      "destination": "/grupos/[id]/gasto/nuevo"
+    },
+    {
+      "source": "/grupos/:id/gasto/:expenseId",
+      "destination": "/grupos/[id]/gasto/[expenseId]"
+    },
+    {
+      "source": "/grupos/:id/saldos",
+      "destination": "/grupos/[id]/saldos"
+    },
+    {
+      "source": "/grupos/:id/importar",
+      "destination": "/grupos/[id]/importar"
+    },
+    {
+      "source": "/grupos/:id/recurrentes",
+      "destination": "/grupos/[id]/recurrentes"
+    },
+    {
+      "source": "/grupos/:id/liquidar",
+      "destination": "/grupos/[id]/liquidar"
+    },
+    {
+      "source": "/grupos/:id/preaprobaciones",
+      "destination": "/grupos/[id]/preaprobaciones"
+    },
+    {
+      "source": "/mediador/:token",
+      "destination": "/mediador/[token]"
+    },
+    {
+      "source": "/grupos/:id/reglas",
+      "destination": "/grupos/[id]/reglas"
+    },
+    {
+      "source": "/grupos/:id/presupuesto",
+      "destination": "/grupos/[id]/presupuesto"
+    },
+    {
+      "source": "/grupos/:id/informe",
+      "destination": "/grupos/[id]/informe"
+    },
+    {
+      "source": "/grupos/:id",
+      "destination": "/grupos/[id]"
+    }
   ],
   "headers": [
     {
       "source": "/unirse/(.*)",
       "headers": [
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "X-Robots-Tag", "value": "noindex" }
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/mediador/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     }
   ]

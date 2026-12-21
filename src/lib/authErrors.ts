@@ -2,7 +2,7 @@
  * Traduce los errores de Supabase Auth a mensajes claros en castellano.
  * Se basa en `code` (estable) y, si no lo hay, en el texto del mensaje.
  */
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 interface AuthLikeError {
   code?: string | null;

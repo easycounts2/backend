@@ -1,10 +1,10 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Logo, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { Button, Logo, Screen, Spinner, Text } from '@/components/ui';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { completeAuthFromUrl } from '@/lib/authActions';
 import { supabase } from '@/lib/supabase';
@@ -60,7 +60,7 @@ export default function AuthCallback() {
           </>
         ) : (
           <>
-            <ActivityIndicator color={colors.primary} />
+            <Spinner color={colors.primary} />
             <Text tone="muted">{t.auth.callback.working}</Text>
           </>
         )}
