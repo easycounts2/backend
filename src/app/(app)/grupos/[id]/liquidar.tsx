@@ -1,0 +1,195 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { formatCents, parseAmount } from '@/domain';
+import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
+import { useLedger } from '@/features/expenses/hooks';
+import { formatDateEs, isoDate, maxSettlement, parseDateEs } from '@/features/expenses/rules';
+import type { SettlementMethod } from '@/features/expenses/types';
+import { useGroup } from '@/features/groups/hooks';
+import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
+import { t } from '@/i18n/es';
+import { useAuth } from '@/lib/auth';
+import { space } from '@/theme';
+
+const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarjeta', 'otro'];
+
+export default function Settle() {
+  const params = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
+  const { session } = useAuth();
+  const { data: group } = useGroup(params.id);
+  const { data, loading } = useLedger(params.id);
+  const [from, setFrom] = useState(params.from ?? '');
+  const [to, setTo] = useState(params.to ?? '');
+  const [typed, setAmount] = useState<string | null>(null);
+  const [method, setMethod] = useState<SettlementMethod>('bizum');
+  const [date, setDate] = useState(formatDateEs(isoDate()));
+  const [note, setNote] = useState('');
+  const [step, setStep] = useState<'form' | 'confirm' | 'done'>('form');
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const max = from && to ? maxSettlement(data.balances, from, to) : 0;
+  // Mientras no se escriba otra cosa, se propone la deuda exacta: así no se apunta de más ni de menos.
+  const amount = typed ?? (max > 0 ? (max / 100).toFixed(2).replace('.', ',') : '');
+
+  if (!group || (loading && data.balances.length === 0)) {
+    return (
+      <Screen>
+        <ActivityIndicator accessibilityLabel={t.common.loading} />
+      </Screen>
+    );
+  }
+
+  const s = t.expenses.settle;
+  const me = myMember(group, session?.user.id ?? null);
+  if (!canWrite(me?.role) || group.archived_at) {
+    return (
+      <Screen>
+        <Notice message={t.groups.detail.readOnly} />
+      </Screen>
+    );
+  }
+
+  const currency = group.currency;
+  const members = sortMembers(activeMembers(group));
+  const options = members.map((m) => ({ value: m.id, label: m.display_name }));
+  const name = (mid: string) => members.find((m) => m.id === mid)?.display_name ?? '?';
+  const cents = parseAmount(amount);
+  const settledOn = parseDateEs(date);
+  const error =
+    from && to && from === to
+      ? s.errors.same
+      : from && to && max === 0
+        ? s.nothingToSettle
+        : amount && (cents === null || cents <= 0)
+          ? s.errors.amount
+          : cents !== null && cents > max && max > 0
+            ? s.errors.tooMuch(formatCents(max, currency))
+            : null;
+  const ready = Boolean(from && to && cents && cents > 0 && !error && settledOn);
+
+  async function confirm() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const sid = await registerSettlement({
+        groupId: group!.id,
+        from,
+        to,
+        amountCents: cents!,
+        method,
+        settledOn: settledOn!,
+        note: note.trim() || null,
+      });
+      setSavedId(sid);
+      setStep('done');
+    } catch (e) {
+      setNotice(expenseErrorMessage(e));
+      setStep('form');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function undo() {
+    if (!savedId) return;
+    setBusy(true);
+    try {
+      await voidSettlement(savedId);
+      router.back();
+    } catch (e) {
+      setNotice(expenseErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (step === 'done') {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: s.title }} />
+        <Notice tone="info" message={s.done} />
+        <Text>{s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}</Text>
+        <Notice message={notice} />
+        <Button label={t.common.back} onPress={() => router.back()} />
+        <Button label={s.undo} variant="ghost" loading={busy} onPress={undo} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: s.title }} />
+      <Text variant="title" accessibilityRole="header">
+        {s.title}
+      </Text>
+      <Text tone="muted">{s.intro}</Text>
+
+      <ChipGroup
+        label={s.from}
+        options={options}
+        value={from}
+        onChange={(v) => {
+          setFrom(v);
+          setAmount(null);
+        }}
+      />
+      <ChipGroup
+        label={s.to}
+        options={options}
+        value={to}
+        onChange={(v) => {
+          setTo(v);
+          setAmount(null);
+        }}
+      />
+      <TextField
+        label={s.amount}
+        value={amount}
+        onChangeText={setAmount}
+        keyboardType="decimal-pad"
+        inputMode="decimal"
+        hint={max > 0 ? s.max(formatCents(max, currency)) : undefined}
+        error={error}
+      />
+      <ChipGroup
+        label={s.method}
+        options={METHODS.map((m) => ({ value: m, label: s.methods[m] }))}
+        value={method}
+        onChange={setMethod}
+      />
+      <TextField
+        label={s.date}
+        value={date}
+        onChangeText={setDate}
+        keyboardType="numbers-and-punctuation"
+        error={date && !settledOn ? t.expenses.form.dateInvalid : null}
+      />
+      <TextField label={s.note} value={note} onChangeText={setNote} maxLength={300} />
+      <Notice message={notice} />
+
+      {step === 'form' ? (
+        <Button label={s.review} disabled={!ready} onPress={() => setStep('confirm')} />
+      ) : (
+        <Card style={styles.gap}>
+          <Text variant="bodyStrong">{s.confirmTitle}</Text>
+          <Text>{s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}</Text>
+          <View style={styles.row}>
+            <Button label={s.back} variant="ghost" style={styles.flex} onPress={() => setStep('form')} />
+            <Button label={s.confirm} style={styles.flex} loading={busy} onPress={confirm} />
+          </View>
+        </Card>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  gap: { gap: space.md },
+  row: { flexDirection: 'row', gap: space.md },
+  flex: { flex: 1 },
+});

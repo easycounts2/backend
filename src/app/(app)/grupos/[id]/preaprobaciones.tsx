@@ -1,0 +1,170 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { Amount, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { parseAmount } from '@/domain';
+import { decidePreapproval, expenseErrorMessage, requestPreapproval } from '@/features/expenses/api';
+import { useLedger } from '@/features/expenses/hooks';
+import { formatDateEs } from '@/features/expenses/rules';
+import { useGroup } from '@/features/groups/hooks';
+import { canWrite, myMember } from '@/features/groups/rules';
+import { t } from '@/i18n/es';
+import { useAuth } from '@/lib/auth';
+import { space } from '@/theme';
+
+export default function Preapprovals() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
+  const { data: group } = useGroup(id);
+  const { data, loading, reload } = useLedger(id);
+  const [description, setDescription] = useState('');
+  const [max, setMax] = useState('');
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
+
+  if (!group || (loading && data.preapprovals.length === 0 && data.balances.length === 0)) {
+    return (
+      <Screen>
+        <ActivityIndicator accessibilityLabel={t.common.loading} />
+      </Screen>
+    );
+  }
+
+  const p = t.expenses.preapprovals;
+  const me = myMember(group, session?.user.id ?? null);
+  const writer = canWrite(me?.role) && !group.archived_at;
+  const names = new Map(group.members.map((m) => [m.id, m.display_name]));
+  const cents = parseAmount(max);
+
+  async function act(fn: () => Promise<unknown>, ok: string) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await fn();
+      setNotice({ message: ok, tone: 'info' });
+      setRejecting(null);
+      setReason('');
+      await reload();
+    } catch (e) {
+      setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: p.title }} />
+      <Text variant="title" accessibilityRole="header">
+        {p.title}
+      </Text>
+      <Text tone="muted">{p.intro}</Text>
+      {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
+
+      {writer ? (
+        <Card style={styles.gap}>
+          <Text variant="bodyStrong">{p.request}</Text>
+          <TextField label={p.description} value={description} onChangeText={setDescription} maxLength={120} />
+          <TextField
+            label={p.maxAmount}
+            value={max}
+            onChangeText={setMax}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            error={max && (cents === null || cents <= 0) ? t.expenses.form.errors.amount : null}
+          />
+          <Button
+            label={p.send}
+            loading={busy}
+            disabled={!description.trim() || !cents || cents <= 0}
+            onPress={() =>
+              act(async () => {
+                await requestPreapproval({
+                  groupId: group.id,
+                  description: description.trim(),
+                  maxAmountCents: cents!,
+                  category: null,
+                  note: null,
+                });
+                setDescription('');
+                setMax('');
+              }, p.sent)
+            }
+          />
+        </Card>
+      ) : null}
+
+      {data.preapprovals.length === 0 ? <Text tone="muted">{p.empty}</Text> : null}
+      {data.preapprovals.map((pre) => {
+        const mine = pre.requested_by_member === me?.id;
+        const pending = pre.status === 'pending' && writer;
+        return (
+          <Card key={pre.id} style={styles.gap}>
+            <View style={styles.row}>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">{pre.description}</Text>
+                <Text variant="caption" tone="muted">
+                  {[
+                    p.requestedBy(names.get(pre.requested_by_member) ?? '?'),
+                    formatDateEs(pre.created_at),
+                    p.status[pre.status],
+                  ].join(' · ')}
+                </Text>
+                {pre.decision_reason ? <Text tone="danger">{pre.decision_reason}</Text> : null}
+              </View>
+              <Amount cents={pre.max_amount_cents} currency={group.currency} />
+            </View>
+            {pending && !mine && rejecting !== pre.id ? (
+              <View style={styles.row}>
+                <Button
+                  label={p.approve}
+                  style={styles.flex}
+                  loading={busy}
+                  onPress={() => act(() => decidePreapproval(pre.id, true), p.decided)}
+                />
+                <Button label={p.reject} variant="secondary" style={styles.flex} onPress={() => setRejecting(pre.id)} />
+              </View>
+            ) : null}
+            {rejecting === pre.id ? (
+              <View style={styles.gap}>
+                <TextField label={p.reason} value={reason} onChangeText={setReason} maxLength={300} autoFocus />
+                <View style={styles.row}>
+                  <Button
+                    label={t.expenses.detail.cancel}
+                    variant="ghost"
+                    style={styles.flex}
+                    onPress={() => setRejecting(null)}
+                  />
+                  <Button
+                    label={p.reject}
+                    variant="danger"
+                    style={styles.flex}
+                    loading={busy}
+                    disabled={reason.trim().length < 3}
+                    onPress={() => act(() => decidePreapproval(pre.id, false, reason.trim()), p.decided)}
+                  />
+                </View>
+              </View>
+            ) : null}
+            {pending && mine ? (
+              <Button
+                label={p.cancel}
+                variant="ghost"
+                onPress={() => act(() => decidePreapproval(pre.id, null), p.decided)}
+              />
+            ) : null}
+          </Card>
+        );
+      })}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  gap: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
+});

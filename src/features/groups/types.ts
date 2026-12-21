@@ -10,6 +10,8 @@ export interface Member {
   role: MemberRole;
   joined_at: string;
   left_at: string | null;
+  /** Porcentaje acordado en puntos básicos (6000 = 60 %), o null. */
+  default_basis_points?: number | null;
 }
 
 export interface Group {
@@ -18,6 +20,7 @@ export interface Group {
   kind: GroupKind;
   currency: string;
   requires_approval: boolean;
+  auto_accept?: boolean;
   archived_at: string | null;
   created_at: string;
   members: Member[];

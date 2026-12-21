@@ -2,7 +2,11 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Avatar, Button, Card, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
+import { ExpenseRow } from '@/components/ExpenseRow';
+import { Amount, Avatar, Button, Card, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
+import { formatCents } from '@/domain';
+import { useLedger } from '@/features/expenses/hooks';
+import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
@@ -23,6 +27,7 @@ export default function GroupDetail() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload } = useGroup(id);
+  const ledger = useLedger(id);
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -48,6 +53,13 @@ export default function GroupDetail() {
   const admin = isAdminRole(me?.role) && !archived;
   const writer = canWrite(me?.role) && !archived;
   const members = sortMembers(activeMembers(group));
+  const names = new Map(group.members.map((m) => [m.id, m.display_name]));
+  const myNet = netOf(ledger.data.balances, me?.id);
+  const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
+  // Primero lo que te toca revisar; después, por fecha.
+  const sortedExpenses = [...ledger.data.expenses].sort(
+    (a, b) => Number(needsMyDecision(b, me?.id)) - Number(needsMyDecision(a, me?.id)),
+  );
 
   async function add() {
     if (!newName.trim()) return;
@@ -56,7 +68,7 @@ export default function GroupDetail() {
     try {
       await addMemberWithoutAccount(group!.id, newName.trim());
       setNewName('');
-      await reload();
+      await Promise.all([reload(), ledger.reload()]);
     } catch (e) {
       setNotice(groupErrorMessage(e));
     } finally {
@@ -88,6 +100,76 @@ export default function GroupDetail() {
           onPress={() => router.push({ pathname: '/grupos/[id]/invitar', params: { id: group.id } })}
         />
       ) : null}
+
+      <Card style={styles.add}>
+        <Text variant="label" tone="muted">
+          {t.expenses.balances.you}
+        </Text>
+        <View style={styles.member}>
+          <Text variant="heading" style={styles.flex}>
+            {myNet > 0
+              ? t.expenses.balances.youAreOwed(formatCents(myNet, group.currency))
+              : myNet < 0
+                ? t.expenses.balances.youOwe(formatCents(-myNet, group.currency))
+                : t.expenses.balances.even}
+          </Text>
+          <Amount cents={myNet} currency={group.currency} signed />
+        </View>
+        <ListRow
+          label={t.expenses.balances.seeDetail}
+          onPress={() => router.push({ pathname: '/grupos/[id]/saldos', params: { id: group.id } })}
+        />
+      </Card>
+
+      {writer ? (
+        <View style={styles.actions}>
+          <Button
+            label={t.expenses.list.add}
+            style={styles.flex}
+            onPress={() => router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id } })}
+          />
+          <Button
+            label={t.expenses.balances.settle}
+            variant="secondary"
+            style={styles.flex}
+            onPress={() => router.push({ pathname: '/grupos/[id]/liquidar', params: { id: group.id } })}
+          />
+        </View>
+      ) : null}
+
+      {group.requires_approval ? (
+        <Card>
+          <ListRow
+            label={t.expenses.preapprovals.title}
+            hint={pendingPre > 0 ? t.expenses.preapprovals.status.pending + ` · ${pendingPre}` : undefined}
+            onPress={() => router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: group.id } })}
+          />
+        </Card>
+      ) : null}
+
+      <Text variant="label" tone="muted">
+        {t.expenses.list.title} · {ledger.data.expenses.length}
+      </Text>
+      <Notice message={ledger.error} />
+      <Card style={styles.add}>
+        {ledger.loading && ledger.data.expenses.length === 0 ? (
+          <ActivityIndicator accessibilityLabel={t.common.loading} />
+        ) : ledger.data.expenses.length === 0 ? (
+          <Text tone="muted">{t.expenses.list.empty}</Text>
+        ) : (
+          sortedExpenses.map((e) => (
+            <ExpenseRow
+              key={e.id}
+              expense={e}
+              payerName={names.get(e.payers[0]?.member_id ?? '') ?? '?'}
+              needsMe={needsMyDecision(e, me?.id)}
+              onPress={() =>
+                router.push({ pathname: '/grupos/[id]/gasto/[expenseId]', params: { id: group.id, expenseId: e.id } })
+              }
+            />
+          ))
+        )}
+      </Card>
 
       <Text variant="label" tone="muted">
         {t.groups.detail.members} · {members.length}
@@ -137,13 +219,6 @@ export default function GroupDetail() {
         </Card>
       ) : null}
 
-      <Text variant="label" tone="muted">
-        {t.groups.detail.expensesTitle}
-      </Text>
-      <Card>
-        <Text tone="muted">{t.groups.detail.expensesSoon}</Text>
-      </Card>
-
       {me ? (
         <Card>
           <ListRow
@@ -161,4 +236,5 @@ const styles = StyleSheet.create({
   member: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
   add: { gap: space.md },
+  actions: { flexDirection: 'row', gap: space.md },
 });

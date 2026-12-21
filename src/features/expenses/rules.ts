@@ -1,0 +1,66 @@
+/** Reglas puras de gastos y saldos (sin red), para pantallas y pruebas. */
+import { simplifyDebts, type Transfer } from '@/domain';
+import type { Member, MemberRole } from '@/features/groups/types';
+
+import type { BalanceRow, Expense } from './types';
+
+export function netOf(balances: readonly BalanceRow[], memberId: string | null | undefined): number {
+  if (!memberId) return 0;
+  return balances.find((b) => b.member_id === memberId)?.net_cents ?? 0;
+}
+
+/** Pagos mínimos para dejar el grupo a cero (solo gastos aceptados, ya filtrados en el servidor). */
+export function suggestedTransfers(balances: readonly BalanceRow[]): Transfer[] {
+  const map = Object.fromEntries(balances.filter((b) => b.net_cents !== 0).map((b) => [b.member_id, b.net_cents]));
+  return simplifyDebts(map);
+}
+
+/** Lo máximo que se puede registrar como pago de `from` a `to`: lo que debe uno y le deben al otro. */
+export function maxSettlement(balances: readonly BalanceRow[], from: string, to: string): number {
+  if (from === to) return 0;
+  return Math.max(0, Math.min(-netOf(balances, from), netOf(balances, to)));
+}
+
+export function needsMyDecision(expense: Expense, meId: string | null | undefined): boolean {
+  return !!meId && expense.approvals.some((a) => a.member_id === meId && a.decision === null);
+}
+
+export function waitingFor(expense: Expense, members: readonly Member[]): string[] {
+  const names = new Map(members.map((m) => [m.id, m.display_name]));
+  return expense.approvals.filter((a) => a.decision === null).map((a) => names.get(a.member_id) ?? '?');
+}
+
+export function canManageExpense(
+  expense: Pick<Expense, 'created_by'>,
+  userId: string | null | undefined,
+  role: MemberRole | null | undefined,
+): boolean {
+  if (!role || role === 'observer') return false;
+  return expense.created_by === userId || role === 'owner' || role === 'admin';
+}
+
+/** "21/12/2026" → "2026-12-21". Null si no es una fecha real o es futura. */
+export function parseDateEs(input: string, today: Date = new Date()): string | null {
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(input.trim());
+  if (!m) return null;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
+  const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  if (iso > isoDate(today)) return null;
+  if (y < 2000) return null;
+  return iso;
+}
+
+/** "2026-12-21" → "21/12/2026". */
+export function formatDateEs(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+}
+
+export function isoDate(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}

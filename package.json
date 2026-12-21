@@ -65,7 +65,7 @@
     "test:watch": "jest --watch",
     "format": "prettier --write .",
     "check": "npm run typecheck && npm run lint && npm test -- --ci",
-    "db:test": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_cuentas_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_grupos_test.sql",
+    "db:test": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_cuentas_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_grupos_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/fase3_gastos_test.sql",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
     "supabase:comprobar": "node --env-file=.env scripts/comprobar-supabase.mjs"
   },

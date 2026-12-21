@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import type { Group, GroupKind, Invitation, InvitationPreview, MemberRole } from './types';
 
 const GROUP_COLUMNS =
-  'id, name, kind, currency, requires_approval, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at)';
+  'id, name, kind, currency, requires_approval, auto_accept, archived_at, created_at, members:group_members(id, group_id, user_id, display_name, role, joined_at, left_at, default_basis_points)';
 
 export class GroupError extends Error {}
 
@@ -66,7 +66,13 @@ export async function createGroup(input: {
 
 export async function updateGroup(
   id: string,
-  changes: Partial<{ name: string; kind: GroupKind; currency: string; requires_approval: boolean }>,
+  changes: Partial<{
+    name: string;
+    kind: GroupKind;
+    currency: string;
+    requires_approval: boolean;
+    auto_accept: boolean;
+  }>,
 ) {
   await run(db().from('groups').update(changes).eq('id', id));
 }

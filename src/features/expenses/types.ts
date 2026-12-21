@@ -1,0 +1,78 @@
+/** Gastos, aprobaciones, saldos y liquidaciones tal como los devuelve Supabase (fase 3). */
+export type SplitKind = 'equal' | 'percent' | 'shares' | 'exact';
+export type ExpenseStatus = 'pending' | 'accepted' | 'rejected';
+export type ApprovalDecision = 'accepted' | 'rejected';
+export type SettlementMethod = 'efectivo' | 'bizum' | 'transferencia' | 'tarjeta' | 'otro';
+export type PreapprovalStatus = 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
+
+export interface ExpensePart {
+  member_id: string;
+  amount_cents: number;
+  weight?: number | null;
+}
+
+export interface Approval {
+  member_id: string;
+  decision: ApprovalDecision | null;
+  reason: string | null;
+  decided_at: string | null;
+}
+
+export interface Expense {
+  id: string;
+  group_id: string;
+  description: string;
+  category: string | null;
+  amount_cents: number;
+  currency: string;
+  split: SplitKind;
+  status: ExpenseStatus;
+  is_extraordinary: boolean;
+  spent_at: string;
+  note: string | null;
+  version: number;
+  created_by: string | null;
+  created_at: string;
+  preapproval_id: string | null;
+  payers: ExpensePart[];
+  shares: ExpensePart[];
+  approvals: Approval[];
+}
+
+export interface BalanceRow {
+  member_id: string;
+  paid_cents: number;
+  owed_cents: number;
+  settled_cents: number;
+  net_cents: number;
+}
+
+export interface Settlement {
+  id: string;
+  group_id: string;
+  from_member: string;
+  to_member: string;
+  amount_cents: number;
+  method: SettlementMethod;
+  settled_on: string;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+  voided_at: string | null;
+  void_reason: string | null;
+}
+
+export interface Preapproval {
+  id: string;
+  group_id: string;
+  requested_by_member: string;
+  description: string;
+  category: string | null;
+  max_amount_cents: number;
+  note: string | null;
+  status: PreapprovalStatus;
+  decided_by_member: string | null;
+  decision_reason: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
