@@ -12,7 +12,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
 | 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12) |
-| 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) y la aplicación en Supabase de las dos últimas migraciones (esperan OK) |
+| 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
 | 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 pruebas SQL y de dominio en CI |
@@ -62,7 +62,7 @@ Motor de reglas anti-conflicto (servidor; `20261221232900_fase2_enums` y `202612
 - ✅ Silencio pactado solo si lo registran todas las personas con cuenta; aprueba por silencio de forma visible.
 - ✅ Pedir información sin rechazar, responder, disputar lo informado y retirar la disputa; historial de mensajes en cada gasto.
 
-Acuerdos del grupo (`20261221234500_fase2_presupuesto`, ⏳ espera OK para aplicar)
+Acuerdos del grupo (`20261221234500_fase2_presupuesto`, aplicada el 21/12 con OK de Sergio)
 - ✅ Hijos del grupo y asignar hijo a un gasto.
 - ✅ Reparto pactado por categoría y/o hijo (debe sumar 100 %); el formulario de gasto lo propone y se puede cambiar.
 - ✅ Presupuesto mensual total o por categoría, con aviso al 80 %.
@@ -71,7 +71,7 @@ Acuerdos del grupo (`20261221234500_fase2_presupuesto`, ⏳ espera OK para aplic
 Liquidación
 - ✅ Raíl local sin mover dinero: importe y concepto para copiar en la app del banco (Bizum o transferencia), y «Pedir el pago» con móvil de Bizum o IBAN validado, guardados solo en el dispositivo. Confirmación bilateral ya existente («Lo he recibido»). Bizum no ofrece enlace público para iniciar pagos desde otra app.
 
-Informe legal y mediador (`20261221235500_fase2_mediador`, ⏳ espera OK para aplicar)
+Informe legal y mediador (`20261221235500_fase2_mediador`, aplicada el 21/12 con OK de Sergio)
 - ✅ Informe de un periodo con todo el historial (también borrados y rechazos con motivo, mensajes, pagos y anulaciones), guardado con huella SHA-256, verificable y exportable a PDF.
 - ✅ Acceso de solo lectura para mediador o abogado: 1–30 días, solo se activa cuando lo aprueban todas las personas con cuenta (no observadoras), cualquiera lo revoca, el enlace se muestra una vez (solo se guarda su hash) y cada consulta queda registrada. Vista pública en `/mediador/<token>`.
 - ⚠️ No es asesoramiento legal: la validez del informe ante un juzgado depende del caso; conviene que un profesional revise el formato antes del lanzamiento.
@@ -176,4 +176,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 1: vista previa del saldo.** En «Nuevo gasto», antes de guardar: «Cuando lo acepten, te deberán X más» o «deberás X más», con la misma regla de reparto (prueba con 90 € a medias = 45 € y 84,20 € entre tres). 174 pruebas de la app en verde.
 - **21/12 · Fase 1 cerrada.** Métricas con permiso (aplicadas), demo sin registro, onboarding de 3 preguntas, grupo con plantilla y nombre sugerido, fotos sin permiso previo, estados de carga y fallo en todas las pantallas de grupo y vista previa del saldo. Bloqueado: invitado sin cuenta y passkey/Apple/Google (Bloqueos 2 y 3). Siguiente: fase 2.
 - **21/12 · Invitado sin cuenta.** «Ver y aprobar sin cuenta» en el enlace de invitación (sesión anónima). En el servidor, un invitado solo puede unirse, aceptar o rechazar con motivo lo que le toca y borrar su acceso; crear grupos, gastos, pagos, invitaciones o recibos se rechaza (prueba SQL). Aviso de invitado en Grupos y Perfil y pantalla «Crea tu cuenta», que conserva grupos y decisiones. Aplicado y activado el 21/12 con OK de Sergio; probado en vivo.
-- **21/12 · Fase 2 (casi cerrada).** Motor de reglas aplicado; reglas para compartir desde el banco; hijos, reparto pactado, presupuesto y cierre de mes; raíl local de liquidación; informe legal con huella y acceso de mediador aprobado por todos. 207 pruebas de la app y 12 archivos de pruebas SQL en verde (también en modo una transacción, como el editor de Supabase). Pendiente: OK para aplicar dos migraciones y la decisión de monetización.
+- **21/12 · Fase 2 (casi cerrada).** Motor de reglas aplicado; reglas para compartir desde el banco; hijos, reparto pactado, presupuesto y cierre de mes; raíl local de liquidación; informe legal con huella y acceso de mediador aprobado por todos. 207 pruebas de la app y 12 archivos de pruebas SQL en verde (también en modo una transacción, como el editor de Supabase). Las dos migraciones se aplicaron el 21/12 con OK de Sergio y están registradas. Pendiente: la decisión de monetización.
