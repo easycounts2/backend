@@ -1,4 +1,12 @@
-import { computeDraft, defaultValues, evenPercents, ExpenseDraft, formatBasisPoints, parsePercent } from '../draft';
+import {
+  computeDraft,
+  defaultValues,
+  evenPercents,
+  ExpenseDraft,
+  formatBasisPoints,
+  myBalanceEffect,
+  parsePercent,
+} from '../draft';
 
 const base: ExpenseDraft = {
   description: 'Compra',
@@ -118,5 +126,25 @@ describe('porcentajes', () => {
 
   it('el importe fijo arranca repartido a partes iguales', () => {
     expect(defaultValues('exact', ['a', 'b', 'c'], { total: 8420 })).toEqual({ a: '28,07', b: '28,07', c: '28,06' });
+  });
+});
+
+describe('myBalanceEffect (vista previa del saldo antes de guardar)', () => {
+  it('90 € pagados por la otra parte a medias: debes 45 €', () => {
+    const r = computeDraft({ ...base, amount: '90', payerId: 'bruno', participants: ['ana', 'bruno'] });
+    expect(myBalanceEffect(r, 'ana')).toBe(-4500);
+    expect(myBalanceEffect(r, 'bruno')).toBe(4500);
+  });
+
+  it('84,20 € pagados por ti entre tres: te deberán 56,13 €', () => {
+    const r = computeDraft({ ...base, amount: '84,20', payerId: 'ana', participants: ['ana', 'bruno', 'carla'] });
+    const mine = r.split!.ana;
+    expect(myBalanceEffect(r, 'ana')).toBe(8420 - mine);
+  });
+
+  it('sin importe o sin participar: nada que mostrar', () => {
+    expect(myBalanceEffect(computeDraft({ ...base, amount: '' }), 'ana')).toBeNull();
+    const r = computeDraft({ ...base, amount: '30', payerId: 'bruno', participants: ['bruno', 'carla'] });
+    expect(myBalanceEffect(r, 'ana')).toBeNull();
   });
 });

@@ -203,3 +203,15 @@ export function defaultValues(
   }
   return {};
 }
+
+/**
+ * Cómo cambia tu saldo con este gasto cuando lo acepten: lo que pusiste menos lo que te toca.
+ * Positivo = te deberán más; negativo = deberás más; null si aún no cuadra o no participas.
+ */
+export function myBalanceEffect(result: DraftResult, memberId: string | null | undefined): Cents | null {
+  if (!memberId || !result.split || result.error) return null;
+  const paid = result.payers.find((p) => p.member_id === memberId)?.amount_cents ?? 0;
+  const share = result.split[memberId] ?? 0;
+  if (paid === 0 && share === 0) return null;
+  return paid - share;
+}

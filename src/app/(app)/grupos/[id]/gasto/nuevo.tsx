@@ -8,7 +8,13 @@ import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextF
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, getExpense, listPreapprovals, saveExpense } from '@/features/expenses/api';
 import { CATEGORY_IDS } from '@/features/expenses/categories';
-import { computeDraft, defaultValues, type ExpenseDraft, formatBasisPoints } from '@/features/expenses/draft';
+import {
+  computeDraft,
+  defaultValues,
+  type ExpenseDraft,
+  formatBasisPoints,
+  myBalanceEffect,
+} from '@/features/expenses/draft';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import type { Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
@@ -190,6 +196,7 @@ export default function ExpenseForm() {
     }
   }
 
+  const effect = myBalanceEffect(result, me?.id);
   const perPerson =
     draft.kind === 'equal' && result.split && draft.participants.length > 0
       ? f.eachOne(formatCents(Math.max(...Object.values(result.split)), currency))
@@ -365,6 +372,15 @@ export default function ExpenseForm() {
           accessibilityLiveRegion="polite">
           {result.total === null ? ' ' : (result.error ?? perPerson ?? f.balanced)}
         </Text>
+        {effect !== null ? (
+          <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
+            {effect > 0
+              ? f.effectOwed(formatCents(effect, currency))
+              : effect < 0
+                ? f.effectOwe(formatCents(-effect, currency))
+                : f.effectNone}
+          </Text>
+        ) : null}
       </Card>
 
       {group.requires_approval ? (

@@ -11,7 +11,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
-| 1 | User-flow perfecto de principio a fin | 🟡 métricas (aplicadas en Supabase), onboarding y demo sin registro hechos; invitado sin cuenta (bloqueado), permisos, estados y microcopy pendientes |
+| 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo lo bloqueado por terceros: invitado que aprueba sin cuenta (inicio de sesión anónimo) y registro con passkey, Apple o Google |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
@@ -143,3 +143,5 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 1: demo sin registro.** Desde la bienvenida: piso de ejemplo marcado «DEMO · datos inventados», con la promesa de 4.1, saldo en lenguaje humano, un gasto pendiente que no cuenta, reparto al céntimo y pagos mínimos calculados con las mismas reglas de la app (prueba). 171 pruebas de la app en verde.
 - **21/12 · Fase 1: permisos en el momento.** Al abrir la app no se pide nada (ni contactos, ni avisos, ni banco); Face ID solo si se activa en Perfil. Fotos de recibo y de perfil: se quitó la petición de permiso previa porque el selector del sistema no la necesita (iOS 11+ y Android); texto de permiso de iOS corregido para cubrir recibos. Cámara y micrófono desactivados.
 - **21/12 · Fase 1: estados.** Revisadas las 38 pantallas: Saldos, Liquidar, Recurrentes, Preaprobaciones e Importar podían quedarse cargando para siempre si el grupo no cargaba; ahora usan `LoadState` (cargando → fallo con reintentar y volver). Microcopy revisado: sin palabras de culpa (deudor, moroso, exigir…); el tono neutro ya estaba aplicado.
+- **21/12 · Fase 1: vista previa del saldo.** En «Nuevo gasto», antes de guardar: «Cuando lo acepten, te deberán X más» o «deberás X más», con la misma regla de reparto (prueba con 90 € a medias = 45 € y 84,20 € entre tres). 174 pruebas de la app en verde.
+- **21/12 · Fase 1 cerrada.** Métricas con permiso (aplicadas), demo sin registro, onboarding de 3 preguntas, grupo con plantilla y nombre sugerido, fotos sin permiso previo, estados de carga y fallo en todas las pantallas de grupo y vista previa del saldo. Bloqueado: invitado sin cuenta y passkey/Apple/Google (Bloqueos 2 y 3). Siguiente: fase 2.
