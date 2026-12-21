@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { GuestBanner } from '@/components/GuestBanner';
-import { Button, Card, Notice, Screen, SkeletonList, Text } from '@/components/ui';
+import { Button, Card, MotionItem, Notice, Screen, SkeletonList, Text } from '@/components/ui';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
@@ -110,7 +110,9 @@ export default function Groups() {
       ) : (
         <View style={styles.list}>
           {active.map((g) => (
-            <GroupRow key={g.id} group={g} />
+            <MotionItem key={g.id}>
+              <GroupRow group={g} />
+            </MotionItem>
           ))}
           {archived.length ? (
             <Text variant="label" tone="muted" style={styles.section}>
@@ -118,7 +120,9 @@ export default function Groups() {
             </Text>
           ) : null}
           {archived.map((g) => (
-            <GroupRow key={g.id} group={g} />
+            <MotionItem key={g.id}>
+              <GroupRow group={g} />
+            </MotionItem>
           ))}
         </View>
       )}
@@ -140,7 +144,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.card,
     padding: space.md,
     minHeight: 64,
   },

@@ -1025,6 +1025,7 @@ export const en: Messages = {
       share: 'Share',
       hide: 'Hide',
       unhide: 'Show',
+      hiddenToast: 'Transaction hidden from your inbox.',
       showHidden: (n: number) => `See hidden (${n})`,
       hideHidden: 'Hide hidden ones',
       sharedWith: (group: string) => `Shared with ${group}`,

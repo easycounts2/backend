@@ -13,7 +13,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
 | 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12) |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase |
-| 3 | Identidad, perfección visual y capa dinámica | ⬜ |
+| 3 | Identidad, perfección visual y capa dinámica | 🟡 identidad y capa dinámica hechas; bucle visual completo en las pantallas sin datos; las de grupo con datos reales, solo revisadas en código (falta verlas con Supabase) |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
 | 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 pruebas SQL y de dominio en CI |
 
@@ -78,6 +78,31 @@ Informe legal y mediador (`20261221235500_fase2_mediador`, aplicada el 21/12 con
 
 Monetización
 - ⬜ Por familia o grupo con prueba larga sin tarjeta y exenciones. No se ha construido: requiere decidir precios, duración de la prueba, exenciones y proveedor de cobro (Sergio y Jorge). Nada cobra ni pide tarjeta hoy.
+
+## Fase 3 · checklist
+
+Identidad
+- ✅ Símbolo de círculo partido (pino arriba, melocotón abajo) y nombre «easycounts» en minúsculas y negrita (`Wordmark`) en bienvenida, acceso y registro; símbolo arriba del lateral de escritorio.
+- ✅ Nota de marca: el prompt pide el punto de la «i» en melocotón, pero «easycounts» no tiene «i». El melocotón vive en la mitad inferior del símbolo; no se ha inventado otra marca.
+- ✅ Títulos grandes y en negrita (display 36, título 28, encabezado 19, Onest Bold); etiquetas pequeñas en mayúsculas con tracking; tarjetas blancas de 22 px con borde fino; iconos de línea de una sola familia; barra inferior estilo iOS.
+- ✅ Auditoría de código: ningún color, peso de letra, radio o indicador fuera de `src/theme` y `src/components/ui`.
+
+Capa dinámica (todo respeta «reducir movimiento» con `useMotionAllowed`)
+- ✅ Botones que se hunden al pulsar (escala 0,97 y muelle al soltar).
+- ✅ Símbolo animado: las mitades se separan y se juntan en estados vacíos, en cada paso de la bienvenida y al registrar un pago.
+- ✅ Contadores de saldo honestos (`AnimatedAmount`): al montar enseñan ya el valor real, solo cuentan al cambiar, nunca cruzan el cero, céntimos enteros y monótonos, el lector de pantalla oye el valor final (pruebas en `countUp.test.ts`).
+- ✅ Esqueletos con la forma de las tarjetas en Grupos, Actividad y la lista de gastos del grupo.
+- ✅ Avisos breves con acción (`Toast`): «Copiado» en Liquidar y «Deshacer» al ocultar un movimiento.
+- ✅ Listas que se recolocan con suavidad (grupos, «Por decidir» al aceptar) y barras de presupuesto que se dibujan.
+- ✅ Cada gesto tiene alternativa con toque (no hay gestos sin botón).
+- 🟡 60 fps: animaciones en el hilo de UI con Reanimated 4 salvo el contador (JS, 480 ms); sin medir en un móvil real.
+
+Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscuro, export web)
+- ✅ Navegación y estructura. Arreglado: las pestañas montadas justo al entrar se quedaban cargando para siempre (`useFocusLoad` carga también al montar).
+- ✅ Acceso, bienvenida, demo y onboarding.
+- ✅ Movimientos (modo demo) y Actividad vacía.
+- ✅ Perfil y editar perfil. Arreglado: nombre «—» y avatar con un punto cuando no hay nombre.
+- 🟡 Grupos con datos, Aprobar, Ajustes, hojas y borrado de cuenta: revisados en código; no se pueden capturar desde aquí porque el contenedor no llega a Supabase. Pendiente verlos con datos reales (Vercel de pruebas o el móvil de Sergio).
 
 ## Pruebas de aceptación innegociables
 
@@ -177,3 +202,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 1 cerrada.** Métricas con permiso (aplicadas), demo sin registro, onboarding de 3 preguntas, grupo con plantilla y nombre sugerido, fotos sin permiso previo, estados de carga y fallo en todas las pantallas de grupo y vista previa del saldo. Bloqueado: invitado sin cuenta y passkey/Apple/Google (Bloqueos 2 y 3). Siguiente: fase 2.
 - **21/12 · Invitado sin cuenta.** «Ver y aprobar sin cuenta» en el enlace de invitación (sesión anónima). En el servidor, un invitado solo puede unirse, aceptar o rechazar con motivo lo que le toca y borrar su acceso; crear grupos, gastos, pagos, invitaciones o recibos se rechaza (prueba SQL). Aviso de invitado en Grupos y Perfil y pantalla «Crea tu cuenta», que conserva grupos y decisiones. Aplicado y activado el 21/12 con OK de Sergio; probado en vivo.
 - **21/12 · Fase 2 (casi cerrada).** Motor de reglas aplicado; reglas para compartir desde el banco; hijos, reparto pactado, presupuesto y cierre de mes; raíl local de liquidación; informe legal con huella y acceso de mediador aprobado por todos. 207 pruebas de la app y 12 archivos de pruebas SQL en verde (también en modo una transacción, como el editor de Supabase). Las dos migraciones se aplicaron el 21/12 con OK de Sergio y están registradas. Pendiente: la decisión de monetización.
+- **21/12 · Fase 3: identidad y movimiento.** Tipografía en negrita, tarjetas de 22 px, `Wordmark`, símbolo animado, botones con respuesta, esqueletos, avisos con deshacer, contador honesto, listas y barras animadas, todo con «reducir movimiento». Arreglado un fallo de carga infinita en las pestañas al entrar. 211 pruebas de la app en verde.

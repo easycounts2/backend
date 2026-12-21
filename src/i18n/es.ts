@@ -1021,6 +1021,7 @@ export const es = {
       share: 'Compartir',
       hide: 'Ocultar',
       unhide: 'Mostrar',
+      hiddenToast: 'Movimiento oculto de tu bandeja.',
       showHidden: (n: number) => `Ver ocultos (${n})`,
       hideHidden: 'Esconder ocultos',
       sharedWith: (group: string) => `Compartido con ${group}`,

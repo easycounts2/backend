@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { BarFill, Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
@@ -200,7 +200,7 @@ export default function GroupPlanning() {
                   formatCents(row.budget.amount_cents, currency),
                 )}
                 style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
-                <View style={[styles.fill, { width: `${pct * 100}%`, backgroundColor: barColor }]} />
+                <BarFill ratio={pct} color={barColor} />
               </View>
               <View style={styles.row}>
                 <Text variant="caption" tone="muted" style={styles.flex}>
@@ -561,6 +561,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   percent: { width: 80, textAlign: 'right' },
   track: { height: 8, borderRadius: radius.md, overflow: 'hidden' },
-  fill: { height: 8 },
   closing: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.md, gap: space.xs },
 });

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
-import { Amount, Button, Card, ListRow, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
+import { Amount, Button, Card, ListRow, Logo, Notice, Screen, Spinner, Text, useToast } from '@/components/ui';
 import {
   connectionStatus,
   daysLeft,
@@ -29,6 +29,7 @@ export default function Movements() {
   const [showHidden, setShowHidden] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const toast = useToast();
   const auto = useAutoShare(bank, groups, UNDO_SECONDS);
   const [now, setNow] = useState(() => Date.now());
   const undoOpen = !!auto.recent && auto.recent.until > now;
@@ -257,7 +258,15 @@ export default function Movements() {
                         label={hidden ? m.inbox.unhide : m.inbox.hide}
                         variant="ghost"
                         style={styles.flex}
-                        onPress={() => toggleHidden(tx.id)}
+                        onPress={() => {
+                          toggleHidden(tx.id);
+                          // Ocultar se deshace desde el aviso; mostrar no necesita aviso.
+                          if (!hidden)
+                            toast({
+                              message: m.inbox.hiddenToast,
+                              action: { label: t.common.undo, onPress: () => toggleHidden(tx.id) },
+                            });
+                        }}
                       />
                     </View>
                   ) : null}

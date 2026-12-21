@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Screen, Text } from '@/components/ui';
+import { AnimatedAmount, Button, Card, Screen, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { DEMO_EXPENSES, demoSummary } from '@/features/demo/data';
 import { t } from '@/i18n';
@@ -40,7 +40,7 @@ export default function Demo() {
           {d.yourBalance}
         </Text>
         <Text variant="bodyStrong">{label}</Text>
-        <Amount cents={Math.abs(mine)} />
+        <AnimatedAmount cents={Math.abs(mine)} variant="display" />
       </Card>
 
       <Text variant="label" tone="muted">

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { Card, Notice, SkeletonList, Text } from '@/components/ui';
+import { Card, MotionItem, Notice, SkeletonList, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
 import { formatDateEs } from '@/features/expenses/rules';
@@ -86,36 +86,37 @@ export default function Activity() {
             </Text>
             <Card style={styles.gap}>
               {toDecide.map((item) => (
-                <Pressable
-                  key={`${item.kind}-${item.id}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${item.description}, ${formatCents(item.amountCents, item.currency)}, ${item.groupName}`}
-                  onPress={() =>
-                    item.kind === 'expense'
-                      ? router.push({
-                          pathname: '/grupos/[id]/gasto/[expenseId]',
-                          params: { id: item.groupId, expenseId: item.id },
-                        })
-                      : router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: item.groupId } })
-                  }
-                  style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
-                  <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-                    <CategoryIcon name={item.category} color={colors.primary} />
-                  </View>
-                  <View style={styles.flex}>
-                    <Text variant="bodyStrong" numberOfLines={1}>
-                      {item.description}
-                    </Text>
-                    <Text variant="caption" tone="primary" numberOfLines={1}>
-                      {[
-                        item.kind === 'expense' ? a.expenseToAccept : a.preapprovalToDecide,
-                        item.groupName,
-                        formatDateEs(item.date),
-                      ].join(' · ')}
-                    </Text>
-                  </View>
-                  <Text variant="amount">{formatCents(item.amountCents, item.currency)}</Text>
-                </Pressable>
+                <MotionItem key={`${item.kind}-${item.id}`}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.description}, ${formatCents(item.amountCents, item.currency)}, ${item.groupName}`}
+                    onPress={() =>
+                      item.kind === 'expense'
+                        ? router.push({
+                            pathname: '/grupos/[id]/gasto/[expenseId]',
+                            params: { id: item.groupId, expenseId: item.id },
+                          })
+                        : router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: item.groupId } })
+                    }
+                    style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
+                    <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+                      <CategoryIcon name={item.category} color={colors.primary} />
+                    </View>
+                    <View style={styles.flex}>
+                      <Text variant="bodyStrong" numberOfLines={1}>
+                        {item.description}
+                      </Text>
+                      <Text variant="caption" tone="primary" numberOfLines={1}>
+                        {[
+                          item.kind === 'expense' ? a.expenseToAccept : a.preapprovalToDecide,
+                          item.groupName,
+                          formatDateEs(item.date),
+                        ].join(' · ')}
+                      </Text>
+                    </View>
+                    <Text variant="amount">{formatCents(item.amountCents, item.currency)}</Text>
+                  </Pressable>
+                </MotionItem>
               ))}
             </Card>
           </>
