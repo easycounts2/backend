@@ -11,7 +11,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
-| 1 | User-flow perfecto de principio a fin | 🟡 métricas (aplicadas en Supabase) y onboarding hechos; demo sin registro, invitado sin cuenta, permisos, estados y microcopy pendientes |
+| 1 | User-flow perfecto de principio a fin | 🟡 métricas (aplicadas en Supabase), onboarding y demo sin registro hechos; invitado sin cuenta (bloqueado), permisos, estados y microcopy pendientes |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
@@ -140,3 +140,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 0 cerrada.** Dinero, aprobación y privacidad con pruebas SQL y de app en verde; 4 migraciones de fase 0 aplicadas con OK de Sergio. Siguiente: fase 1 (user-flow medible).
 - **21/12 · Fase 1: métricas con permiso.** Catálogo cerrado, limpieza de propiedades, permiso opcional (registro y Perfil), identificador aleatorio de dispositivo, cola local y eventos en registro, grupo, invitación, gasto, aprobación, liquidación, exportación, apertura y baja. Política de privacidad actualizada (es/en). 159 pruebas de la app en verde.
 - **21/12 · Fase 1: onboarding.** Tres preguntas saltables (con quién, reparto, manual o banco) al entrar sin grupos; abre «Nuevo grupo» con plantilla, aprobación previa en coparentalidad y nombre sugerido (vacío = nombre sugerido). Migración de métricas aplicada en Supabase (OK de Sergio). 167 pruebas de la app en verde.
+- **21/12 · Fase 1: demo sin registro.** Desde la bienvenida: piso de ejemplo marcado «DEMO · datos inventados», con la promesa de 4.1, saldo en lenguaje humano, un gasto pendiente que no cuenta, reparto al céntimo y pagos mínimos calculados con las mismas reglas de la app (prueba). 171 pruebas de la app en verde.

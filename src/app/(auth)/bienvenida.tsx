@@ -72,6 +72,7 @@ export default function Welcome() {
         ) : (
           <Button label={t.welcome.next} onPress={() => setStep((s) => s + 1)} />
         )}
+        <Button label={t.demo.open} variant="ghost" onPress={() => router.push('/demo')} />
         <Text variant="caption" tone="muted" style={styles.center}>
           {t.welcome.legal}
         </Text>

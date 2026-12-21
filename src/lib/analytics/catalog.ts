@@ -57,7 +57,13 @@ export const EVENTS = {
 
 export type EventName = keyof typeof EVENTS;
 
-type PropValue<S> = S extends readonly (infer V)[] ? V : S extends 'bool' ? boolean : S extends 'duration' ? number : never;
+type PropValue<S> = S extends readonly (infer V)[]
+  ? V
+  : S extends 'bool'
+    ? boolean
+    : S extends 'duration'
+      ? number
+      : never;
 
 /** Propiedades admitidas de cada evento; todas opcionales. La duración se pasa en milisegundos. */
 export type EventProps<N extends EventName> = { [K in keyof (typeof EVENTS)[N]]?: PropValue<(typeof EVENTS)[N][K]> };

@@ -164,7 +164,9 @@ export default function ExpenseDetail() {
               style={styles.flex}
               loading={busy}
               disabled={reason.trim().length < 3}
-              onPress={() => act(() => decideExpense(expense.id, false, reason.trim()).then(() => decided('rejected')), d.rejected)}
+              onPress={() =>
+                act(() => decideExpense(expense.id, false, reason.trim()).then(() => decided('rejected')), d.rejected)
+              }
             />
           </View>
         </Card>

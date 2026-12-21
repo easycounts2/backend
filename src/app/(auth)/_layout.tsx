@@ -20,6 +20,7 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: colors.background },
       }}>
       <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
+      <Stack.Screen name="demo" options={{ headerShown: false }} />
     </Stack>
   );
 }

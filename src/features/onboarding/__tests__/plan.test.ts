@@ -2,7 +2,12 @@ import { emptyAnswers, groupPreset, presetParams, readPreset } from '../plan';
 
 describe('onboarding', () => {
   it('todo saltado: grupo genérico, reparto igual, empezar a mano', () => {
-    expect(groupPreset(emptyAnswers)).toEqual({ kind: 'otro', requiresApproval: false, split: 'equal', start: 'manual' });
+    expect(groupPreset(emptyAnswers)).toEqual({
+      kind: 'otro',
+      requiresApproval: false,
+      split: 'equal',
+      start: 'manual',
+    });
   });
 
   it('coparentalidad: aprobación previa y porcentaje pactado por defecto', () => {
@@ -21,7 +26,12 @@ describe('onboarding', () => {
 
   it('ida y vuelta por la ruta, ignorando valores inventados', () => {
     const p = groupPreset({ who: 'pareja', split: 'percent', start: 'manual' });
-    expect(readPreset(presetParams(p))).toEqual({ kind: 'pareja', split: 'percent', start: 'manual', requiresApproval: false });
+    expect(readPreset(presetParams(p))).toEqual({
+      kind: 'pareja',
+      split: 'percent',
+      start: 'manual',
+      requiresApproval: false,
+    });
     expect(readPreset({ from: 'onboarding', kind: 'DROP TABLE', split: 'x' })).toEqual({
       kind: undefined,
       split: undefined,
