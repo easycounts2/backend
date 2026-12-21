@@ -10,7 +10,7 @@ Plan general y fechas: [docs/PLAN.md](docs/PLAN.md). Auditoría: [docs/AUDITORIA
 | 1 | Auditoría | Hecha (21/12) | `docs/AUDITORIA.md`, PR 5 |
 | 2 | Base (cuentas, grupos, invitaciones, roles) | Hecha y aplicada en Supabase (21/12) | PR 1–5 |
 | 3 | Núcleo de gastos | Hecha en código; migración pendiente de aplicar | PR de `fase-3-gastos` |
-| 4 | Saldos, aprobación, liquidación y exportar | Saldos, aprobación y liquidación hechos. Falta exportar CSV/PDF | PR de `fase-3-gastos` |
+| 4 | Saldos, aprobación, liquidación y exportar | Hecha en código (exportar CSV/PDF incluido) | PR de `fase-3-gastos` |
 | 5 | Pulir cada apartado | Pendiente | |
 | 6 | Bucle visual | Pendiente | |
 | 7 | Capa dinámica y viralidad sana | Pendiente | |
@@ -34,7 +34,8 @@ Plan general y fechas: [docs/PLAN.md](docs/PLAN.md). Auditoría: [docs/AUDITORIA
 - [x] Registrar pago: método (Bizum, transferencia, efectivo, tarjeta, otro), fecha, nota, paso de confirmación
       y «Deshacer». Nunca más de lo que se debe (bloqueo en servidor).
 - [x] Anular un pago (no se borra): la deuda vuelve y queda en el historial.
-- [ ] Exportar CSV y PDF del grupo.
+- [x] Exportar CSV (Excel, punto y coma, sin fórmulas inyectables) y PDF (informe con saldos, pagos sugeridos,
+      gastos y pagos) desde «Saldos». También para observadores (gestoría, abogado).
 - [ ] Recibos (foto del tique): el campo existe; falta subirla a Storage.
 - [ ] Varios pagadores en un mismo gasto: el servidor lo admite; la pantalla solo deja elegir uno.
 - [ ] Gastos en otra divisa: el servidor guarda divisa y cambio; la pantalla usa la del grupo.
@@ -87,4 +88,5 @@ Chat, calendario de custodia, asesoría legal, mediación, tarjetas, préstamos 
 
 - **21/12 · Fase 2 cerrada.** Migración aplicada desde el editor SQL y registrada en el historial; tipos regenerados.
 - **21/12 · Fase 3 (y parte de la 4).** Gastos con aprobación, saldos, pagos con deshacer y preaprobaciones.
-  92 pruebas de la app y 4 ficheros de pruebas SQL en verde. Falta aplicar la migración y exportar CSV/PDF.
+  92 pruebas de la app y 4 ficheros de pruebas SQL en verde. Falta aplicar la migración.
+- **21/12 · Exportar.** CSV y PDF desde la pantalla de saldos (web: descarga/imprimir; móvil: compartir).

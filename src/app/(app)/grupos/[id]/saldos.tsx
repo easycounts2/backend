@@ -5,8 +5,10 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Amount, Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
+import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
 import { useLedger } from '@/features/expenses/hooks';
-import { formatDateEs, netOf, suggestedTransfers } from '@/features/expenses/rules';
+import { shareCsv, sharePdf } from '@/features/expenses/share';
+import { formatDateEs, isoDate, netOf, suggestedTransfers } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n/es';
@@ -46,6 +48,20 @@ export default function Balances() {
 
   const canVoid = (createdBy: string | null, from: string, to: string) =>
     writer && (createdBy === userId || me?.id === from || me?.id === to || isAdminRole(me?.role));
+
+  async function doExport(kind: 'csv' | 'pdf') {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const today = isoDate();
+      if (kind === 'csv') await shareCsv(exportFileName(group!.name, 'csv', today), buildCsv(group!, data));
+      else await sharePdf(buildReportHtml(group!, data, formatDateEs(today)));
+    } catch (e) {
+      setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function doVoid(sid: string) {
     setBusy(true);
@@ -173,6 +189,31 @@ export default function Balances() {
       <Text variant="caption" tone="muted">
         {b.you}: {formatCents(netOf(data.balances, me?.id), currency)}
       </Text>
+
+      <Text variant="label" tone="muted">
+        {t.expenses.export.title}
+      </Text>
+      <Card style={styles.gap}>
+        <Text variant="caption" tone="muted">
+          {t.expenses.export.hint}
+        </Text>
+        <View style={styles.row}>
+          <Button
+            label={t.expenses.export.csv}
+            variant="secondary"
+            style={styles.flex}
+            disabled={busy}
+            onPress={() => void doExport('csv')}
+          />
+          <Button
+            label={t.expenses.export.pdf}
+            variant="secondary"
+            style={styles.flex}
+            disabled={busy}
+            onPress={() => void doExport('pdf')}
+          />
+        </View>
+      </Card>
     </Screen>
   );
 }
