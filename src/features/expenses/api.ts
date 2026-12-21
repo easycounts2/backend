@@ -167,3 +167,96 @@ export const setAgreedPercents = (groupId: string, values: Record<string, number
 
 export const setAutoAccept = (groupId: string, value: boolean) =>
   run(db().from('groups').update({ auto_accept: value }).eq('id', groupId));
+
+export interface InboxItem {
+  kind: 'expense' | 'preapproval';
+  id: string;
+  groupId: string;
+  groupName: string;
+  description: string;
+  amountCents: number;
+  currency: string;
+  date: string;
+  category: string | null;
+}
+
+/** Lo que te toca decidir en todos tus grupos: gastos por aceptar y preaprobaciones de otras personas. */
+export async function listInbox(groups: { id: string; name: string; currency: string; myMemberId: string | null }[]) {
+  const mine = groups.filter((g) => g.myMemberId);
+  if (!supabase || mine.length === 0) return { toDecide: [] as InboxItem[], recent: [] as Expense[] };
+  const byGroup = new Map(mine.map((g) => [g.id, g]));
+  const memberIds = mine.map((g) => g.myMemberId!);
+  const groupIds = mine.map((g) => g.id);
+
+  const [approvals, pre, recent] = await Promise.all([
+    run(
+      db()
+        .from('expense_approvals')
+        .select(
+          'expense_id, group_id, expense:expenses(id, description, amount_cents, currency, spent_at, category, deleted_at)',
+        )
+        .is('decision', null)
+        .in('member_id', memberIds),
+    ),
+    run(
+      db()
+        .from('expense_preapprovals')
+        .select('id, group_id, description, max_amount_cents, created_at, category, requested_by_member')
+        .eq('status', 'pending')
+        .in('group_id', groupIds),
+    ),
+    run(
+      db()
+        .from('expenses')
+        .select(EXPENSE_COLUMNS)
+        .in('group_id', groupIds)
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false })
+        .limit(20),
+    ),
+  ]);
+
+  const toDecide: InboxItem[] = [];
+  for (const a of (approvals ?? []) as unknown as {
+    group_id: string;
+    expense: {
+      id: string;
+      description: string;
+      amount_cents: number;
+      currency: string;
+      spent_at: string;
+      category: string | null;
+      deleted_at: string | null;
+    } | null;
+  }[]) {
+    if (!a.expense || a.expense.deleted_at) continue;
+    toDecide.push({
+      kind: 'expense',
+      id: a.expense.id,
+      groupId: a.group_id,
+      groupName: byGroup.get(a.group_id)?.name ?? '',
+      description: a.expense.description,
+      amountCents: a.expense.amount_cents,
+      currency: a.expense.currency,
+      date: a.expense.spent_at,
+      category: a.expense.category,
+    });
+  }
+  for (const p of pre ?? []) {
+    const g = byGroup.get(p.group_id);
+    if (!g || p.requested_by_member === g.myMemberId) continue;
+    toDecide.push({
+      kind: 'preapproval',
+      id: p.id,
+      groupId: p.group_id,
+      groupName: g.name,
+      description: p.description,
+      amountCents: p.max_amount_cents,
+      currency: g.currency,
+      date: p.created_at.slice(0, 10),
+      category: p.category,
+    });
+  }
+  toDecide.sort((a, b) => b.date.localeCompare(a.date));
+  return { toDecide, recent: (recent ?? []) as unknown as Expense[] };
+}

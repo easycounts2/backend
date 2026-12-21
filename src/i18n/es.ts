@@ -11,8 +11,8 @@ export const es = {
         body: 'Comparte los gastos del piso, la pareja, un viaje o la coparentalidad. Cada uno ve lo suyo y quién debe a quién.',
       },
       {
-        title: 'Tu banco, solo en modo lectura',
-        body: 'Conecta tu cuenta para convertir un cargo en gasto compartido en un toque. EasyCounts nunca puede mover tu dinero.',
+        title: 'Nada cuenta sin tu visto bueno',
+        body: 'Cada gasto compartido espera a que lo aceptes. Si no estás de acuerdo, lo rechazas explicando por qué. EasyCounts no mueve dinero.',
       },
       {
         title: 'Tus datos, bajo llave',
@@ -116,9 +116,9 @@ export const es = {
     privacy: 'Política de privacidad',
     draft: 'Versión provisional. El texto definitivo se publicará antes del lanzamiento.',
     termsBody:
-      'EasyCounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. EasyCounts no es un banco ni mueve dinero: solo lee movimientos si tú conectas tu cuenta, y puedes desconectarla cuando quieras. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
+      'EasyCounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. EasyCounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. EasyCounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (EasyCounts). Guardamos tu nombre, email, foto si la subes, tus grupos y gastos, para prestarte el servicio. Los datos se alojan en la Unión Europea (Irlanda). Solo los ven las personas de tus grupos. No vendemos datos. Puedes acceder, corregir, exportar o borrar tus datos, y retirar tu consentimiento comercial cuando quieras. Si borras la cuenta, tus gastos se conservan para el grupo sin tus datos personales.',
+      'Responsables: Sergio y Jorge (EasyCounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
     close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
@@ -479,15 +479,19 @@ export const es = {
   },
   movements: {
     title: 'Movimientos',
-    emptyTitle: 'Conecta tu banco',
+    emptyTitle: 'Conexión bancaria: próximamente',
     emptyBody:
-      'Verás aquí tus cargos y podrás compartir cualquiera con un grupo en un toque. Solo lectura: EasyCounts nunca mueve tu dinero.',
+      'Más adelante podrás ver aquí tus cargos y compartir cualquiera con un grupo en un toque, siempre en modo lectura y con tu permiso. Hoy EasyCounts no se conecta a ningún banco.',
     connect: 'Conectar banco',
   },
   activity: {
     title: 'Actividad',
     emptyTitle: 'Todo tranquilo',
     emptyBody: 'Aquí aparecerán los gastos nuevos, las aprobaciones pendientes y los pagos entre vosotros.',
+    toDecide: (n: number) => (n === 1 ? 'Te toca decidir 1 cosa' : `Te toca decidir ${n} cosas`),
+    expenseToAccept: 'Gasto por aceptar',
+    preapprovalToDecide: 'Preaprobación por decidir',
+    recent: 'Lo último apuntado',
   },
   profile: {
     title: 'Perfil',
