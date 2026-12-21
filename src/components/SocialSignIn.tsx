@@ -6,11 +6,16 @@ import { Button, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { authErrorMessage, isCancellation } from '@/lib/authErrors';
 import { signInWithApple, signInWithGoogle } from '@/lib/authActions';
+import { useSocialProviders } from '@/lib/authProviders';
 import { radius, space, useTheme } from '@/theme';
 
-/** Botones de Apple y Google. En iPhone se usa el botón oficial de Apple (lo exige la App Store). */
+/**
+ * Botones de Apple y Google, solo los que están activos en Supabase, con su separador «o».
+ * En iPhone se usa el botón oficial de Apple (lo exige la App Store). Sin ninguno activo, no pinta nada.
+ */
 export function SocialSignIn({ onError }: { onError: (message: string | null) => void }) {
   const { scheme } = useTheme();
+  const providers = useSocialProviders();
   const [busy, setBusy] = useState<'apple' | 'google' | null>(null);
   const [nativeApple, setNativeApple] = useState(false);
 
@@ -30,9 +35,11 @@ export function SocialSignIn({ onError }: { onError: (message: string | null) =>
     }
   }
 
+  if (!providers.apple && !providers.google) return null;
+
   return (
     <View style={styles.wrap}>
-      {nativeApple ? (
+      {!providers.apple ? null : nativeApple ? (
         <AppleAuthentication.AppleAuthenticationButton
           buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
           buttonStyle={
@@ -52,18 +59,21 @@ export function SocialSignIn({ onError }: { onError: (message: string | null) =>
           onPress={() => run('apple')}
         />
       )}
-      <Button
-        label={t.auth.continueWithGoogle}
-        variant="secondary"
-        loading={busy === 'google'}
-        disabled={busy !== null}
-        onPress={() => run('google')}
-      />
+      {providers.google ? (
+        <Button
+          label={t.auth.continueWithGoogle}
+          variant="secondary"
+          loading={busy === 'google'}
+          disabled={busy !== null}
+          onPress={() => run('google')}
+        />
+      ) : null}
+      <OrDivider />
     </View>
   );
 }
 
-export function OrDivider() {
+function OrDivider() {
   const { colors } = useTheme();
   return (
     <View style={styles.divider} importantForAccessibility="no-hide-descendants">

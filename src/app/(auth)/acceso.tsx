@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PasswordField } from '@/components/PasswordField';
-import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
+import { SocialSignIn } from '@/components/SocialSignIn';
 import { Button, Notice, Screen, Text, TextField, Wordmark } from '@/components/ui';
 import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
@@ -42,7 +42,6 @@ export default function SignIn() {
         {t.auth.signIn.title}
       </Text>
       <SocialSignIn onError={setError} />
-      <OrDivider />
       <View style={styles.form}>
         <TextField
           label={t.auth.email}
