@@ -7,9 +7,10 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
-export async function shareCsv(fileName: string, csv: string): Promise<void> {
+/** Entrega un archivo de texto: descarga en la web, hoja de compartir en el móvil. */
+export async function shareTextFile(fileName: string, text: string, mimeType: string, uti: string): Promise<void> {
   if (Platform.OS === 'web') {
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob([text], { type: `${mimeType};charset=utf-8` });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -23,9 +24,15 @@ export async function shareCsv(fileName: string, csv: string): Promise<void> {
   }
   const file = new File(Paths.cache, fileName);
   file.create({ overwrite: true });
-  file.write(csv);
-  await Sharing.shareAsync(file.uri, { mimeType: 'text/csv', UTI: 'public.comma-separated-values-text' });
+  file.write(text);
+  await Sharing.shareAsync(file.uri, { mimeType, UTI: uti });
 }
+
+export const shareCsv = (fileName: string, csv: string) =>
+  shareTextFile(fileName, csv, 'text/csv', 'public.comma-separated-values-text');
+
+export const shareJson = (fileName: string, json: string) =>
+  shareTextFile(fileName, json, 'application/json', 'public.json');
 
 export async function sharePdf(html: string): Promise<void> {
   if (Platform.OS === 'web') {

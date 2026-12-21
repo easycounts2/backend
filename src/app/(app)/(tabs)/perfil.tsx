@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
+import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text, useToast } from '@/components/ui';
 import { t } from '@/i18n';
+import { fetchMyData, myDataFileName } from '@/features/account/myData';
+import { shareJson } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
 import { useAppLock } from '@/lib/appLock';
@@ -21,6 +23,8 @@ export default function ProfileTab() {
   const lock = useAppLock();
   const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const toast = useToast();
   const name = profile?.display_name ?? session?.user.email ?? t.profile.you;
   const usesPassword = session?.user.app_metadata?.provider === 'email';
 
@@ -36,6 +40,21 @@ export default function ProfileTab() {
       await setMarketing(value);
     } catch {
       setNotice(t.auth.errors.unknown);
+    }
+  }
+
+  async function downloadMyData() {
+    if (!session || exporting) return;
+    setExporting(true);
+    setNotice(null);
+    try {
+      const data = await fetchMyData(session.user.id, session.user.email ?? null);
+      await shareJson(myDataFileName(), JSON.stringify(data, null, 2));
+      toast({ message: t.profile.myDataDone });
+    } catch {
+      setNotice(t.profile.myDataFailed);
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -121,6 +140,13 @@ export default function ProfileTab() {
         ) : null}
         <ListRow label={t.profile.legalTerms} onPress={() => router.push('/legal/condiciones')} />
         <ListRow label={t.profile.legalPrivacy} onPress={() => router.push('/legal/privacidad')} />
+        {profile && isBackendConfigured ? (
+          <ListRow
+            label={exporting ? t.common.loading : t.profile.myData}
+            hint={t.profile.myDataHint}
+            onPress={() => void downloadMyData()}
+          />
+        ) : null}
         {profile ? (
           <ListRow label={t.profile.deleteAccount} danger onPress={() => router.push('/perfil/borrar-cuenta')} />
         ) : null}

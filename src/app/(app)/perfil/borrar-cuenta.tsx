@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Card, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useProfile } from '@/lib/profile';
 
-/** Borrar la cuenta desde la app (obligatorio en App Store). Pide escribir BORRAR para evitar sustos. */
+/**
+ * Borrar la cuenta desde la app (obligatorio en App Store y Google Play). Tres toques desde la app:
+ * Perfil → «Borrar mi cuenta» → «Borrar mi cuenta para siempre». Esta pantalla es la confirmación:
+ * explica qué se borra y qué se queda, sin pedir que se escriba nada.
+ */
 export default function DeleteAccount() {
   const { deleteAccount } = useProfile();
-  const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ready = confirm.trim().toUpperCase() === t.deleteAccount.confirmWord;
 
   async function submit() {
     setBusy(true);
@@ -37,15 +39,8 @@ export default function DeleteAccount() {
       <Card>
         <Text>{t.deleteAccount.body}</Text>
       </Card>
-      <TextField
-        label={t.deleteAccount.confirmLabel}
-        value={confirm}
-        onChangeText={setConfirm}
-        autoCapitalize="characters"
-        autoCorrect={false}
-      />
       <Notice message={error} />
-      <Button label={t.deleteAccount.submit} variant="danger" disabled={!ready} loading={busy} onPress={submit} />
+      <Button label={t.deleteAccount.submit} variant="danger" loading={busy} onPress={submit} />
       <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => router.back()} />
     </Screen>
   );

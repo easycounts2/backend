@@ -121,7 +121,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde jsDelivr); la foto solo se sube si la adjuntas al gasto. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
+      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde jsDelivr); la foto solo se sube si la adjuntas al gasto. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
     close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
@@ -878,7 +878,7 @@ export const es = {
     any: 'Cualquiera',
     children: {
       title: 'Hijos',
-      hint: 'Para saber cuánto se gasta en cada uno y pactar repartos distintos. Solo el nombre.',
+      hint: 'Para saber cuánto se gasta en cada uno y pactar repartos distintos. Solo el nombre o un apodo: nada de fechas ni datos de salud.',
       none: 'Ninguno todavía.',
       name: 'Nombre',
       add: 'Añadir',
@@ -1247,14 +1247,16 @@ export const es = {
     suggestCategoriesHint: 'Aprende de lo que eliges y lo guarda solo en este móvil. Al desactivarlo se borra.',
     legalTerms: 'Condiciones de uso',
     legalPrivacy: 'Política de privacidad',
+    myData: 'Descargar mis datos',
+    myDataHint: 'Un archivo JSON con tu perfil, consentimientos, grupos, gastos, pagos y decisiones. Gratis.',
+    myDataDone: 'Listo: tus datos están en el archivo.',
+    myDataFailed: 'No se han podido preparar tus datos. Inténtalo de nuevo.',
     deleteAccount: 'Borrar mi cuenta',
     environment: (env: string) => `Entorno: ${env}`,
   },
   deleteAccount: {
     title: 'Borrar tu cuenta',
     body: 'Se borrarán tu perfil, tu foto, tus consentimientos y tu acceso. Los gastos que compartiste se quedan en cada grupo, sin tu nombre, para que las cuentas de los demás sigan cuadrando. No se puede deshacer.',
-    confirmLabel: 'Escribe BORRAR para confirmar',
-    confirmWord: 'BORRAR',
     submit: 'Borrar mi cuenta para siempre',
     cancel: 'Cancelar',
   },
