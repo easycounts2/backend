@@ -18,6 +18,7 @@ import { roleLabel, shortDate } from '@/features/groups/kinds';
 import { invitableRoles, isInvitationActive, myMember } from '@/features/groups/rules';
 import type { Group, Invitation, MemberRole } from '@/features/groups/types';
 import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 
@@ -70,11 +71,13 @@ export default function Invite() {
     // En web, el menú de compartir no siempre existe: se copia.
     if (Platform.OS === 'web' && !('share' in globalThis.navigator)) return copy();
     await Share.share(Platform.OS === 'ios' ? { message, url: link } : { message });
+    track('invite_shared', { channel: 'system', role });
   }
 
   async function copy() {
     if (!link) return;
     await Clipboard.setStringAsync(link);
+    track('invite_shared', { channel: 'link', role });
     setNotice({ message: t.groups.invite.copied, tone: 'info' });
   }
 

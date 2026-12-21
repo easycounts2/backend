@@ -1,6 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
@@ -12,6 +12,7 @@ import type { SettlementMethod } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { t } from '@/i18n';
+import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 
@@ -32,6 +33,11 @@ export default function Settle() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Liquidación en menos de 60 s (objetivo 4.11): se cronometra desde que se abre la pantalla.
+  useEffect(() => {
+    analytics.startTimer('settlement');
+  }, []);
   // Clave del pago: nace al pulsar «Revisar» y se reutiliza si hay que reintentar (doble toque o mala
   // conexión), así el servidor devuelve el pago ya apuntado en vez de apuntarlo dos veces.
   const [clientKey, setClientKey] = useState('');
@@ -99,6 +105,7 @@ export default function Settle() {
         clientKey,
       });
       setSavedId(sid);
+      track('settlement_recorded', { method, duration: analytics.stopTimer('settlement') });
       setStep('done');
     } catch (e) {
       // Se queda en «Confirmar» con la misma clave: reintentar nunca duplica el pago.

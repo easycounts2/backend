@@ -12,6 +12,7 @@ import { explainBalance, formatDateEs, isoDate, netOf, suggestedTransfers } from
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 
@@ -97,9 +98,11 @@ export default function Balances() {
     setBusy(true);
     setNotice(null);
     try {
+      const started = Date.now();
       const today = isoDate();
       if (kind === 'csv') await shareCsv(exportFileName(group!.name, 'csv', today), buildCsv(group!, data));
       else await sharePdf(buildReportHtml(group!, data, formatDateEs(today)));
+      track('export_done', { format: kind, duration: Date.now() - started });
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
     } finally {
@@ -112,6 +115,7 @@ export default function Balances() {
     setNotice(null);
     try {
       await confirmSettlement(sid);
+      track('settlement_confirmed');
       setNotice({ message: b.confirmedOk, tone: 'info' });
       await reload();
     } catch (e) {

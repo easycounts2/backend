@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PasswordField } from '@/components/PasswordField';
@@ -7,6 +7,7 @@ import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
 import { Button, Checkbox, Notice, Screen, Text, TextField } from '@/components/ui';
 import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
+import { analytics, track } from '@/lib/analytics';
 import { signUpWithEmail } from '@/lib/authActions';
 import { validateEmail, validateName, validatePassword } from '@/lib/validation';
 import { space } from '@/theme';
@@ -17,9 +18,15 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [terms, setTerms] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const [metrics, setMetrics] = useState(false);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Mide cuánto tarda el registro (objetivo: menos de 60 s). Solo se guarda si la persona da permiso.
+  useEffect(() => {
+    analytics.startTimer('signup');
+  }, []);
 
   const errors = {
     name: validateName(name),
@@ -36,6 +43,8 @@ export default function SignUp() {
     setBusy(true);
     try {
       const { needsConfirmation } = await signUpWithEmail({ name, email, password, marketing });
+      await analytics.setConsent(metrics).catch(() => undefined);
+      track('signup_completed', { method: 'email', duration: analytics.stopTimer('signup') });
       if (needsConfirmation) router.replace({ pathname: '/revisa-email', params: { email, motivo: 'registro' } });
     } catch (e) {
       setError(authErrorMessage(e));
@@ -83,12 +92,13 @@ export default function SignUp() {
           error={touched ? errors.password : null}
         />
         <Checkbox
-          label={`${t.consent.terms} y ${t.consent.privacy.charAt(0).toLowerCase()}${t.consent.privacy.slice(1)}`}
+          label={t.consent.termsAndPrivacy}
           checked={terms}
           onChange={setTerms}
           action={{ label: t.consent.read, onPress: () => router.push('/legal/condiciones') }}
         />
         <Checkbox label={t.consent.marketing} checked={marketing} onChange={setMarketing} />
+        <Checkbox label={t.consent.analytics} checked={metrics} onChange={setMetrics} />
         {touched && errors.terms ? <Notice message={errors.terms} /> : null}
         <Notice message={error} />
         <Button label={t.auth.signUp.submit} loading={busy} onPress={submit} />

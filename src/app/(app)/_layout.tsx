@@ -1,9 +1,11 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
 import { t } from '@/i18n';
+import { analytics } from '@/lib/analytics';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { needsConsent } from '@/lib/legal';
@@ -14,7 +16,15 @@ function AppNavigator() {
   const { passwordRecovery } = useAuth();
   const { profile, loading } = useProfile();
   const { ready } = useAppLock();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+
+  // Retención: como mucho un «abrió la app» por día y solo con permiso de métricas.
+  useEffect(() => {
+    analytics
+      .opened({ theme: scheme })
+      .then(() => analytics.flush())
+      .catch(() => undefined);
+  }, [scheme]);
 
   if ((loading && !profile) || !ready) {
     return (

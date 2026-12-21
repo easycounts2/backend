@@ -15,6 +15,7 @@ import { canManageExpense, formatDateEs, needsMyDecision } from '@/features/expe
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
+import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
 
@@ -84,6 +85,13 @@ export default function ExpenseDetail() {
 
   const manage = canManageExpense(expense, userId, me?.role) && !group.archived_at;
 
+  function decided(decision: 'accepted' | 'rejected') {
+    analytics
+      .isFirst('expense_decided')
+      .then((first) => track('expense_decided', { decision, first }))
+      .catch(() => undefined);
+  }
+
   async function act(fn: () => Promise<unknown>, ok: string, after?: () => void) {
     setBusy(true);
     setNotice(null);
@@ -131,7 +139,7 @@ export default function ExpenseDetail() {
             label={d.accept}
             loading={busy}
             style={styles.flex}
-            onPress={() => act(() => decideExpense(expense.id, true), d.accepted)}
+            onPress={() => act(() => decideExpense(expense.id, true).then(() => decided('accepted')), d.accepted)}
           />
           <Button label={d.reject} variant="secondary" style={styles.flex} onPress={() => setMode('reject')} />
         </View>
@@ -156,7 +164,7 @@ export default function ExpenseDetail() {
               style={styles.flex}
               loading={busy}
               disabled={reason.trim().length < 3}
-              onPress={() => act(() => decideExpense(expense.id, false, reason.trim()), d.rejected)}
+              onPress={() => act(() => decideExpense(expense.id, false, reason.trim()).then(() => decided('rejected')), d.rejected)}
             />
           </View>
         </Card>

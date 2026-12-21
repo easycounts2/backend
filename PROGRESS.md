@@ -11,7 +11,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
-| 1 | User-flow perfecto de principio a fin | ⬜ |
+| 1 | User-flow perfecto de principio a fin | 🟡 métricas con permiso hechas; onboarding, demo, estados y envío al servidor pendientes |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
@@ -99,7 +99,25 @@ Grupos y cuenta
 
 ## Métricas instrumentadas
 
-Ninguna todavía (fase 1). Regla: sin importes, conceptos ni datos personales en la analítica.
+Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/lib/analytics/catalog.ts` (lo que no está ahí no se guarda); cada propiedad es de lista cerrada, sí/no o tramo de duración. Prueba que descarta importes, conceptos, emails e ids.
+
+- **Permiso:** desactivadas por defecto. Casilla opcional al registrarse (email, Apple/Google) e interruptor en Perfil. Retirarlo borra la cola y el identificador.
+- **Identificador:** aleatorio por instalación, sin relación con la cuenta.
+- **Destino:** hoy los eventos se quedan en el dispositivo (máx. 200). El envío al servidor espera la tabla `product_events` (OK de Sergio).
+- **Limitación honesta:** como el permiso se pide en el registro, no se puede medir el abandono del registro ni la visita a la landing desde la app. Para eso harán falta cifras agregadas del servidor (altas iniciadas frente a confirmadas) o la analítica de la web pública.
+
+| Etapa | Evento | Dónde |
+|-------|--------|-------|
+| 4.1 Descubrimiento | `welcome_viewed` (idioma) | Bienvenida |
+| 4.2 Registro | `signup_completed` (método, tramo de tiempo) | Registro con email |
+| 4.4 Grupo e invitación | `group_created` (plantilla, primero), `invite_shared` (canal, rol), `invite_accepted` | Nuevo grupo, Invitar, Unirse |
+| 4.5 Primer gasto | `expense_created` (primero, reparto, uno o varios pagadores, origen, tramo de tiempo) | Nuevo gasto |
+| 4.9 Aprobación | `expense_decided` (aceptado/rechazado, primero) | Detalle del gasto |
+| 4.11 Liquidación | `settlement_recorded` (método, tramo de tiempo), `settlement_confirmed` | Liquidar, Saldos |
+| 4.12 Retención | `app_opened` (como mucho uno al día) | Al entrar |
+| 4.14 Exportación | `export_done` (formato, tramo de tiempo) | Saldos |
+| 4.15 Baja | `account_deleted` | Borrar cuenta |
+| 4.3 Onboarding | `onboarding_answered`, `onboarding_completed` | Pendiente: pantalla de onboarding |
 
 ## Ideas futuras (fuera de alcance)
 
@@ -120,3 +138,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Prompt en PDF.** Sergio lo envió en PDF; comparado con el mensaje de las 11:21 (secciones 1–8, 3.1 y prompts auxiliares, objetivos numéricos y pruebas innegociables): es el mismo texto. Este PROGRESS.md sigue siendo la referencia.
 - **21/12 · Inglés.** Traducción completa de la interfaz, selección por idioma del dispositivo, prueba de paridad de claves. Probado en web con navegador en inglés. 145 pruebas de la app en verde.
 - **21/12 · Fase 0 cerrada.** Dinero, aprobación y privacidad con pruebas SQL y de app en verde; 4 migraciones de fase 0 aplicadas con OK de Sergio. Siguiente: fase 1 (user-flow medible).
+- **21/12 · Fase 1: métricas con permiso.** Catálogo cerrado, limpieza de propiedades, permiso opcional (registro y Perfil), identificador aleatorio de dispositivo, cola local y eventos en registro, grupo, invitación, gasto, aprobación, liquidación, exportación, apertura y baja. Política de privacidad actualizada (es/en). 159 pruebas de la app en verde.

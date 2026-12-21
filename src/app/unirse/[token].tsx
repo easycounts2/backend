@@ -9,6 +9,7 @@ import { buildAppInviteUrl, extractInviteToken, pendingInvite } from '@/features
 import { roleLabel } from '@/features/groups/kinds';
 import type { InvitationPreview } from '@/features/groups/types';
 import { t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 
@@ -53,6 +54,7 @@ export default function Join() {
     try {
       const groupId = await joinWithInvitation(token, claim === NEW ? null : claim);
       await pendingInvite.clear();
+      track('invite_accepted');
       router.replace({ pathname: '/grupos/[id]', params: { id: groupId } });
     } catch (e) {
       setError(groupErrorMessage(e));

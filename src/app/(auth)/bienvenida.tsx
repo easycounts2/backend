@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n';
+import { lang, t } from '@/i18n';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { isBackendConfigured } from '@/lib/env';
 import { radius, space, useTheme } from '@/theme';
@@ -16,6 +17,10 @@ export default function Welcome() {
   const [step, setStep] = useState(0);
   const last = step === steps.length - 1;
   const current = steps[step];
+
+  useEffect(() => {
+    track('welcome_viewed', { lang });
+  }, []);
 
   return (
     <Screen>

@@ -107,6 +107,8 @@ export const es = {
     terms: 'Acepto las Condiciones de uso',
     privacy: 'He leído la Política de privacidad',
     marketing: 'Quiero recibir novedades de easycounts (opcional)',
+    termsAndPrivacy: 'Acepto las Condiciones de uso y he leído la Política de privacidad',
+    analytics: 'Ayudar a mejorar easycounts con métricas de uso anónimas (opcional). Nunca importes, conceptos ni datos personales.',
     read: 'Leer',
     submit: 'Aceptar y continuar',
     signOut: 'Salir',
@@ -118,7 +120,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
+      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Métricas de uso: solo si las activas (al registrarte o en Perfil); son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho, escríbenos. Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales.',
     close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
@@ -689,6 +691,8 @@ export const es = {
     appLockHint: 'Te la pedirá al abrir la app o al volver tras 30 segundos fuera.',
     appLockUnavailable: 'Configura Face ID, huella o un código en el móvil para activarlo.',
     marketing: 'Recibir novedades',
+    analytics: 'Métricas de uso anónimas',
+    analyticsHint: 'Solo qué pantallas usas y cuánto tardas, en tramos. Nunca importes, conceptos ni datos personales.',
     legalTerms: 'Condiciones de uso',
     legalPrivacy: 'Política de privacidad',
     deleteAccount: 'Borrar mi cuenta',

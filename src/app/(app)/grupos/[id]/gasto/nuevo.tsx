@@ -14,6 +14,7 @@ import type { Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { t } from '@/i18n';
+import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { radius, space, touchTarget, useTheme } from '@/theme';
 
@@ -60,6 +61,11 @@ export default function ExpenseForm() {
       values: defaultValues(kind, ids, { agreed }),
     };
   }, [group, expenseId, members, me?.id, agreed, hasAgreed]);
+
+  // Primer gasto en menos de 30 s (objetivo 4.5): se cronometra desde que se abre el formulario.
+  useEffect(() => {
+    if (!expenseId) analytics.startTimer('expense');
+  }, [expenseId]);
 
   // Edición: se carga el gasto y se rellena el formulario con lo guardado.
   useEffect(() => {
@@ -168,6 +174,14 @@ export default function ExpenseForm() {
     }
     try {
       await saveExpense({ ...input, clientKey: attempt.current.key });
+      if (!expenseId) {
+        const duration = analytics.stopTimer('expense');
+        const payers = result.payers.length > 1 ? 'many' : 'one';
+        analytics
+          .isFirst('expense_created')
+          .then((first) => track('expense_created', { first, split: draft!.kind, payers, source: 'manual', duration }))
+          .catch(() => undefined);
+      }
       router.back();
     } catch (e) {
       setNotice(expenseErrorMessage(e));

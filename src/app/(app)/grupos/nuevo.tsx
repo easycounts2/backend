@@ -6,6 +6,8 @@ import { createGroup, groupErrorMessage } from '@/features/groups/api';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { t } from '@/i18n';
+import { analytics, track } from '@/lib/analytics';
+import { TEMPLATE_OF } from '@/lib/analytics/mapping';
 import { useProfile } from '@/lib/profile';
 
 export default function NewGroup() {
@@ -27,6 +29,10 @@ export default function NewGroup() {
     setError(null);
     try {
       const id = await createGroup({ name: name.trim(), kind, currency, requiresApproval });
+      analytics
+        .isFirst('group_created')
+        .then((first) => track('group_created', { template: TEMPLATE_OF[kind], first }))
+        .catch(() => undefined);
       // Recién creado, lo lógico es invitar: se abre el grupo y, encima, la invitación.
       router.replace({ pathname: '/grupos/[id]', params: { id } });
       router.push({ pathname: '/grupos/[id]/invitar', params: { id } });

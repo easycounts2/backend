@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { t } from '@/i18n';
+import { analytics } from '@/lib/analytics';
 import { useProfile } from '@/lib/profile';
 
 /** Borrar la cuenta desde la app (obligatorio en App Store). Pide escribir BORRAR para evitar sustos. */
@@ -17,7 +18,11 @@ export default function DeleteAccount() {
     setBusy(true);
     setError(null);
     try {
+      // El aviso de baja sale antes de borrar (sin datos personales); después se borra todo lo local de métricas.
+      await analytics.track('account_deleted', { reason: 'none' }).catch(() => null);
+      await analytics.flush().catch(() => 0);
       await deleteAccount();
+      await analytics.setConsent(false).catch(() => undefined);
     } catch {
       setError(t.auth.errors.unknown);
       setBusy(false);

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
+import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { env, isBackendConfigured } from '@/lib/env';
@@ -13,6 +14,7 @@ import { space, type ThemePreference, useTheme } from '@/theme';
 export default function ProfileTab() {
   const { session, signOut } = useAuth();
   const { profile, avatarUri, setMarketing } = useProfile();
+  const metrics = useAnalyticsConsent();
   const lock = useAppLock();
   const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,6 +98,14 @@ export default function ProfileTab() {
       <Card>
         {profile ? (
           <ListRow label={t.profile.marketing} value={profile.marketing_opt_in} onValueChange={toggleMarketing} />
+        ) : null}
+        {metrics.granted !== null ? (
+          <ListRow
+            label={t.profile.analytics}
+            hint={t.profile.analyticsHint}
+            value={metrics.granted}
+            onValueChange={(v) => void metrics.set(v)}
+          />
         ) : null}
         <ListRow label={t.profile.legalTerms} onPress={() => router.push('/legal/condiciones')} />
         <ListRow label={t.profile.legalPrivacy} onPress={() => router.push('/legal/privacidad')} />
