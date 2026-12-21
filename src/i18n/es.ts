@@ -451,6 +451,23 @@ export const es = {
       dispute: 'No me cuadra',
       disputeLabel: '¿Qué no cuadra?',
       disputeHint: 'Deja de contar hasta que lo habléis. Se lo enseñamos a quien lo apuntó.',
+      calm: {
+        title: 'Ideas para empezar',
+        starters: {
+          reject: [
+            'No me cuadra el importe, ¿lo revisas?',
+            'Creo que este gasto no es compartido.',
+            'Me falta el ticket para poder aceptarlo.',
+            'Creo que está apuntado dos veces.',
+          ],
+          ask: ['¿Me pasas el ticket?', '¿A qué corresponde exactamente?', '¿Por qué se reparte así?'],
+          dispute: ['Prefiero que lo hablemos antes de que cuente.', 'No recuerdo haber acordado este gasto.'],
+          answer: ['Te paso el ticket.', 'Es lo que acordamos el otro día.'],
+        },
+        tone: 'Puede sonar a reproche. Contar qué no cuadra suele resolverlo antes.',
+        toneWords: (words: string) =>
+          `Puede sonar a reproche («${words}»). Contar qué no cuadra suele resolverlo antes.`,
+      },
       disputeConfirm: 'Poner en disputa',
       disputed: 'Gasto en disputa. Ya no cuenta en los saldos.',
       withdraw: 'Retirar mi disputa',

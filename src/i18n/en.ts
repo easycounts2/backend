@@ -453,6 +453,23 @@ export const en: Messages = {
       dispute: "This doesn't add up",
       disputeLabel: "What doesn't add up?",
       disputeHint: 'It stops counting until you talk it over. We show it to whoever added it.',
+      calm: {
+        title: 'Ideas to start',
+        starters: {
+          reject: [
+            "The amount doesn't add up for me, could you check it?",
+            "I don't think this expense is shared.",
+            'I need the receipt before I can accept it.',
+            'I think this was added twice.',
+          ],
+          ask: ['Could you send me the receipt?', 'What exactly is this for?', 'Why is it split this way?'],
+          dispute: ["I'd rather talk about it before it counts.", "I don't remember agreeing to this expense."],
+          answer: ["I'll send you the receipt.", "It's what we agreed the other day."],
+        },
+        tone: 'This may come across as blame. Saying what does not add up usually settles it sooner.',
+        toneWords: (words: string) =>
+          `This may come across as blame (“${words}”). Saying what does not add up usually settles it sooner.`,
+      },
       disputeConfirm: 'Dispute it',
       disputed: 'Expense disputed. It no longer counts in the balances.',
       withdraw: 'Withdraw my dispute',

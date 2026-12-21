@@ -23,6 +23,7 @@ import { canDispute, hasOpenQuestion } from '@/features/expenses/approvalRules';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
+import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
@@ -219,6 +220,7 @@ export default function ExpenseDetail() {
             multiline
             autoFocus
           />
+          <CalmWritingHelp mode={mode} value={reason} onChange={setReason} />
           <View style={styles.actions}>
             <Button label={d.cancel} variant="ghost" style={styles.flex} onPress={() => setMode('idle')} />
             <Button
@@ -250,6 +252,7 @@ export default function ExpenseDetail() {
             multiline
             autoFocus
           />
+          <CalmWritingHelp mode="reject" value={reason} onChange={setReason} />
           <View style={styles.actions}>
             <Button label={d.cancel} variant="ghost" style={styles.flex} onPress={() => setMode('idle')} />
             <Button
