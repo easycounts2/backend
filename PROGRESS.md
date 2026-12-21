@@ -11,7 +11,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
-| 1 | User-flow perfecto de principio a fin | 🟡 métricas con permiso hechas; onboarding, demo, estados y envío al servidor pendientes |
+| 1 | User-flow perfecto de principio a fin | 🟡 métricas (aplicadas en Supabase) y onboarding hechos; demo sin registro, invitado sin cuenta, permisos, estados y microcopy pendientes |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
 | 4 | Crecimiento, retención y viralidad sana | ⬜ |
@@ -103,7 +103,7 @@ Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/li
 
 - **Permiso:** desactivadas por defecto. Casilla opcional al registrarse (email, Apple/Google) e interruptor en Perfil. Retirarlo borra la cola y el identificador.
 - **Identificador:** aleatorio por instalación, sin relación con la cuenta.
-- **Destino:** función `registrar_eventos` (lotes de 50) y tabla `product_events` sin usuario ni grupo, que nadie lee desde la app; se borran a los 13 meses (`private.purgar_eventos`). Migración `20261221220000_fase1_metricas.sql` con prueba SQL; **pendiente de aplicar (OK de Sergio)**. Mientras tanto, los eventos se quedan en el dispositivo (máx. 200) y se reintentan.
+- **Destino:** función `registrar_eventos` (lotes de 50) y tabla `product_events` sin usuario ni grupo, que nadie lee desde la app; se borran a los 13 meses (`private.purgar_eventos`). Migración `20261221220000_fase1_metricas.sql` con prueba SQL; **aplicada el 21/12 (OK de Sergio)** y registrada en el historial: RLS activa, anon solo puede llamar a la función, nadie lee ni inserta en la tabla. Si no hay red, los eventos esperan en el dispositivo (máx. 200).
 - **Limitación honesta:** como el permiso se pide en el registro, no se puede medir el abandono del registro ni la visita a la landing desde la app. Para eso harán falta cifras agregadas del servidor (altas iniciadas frente a confirmadas) o la analítica de la web pública.
 
 | Etapa | Evento | Dónde |
@@ -117,7 +117,7 @@ Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/li
 | 4.12 Retención | `app_opened` (como mucho uno al día) | Al entrar |
 | 4.14 Exportación | `export_done` (formato, tramo de tiempo) | Saldos |
 | 4.15 Baja | `account_deleted` | Borrar cuenta |
-| 4.3 Onboarding | `onboarding_answered`, `onboarding_completed` | Pendiente: pantalla de onboarding |
+| 4.3 Onboarding | `onboarding_answered` (paso, respuesta, saltada), `onboarding_completed` (plantilla, todo saltado, tramo de tiempo) | Empezar |
 
 ## Ideas futuras (fuera de alcance)
 
@@ -139,3 +139,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Inglés.** Traducción completa de la interfaz, selección por idioma del dispositivo, prueba de paridad de claves. Probado en web con navegador en inglés. 145 pruebas de la app en verde.
 - **21/12 · Fase 0 cerrada.** Dinero, aprobación y privacidad con pruebas SQL y de app en verde; 4 migraciones de fase 0 aplicadas con OK de Sergio. Siguiente: fase 1 (user-flow medible).
 - **21/12 · Fase 1: métricas con permiso.** Catálogo cerrado, limpieza de propiedades, permiso opcional (registro y Perfil), identificador aleatorio de dispositivo, cola local y eventos en registro, grupo, invitación, gasto, aprobación, liquidación, exportación, apertura y baja. Política de privacidad actualizada (es/en). 159 pruebas de la app en verde.
+- **21/12 · Fase 1: onboarding.** Tres preguntas saltables (con quién, reparto, manual o banco) al entrar sin grupos; abre «Nuevo grupo» con plantilla, aprobación previa en coparentalidad y nombre sugerido (vacío = nombre sugerido). Migración de métricas aplicada en Supabase (OK de Sergio). 167 pruebas de la app en verde.
