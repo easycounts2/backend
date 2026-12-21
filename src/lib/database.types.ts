@@ -126,10 +126,12 @@ export type Database = {
           category: string | null;
           child_id: string | null;
           group_id: string;
+          id: string;
           member_id: string;
           updated_at: string;
         };
         Insert: {
+          id?: string;
           basis_points: number;
           category?: string | null;
           child_id?: string | null;
@@ -138,6 +140,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          id?: string;
           basis_points?: number;
           category?: string | null;
           child_id?: string | null;
