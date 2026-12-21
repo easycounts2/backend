@@ -8,7 +8,7 @@ import { confirmSettlement, expenseErrorMessage, voidSettlement } from '@/featur
 import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
 import { useLedger } from '@/features/expenses/hooks';
 import { shareCsv, sharePdf } from '@/features/expenses/share';
-import { formatDateEs, isoDate, netOf, suggestedTransfers } from '@/features/expenses/rules';
+import { explainBalance, formatDateEs, isoDate, netOf, suggestedTransfers } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n/es';
@@ -22,6 +22,7 @@ export default function Balances() {
   const { data: group } = useGroup(id);
   const { data, loading, error, reload } = useLedger(id);
   const [voiding, setVoiding] = useState<string | null>(null);
+  const [explain, setExplain] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
@@ -48,6 +49,49 @@ export default function Balances() {
 
   const canVoid = (createdBy: string | null, from: string, to: string) =>
     writer && (createdBy === userId || me?.id === from || me?.id === to || isAdminRole(me?.role));
+
+  function renderExplain() {
+    const { lines, total } = explainBalance(data.expenses, data.settlements, me!.id);
+    return (
+      <Card style={styles.gap}>
+        <Text variant="caption" tone="muted">
+          {b.explainIntro}
+        </Text>
+        {lines.length === 0 ? <Text tone="muted">{b.explainEmpty}</Text> : null}
+        {lines.map((l) => (
+          <View key={`${l.kind}-${l.id}`} style={styles.row}>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">
+                {l.kind === 'expense'
+                  ? l.expense!.description
+                  : l.effect > 0
+                    ? b.explainPaidTo(name(l.counterpart!))
+                    : b.explainPaidBy(name(l.counterpart!))}
+              </Text>
+              <Text variant="caption" tone="muted">
+                {[
+                  formatDateEs(l.date),
+                  l.kind === 'expense'
+                    ? b.explainExpense(formatCents(l.paid, currency), formatCents(l.share, currency))
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+            <Amount cents={l.effect} currency={currency} />
+          </View>
+        ))}
+        <View style={styles.row}>
+          <Text variant="bodyStrong" style={styles.flex}>
+            {b.explainTotal}
+          </Text>
+          <Amount cents={total} currency={currency} />
+        </View>
+        {total !== netOf(data.balances, me!.id) ? <Notice tone="info" message={b.explainPartial} /> : null}
+      </Card>
+    );
+  }
 
   async function doExport(kind: 'csv' | 'pdf') {
     setBusy(true);
@@ -211,6 +255,10 @@ export default function Balances() {
       <Text variant="caption" tone="muted">
         {b.you}: {formatCents(netOf(data.balances, me?.id), currency)}
       </Text>
+      {me ? (
+        <Button label={explain ? b.hideExplain : b.explain} variant="ghost" onPress={() => setExplain((v) => !v)} />
+      ) : null}
+      {me && explain ? renderExplain() : null}
 
       <Text variant="label" tone="muted">
         {t.expenses.export.title}

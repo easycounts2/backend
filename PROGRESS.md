@@ -28,7 +28,7 @@ Dinero
 - 🟡 Liquidación y gasto idempotentes ante doble toque o reintento (clave de cliente única en servidor). Hecho y probado en local; falta aplicar la migración `20261221150000_fase0_confianza.sql`.
 - 🟡 Confirmación del pago por quien lo recibe («Lo he recibido» en Saldos). Igual: falta aplicar la migración.
 - ✅ Saldos en servidor solo con gastos aceptados y pagos no anulados; pagos sugeridos mínimos.
-- ⬜ «Ver cómo se calcula»: desglose del saldo gasto a gasto.
+- ✅ «Ver cómo se calcula» en Saldos: tu saldo asiento a asiento con la misma regla que el servidor; avisa si la lista no cabe entera.
 
 Aprobación
 - ✅ Un gasto no cuenta hasta que lo aceptan las personas implicadas con cuenta; aceptación automática solo como ajuste explícito y visible del grupo.
@@ -56,7 +56,7 @@ Grupos y cuenta
 | 84,20 € entre 3 suma 84,20 € (28,07 + 28,07 + 28,06) y todo reparto suma el total | ✅ | `supabase/tests/fase3_gastos_test.sql`, `src/features/expenses/__tests__/draft.test.ts` |
 | 90 € pagados por la otra parte, 50/50 → 45 € de deuda solo tras aceptar | ✅ | `fase3_gastos_test.sql` |
 | Liquidar 26,75 € registra 26,75 € **una sola vez**, aunque se toque dos veces o se reintente | 🟡 probado en local con la misma clave dos veces (un solo asiento de 26,75 €); falta aplicar la migración | `fase0_confianza_test.sql` |
-| Todo balance de grupo suma cero y se explica gasto a gasto | 🟡 suma cero comprobada; falta el desglose en pantalla | `rules.test.ts` |
+| Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
 | Ningún movimiento no compartido llega a otra persona | ⬜ depende de la bandeja bancaria | |
 | Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
 | Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | 🟡 caducidad y revocación hechas; aprobar sin cuenta necesita inicio de sesión anónimo en Supabase | |

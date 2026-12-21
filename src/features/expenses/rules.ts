@@ -2,7 +2,7 @@
 import { simplifyDebts, type Transfer } from '@/domain';
 import type { Member, MemberRole } from '@/features/groups/types';
 
-import type { BalanceRow, Expense } from './types';
+import type { BalanceRow, Expense, Settlement } from './types';
 
 export function netOf(balances: readonly BalanceRow[], memberId: string | null | undefined): number {
   if (!memberId) return 0;
@@ -63,4 +63,70 @@ export function isoDate(d: Date = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+export interface BalanceLine {
+  kind: 'expense' | 'settlement';
+  id: string;
+  date: string;
+  /** Lo que este asiento suma (positivo) o resta (negativo) al saldo de la persona, en céntimos. */
+  effect: number;
+  /** Detalle para expresarlo en palabras: lo que pagó y lo que le tocaba, o el pago hecho/recibido. */
+  paid: number;
+  share: number;
+  expense?: Pick<Expense, 'description' | 'category'>;
+  counterpart?: string;
+}
+
+/**
+ * «Ver cómo se calcula»: el saldo de una persona gasto a gasto, con la misma regla que el servidor
+ * (solo gastos aceptados y pagos no anulados). La suma de `effect` es el saldo.
+ */
+export function explainBalance(
+  expenses: readonly Expense[],
+  settlements: readonly Settlement[],
+  memberId: string,
+): { lines: BalanceLine[]; total: number } {
+  const lines: BalanceLine[] = [];
+  for (const e of expenses) {
+    if (e.status !== 'accepted') continue;
+    const paid = e.payers.find((p) => p.member_id === memberId)?.amount_cents ?? 0;
+    const share = e.shares.find((s) => s.member_id === memberId)?.amount_cents ?? 0;
+    if (paid === 0 && share === 0) continue;
+    lines.push({
+      kind: 'expense',
+      id: e.id,
+      date: e.spent_at,
+      effect: paid - share,
+      paid,
+      share,
+      expense: { description: e.description, category: e.category },
+    });
+  }
+  for (const s of settlements) {
+    if (s.voided_at) continue;
+    if (s.from_member === memberId) {
+      lines.push({
+        kind: 'settlement',
+        id: s.id,
+        date: s.settled_on,
+        effect: s.amount_cents,
+        paid: s.amount_cents,
+        share: 0,
+        counterpart: s.to_member,
+      });
+    } else if (s.to_member === memberId) {
+      lines.push({
+        kind: 'settlement',
+        id: s.id,
+        date: s.settled_on,
+        effect: -s.amount_cents,
+        paid: 0,
+        share: s.amount_cents,
+        counterpart: s.from_member,
+      });
+    }
+  }
+  lines.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return { lines, total: lines.reduce((acc, l) => acc + l.effect, 0) };
 }
