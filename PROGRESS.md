@@ -25,8 +25,8 @@ Dinero
 - ✅ Grupos de tres o más: cada persona tiene su parte.
 - ✅ Varios pagadores en un gasto, con aviso de lo que falta o sobra.
 - ✅ Liquidación nunca mayor que la deuda (bloqueo en servidor), con método, fecha, revisar, confirmar y deshacer.
-- 🟡 Liquidación y gasto idempotentes ante doble toque o reintento (clave de cliente única en servidor). Hecho y probado en local; falta aplicar la migración `20261221150000_fase0_confianza.sql`.
-- 🟡 Confirmación del pago por quien lo recibe («Lo he recibido» en Saldos). Igual: falta aplicar la migración.
+- ✅ Liquidación y gasto idempotentes ante doble toque o reintento (clave de cliente única en servidor). Aplicado en Supabase (`20261221150000_fase0_confianza.sql`).
+- ✅ Confirmación del pago por quien lo recibe («Lo he recibido» en Saldos). Aplicado.
 - ✅ Saldos en servidor solo con gastos aceptados y pagos no anulados; pagos sugeridos mínimos.
 - ✅ «Ver cómo se calcula» en Saldos: tu saldo asiento a asiento con la misma regla que el servidor; avisa si la lista no cabe entera.
 
@@ -41,7 +41,7 @@ Grupos y cuenta
 - ✅ Perfil, contraseña, consentimientos y borrar cuenta desde Perfil (los asientos compartidos se conservan sin datos personales).
 - ✅ Exportar CSV y PDF gratis desde Saldos.
 - ⬜ Importar CSV.
-- 🟡 Recibos con foto o PDF (bucket privado `receipts`, solo miembros del grupo). Falta aplicar la migración.
+- ✅ Recibos con foto o PDF (bucket privado `receipts`, solo miembros del grupo). Aplicado.
 - ⬜ Gastos recurrentes básicos.
 - ⬜ Notificaciones controlables por grupo y tipo.
 - ⬜ Capa bancaria intercambiable en modo demo identificado: consentimiento, conectar, desconectar, reconectar, sincronizar, bandeja privada.
@@ -55,7 +55,7 @@ Grupos y cuenta
 |--------|--------|-------|
 | 84,20 € entre 3 suma 84,20 € (28,07 + 28,07 + 28,06) y todo reparto suma el total | ✅ | `supabase/tests/fase3_gastos_test.sql`, `src/features/expenses/__tests__/draft.test.ts` |
 | 90 € pagados por la otra parte, 50/50 → 45 € de deuda solo tras aceptar | ✅ | `fase3_gastos_test.sql` |
-| Liquidar 26,75 € registra 26,75 € **una sola vez**, aunque se toque dos veces o se reintente | 🟡 probado en local con la misma clave dos veces (un solo asiento de 26,75 €); falta aplicar la migración | `fase0_confianza_test.sql` |
+| Liquidar 26,75 € registra 26,75 € **una sola vez**, aunque se toque dos veces o se reintente | ✅ probado con la misma clave dos veces (un solo asiento de 26,75 €); aplicado en Supabase | `fase0_confianza_test.sql` |
 | Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
 | Ningún movimiento no compartido llega a otra persona | ⬜ depende de la bandeja bancaria | |
 | Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
@@ -111,4 +111,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Gastos, aprobación, saldos y pagos.** Migración `20261221120000_fase3_gastos.sql` aplicada (OK de Sergio). Exportar CSV y PDF. Actividad con lo que te toca decidir. Textos legales ajustados a lo que la app hace hoy.
 - **21/12 · Varios pagadores** en el formulario de gasto.
 - **21/12 · Prompt «mejor app global» incorporado.** PROGRESS.md reorganizado por sus fases 0–5. Marca visible «easycounts» y eslogan nuevo.
-- **21/12 · Confianza en el dinero.** Migración `20261221150000_fase0_confianza.sql`: gastos y pagos idempotentes, confirmación del pago por quien lo recibe y recibos en Storage. Pruebas SQL nuevas en verde; 97 pruebas de la app en verde. Pendiente de aplicar en Supabase (OK de Sergio).
+- **21/12 · Confianza en el dinero.** Migración `20261221150000_fase0_confianza.sql`: gastos y pagos idempotentes, confirmación del pago por quien lo recibe y recibos en Storage. Pruebas SQL nuevas en verde; 97 pruebas de la app en verde. Aplicada en Supabase el 21/12 (OK de Sergio) y registrada en el historial.
