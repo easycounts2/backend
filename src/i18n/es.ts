@@ -771,6 +771,25 @@ export const es = {
       },
     },
   },
+  stats: {
+    open: 'Estadísticas',
+    openHint: 'En qué se va el dinero del grupo, mes a mes',
+    title: 'Estadísticas',
+    prev: 'Mes anterior',
+    next: 'Mes siguiente',
+    total: 'Gastado este mes',
+    countLine: (n: number) => (n === 1 ? '1 gasto aceptado' : `${n} gastos aceptados`),
+    pending: (n: number) =>
+      n === 1 ? '1 gasto pendiente no cuenta todavía.' : `${n} gastos pendientes no cuentan todavía.`,
+    byCategory: 'Por categoría',
+    paidBy: 'Quién ha pagado',
+    trend: 'Últimos 6 meses',
+    empty: 'Este mes no hay gastos aceptados.',
+    share: 'Compartir resumen',
+    shareHint: 'Sin importes, nombres ni conceptos: solo cuántos gastos y en qué categorías.',
+    summary: (month: string, count: number, top: string, settled: boolean) =>
+      `${month} en easycounts: ${count === 1 ? '1 gasto' : `${count} gastos`} apuntados y aceptados${top ? ` (${top})` : ''}. ${settled ? 'Cuentas cuadradas, sin discutir.' : 'Cuentas claras, cada uno sabe lo suyo.'}`,
+  },
   planning: {
     months: [
       'enero',

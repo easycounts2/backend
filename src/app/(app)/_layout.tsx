@@ -84,6 +84,7 @@ function AppNavigator() {
           <Stack.Screen name="grupos/[id]/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/presupuesto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/informe" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/estadisticas" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>
       <LockScreen />

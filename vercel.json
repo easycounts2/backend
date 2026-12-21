@@ -7,6 +7,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/grupos/:id/estadisticas",
+      "destination": "/grupos/[id]/estadisticas"
+    },
+    {
       "source": "/legal/:doc",
       "destination": "/legal/[doc]"
     },

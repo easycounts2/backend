@@ -117,6 +117,11 @@ export default function GroupSettings() {
           onPress={() => router.push({ pathname: '/grupos/[id]/presupuesto', params: { id: group.id } })}
         />
         <ListRow
+          label={t.stats.open}
+          hint={t.stats.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/estadisticas', params: { id: group.id } })}
+        />
+        <ListRow
           label={t.legalReport.open}
           hint={t.legalReport.openHint}
           onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}

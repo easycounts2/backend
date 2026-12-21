@@ -774,6 +774,25 @@ export const en: Messages = {
       },
     },
   },
+  stats: {
+    open: 'Statistics',
+    openHint: 'Where the group money goes, month by month',
+    title: 'Statistics',
+    prev: 'Previous month',
+    next: 'Next month',
+    total: 'Spent this month',
+    countLine: (n: number) => (n === 1 ? '1 accepted expense' : `${n} accepted expenses`),
+    pending: (n: number) =>
+      n === 1 ? "1 pending expense doesn't count yet." : `${n} pending expenses don't count yet.`,
+    byCategory: 'By category',
+    paidBy: 'Who paid',
+    trend: 'Last 6 months',
+    empty: 'No accepted expenses this month.',
+    share: 'Share summary',
+    shareHint: 'No amounts, names or descriptions: just how many expenses and in which categories.',
+    summary: (month: string, count: number, top: string, settled: boolean) =>
+      `${month} on easycounts: ${count === 1 ? '1 expense' : `${count} expenses`} added and accepted${top ? ` (${top})` : ''}. ${settled ? 'All square, no arguing.' : 'Clear accounts, everyone knows their part.'}`,
+  },
   planning: {
     months: [
       'January',
