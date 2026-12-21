@@ -4,7 +4,7 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
-import { AnimatedAmount, BarFill, Button, Card, Notice, Screen, Text } from '@/components/ui';
+import { AnimatedAmount, BarFill, Button, Card, Notice, Screen, Text, Odometer } from '@/components/ui';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useLedger } from '@/features/expenses/hooks';
 import { isoDate } from '@/features/expenses/rules';
@@ -108,9 +108,8 @@ export default function GroupStats() {
                 <View style={styles.row}>
                   <CategoryIcon name={c.category} color={colors.primary} />
                   <Text style={styles.flex}>{categoryLabel(c.category)}</Text>
-                  <Text variant="caption" tone="muted">
-                    {c.percent} %
-                  </Text>
+                  {/* Los porcentajes ruedan al cambiar de mes (cuentakilómetros). */}
+                  <Odometer cents={0} text={`${c.percent} %`} variant="caption" />
                   <Text variant="amount">{money(c.cents, currency)}</Text>
                 </View>
                 <View

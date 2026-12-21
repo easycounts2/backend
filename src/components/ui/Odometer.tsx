@@ -62,7 +62,10 @@ export function Odometer({
   currency = 'EUR',
   variant = 'title',
   signed = false,
+  text,
 }: {
+  /** Texto ya formateado (p. ej. «42 %»). Si se da, se ignora `cents`. */
+  text?: string;
   cents: number;
   currency?: CurrencyCode;
   variant?: TypeVariant;
@@ -70,9 +73,10 @@ export function Odometer({
 }) {
   const { colors } = useTheme();
   const prefix = signed && cents > 0 ? '+' : '';
-  const label = `${prefix}${formatCents(cents, currency)}`;
+  const label = text ?? `${prefix}${formatCents(cents, currency)}`;
   const lineHeight = typeScale[variant].lineHeight;
-  const color = !signed || cents === 0 ? colors.text : cents > 0 ? colors.positive : colors.negative;
+  const color =
+    text !== undefined || !signed || cents === 0 ? colors.text : cents > 0 ? colors.positive : colors.negative;
   const chars = label.split('');
   const { hidden } = useDiscreet();
   if (hidden)

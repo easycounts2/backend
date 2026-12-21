@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SettleMoment, SplitCircle, pendingGap } from '@/components/brand';
+import { EndCard, SettleMoment, SplitCircle, pendingGap } from '@/components/brand';
 import { Button, Card, Odometer, Screen, Text } from '@/components/ui';
 import { formatCents, type Transfer } from '@/domain';
 import { acceptDemo, DEMO_EXPENSES, demoSummary } from '@/features/demo/data';
@@ -30,6 +30,12 @@ export default function Demo() {
   function accept(id: string) {
     haptic('sello');
     setExpenses((list) => acceptDemo(list, id));
+  }
+  // Vuelve al primer fotograma: la demo (y su grabación) hace bucle sin corte.
+  function restart() {
+    setExpenses(DEMO_EXPENSES);
+    setPaid([]);
+    setLastPaid(null);
   }
   function pay(tr: Transfer) {
     setLastPaid(tr);
@@ -139,6 +145,7 @@ export default function Demo() {
         </Text>
       </Card>
 
+      {square ? <EndCard slogan={d.slogan} restart={d.restart} onRestart={restart} /> : null}
       {isBackendConfigured ? <Button label={d.cta} onPress={() => router.replace('/registro')} /> : null}
       <Button
         label={d.back}

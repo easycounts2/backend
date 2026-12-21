@@ -22,6 +22,8 @@ export type SplitCircleProps = {
   bottom?: string;
   /** Al pasar a true, las mitades se unen con el muelle del clímax (liquidar). */
   settle?: boolean;
+  /** 3D: 0 = planas; 1 = cada mitad girada 75° sobre la línea del corte, como una tapa abierta. */
+  fold?: number;
   /** Texto para lectores de pantalla. Sin él, el círculo es decorativo. */
   label?: string;
 };
@@ -43,6 +45,7 @@ export function SplitCircle({
   top,
   bottom = brand.alba,
   settle = false,
+  fold = 0,
   label,
 }: SplitCircleProps) {
   const { colors } = useTheme();
@@ -54,6 +57,13 @@ export function SplitCircle({
   const cut = useSharedValue(h);
   const sep = useSharedValue(apart);
   const off = useSharedValue(shift);
+  const flap = useSharedValue(fold);
+
+  useEffect(() => {
+    if (!ok) flap.set(0);
+    else if (settle) flap.set(withSpring(0, climaxSpring));
+    else flap.set(withTiming(fold, { duration: motion.base, easing: bez(curves.encaje) }));
+  }, [fold, settle, ok, flap]);
 
   useEffect(() => {
     cut.set(ok ? withTiming(h, { duration: motion.slow, easing: bez(curves.reparto) }) : h);
@@ -78,6 +88,10 @@ export function SplitCircle({
     transform: [
       { translateY: -(d - cut.value) - gap / 2 - sep.value * d * circle.apart },
       { translateX: -off.value * d * circle.shift },
+      { perspective: d * 6 },
+      { translateY: cut.value / 2 },
+      { rotateX: `${flap.value * 75}deg` },
+      { translateY: -cut.value / 2 },
     ],
   }));
   const topInner = useAnimatedStyle(() => ({ transform: [{ translateY: d - cut.value }] }));
@@ -86,6 +100,10 @@ export function SplitCircle({
     transform: [
       { translateY: cut.value + gap / 2 + sep.value * d * circle.apart },
       { translateX: off.value * d * circle.shift },
+      { perspective: d * 6 },
+      { translateY: -cut.value / 2 },
+      { rotateX: `${-flap.value * 75}deg` },
+      { translateY: cut.value / 2 },
     ],
   }));
   const bottomInner = useAnimatedStyle(() => ({ transform: [{ translateY: -cut.value }] }));

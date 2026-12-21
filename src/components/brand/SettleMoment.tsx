@@ -37,6 +37,7 @@ export function SettleMoment({ cleared, title, seal }: { cleared: boolean; title
         size={88}
         apart={arrived ? (cleared ? 0 : 0.35) : 1}
         shift={arrived ? (cleared ? 0 : 0.3) : 0.8}
+        fold={arrived ? (cleared ? 0 : 0.35) : 1}
         settle={arrived && cleared}
         label={cleared ? seal : title}
       />

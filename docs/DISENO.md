@@ -101,6 +101,11 @@ Reparto del esfuerzo: 80 % excelencia sobria en todas las pantallas, 20 % en un 
 | Apertura | Promesa de marca | `OpeningMark` | ≤ 900 ms, una vez | — | Logo quieto |
 | Velo | Ocultar importes | `useDiscreet` + `useMoney`: importes a «•••,•• €» y el círculo se cierra | 240 ms | Inmediata | Igual |
 | Respiro | Vacío o carga | `AnimatedLogo` sobre `SplitCircle` | 240 ms | Se cancela al desmontar | Quieto |
+| Pliegue 3D | Las mitades se abren como tapas sobre la línea del corte y se cierran al encajar | `SplitCircle` `fold` (perspectiva + rotateX) | con el muelle | Retoma | Planas |
+| Tarjeta final 3D | Cierre y bucle | `EndCard`: entra inclinada 28° y se endereza | 420 ms | — | Fundido |
+| Construcción | Exactitud | `OpeningMark`: retícula con «50 %» que se retira | ≤ 1,2 s | — | Sin retícula |
+| Rueda de palabras | Para quién es | `WordWheel`: una vuelta y se para (< 5 s, WCAG 2.2.2) | 240 ms por paso | — | Primera palabra quieta |
+| Interruptor | Física suave | `BrandSwitch`: muelle corto + `haptic('paso')` | ~250 ms | Retoma | Salta |
 | Pulsar | Respuesta táctil | `pressScale` 0,97 (ya existente) | 150 ms | — | Sin escala |
 | Entrada de listas | Orden de lectura | `MotionItem` (ya existente) | 240 ms | — | Sin desplazamiento |
 
@@ -113,6 +118,8 @@ Pendientes del catálogo pedido, con motivo:
 | Idea | Motivo |
 | --- | --- |
 | Balanza que se equilibra | Convierte un reparto en un juicio entre personas |
+| Cubo 3D, semitono, fondos rojo o azul (referencias) | Fuera de la paleta; el 3D se usa solo sobre el círculo y la tarjeta final |
+| Halo iridiscente (referencia) | Es un degradado: prohibido por la marca |
 | Avatares en órbita según lo que aportan | Es un ranking: humilla a quien aporta menos (coparentalidad, pisos) |
 | Confeti o fuegos al liquidar | Gamifica una deuda; el clímax es el encaje y la palabra «al día» |
 | Rachas, puntos, insignias por aceptar rápido | Patrón de enganche sin valor; presiona en temas sensibles |

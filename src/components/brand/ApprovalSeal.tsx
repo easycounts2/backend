@@ -36,7 +36,12 @@ export function ApprovalSeal({
   }, [ok, shareCents]);
   return (
     <Card style={styles.card}>
-      <SplitCircle size={40} apart={shown === shareCents ? 0 : 0.6} settle={shown === shareCents} />
+      <SplitCircle
+        size={40}
+        apart={shown === shareCents ? 0 : 0.6}
+        fold={shown === shareCents ? 0 : 0.8}
+        settle={shown === shareCents}
+      />
       <View style={styles.text}>
         <Text variant="label" tone="primary" accessibilityLiveRegion="polite">
           {title}

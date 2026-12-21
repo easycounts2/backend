@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { space, touchTarget, useTheme } from '@/theme';
+import { BrandSwitch } from './BrandSwitch';
+import { space, touchTarget } from '@/theme';
 
 import { Text } from './Text';
 
@@ -17,7 +18,6 @@ interface Props {
 
 /** Fila de ajustes: texto con flecha (navega) o con interruptor. */
 export function ListRow({ label, hint, onPress, value, onValueChange, danger, disabled }: Props) {
-  const { colors } = useTheme();
   const isSwitch = typeof value === 'boolean';
   const content = (
     <>
@@ -32,15 +32,7 @@ export function ListRow({ label, hint, onPress, value, onValueChange, danger, di
         ) : null}
       </View>
       {isSwitch ? (
-        <Switch
-          value={value}
-          onValueChange={onValueChange}
-          disabled={disabled}
-          accessibilityLabel={label}
-          // Apagado con contraste suficiente (3:1) también en modo oscuro.
-          trackColor={{ true: colors.primary, false: colors.textMuted }}
-          thumbColor={colors.thumb}
-        />
+        <BrandSwitch value={value} onValueChange={onValueChange} disabled={disabled} label={label} />
       ) : onPress ? (
         <Text tone="muted" importantForAccessibility="no">
           ›

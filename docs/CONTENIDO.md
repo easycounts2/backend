@@ -26,6 +26,21 @@ Contenido que nace de la app real, no de maquetas. Todo se graba en la **demo si
 La tarjeta para compartir con imagen (PNG con el círculo) necesita un módulo nativo de captura
 de vistas y una compilación EAS: queda para la fase de publicación.
 
+## Formatos tomados de los vídeos de referencia (22/12)
+
+Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
+
+| Referencia | Principio | Formato easycounts |
+| --- | --- | --- |
+| Bandeja que «evoluciona» | Historia en tres actos: todo evolucionó, esto no, hasta ahora | F1 «Todo evolucionó menos repartir gastos»: tickets, calculadora, chat de grupo como piezas de museo → apertura con retícula → al día |
+| Luca Radez | Logo construido sobre retícula con cotas; rueda de palabras | F2 «Medido al céntimo»: P1 con retícula + rueda «Cuentas claras para…» |
+| Motion reel | Interruptores con física, cifras que cuentan, barras | F3 «Dos segundos»: interruptor, sello y cuentakilómetros en primer plano |
+| Logo en objetos | El símbolo en materiales reales | F4 «El círculo en casa»: nevera del piso, llavero de dos llaves, taza compartida (necesita fotos o renders) |
+| Origins | Una forma enorme que se acerca hasta ser el logo; cierre en bucle | F5 Cierre: tarjeta final 3D + «Volver a empezar» devuelve al primer fotograma |
+| Teclado y gafas | Rodaje real | Descartado: no se graba desde la app |
+
+Plantilla nueva grabable: **P6 · Tarjeta final** (demo → pagar todo: la tarjeta entra inclinada en 3D; «Volver a empezar» cierra el bucle).
+
 ## 30 piezas
 
 | # | Gancho (1 s) | Plano 1 | Plano 2 | Plano 3 | Texto en pantalla |
@@ -37,7 +52,7 @@ de vistas y una compilación EAS: queda para la fase de publicación.
 | 5 | «Quedar en paz en 2 toques» | Lista «Para quedar en paz» | Simular pago | P4 | «Al día» |
 | 6 | «Pagos mínimos, no 6 Bizums» | Tres personas, cruces | Sugerencia: 2 pagos | Encaje | «Menos pagos, mismo resultado» |
 | 7 | «Enseñas el móvil en el bar» | Saldo visible | P5 velo | Importes ocultos | «Modo discreto» |
-| 8 | «El logo no es decoración» | Logo quieto | Se separa (pendientes) | Encaja (al día) | «El círculo te dice cómo va el grupo» |
+| 8 | «Medido al céntimo» (F2) | Retícula con 50 % | Rueda «el piso · la pareja…» | Encaje | «El círculo te dice cómo va el grupo» |
 | 9 | «Piso de 4, mes de diciembre» | Lista de gastos | Estadísticas por categoría | Resumen | «Tu mes, sin dramas» |
 | 10 | «Rechazar sin pelear» | Gasto pendiente | Rechazar pide motivo | Motivo escrito | «Siempre con un porqué» |
 | 11 | «¿Esto era de los dos?» | Gasto con duda | Pedir información | Respuesta | «Preguntar no es discutir» |
@@ -56,7 +71,7 @@ de vistas y una compilación EAS: queda para la fase de publicación.
 | 24 | «Exporta y vete cuando quieras» | Perfil | Descargar mis datos | JSON | «Tus datos son tuyos» |
 | 25 | «Mediador en un divorcio» | Enlace de mediador | Vista de solo lectura | Informe | «Un tercero ve lo justo» |
 | 26 | «Presupuesto de casa» | Presupuesto mensual | Gastos dentro | Aviso suave | «Sin sustos a fin de mes» |
-| 27 | «Lo que pasa cuando nadie apunta» | Chat de grupo caótico | easycounts | P4 | «Apúntalo una vez» |
+| 27 | «Todo evolucionó. Repartir, no.» (F1) | Tickets y calculadora como piezas de museo | Apertura con retícula | P4 + P6 | «Hasta ahora» |
 | 28 | «Accesible de verdad» | Texto grande | Lector de pantalla | Sin animaciones | «Para todos» |
 | 29 | «Sin conexión en el pueblo» | Modo avión | Gasto guardado | Se envía al volver | «Se apunta igual» |
 | 30 | «Tus cuentas, claras» | P1 apertura | P3 sello | P4 al día | «Sin discutir.» |
