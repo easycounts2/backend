@@ -10,5 +10,5 @@ export function Card({ style, ...rest }: ViewProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
+  card: { borderWidth: 1, borderRadius: radius.card, padding: space.lg },
 });

@@ -3,7 +3,19 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { Amount, Avatar, Button, Card, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import {
+  AnimatedAmount,
+  Avatar,
+  Button,
+  Card,
+  ListRow,
+  Notice,
+  Screen,
+  SkeletonList,
+  Spinner,
+  Text,
+  TextField,
+} from '@/components/ui';
 import { formatCents } from '@/domain';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
@@ -113,7 +125,7 @@ export default function GroupDetail() {
                 ? t.expenses.balances.youOwe(formatCents(-myNet, group.currency))
                 : t.expenses.balances.even}
           </Text>
-          <Amount cents={myNet} currency={group.currency} signed />
+          <AnimatedAmount cents={myNet} currency={group.currency} signed variant="title" />
         </View>
         <ListRow
           label={t.expenses.balances.seeDetail}
@@ -160,7 +172,7 @@ export default function GroupDetail() {
       <Notice message={ledger.error} />
       <Card style={styles.add}>
         {ledger.loading && ledger.data.expenses.length === 0 ? (
-          <Spinner accessibilityLabel={t.common.loading} />
+          <SkeletonList rows={3} />
         ) : ledger.data.expenses.length === 0 ? (
           <Text tone="muted">{t.expenses.list.empty}</Text>
         ) : (

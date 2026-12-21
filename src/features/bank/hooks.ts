@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useAuth } from '@/lib/auth';
@@ -8,6 +7,7 @@ import { consentExpiry, emptyInbox, type InboxState } from './rules';
 import type { ShareRule } from './shareRules';
 import { bankStore } from './store';
 import type { BankConnection, BankProvider, BankTransaction } from './types';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 /** Proveedor activo. Hoy solo hay demo; aquí se enchufará el proveedor AISP real (ver PROGRESS.md). */
 export function getProvider(): BankProvider {
@@ -73,11 +73,7 @@ export function useBank() {
     if (c && new Date(c.consentExpiresAt) > new Date()) await sync(c);
   }, [userId, sync]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   async function connect(selectedAccountIds: string[]) {
     if (!userId) return;

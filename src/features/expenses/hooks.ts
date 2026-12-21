@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import {
@@ -12,6 +11,7 @@ import {
   reviewDeadlines,
 } from './api';
 import type { BalanceRow, Expense, Preapproval, Settlement } from './types';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 export interface Ledger {
   expenses: Expense[];
@@ -50,11 +50,7 @@ export function useLedger(groupId: string | undefined) {
     }
   }, [groupId]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  useFocusLoad(reload);
 
   return { data, loading, error, reload };
 }
@@ -74,10 +70,6 @@ export function useExpense(id: string | undefined) {
       setLoading(false);
     }
   }, [id]);
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  useFocusLoad(reload);
   return { data, loading, error, reload };
 }

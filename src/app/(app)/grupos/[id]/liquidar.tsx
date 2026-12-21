@@ -4,7 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { AnimatedLogo, Button, Card, ChipGroup, Notice, Screen, Text, TextField, useToast } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
@@ -49,7 +49,7 @@ export default function Settle() {
 
   const [phone, setPhone] = useState('');
   const [iban, setIban] = useState('');
-  const [railNotice, setRailNotice] = useState<string | null>(null);
+  const toast = useToast();
   useEffect(() => {
     void getPayout().then((p) => {
       setPhone(p.bizumPhone ? formatPhone(p.bizumPhone) : '');
@@ -126,7 +126,7 @@ export default function Settle() {
 
   async function copy(text: string) {
     await Clipboard.setStringAsync(text);
-    setRailNotice(s.rail.copied);
+    toast({ message: s.rail.copied });
   }
 
   async function sendRequest() {
@@ -187,8 +187,16 @@ export default function Settle() {
     return (
       <Screen>
         <Stack.Screen options={{ title: s.title }} />
-        <Notice tone="info" message={s.done} />
-        <Text>{s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}</Text>
+        {/* Al cuadrar, las dos mitades del símbolo se separan y vuelven a juntarse. */}
+        <View style={styles.doneHero}>
+          <AnimatedLogo size={72} />
+          <Text variant="title" accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.center}>
+            {s.done}
+          </Text>
+        </View>
+        <Text style={styles.center}>
+          {s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}
+        </Text>
         <Notice message={notice} />
         <Button label={t.common.back} onPress={() => router.back()} />
         <Button label={s.undo} variant="ghost" loading={busy} onPress={undo} />
@@ -302,7 +310,6 @@ export default function Settle() {
               </View>
             </>
           )}
-          <Notice tone="info" message={railNotice} />
         </Card>
       ) : null}
 
@@ -332,6 +339,8 @@ export default function Settle() {
 
 const styles = StyleSheet.create({
   gap: { gap: space.md },
+  doneHero: { alignItems: 'center', gap: space.lg, paddingTop: space.xxl, paddingBottom: space.md },
+  center: { textAlign: 'center' },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
 });

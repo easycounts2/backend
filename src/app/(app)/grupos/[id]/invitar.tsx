@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
@@ -21,6 +21,7 @@ import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 export default function Invite() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,11 +43,7 @@ export default function Invite() {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   const mine = group ? myMember(group, session?.user.id)?.role : null;
   const roles = invitableRoles(mine);

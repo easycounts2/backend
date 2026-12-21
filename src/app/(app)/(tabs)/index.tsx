@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { GuestBanner } from '@/components/GuestBanner';
-import { Button, Card, Notice, Screen, Spinner, Text } from '@/components/ui';
+import { Button, Card, Notice, Screen, SkeletonList, Text } from '@/components/ui';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
@@ -100,7 +100,7 @@ export default function Groups() {
       {error ? <Button label={t.common.retry} variant="ghost" onPress={() => void reload()} /> : null}
 
       {loading && !groups.length ? (
-        <Spinner accessibilityLabel={t.common.loading} />
+        <SkeletonList rows={3} />
       ) : !groups.length && !error ? (
         <EmptyState
           title={t.groups.emptyTitle}

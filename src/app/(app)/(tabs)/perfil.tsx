@@ -19,7 +19,7 @@ export default function ProfileTab() {
   const lock = useAppLock();
   const theme = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
-  const name = profile?.display_name ?? session?.user.email ?? '';
+  const name = profile?.display_name ?? session?.user.email ?? t.profile.you;
   const usesPassword = session?.user.app_metadata?.provider === 'email';
 
   async function toggleLock(value: boolean) {
@@ -47,7 +47,7 @@ export default function ProfileTab() {
       <Card style={styles.header}>
         <Avatar uri={avatarUri} name={name} size={64} />
         <View style={styles.headerText}>
-          <Text variant="heading">{name || '—'}</Text>
+          <Text variant="heading">{name}</Text>
           <Text tone="muted">{session?.user.email ?? ''}</Text>
           {!isBackendConfigured ? <Text tone="muted">{t.profile.localMode}</Text> : null}
         </View>

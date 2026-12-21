@@ -1120,6 +1120,7 @@ export const en: Messages = {
   },
   profile: {
     title: 'Profile',
+    you: 'You',
     localMode: "Local mode: the app isn't connected to Supabase yet.",
     edit: 'Edit profile',
     save: 'Save',
@@ -1160,5 +1161,13 @@ export const en: Messages = {
     prompt: 'Unlock easycounts',
     signOut: 'Sign out',
   },
-  common: { comingSoon: 'In development', back: 'Back', loading: 'Loading…', retry: 'Retry' },
+  common: {
+    comingSoon: 'In development',
+    back: 'Back',
+    loading: 'Loading…',
+    retry: 'Retry',
+    close: 'Close',
+    undo: 'Undo',
+    copied: 'Copied',
+  },
 };

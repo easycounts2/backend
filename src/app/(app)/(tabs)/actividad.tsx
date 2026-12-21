@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { Card, Notice, Spinner, Text } from '@/components/ui';
+import { Card, Notice, SkeletonList, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
 import { formatDateEs } from '@/features/expenses/rules';
@@ -17,6 +17,7 @@ import type { Group } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, touchTarget, useTheme } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 /** Actividad: lo que te toca decidir en todos tus grupos y lo último que se ha apuntado. */
 export default function Activity() {
@@ -50,11 +51,7 @@ export default function Activity() {
     }
   }, [userId]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   const a = t.activity;
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
@@ -79,7 +76,7 @@ export default function Activity() {
           {a.title}
         </Text>
         <Notice message={error} />
-        {loading ? <Spinner accessibilityLabel={t.common.loading} /> : null}
+        {loading && !toDecide.length && !recent.length ? <SkeletonList rows={2} /> : null}
         {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} /> : null}
 
         {toDecide.length > 0 ? (

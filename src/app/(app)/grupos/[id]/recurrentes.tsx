@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,6 +20,7 @@ import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 interface Form {
   id: string | null;
@@ -56,11 +57,7 @@ export default function RecurringScreen() {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  useFocusLoad(reload);
 
   if (!group || rules === null) {
     return (

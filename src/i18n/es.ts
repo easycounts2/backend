@@ -1120,6 +1120,7 @@ export const es = {
   },
   profile: {
     title: 'Perfil',
+    you: 'Tú',
     localMode: 'Modo local: la app aún no está conectada a Supabase.',
     edit: 'Editar perfil',
     save: 'Guardar',
@@ -1159,5 +1160,13 @@ export const es = {
     prompt: 'Desbloquear easycounts',
     signOut: 'Cerrar sesión',
   },
-  common: { comingSoon: 'En desarrollo', back: 'Atrás', loading: 'Cargando…', retry: 'Reintentar' },
+  common: {
+    comingSoon: 'En desarrollo',
+    back: 'Atrás',
+    loading: 'Cargando…',
+    retry: 'Reintentar',
+    close: 'Cerrar',
+    undo: 'Deshacer',
+    copied: 'Copiado',
+  },
 } as const;

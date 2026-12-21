@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Logo, Screen, Text } from '@/components/ui';
+import { AnimatedLogo, Button, Screen, Text, Wordmark } from '@/components/ui';
 import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -25,6 +25,7 @@ export default function Welcome() {
   return (
     <Screen>
       <View style={styles.top}>
+        <Wordmark size={24} />
         {!last ? (
           <Button
             label={t.welcome.skip}
@@ -36,11 +37,11 @@ export default function Welcome() {
       </View>
 
       <View style={styles.hero} accessibilityLiveRegion="polite">
-        <Logo size={72} />
+        <AnimatedLogo size={88} playKey={step} />
         <Text variant="label" tone="muted">
           {t.welcome.stepLabel(step + 1, steps.length)}
         </Text>
-        <Text variant="title" style={styles.center} accessibilityRole="header">
+        <Text variant="display" style={styles.center} accessibilityRole="header">
           {current.title}
         </Text>
         <Text tone="muted" style={styles.center}>
@@ -82,7 +83,7 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  top: { minHeight: 44, alignItems: 'flex-end' },
+  top: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   skip: { paddingHorizontal: space.md },
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
   dots: { flexDirection: 'row', gap: space.sm, marginTop: space.md },

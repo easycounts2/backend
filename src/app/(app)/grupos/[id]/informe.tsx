@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
@@ -25,6 +25,7 @@ import { shortHash } from '@/features/planning/rules';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 type Range = 'three' | 'year' | 'all';
 
@@ -66,11 +67,7 @@ export default function LegalScreen() {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   if (!group || reports === null) {
     return (

@@ -1,4 +1,4 @@
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 const MODES: readonly ApprovalMode[] = ['preapproved', 'ask', 'inform', 'urgent'];
 const ANY = 'any';
@@ -63,11 +64,7 @@ export default function GroupRules() {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   if (!group || rules === null) {
     return (

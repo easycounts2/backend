@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { PasswordField } from '@/components/PasswordField';
 import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
-import { Button, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Notice, Screen, Text, TextField, Wordmark } from '@/components/ui';
 import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { signInWithEmail } from '@/lib/authActions';
@@ -37,6 +37,7 @@ export default function SignIn() {
 
   return (
     <Screen>
+      <Wordmark size={24} />
       <Text variant="title" accessibilityRole="header">
         {t.auth.signIn.title}
       </Text>

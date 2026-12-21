@@ -1,20 +1,39 @@
-import { ActivityIndicator, Pressable, PressableProps, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, PressableProps, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-import { radius, space, touchTarget, useTheme } from '@/theme';
+import { useMotionAllowed } from '@/lib/motion';
+import { motion, radius, space, touchTarget, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
 type Variant = 'primary' | 'secondary' | 'accent' | 'ghost' | 'danger';
 
-interface Props extends Omit<PressableProps, 'children'> {
+interface Props extends Omit<PressableProps, 'children' | 'style'> {
+  style?: StyleProp<ViewStyle>;
   label: string;
   variant?: Variant;
   loading?: boolean;
   icon?: React.ReactNode;
 }
 
-export function Button({ label, variant = 'primary', loading = false, disabled, icon, style, ...rest }: Props) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+export function Button({
+  label,
+  variant = 'primary',
+  loading = false,
+  disabled,
+  icon,
+  style,
+  onPressIn,
+  onPressOut,
+  ...rest
+}: Props) {
   const { colors } = useTheme();
+  const ok = useMotionAllowed();
+  const scale = useSharedValue(1);
+  const dim = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: dim.value }));
   const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
     primary: { bg: colors.primary, fg: colors.onPrimary },
     secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
@@ -26,15 +45,28 @@ export function Button({ label, variant = 'primary', loading = false, disabled, 
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
-      style={(state) => [
+      onPressIn={(e) => {
+        // Respuesta táctil: se hunde un poco. Con "reducir movimiento" solo cambia la opacidad.
+        if (ok) scale.set(withTiming(motion.pressScale, { duration: motion.fast }));
+        dim.set(withTiming(0.88, { duration: motion.fast }));
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        if (ok) scale.set(withSpring(1, { damping: 18, stiffness: 320 }));
+        dim.set(withTiming(1, { duration: motion.fast }));
+        onPressOut?.(e);
+      }}
+      style={[
         styles.base,
-        { backgroundColor: p.bg, borderColor: p.border ?? p.bg, opacity: isDisabled ? 0.5 : state.pressed ? 0.85 : 1 },
-        typeof style === 'function' ? style(state) : style,
+        { backgroundColor: p.bg, borderColor: p.border ?? p.bg },
+        pressStyle,
+        isDisabled ? styles.disabled : null,
+        style,
       ]}
       {...rest}>
       {loading ? (
@@ -47,7 +79,7 @@ export function Button({ label, variant = 'primary', loading = false, disabled, 
           </Text>
         </View>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -61,4 +93,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  disabled: { opacity: 0.5 },
 });

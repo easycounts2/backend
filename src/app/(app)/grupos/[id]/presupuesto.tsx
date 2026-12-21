@@ -1,4 +1,4 @@
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -38,6 +38,7 @@ import { formatBasisPoints } from '@/features/expenses/draft';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 const ANY = 'any';
 const TOTAL = 'total';
@@ -89,11 +90,7 @@ export default function GroupPlanning() {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
+  useFocusLoad(load);
 
   if (!group || data === null) {
     return (

@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, AnimatedAmount, Avatar, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { confirmSettlement, expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
 import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
@@ -170,7 +170,7 @@ export default function Balances() {
                 {`${b.paid} ${formatCents(r.paid_cents, currency)} · ${b.owed} ${formatCents(r.owed_cents, currency)}`}
               </Text>
             </View>
-            <Amount cents={r.net_cents} currency={currency} signed />
+            <AnimatedAmount cents={r.net_cents} currency={currency} signed />
           </View>
         ))}
       </Card>
