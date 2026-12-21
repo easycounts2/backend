@@ -24,6 +24,8 @@ export interface KeyValue {
 }
 
 export const MAX_QUEUE = 200;
+/** El servidor acepta como mucho 50 por envío. */
+export const BATCH = 50;
 const K = {
   consent: 'easycounts.analytics.consent',
   install: 'easycounts.analytics.install',
@@ -148,20 +150,21 @@ export function createTracker(store: KeyValue, now: () => Date = () => new Date(
       sink = s;
     },
 
-    /** Envía la cola al `Sink`. Si falla, la cola se queda para el siguiente intento. */
+    /** Envía a `Sink` un lote de como mucho BATCH eventos. Si falla, la cola se queda para el siguiente intento. */
     async flush(): Promise<number> {
       if (!sink || (await getConsent()) !== 'granted') return 0;
       const s = sink;
       return serial(async () => {
         const q = await readQueue();
         if (q.length === 0) return 0;
+        const batch = q.slice(0, BATCH);
         try {
-          await s.send(q);
+          await s.send(batch);
         } catch {
           return 0;
         }
-        await store.removeItem(K.queue);
-        return q.length;
+        await store.setItem(K.queue, JSON.stringify(q.slice(batch.length)));
+        return batch.length;
       });
     },
 

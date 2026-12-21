@@ -103,7 +103,7 @@ Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/li
 
 - **Permiso:** desactivadas por defecto. Casilla opcional al registrarse (email, Apple/Google) e interruptor en Perfil. Retirarlo borra la cola y el identificador.
 - **Identificador:** aleatorio por instalación, sin relación con la cuenta.
-- **Destino:** hoy los eventos se quedan en el dispositivo (máx. 200). El envío al servidor espera la tabla `product_events` (OK de Sergio).
+- **Destino:** función `registrar_eventos` (lotes de 50) y tabla `product_events` sin usuario ni grupo, que nadie lee desde la app; se borran a los 13 meses (`private.purgar_eventos`). Migración `20261221220000_fase1_metricas.sql` con prueba SQL; **pendiente de aplicar (OK de Sergio)**. Mientras tanto, los eventos se quedan en el dispositivo (máx. 200) y se reintentan.
 - **Limitación honesta:** como el permiso se pide en el registro, no se puede medir el abandono del registro ni la visita a la landing desde la app. Para eso harán falta cifras agregadas del servidor (altas iniciadas frente a confirmadas) o la analítica de la web pública.
 
 | Etapa | Evento | Dónde |

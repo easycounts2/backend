@@ -1,4 +1,4 @@
-import { createTracker, MAX_QUEUE, type KeyValue } from '../tracker';
+import { BATCH, createTracker, MAX_QUEUE, type KeyValue } from '../tracker';
 
 function memory(): KeyValue & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -97,5 +97,16 @@ describe('medición con permiso', () => {
     expect(await t.flush()).toBe(1);
     expect(sent).toHaveLength(1);
     expect(await t.pending()).toEqual([]);
+  });
+
+  it('envía por lotes del tamaño que acepta el servidor', async () => {
+    const t = createTracker(memory());
+    await t.setConsent(true);
+    for (let i = 0; i < BATCH + 3; i++) await t.track('demo_opened');
+    const sizes: number[] = [];
+    t.setSink({ send: async (b) => void sizes.push(b.length) });
+    expect(await t.flush()).toBe(BATCH);
+    expect(await t.flush()).toBe(3);
+    expect(sizes).toEqual([BATCH, 3]);
   });
 });

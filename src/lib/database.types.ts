@@ -618,6 +618,7 @@ export type Database = {
         Returns: undefined;
       };
       generar_recurrentes: { Args: { p_group: string }; Returns: number };
+      registrar_eventos: { Args: { p_events: Json }; Returns: number };
       guardar_recurrente: {
         Args: {
           p_amount_cents: number;
