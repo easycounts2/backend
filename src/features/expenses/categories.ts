@@ -1,4 +1,4 @@
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 /** Categorías de gasto. El id se guarda en la base de datos; el texto sale de i18n. */
 export const CATEGORY_IDS = [

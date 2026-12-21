@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { formatCents } from '@/domain';
 import { formatDateEs } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { radius, space, touchTarget, useTheme } from '@/theme';
 
 import { CategoryIcon } from './CategoryIcon';

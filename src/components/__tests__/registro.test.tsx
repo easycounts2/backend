@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import SignUp from '@/app/(auth)/registro';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { ThemeProvider } from '@/theme';
 
 const mockReplace = jest.fn();

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { needsConsent } from '@/lib/legal';

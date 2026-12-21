@@ -5,7 +5,7 @@ import { Button, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/c
 import { createGroup, groupErrorMessage } from '@/features/groups/api';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useProfile } from '@/lib/profile';
 
 export default function NewGroup() {

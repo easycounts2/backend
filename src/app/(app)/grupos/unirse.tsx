@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Button, Screen, Text, TextField } from '@/components/ui';
 import { extractInviteToken } from '@/features/groups/invites';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 /** Para quien recibe el enlace por otro lado (email, otro móvil) y lo pega a mano. */
 export default function PasteInvite() {

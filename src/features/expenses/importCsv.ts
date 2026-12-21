@@ -5,7 +5,7 @@
  * Todo se valida antes de guardar nada; cada fila válida se guarda como gasto pendiente de aceptar.
  */
 import { parseAmount } from '@/domain';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 import { CATEGORY_IDS, type CategoryId } from './categories';
 import { parseDateEs } from './rules';

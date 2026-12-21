@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { fonts, useTheme } from '@/theme';
 
 export const unstable_settings = { initialRouteName: 'bienvenida' };

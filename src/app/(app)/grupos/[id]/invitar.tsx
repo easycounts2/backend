@@ -17,7 +17,7 @@ import { buildInviteUrl, whatsappUrl } from '@/features/groups/invites';
 import { roleLabel, shortDate } from '@/features/groups/kinds';
 import { invitableRoles, isInvitationActive, myMember } from '@/features/groups/rules';
 import type { Group, Invitation, MemberRole } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 

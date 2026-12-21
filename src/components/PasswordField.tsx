@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, TextField } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { space } from '@/theme';
 
 type Props = Omit<React.ComponentProps<typeof TextField>, 'secureTextEntry'>;

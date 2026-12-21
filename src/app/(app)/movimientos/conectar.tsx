@@ -5,7 +5,7 @@ import { DemoBanner } from '@/components/DemoBanner';
 import { Button, Card, Checkbox, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { getProvider, useBank } from '@/features/bank/hooks';
 import type { BankAccount } from '@/features/bank/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 /** Consentimiento: cuentas elegidas una a una, solo lectura, sin pedir claves bancarias. */
 export default function ConnectBank() {

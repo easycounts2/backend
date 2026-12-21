@@ -13,7 +13,7 @@ import { categoryLabel } from '@/features/expenses/categories';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroups } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember } from '@/features/groups/rules';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { space } from '@/theme';
 
 /**

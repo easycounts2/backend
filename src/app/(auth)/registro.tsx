@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { PasswordField } from '@/components/PasswordField';
 import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
 import { Button, Checkbox, Notice, Screen, Text, TextField } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { signUpWithEmail } from '@/lib/authActions';
 import { validateEmail, validateName, validatePassword } from '@/lib/validation';

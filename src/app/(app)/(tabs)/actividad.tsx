@@ -14,7 +14,7 @@ import type { Expense } from '@/features/expenses/types';
 import { listGroups } from '@/features/groups/api';
 import { myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, touchTarget, useTheme } from '@/theme';
 

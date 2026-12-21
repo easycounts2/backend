@@ -11,7 +11,7 @@ import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import { NoticePrefsCard } from '@/features/groups/NoticePrefsCard';
 import { activeMembers, isAdminRole, mustTransferBeforeLeaving, myMember, sortMembers } from '@/features/groups/rules';
 import type { GroupKind } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useProfile } from '@/lib/profile';
 
 /** Borrar la cuenta desde la app (obligatorio en App Store). Pide escribir BORRAR para evitar sustos. */

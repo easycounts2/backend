@@ -3,7 +3,7 @@
  * comprueban permisos y que los importes cuadran al céntimo (ver migración fase3_gastos).
  */
 import { GroupError, groupErrorMessage } from '@/features/groups/api';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import type { Json } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 

@@ -8,7 +8,7 @@ import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
 import { assignableRoles, canRemove, canWrite, myMember } from '@/features/groups/rules';
 import type { MemberRole } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 

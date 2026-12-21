@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { authErrorMessage, isCancellation } from '@/lib/authErrors';
 import { signInWithApple, signInWithGoogle } from '@/lib/authActions';
 import { radius, space, useTheme } from '@/theme';

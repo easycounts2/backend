@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { isBackendConfigured } from '@/lib/env';
 import { radius, space, useTheme } from '@/theme';

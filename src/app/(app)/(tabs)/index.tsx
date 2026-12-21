@@ -8,7 +8,7 @@ import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 
 function GroupRow({ group }: { group: Group }) {

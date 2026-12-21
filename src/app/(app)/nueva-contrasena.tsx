@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { NewPasswordForm } from '@/components/NewPasswordForm';
 import { Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 
 /** Se llega desde el enlace de "recuperar contraseña". */

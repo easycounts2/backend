@@ -2,6 +2,8 @@
  * Proveedor de DEMOSTRACIÓN. Datos de ejemplo generados en el dispositivo, siempre marcados como demo.
  * No se conecta a ningún banco ni envía nada a ningún servidor.
  */
+import { t } from '@/i18n';
+
 import type { BankAccount, BankProvider, BankTransaction } from './types';
 
 const ACCOUNTS: BankAccount[] = [
@@ -51,7 +53,7 @@ export function demoTransactions(today: Date = new Date(), days = 60): BankTrans
 export function createDemoProvider(today: () => Date = () => new Date()): BankProvider {
   return {
     mode: 'demo',
-    institutionName: 'Banco de demostración',
+    institutionName: t.movements.demoBank,
     async listAccounts() {
       return ACCOUNTS;
     },

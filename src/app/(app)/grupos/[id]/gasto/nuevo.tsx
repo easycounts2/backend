@@ -13,7 +13,7 @@ import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import type { Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, touchTarget, useTheme } from '@/theme';
 

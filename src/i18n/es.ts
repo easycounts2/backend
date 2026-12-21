@@ -584,6 +584,7 @@ export const es = {
   },
   movements: {
     title: 'Movimientos',
+    demoBank: 'Banco de demostración',
     demoBanner: 'MODO DEMO · Datos de ejemplo generados en tu móvil. No es tu banco y no sale nada de aquí.',
     intro: {
       title: 'Tu banco, solo para ti',
@@ -691,6 +692,7 @@ export const es = {
     legalTerms: 'Condiciones de uso',
     legalPrivacy: 'Política de privacidad',
     deleteAccount: 'Borrar mi cuenta',
+    environment: (env: string) => `Entorno: ${env}`,
   },
   deleteAccount: {
     title: 'Borrar tu cuenta',
@@ -709,5 +711,3 @@ export const es = {
   },
   common: { comingSoon: 'En desarrollo', back: 'Atrás', loading: 'Cargando…', retry: 'Reintentar' },
 } as const;
-
-export const t = es;

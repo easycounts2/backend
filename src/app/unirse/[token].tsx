@@ -8,7 +8,7 @@ import { groupErrorMessage, joinWithInvitation, previewInvitation } from '@/feat
 import { buildAppInviteUrl, extractInviteToken, pendingInvite } from '@/features/groups/invites';
 import { roleLabel } from '@/features/groups/kinds';
 import type { InvitationPreview } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 

@@ -2,7 +2,7 @@
  * Validación de formularios de cuenta. Devuelve el mensaje de error listo para mostrar, o null.
  * La longitud mínima coincide con `minimum_password_length` de supabase/config.toml.
  */
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 export const MIN_PASSWORD_LENGTH = 10;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

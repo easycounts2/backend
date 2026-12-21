@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button, Card, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 /** Condiciones y privacidad. Texto provisional hasta la fase 5 (textos legales definitivos). */
 export default function LegalDoc() {

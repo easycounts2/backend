@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import Join from '@/app/unirse/[token]';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { ThemeProvider } from '@/theme';
 
 const TOKEN = 'Ab3_-xYz0123456789ABCDEFghijklmn';

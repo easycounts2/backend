@@ -10,7 +10,7 @@ Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; recurrentes y preferencias de avisos hechos (avisos push bloqueados); escritorio y modo oscuro hechos; falta inglés |
+| 0 | Confianza y suelo competitivo | 🟡 dinero, aprobación, grupos, exportar, borrar cuenta, idempotencia, recibos, capa bancaria demo e importar CSV hechos; recurrentes y preferencias de avisos hechos (avisos push bloqueados); escritorio, modo oscuro e inglés hechos |
 | 1 | User-flow perfecto de principio a fin | ⬜ |
 | 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 preaprobación y porcentaje pactado hechos; resto pendiente |
 | 3 | Identidad, perfección visual y capa dinámica | ⬜ |
@@ -45,7 +45,7 @@ Grupos y cuenta
 - ✅ Gastos recurrentes básicos (semanal, mensual, anual; reparto igual; cada vez entran pendientes y los demás los aceptan; pausar, reanudar sin recuperar lo pasado, borrar sin tocar lo apuntado). Migración `20261221180000_fase0_recurrentes.sql` aplicada el 21/12 (OK de Sergio) y registrada en el historial.
 - 🟡 Notificaciones controlables por grupo y tipo: preferencias privadas por grupo (silenciar grupo o 5 tipos) en Ajustes del grupo, y `private.quiere_aviso()` para que el futuro envío las respete. Silenciar no oculta lo pendiente en Actividad. Migración `20261221200000_fase0_avisos.sql` aplicada el 21/12 (OK de Sergio) y registrada en el historial. El envío push real sigue bloqueado (punto 5 de Bloqueos).
 - ✅ Capa bancaria intercambiable (`src/features/bank`) con proveedor de demostración siempre marcado «MODO DEMO»: consentimiento eligiendo cuentas una a una, sincronizar, renovar a los 180 días (aviso 14 días antes), desconectar (borra todo del dispositivo), bandeja privada, ocultar y compartir con vista previa exacta (concepto saneado sin tarjeta, IBAN ni referencias), reparto a partes iguales y «Deshacer» 30 s. Sin gestos que compartan solos.
-- ⬜ Inglés completo (hoy solo español).
+- 🟡 Inglés: toda la interfaz traducida (`src/i18n/en.ts`), se elige por el idioma del móvil o navegador y el castellano es el idioma por defecto. El tipado y una prueba obligan a que los dos idiomas tengan las mismas claves. Pendiente: importes y fechas en formato inglés, mensajes de error que vienen del servidor (siguen en castellano), textos nativos de permisos de iOS y Android, y revisión legal de las condiciones y la privacidad en inglés.
 - ✅ Escritorio y modo oscuro: navegación lateral a partir de 1024 px, contenido centrado a 560 px; tema Como el móvil/Claro/Oscuro en Perfil (se guarda en el dispositivo); contraste AA (4,5:1) comprobado por prueba en 14 pares de colores de ambos temas; indicadores de carga y interruptores con colores de marca. Probado en web a 1280 px y 390 px.
 - 🟡 Accesibilidad: roles, etiquetas y avisos en pantallas nuevas; auditoría AA pendiente (fase 5).
 
@@ -118,3 +118,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Avisos por grupo y tipo.** Migración `20261221200000_fase0_avisos.sql` con prueba SQL (por defecto todo activo, silenciar tipo o grupo, privacidad entre miembros). Tarjeta «Avisos» en Ajustes del grupo. 112 pruebas de la app en verde. Aplicada en Supabase el 21/12 (OK de Sergio): tabla con RLS (solo las propias), anon sin acceso, la app no puede llamar a quiere_aviso.
 - **21/12 · Escritorio y modo oscuro.** Navegación lateral en pantallas anchas, selector de tema en Perfil, prueba de contraste WCAG para los dos temas, `Spinner` con color de marca en vez del azul de serie. 141 pruebas de la app en verde.
 - **21/12 · Prompt en PDF.** Sergio lo envió en PDF; comparado con el mensaje de las 11:21 (secciones 1–8, 3.1 y prompts auxiliares, objetivos numéricos y pruebas innegociables): es el mismo texto. Este PROGRESS.md sigue siendo la referencia.
+- **21/12 · Inglés.** Traducción completa de la interfaz, selección por idioma del dispositivo, prueba de paridad de claves. Probado en web con navegador en inglés. 145 pruebas de la app en verde.

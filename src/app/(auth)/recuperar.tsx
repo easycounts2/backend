@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Notice, Screen, Text, TextField } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { sendPasswordReset } from '@/lib/authActions';
 import { validateEmail } from '@/lib/validation';

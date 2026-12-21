@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { useWindowDimensions } from 'react-native';
 
 import { TabIcon } from '@/components/TabIcon';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { fonts, useTheme } from '@/theme';
 
 export default function TabsLayout() {

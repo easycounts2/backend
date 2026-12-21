@@ -9,7 +9,7 @@ import { useBank } from '@/features/bank/hooks';
 import { updateInbox } from '@/features/bank/store';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroups } from '@/features/groups/hooks';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { space } from '@/theme';
 
 /** Bandeja privada de movimientos sobre la capa bancaria intercambiable (hoy, solo modo demo). */

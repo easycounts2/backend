@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Button, Card, ListRow, Notice, Spinner, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { space } from '@/theme';
 
 import { groupErrorMessage } from './api';

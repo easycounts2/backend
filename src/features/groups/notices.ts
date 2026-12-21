@@ -2,7 +2,7 @@
  * Preferencias de avisos por grupo y tipo (ver migración fase0_avisos). Son privadas: cada
  * persona solo ve y cambia las suyas. Silenciar no oculta nada dentro de la app.
  */
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 import { GroupError } from './api';

@@ -2,7 +2,7 @@
  * Acceso a grupos en Supabase. Todo lo que cambia miembros o invitaciones va por funciones
  * del servidor (rpc), que comprueban permisos; la app nunca escribe esas tablas directamente.
  */
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 import type { Group, GroupKind, Invitation, InvitationPreview, MemberRole } from './types';

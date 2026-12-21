@@ -5,7 +5,7 @@
  * (método del mayor resto), así que lo que se ve es exactamente lo que se guarda.
  */
 import { Cents, formatCents, parseAmount, splitExpense, SplitError, SplitMode } from '@/domain';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 import type { ExpensePart, SplitKind } from './types';
 

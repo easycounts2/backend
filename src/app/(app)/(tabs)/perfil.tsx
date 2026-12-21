@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
 import { env, isBackendConfigured } from '@/lib/env';
@@ -105,7 +105,7 @@ export default function ProfileTab() {
       </Card>
 
       <Text variant="caption" tone="muted">
-        Entorno: {env.EXPO_PUBLIC_APP_ENV}
+        {t.profile.environment(env.EXPO_PUBLIC_APP_ENV)}
       </Text>
     </Screen>
   );

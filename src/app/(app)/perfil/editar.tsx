@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, ChipGroup, Notice, Screen, TextField } from '@/components/ui';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 import { useProfile } from '@/lib/profile';
 import { validateName } from '@/lib/validation';
 import { space } from '@/theme';

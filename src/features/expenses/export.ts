@@ -4,7 +4,7 @@
  */
 import { formatCents } from '@/domain';
 import type { Group } from '@/features/groups/types';
-import { t } from '@/i18n/es';
+import { t } from '@/i18n';
 
 import { categoryLabel } from './categories';
 import type { Ledger } from './hooks';
