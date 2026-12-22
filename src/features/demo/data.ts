@@ -20,10 +20,11 @@ export interface DemoExpense {
 }
 
 export const DEMO_EXPENSES: DemoExpense[] = [
+  // Primero lo que falta por aceptar, como en la lista de un grupo.
+  { id: 'd4', key: 'cleaning', amount: 4500, paidBy: 'me', status: 'pending', waitingFor: 'lucia' },
   { id: 'd1', key: 'dinner', amount: 8420, paidBy: 'me', status: 'accepted' },
   { id: 'd2', key: 'groceries', amount: 9000, paidBy: 'lucia', status: 'accepted' },
   { id: 'd3', key: 'internet', amount: 3999, paidBy: 'marco', status: 'accepted' },
-  { id: 'd4', key: 'cleaning', amount: 4500, paidBy: 'me', status: 'pending', waitingFor: 'lucia' },
 ];
 
 export interface DemoSummary {

@@ -2,12 +2,12 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { type CategoryId, isCategory } from '@/features/expenses/categories';
 
-/** Iconos de categoría con el mismo trazo que los de las pestañas (1,7 px, puntas redondeadas). */
+/** Iconos de categoría con el mismo trazo que los de las pestañas (1,6 px, puntas redondeadas). */
 export function CategoryIcon({ name, color, size = 22 }: { name: string | null; color: string; size?: number }) {
   const id: CategoryId = isCategory(name) ? name : 'otros';
   const p = {
     stroke: color,
-    strokeWidth: 1.7,
+    strokeWidth: 1.6,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     fill: 'none',

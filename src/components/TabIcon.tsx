@@ -2,11 +2,11 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type TabIconName = 'groups' | 'movements' | 'activity' | 'profile';
 
-/** Iconos de trazo propios (1,7 px, puntas redondeadas), coherentes con la marca. */
+/** Iconos de trazo propios (1,6 px, puntas redondeadas), coherentes con la marca. */
 export function TabIcon({ name, color, size = 24 }: { name: TabIconName; color: string; size?: number }) {
   const p = {
     stroke: color,
-    strokeWidth: 1.7,
+    strokeWidth: 1.6,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     fill: 'none',

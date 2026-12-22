@@ -27,30 +27,30 @@ function tiltIn() {
 }
 
 /**
- * Tarjeta final: el círculo encajado, la marca y el lema. Cierra la demo y los vídeos, y
+ * Tarjeta final, como la tarjeta de visita del kit: campo Pino, el círculo encajado, la marca y el lema. Cierra la demo y los vídeos, y
  * «Volver a empezar» lleva al primer fotograma para que la grabación haga bucle sin corte.
  */
 export function EndCard({ slogan, restart, onRestart }: { slogan: string; restart: string; onRestart: () => void }) {
   const ok = useMotionAllowed();
-  const { colors } = useTheme();
+  const { pino } = useTheme().fields;
   return (
     <Animated.View
       entering={ok ? tiltIn : FadeIn.duration(motion.reduced)}
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <SplitCircle size={56} />
-      <Text variant="title">easycounts</Text>
-      <Text variant="label" tone="muted" style={styles.center}>
-        {slogan}
+      style={[styles.card, { backgroundColor: pino.bg }]}>
+      <SplitCircle size={88} top={pino.top} bottom={pino.bottom} />
+      <Text variant="display" style={{ color: pino.text }}>
+        easycounts
       </Text>
+      <Text style={[styles.center, { color: pino.muted }]}>{slogan}</Text>
       <View style={styles.btn}>
-        <Button label={restart} variant="secondary" onPress={onRestart} />
+        <Button label={restart} tint={{ bg: pino.pill, fg: pino.onPill }} onPress={onRestart} />
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radius.card, borderWidth: 1 },
+  card: { alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radius.panel },
   center: { textAlign: 'center' },
   btn: { alignSelf: 'stretch' },
 });

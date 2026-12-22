@@ -1,13 +1,16 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BrandSwitch } from './BrandSwitch';
-import { space, touchTarget } from '@/theme';
+import { BrandIcon, type BrandIconName } from '@/components/BrandIcon';
+import { space, touchTarget, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
 interface Props {
   label: string;
   hint?: string;
+  /** Icono a la izquierda (kit de marca). */
+  icon?: BrandIconName;
   onPress?: () => void;
   /** Si se pasa, la fila muestra un interruptor. */
   value?: boolean;
@@ -17,10 +20,12 @@ interface Props {
 }
 
 /** Fila de ajustes: texto con flecha (navega) o con interruptor. */
-export function ListRow({ label, hint, onPress, value, onValueChange, danger, disabled }: Props) {
+export function ListRow({ label, hint, icon, onPress, value, onValueChange, danger, disabled }: Props) {
   const isSwitch = typeof value === 'boolean';
+  const { colors } = useTheme();
   const content = (
     <>
+      {icon ? <BrandIcon name={icon} color={danger ? colors.danger : colors.primary} /> : null}
       <View style={styles.text}>
         <Text variant="bodyStrong" tone={danger ? 'danger' : 'default'}>
           {label}

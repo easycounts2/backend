@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { GroupKindIcon } from '@/components/GroupKindIcon';
+import { touchShadow } from '@/theme/tokens';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { GuestBanner } from '@/components/GuestBanner';
@@ -30,9 +32,7 @@ function GroupRow({ group }: { group: Group }) {
         { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : archived ? 0.6 : 1 },
       ]}>
       <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
-        <Text variant="heading" tone="primary">
-          {group.name.trim().charAt(0).toUpperCase()}
-        </Text>
+        <GroupKindIcon kind={group.kind} color={colors.primary} />
       </View>
       <View style={styles.rowText}>
         <Text variant="bodyStrong" numberOfLines={1}>
@@ -139,7 +139,7 @@ export default function Groups() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
-  list: { gap: space.sm },
+  list: { gap: space.md },
   section: { marginTop: space.md },
   row: {
     flexDirection: 'row',
@@ -148,7 +148,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.card,
     padding: space.md,
-    minHeight: 64,
+    minHeight: 72,
+    boxShadow: touchShadow,
   },
   badge: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: 2 },

@@ -64,6 +64,39 @@ Reparto del esfuerzo: 80 % excelencia sobria en todas las pantallas, 20 % en un 
 
 `paso` (seleccionar), `sello` (aceptar), `aldia` (liquidar). En web no hace nada y nunca bloquea una acción.
 
+### Color, letra y forma: el kit de marca del Drive manda
+
+Fuente: Drive compartido, Marketing > Kit de marca EasyCounts (`easycounts-tokens.json` y la guía). Los valores de `tokens.ts` son los del kit, claro y oscuro.
+
+| Token | Qué es |
+| --- | --- |
+| `fields` | Campos de color enteros, como las piezas de campaña: `tiza`, `menta`, `pino`, `alba` y `velo` (neutro) |
+| `type.hero` / `display` / `title` | Onest SemiBold 56 / 40 / 32 con interletraje −4 % / −4 % / −2,5 % |
+| `type.label` | 12 px, SemiBold, mayúsculas, +16 % |
+| `radius` | 10 campos, 20 tarjetas, 28 paneles de color, píldora en botones |
+| `touchShadow` | La única sombra; solo en lo que se toca |
+| `BrandIcon` | Los diez iconos del kit, trazo de 1,6 px |
+
+**El color cuenta el estado** (`StatePanel`): menta = hay algo por aceptar, pino = falta liquidar, albaricoque = al día. La etiqueta lo dice también con palabras. Con importes ocultos el panel es neutro, para no delatar el estado. Sin gastos no se celebra nada (menta). Sobre albaricoque el símbolo va en versión monocroma: las dos mitades, ya iguales.
+
+**Rojo**: solo errores y acciones destructivas. Ni deudas ni presupuestos superados.
+
+Diferencias a propósito con el kit: el lema de la app sigue siendo «Tus cuentas, claras. Sin discutir.» (el kit dice «Comparte gastos, no tensiones.»); titulares de pantalla a 32 px en vez de 34 e interlineado de 24 en vez de 26, para que quepa más en el móvil.
+
+#### Rutas valoradas para llevar el kit a la app
+
+Puntos de 1 a 5 en originalidad, claridad en 5 s, emoción, memorabilidad, simplicidad y potencial de compartirse.
+
+| Ruta | O | C | E | M | S | P | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A. El saldo es un cartel y su color es el estado | 5 | 5 | 4 | 5 | 4 | 5 | **28** |
+| B. Bienvenida como tres historias a pantalla completa | 3 | 5 | 4 | 4 | 5 | 5 | **26** |
+| C. El color sale del círculo y llena la superficie | 5 | 4 | 5 | 5 | 4 | 4 | **27** |
+| D. Solo ajustar valores (colores, letra, radios) | 1 | 3 | 1 | 1 | 5 | 1 | 12 |
+| E. Medias lunas gigantes de fondo en cada pantalla | 3 | 2 | 3 | 3 | 2 | 4 | 17 |
+
+Se combinan A, B y C sobre la base de D. E se descarta: decora sin contar nada. En la ronda de simplificar se quitaron la segunda animación de la demo al pagar, la etiqueta que repetía «al día» y el texto de bienvenida que repetía la rueda.
+
 ## 4. El círculo partido como sistema
 
 `SplitCircle({ size, fraction, apart, shift, settle, label })`
@@ -106,6 +139,7 @@ Reparto del esfuerzo: 80 % excelencia sobria en todas las pantallas, 20 % en un 
 | Construcción | Exactitud | `OpeningMark`: retícula con «50 %» que se retira | ≤ 1,2 s | — | Sin retícula |
 | Rueda de palabras | Para quién es | `WordWheel`: una vuelta y se para (< 5 s, WCAG 2.2.2) | 240 ms por paso | — | Primera palabra quieta |
 | Interruptor | Física suave | `BrandSwitch`: muelle corto + `haptic('paso')` | ~250 ms | Retoma | Salta |
+| Campo de color | El estado del grupo cambia, o el paso de la bienvenida | `ColorField`: un disco del color nuevo crece desde el círculo hasta llenar la superficie | 420 ms | Empieza de nuevo desde el color asentado | Cambia de golpe |
 | Pulsar | Respuesta táctil | `pressScale` 0,97 (ya existente) | 150 ms | — | Sin escala |
 | Entrada de listas | Orden de lectura | `MotionItem` (ya existente) | 240 ms | — | Sin desplazamiento |
 

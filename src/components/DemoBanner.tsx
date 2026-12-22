@@ -9,14 +9,12 @@ import { Text } from './ui';
 export function DemoBanner() {
   const { colors } = useTheme();
   return (
-    <View
-      accessibilityRole="alert"
-      style={[styles.box, { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}>
+    <View accessibilityRole="alert" style={[styles.box, { backgroundColor: colors.surfaceMuted }]}>
       <Text variant="caption">{t.movements.demoBanner}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md },
+  box: { borderRadius: radius.field, padding: space.md },
 });

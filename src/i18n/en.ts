@@ -143,9 +143,6 @@ export const en: Messages = {
       cleaning: 'Deep clean',
     },
     yourBalance: 'Your balance',
-    owedToYou: "You're owed",
-    youOwe: 'You owe',
-    settled: 'All square',
     expensesTitle: 'Expenses',
     paidBy: (name: string) => `Paid by ${name}`,
     paidByYou: 'You paid',
@@ -643,9 +640,6 @@ export const en: Messages = {
     balances: {
       title: 'Balances',
       you: 'Your balance',
-      youAreOwed: (v: string) => `You're owed ${v}`,
-      youOwe: (v: string) => `You owe ${v}`,
-      even: "You're all square",
       allEven: 'The whole group is square.',
       suggested: 'Payments to settle up',
       suggestedHint: 'The fewest payments possible. Only accepted expenses count.',
@@ -1288,6 +1282,13 @@ export const en: Messages = {
     copied: 'Copied',
   },
   design: {
+    inFavor: 'In your favour',
+    toPay: 'Your part to settle',
+    even: "You're all square",
+    square: 'All square',
+    empty: 'No expenses count yet',
+    squareLine: 'Everything settled. Nobody owes anything.',
+    veiled: 'Amounts hidden',
     hiddenAmount: 'Amount hidden',
     discreet: 'Discreet mode',
     discreetHint:

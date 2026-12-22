@@ -16,7 +16,7 @@ function Word({ word, index, pos, line }: { word: string; index: number; pos: { 
     return { opacity: 1 - d * 0.35, transform: [{ scale: 1 - d * 0.2 }] };
   });
   return (
-    <Animated.View style={[{ height: line, alignItems: 'center', justifyContent: 'center' }, style]}>
+    <Animated.View style={[{ height: line, justifyContent: 'center', transformOrigin: 'left center' }, style]}>
       <Text variant="heading" numberOfLines={1}>
         {word}
       </Text>
@@ -69,7 +69,7 @@ export function WordWheel({ lead, words, label }: { lead: string; words: readonl
 }
 
 const styles = StyleSheet.create({
-  row: { alignItems: 'center', gap: space.xs },
+  row: { alignItems: 'flex-start', gap: space.xs },
   wheel: { flexDirection: 'row', alignItems: 'flex-start' },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
 });

@@ -181,14 +181,19 @@ export default function GroupPlanning() {
         {progress.length === 0 ? <Text tone="muted">{p.budgets.none}</Text> : null}
         {progress.map((row) => {
           const pct = Math.min(1, row.ratio);
-          const barColor = row.level === 'over' ? colors.danger : row.level === 'near' ? colors.accent : colors.primary;
+          const barColor =
+            row.level === 'over' ? colors.negative : row.level === 'near' ? colors.accent : colors.primary;
           return (
             <View key={row.budget.id} style={styles.gapSm}>
               <View style={styles.row}>
                 <Text variant="bodyStrong" style={styles.flex}>
                   {row.budget.category ? categoryLabel(row.budget.category) : p.budgets.total}
                 </Text>
-                <Text tone={row.level === 'over' ? 'danger' : 'muted'} variant="caption">
+                <Text
+                  tone="muted"
+                  variant="caption"
+                  // Pasarse del presupuesto no es un error: tono cálido, nunca rojo (kit de marca).
+                  style={row.level === 'over' ? { color: colors.negative } : undefined}>
                   {p.budgets.levels[row.level]}
                 </Text>
               </View>

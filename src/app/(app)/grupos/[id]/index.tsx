@@ -2,24 +2,13 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { BrandIcon } from '@/components/BrandIcon';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
-import {
-  AnimatedAmount,
-  Avatar,
-  Button,
-  Card,
-  ListRow,
-  Notice,
-  Screen,
-  SkeletonList,
-  Spinner,
-  Text,
-  TextField,
-} from '@/components/ui';
-import { formatCents } from '@/domain';
-import { groupCircleState, SplitCircle } from '@/components/brand';
-import { useDiscreet, VEILED } from '@/lib/discreet';
+import { Avatar, Button, Card, ListRow, Notice, Screen, SkeletonList, Spinner, Text, TextField } from '@/components/ui';
+import type { CurrencyCode } from '@/domain';
+import { groupCircleState, panelState, StatePanel } from '@/components/brand';
+import { useDiscreet } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
@@ -72,6 +61,11 @@ export default function GroupDetail() {
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
   const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
+  const state = panelState({
+    expenses: ledger.data.expenses.filter((e) => e.status !== 'rejected').length,
+    pending: circle.pending,
+    square: circle.square,
+  });
   const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
   // Primero lo que te toca revisar; después, por fecha.
   const sortedExpenses = [...ledger.data.expenses].sort(
@@ -111,47 +105,35 @@ export default function GroupDetail() {
       {me?.role === 'observer' ? <Notice tone="info" message={t.groups.detail.readOnly} /> : null}
       <Notice message={notice ?? error} />
 
-      {admin ? (
+      {/* Con el grupo ya formado, invitar baja junto a los miembros: arriba manda tu saldo. */}
+      {admin && members.length < 2 ? (
         <Button
           label={t.groups.detail.invite}
           onPress={() => router.push({ pathname: '/grupos/[id]/invitar', params: { id: group.id } })}
         />
       ) : null}
 
-      <Card style={styles.add}>
-        <View style={styles.member}>
-          <Text variant="label" tone="muted" style={styles.flex}>
-            {t.expenses.balances.you}
-          </Text>
-          {/* Estado del grupo: separado si hay pendientes, desalineado si falta liquidar, logo si al día. */}
-          <Pressable accessibilityRole="button" onPress={discreet.toggle} hitSlop={12} style={styles.veil}>
-            <Text variant="caption" tone="primary">
-              {discreet.hidden ? t.design.discreetOn : t.design.discreetOff}
-            </Text>
-          </Pressable>
-          {/* Con el velo puesto, el círculo se cierra: no deja adivinar el estado del grupo. */}
-          <SplitCircle
-            size={28}
-            apart={discreet.hidden ? 0 : circle.apart}
-            shift={discreet.hidden ? 0 : circle.shift}
-            label={circle.square && circle.pending === 0 ? t.design.groupSquare : t.design.groupOpen(circle.pending)}
-          />
-        </View>
-        <View style={styles.member}>
-          <Text variant="heading" style={styles.flex}>
-            {myNet > 0
-              ? t.expenses.balances.youAreOwed(discreet.hidden ? VEILED : formatCents(myNet, group.currency))
-              : myNet < 0
-                ? t.expenses.balances.youOwe(discreet.hidden ? VEILED : formatCents(-myNet, group.currency))
-                : t.expenses.balances.even}
-          </Text>
-          <AnimatedAmount cents={myNet} currency={group.currency} signed variant="title" />
-        </View>
-        <ListRow
-          label={t.expenses.balances.seeDetail}
-          onPress={() => router.push({ pathname: '/grupos/[id]/saldos', params: { id: group.id } })}
+      {/* Sin saldos cargados no se afirma nada: ni «al día» ni 0,00 €. */}
+      {ledger.data.balances.length ? (
+        <StatePanel
+          state={state}
+          cents={myNet}
+          currency={group.currency as CurrencyCode}
+          pending={circle.pending}
+          apart={circle.apart}
+          shift={circle.shift}
+          action={(ink) => (
+            <Pressable accessibilityRole="button" onPress={discreet.toggle} hitSlop={12} style={styles.veil}>
+              <BrandIcon name="privado" color={ink.muted} size={18} />
+              <Text variant="caption" style={{ color: ink.muted }}>
+                {discreet.hidden ? t.design.discreetOn : t.design.discreetOff}
+              </Text>
+            </Pressable>
+          )}
         />
-      </Card>
+      ) : ledger.loading ? (
+        <SkeletonList rows={1} />
+      ) : null}
 
       {writer ? (
         <View style={styles.actions}>
@@ -169,18 +151,22 @@ export default function GroupDetail() {
         </View>
       ) : null}
 
-      {group.requires_approval ? (
-        <Card>
+      <Card>
+        <ListRow
+          icon="reparto"
+          label={t.expenses.balances.seeDetail}
+          onPress={() => router.push({ pathname: '/grupos/[id]/saldos', params: { id: group.id } })}
+        />
+        {group.requires_approval ? (
           <ListRow
+            icon="aprobar"
             label={t.expenses.preapprovals.title}
             hint={pendingPre > 0 ? t.expenses.preapprovals.status.pending + ` · ${pendingPre}` : undefined}
             onPress={() => router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: group.id } })}
           />
-        </Card>
-      ) : null}
-
-      <Card>
+        ) : null}
         <ListRow
+          icon="recurrente"
           label={t.expenses.recurring.title}
           onPress={() => router.push({ pathname: '/grupos/[id]/recurrentes', params: { id: group.id } })}
         />
@@ -237,6 +223,14 @@ export default function GroupDetail() {
         ))}
       </Card>
 
+      {admin && members.length > 1 ? (
+        <Button
+          label={t.groups.detail.invite}
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/grupos/[id]/invitar', params: { id: group.id } })}
+        />
+      ) : null}
+
       {writer ? (
         <Card style={styles.add}>
           <TextField
@@ -272,7 +266,7 @@ export default function GroupDetail() {
 }
 
 const styles = StyleSheet.create({
-  veil: { minHeight: 44, justifyContent: 'center' },
+  veil: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   header: { gap: space.xs },
   member: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },

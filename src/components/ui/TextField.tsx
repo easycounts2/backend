@@ -57,5 +57,5 @@ export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
   label: { marginLeft: space.xs },
-  input: { minHeight: 52, borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.lg },
+  input: { minHeight: 52, borderWidth: 1.5, borderRadius: radius.field, paddingHorizontal: space.lg },
 });

@@ -16,7 +16,7 @@ export type SplitCircleProps = {
   apart?: number;
   /** 0 = alineadas. 1 = desalineadas al máximo (el grupo no cuadra). Con signo. */
   shift?: number;
-  /** Color de la mitad de arriba (por defecto, el primario del tema). */
+  /** Color de la mitad de arriba (por defecto, la del logo en este tema). */
   top?: string;
   /** Color de la mitad de abajo (por defecto, alba). */
   bottom?: string;
@@ -121,7 +121,7 @@ export function SplitCircle({
       aria-hidden={!label}>
       <View style={{ width: d, height: d }}>
         <Animated.View style={[styles.window, { width: d, height: d }, topWindow]}>
-          <Animated.View style={[disc(top ?? colors.primary), topInner]} />
+          <Animated.View style={[disc(top ?? colors.symbolTop), topInner]} />
         </Animated.View>
         <Animated.View style={[styles.window, { width: d, height: d }, bottomWindow]}>
           <Animated.View style={[disc(bottom), bottomInner]} />

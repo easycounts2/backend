@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   box: {
     width: 24,
     height: 24,
-    borderRadius: radius.sm / 2,
+    borderRadius: radius.field / 2,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

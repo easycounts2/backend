@@ -8,7 +8,7 @@ export const es = {
     steps: [
       {
         title: 'Las cuentas claras, sin tener que pedirlas',
-        body: 'Comparte los gastos del piso, la pareja, un viaje o la coparentalidad. Cada uno ve lo suyo y quién debe a quién.',
+        body: 'Apunta un gasto y cada uno ve su parte al momento, exacta al céntimo.',
       },
       {
         title: 'Nada cuenta sin tu visto bueno',
@@ -142,9 +142,6 @@ export const es = {
       cleaning: 'Limpieza a fondo',
     },
     yourBalance: 'Tu saldo',
-    owedToYou: 'Te deben',
-    youOwe: 'Debes',
-    settled: 'Al día',
     expensesTitle: 'Gastos',
     paidBy: (name: string) => `Pagó ${name}`,
     paidByYou: 'Pagaste tú',
@@ -642,9 +639,6 @@ export const es = {
     balances: {
       title: 'Saldos',
       you: 'Tu saldo',
-      youAreOwed: (v: string) => `Te deben ${v}`,
-      youOwe: (v: string) => `Debes ${v}`,
-      even: 'Estás al día',
       allEven: 'Todo el grupo está al día.',
       suggested: 'Pagos para quedar a cero',
       suggestedHint: 'El mínimo número de pagos posible. Solo cuentan los gastos aceptados.',
@@ -1288,6 +1282,13 @@ export const es = {
     copied: 'Copiado',
   },
   design: {
+    inFavor: 'A tu favor',
+    toPay: 'Te toca poner',
+    even: 'Estás al día',
+    square: 'Al día',
+    empty: 'Aún no hay gastos que cuenten',
+    squareLine: 'Cuentas cerradas. Nadie debe nada.',
+    veiled: 'Importes ocultos',
     hiddenAmount: 'Importe oculto',
     discreet: 'Modo discreto',
     discreetHint:
@@ -1296,6 +1297,6 @@ export const es = {
     discreetOff: 'Ocultar importes',
     groupSquare: 'Grupo al día',
     groupOpen: (n: number) =>
-      n === 0 ? 'Falta liquidar' : n === 1 ? 'Un gasto pendiente de aceptar' : `${n} gastos pendientes de aceptar`,
+      n === 0 ? 'Falta liquidar' : n === 1 ? 'Un gasto por aceptar' : `${n} gastos por aceptar`,
   },
 } as const;
