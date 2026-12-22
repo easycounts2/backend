@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
-import { createGroup, groupErrorMessage } from '@/features/groups/api';
+import { createGroup, groupErrorMessage, redeemReferral } from '@/features/groups/api';
+import { normalizeReferralCode } from '@/features/billing/plans';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { readPreset } from '@/features/onboarding/plan';
@@ -19,6 +20,7 @@ export default function NewGroup() {
   const [kind, setKind] = useState<GroupKind>(preset?.kind ?? 'piso');
   const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [approval, setApproval] = useState<boolean | null>(null);
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requiresApproval = approval ?? kind === 'coparentalidad';
@@ -28,10 +30,14 @@ export default function NewGroup() {
 
   async function submit() {
     const finalName = name.trim() || t.groups.new.suggested[kind];
+    const referral = code.trim() ? normalizeReferralCode(code) : null;
+    if (code.trim() && !referral) return setError(t.premium.codeInvalid);
     setBusy(true);
     setError(null);
     try {
       const id = await createGroup({ name: finalName, kind, currency, requiresApproval });
+      // Un código que no vale no impide crear el grupo: el grupo ya existe y no se pierde nada.
+      if (referral) await redeemReferral(id, referral).catch(() => undefined);
       analytics
         .isFirst('group_created')
         .then((first) => track('group_created', { template: TEMPLATE_OF[kind], first }))
@@ -48,7 +54,7 @@ export default function NewGroup() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.groups.new.title}
       </Text>
       <TextField
@@ -78,6 +84,14 @@ export default function NewGroup() {
         onValueChange={setApproval}
       />
       {preset?.split === 'percent' ? <Notice tone="info" message={t.onboarding.percentLater} /> : null}
+      <TextField
+        label={t.premium.codeLabel}
+        value={code}
+        onChangeText={setCode}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={12}
+      />
       <Notice message={error} />
       <Button label={t.groups.new.submit} loading={busy} onPress={submit} />
     </Screen>

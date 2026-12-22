@@ -1,12 +1,25 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { shareFraction, SplitCircle } from '@/components/brand';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useCircleSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { Button, Card, Checkbox, ChipGroup, Notice, Screen, Spinner, Text, TextField, useToast } from '@/components/ui';
-import { formatCents, parseAmount } from '@/domain';
+import {
+  Button,
+  Checkbox,
+  ChipGroup,
+  Columns,
+  Notice,
+  Rule,
+  Screen,
+  Section,
+  Spinner,
+  Text,
+  TextField,
+  useToast,
+} from '@/components/ui';
+import { type CurrencyCode, formatCents, parseAmount } from '@/domain';
 import {
   expenseErrorMessage,
   getExpense,
@@ -40,10 +53,11 @@ import { assignChild, listChildren, listPresetRows } from '@/features/planning/a
 import { groupPresets, presetFor } from '@/features/planning/rules';
 import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
+import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { radius, space, touchTarget, useTheme } from '@/theme';
+import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
 const KINDS: SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
 
@@ -72,6 +86,8 @@ export default function ExpenseForm() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
+  const [details, setDetails] = useState(false);
+  const size = Math.min(useCircleSize(470), 288);
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
     currency: string;
@@ -427,362 +443,397 @@ export default function ExpenseForm() {
   }
 
   const effect = myBalanceEffect(result, me?.id);
-  const perPerson =
-    draft.kind === 'equal' && result.split && draft.participants.length > 0
-      ? f.eachOne(formatCents(Math.max(...Object.values(result.split)), currency))
-      : null;
+  const label = (mid: string) =>
+    mid === me?.id ? t.groups.you : (members.find((m) => m.id === mid)?.display_name ?? '?');
+  const mode = result.total
+    ? t.expenses.rules.preview(
+        t.expenses.detail.modes[
+          extraordinary && preapprovalId
+            ? 'preapproved'
+            : expectedMode(rules, draft.category, result.total, Boolean(group.auto_accept))
+        ],
+      )
+    : null;
+  // Lo que falta por corregir no puede quedar escondido.
+  const more = details || editing || Boolean(fx) || Boolean(group.requires_approval) || (tried && !spentAt);
+  const myShare = me ? (result.split?.[me.id] ?? 0) : 0;
 
   return (
-    <Screen>
-      <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew }} />
-      <Text variant="title" accessibilityRole="header">
-        {editing ? f.titleEdit : f.titleNew}
-      </Text>
-      {editing ? <Notice tone="info" message={f.editWarning} /> : null}
-      {!editing && ocrAvailable() ? <ReceiptReadButton onRead={onReceiptRead} /> : null}
-      {scan ? (
-        <ReceiptLines
-          scan={scan}
-          members={members
-            .filter((m) => draft.participants.includes(m.id))
-            .map((m) => ({ id: m.id, name: m.display_name }))}
-          assignment={lineAssign}
-          onAssign={(i, mid) => setLineAssign((prev) => ({ ...prev, [i]: mid }))}
-          onApply={applyLines}
-          attach={attachScan}
-          onAttach={setAttachScan}
-          currency={currency}
-        />
-      ) : null}
-
-      <TextField
-        label={f.amount}
-        placeholder={f.amountPlaceholder}
-        keyboardType="decimal-pad"
-        inputMode="decimal"
-        value={draft.amount}
-        onChangeText={(amount) => update({ amount })}
-        error={tried && result.total === null ? f.errors.amount : null}
-        style={styles.amount}
-        // Con otra divisa el importe del grupo se calcula: no se escribe a mano.
-        editable={fx === null}
-        autoFocus={!editing}
-      />
-      <Checkbox
-        label={f.fx.toggle}
-        checked={fx !== null}
-        onChange={(on) => {
-          if (!on) return changeFx(null);
-          const currency = CURRENCIES.find((c) => c !== group.currency) ?? 'USD';
-          const base = { currency, amount: '', rate: '', date: null, source: 'manual' as const };
-          setFx(base);
-          void quoteFx(currency, base);
-        }}
-      />
-      {fx ? (
-        <Card style={styles.fxCard}>
-          <ChipGroup
-            label={f.fx.currency}
-            options={CURRENCIES.filter((c) => c !== group.currency).map((c) => ({ value: c, label: c }))}
-            value={fx.currency}
-            onChange={(c) => void quoteFx(c, fx)}
-          />
-          <TextField
-            label={f.fx.amount(fx.currency)}
-            keyboardType="decimal-pad"
-            inputMode="decimal"
-            value={fx.amount}
-            onChangeText={(amount) => changeFx({ ...fx, amount })}
-          />
-          <TextField
-            label={f.fx.rate(fx.currency, group.currency)}
-            keyboardType="decimal-pad"
-            inputMode="decimal"
-            value={fx.rate}
-            onChangeText={(rate) => changeFx({ ...fx, rate, source: 'manual', date: null })}
-            hint={
-              fxLoading ? f.fx.loading : fx.source === 'ecb' && fx.date ? f.fx.ecb(formatDateEs(fx.date)) : f.fx.manual
-            }
-          />
-          {fxGroupCents ? <Text variant="bodyStrong">{f.fx.result(formatCents(fxGroupCents, currency))}</Text> : null}
-        </Card>
-      ) : null}
-      <TextField
-        label={f.description}
-        placeholder={f.descriptionPlaceholder}
-        value={draft.description}
-        onChangeText={(description) => update({ description })}
-        maxLength={120}
-        error={descriptionError}
-      />
-
-      {suggestion ? (
-        <Card style={styles.suggest}>
-          <View style={styles.flex}>
-            <Text variant="bodyStrong">{f.suggest.question(categoryLabel(suggestion.category))}</Text>
-            <Text variant="caption" tone="muted">
-              {suggestion.reason === 'memory'
-                ? f.suggest.memory(suggestion.word, categoryLabel(suggestion.category))
-                : f.suggest.keyword(suggestion.word)}
+    <Screen
+      wide
+      dock={
+        <View style={styles.dock}>
+          {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
+          {effect !== null ? (
+            <Text variant="caption" style={styles.center} accessibilityLiveRegion="polite">
+              {effect > 0
+                ? f.effectOwed(formatCents(effect, currency))
+                : effect < 0
+                  ? f.effectOwe(formatCents(-effect, currency))
+                  : f.effectNone}
             </Text>
-          </View>
-          <Button label={f.suggest.use} variant="secondary" onPress={() => choose(suggestion.category, childId)} />
-        </Card>
-      ) : null}
-
-      <Text variant="caption" tone="muted">
-        {f.category}
-      </Text>
-      <View style={styles.categories} accessibilityRole="radiogroup" accessibilityLabel={f.category}>
-        {CATEGORY_IDS.map((c) => {
-          const selected = draft.category === c;
-          return (
-            <Pressable
-              key={c}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected, selected }}
-              aria-checked={selected}
-              accessibilityLabel={t.expenses.categories[c]}
-              onPress={() => choose(selected ? null : c, childId)}
-              style={[
-                styles.category,
-                {
-                  borderColor: selected ? colors.primary : colors.border,
-                  backgroundColor: selected ? colors.primarySoft : colors.surface,
-                },
-              ]}>
-              <CategoryIcon name={c} color={selected ? colors.primary : colors.text} />
-              <Text variant="caption" tone={selected ? 'primary' : 'default'} numberOfLines={1}>
-                {t.expenses.categories[c]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {children.some((c) => !c.archived_at || c.id === childId) ? (
-        <ChipGroup
-          label={t.planning.children.label}
-          options={[
-            { value: '', label: t.planning.children.nobody },
-            ...children.filter((c) => !c.archived_at || c.id === childId).map((c) => ({ value: c.id, label: c.name })),
-          ]}
-          value={childId ?? ''}
-          onChange={(v) => choose(draft.category, v || null)}
-        />
-      ) : null}
-
-      <TextField
-        label={f.date}
-        placeholder={f.datePlaceholder}
-        value={date}
-        onChangeText={setDate}
-        keyboardType="numbers-and-punctuation"
-        error={tried && !spentAt ? f.dateInvalid : null}
-      />
-
-      {draft.payerAmounts ? (
-        <Card style={styles.gap}>
-          <Text variant="label" tone="muted">
-            {f.paidBy}
-          </Text>
-          {members.map((m) => (
-            <View key={m.id} style={styles.row}>
-              <Text style={styles.flex} numberOfLines={1}>
-                {m.display_name}
-              </Text>
+          ) : null}
+          <Button
+            label={editing ? f.saveEdit : f.save}
+            loading={saving}
+            disabled={Boolean(result.error) && tried}
+            onPress={save}
+          />
+        </View>
+      }>
+      <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew, headerTitle: '' }} />
+      <Columns
+        lead={
+          <>
+            <Text variant="label" tone="muted" accessibilityRole="header">
+              {editing ? f.titleEdit : f.titleNew}
+            </Text>
+            <View>
               <TextField
-                label={f.paidAmount(m.display_name)}
+                label={f.amount}
                 hideLabel
-                value={draft.payerAmounts?.[m.id] ?? ''}
-                onChangeText={(v) => update({ payerAmounts: { ...draft.payerAmounts, [m.id]: v } })}
+                placeholder={f.amountPlaceholder}
                 keyboardType="decimal-pad"
-                placeholder="0,00"
-                style={styles.valueInput}
+                inputMode="decimal"
+                value={draft.amount}
+                onChangeText={(amount) => update({ amount })}
+                error={tried && result.total === null ? f.errors.amount : null}
+                style={[styles.bare, styles.amount]}
+                // Con otra divisa el importe del grupo se calcula: no se escribe a mano.
+                editable={fx === null}
+                autoFocus={!editing}
+              />
+              <TextField
+                label={f.description}
+                hideLabel
+                placeholder={f.descriptionPlaceholder}
+                value={draft.description}
+                onChangeText={(description) => update({ description })}
+                maxLength={120}
+                error={descriptionError}
+                style={[styles.bare, styles.concept]}
               />
             </View>
-          ))}
-          <Button label={f.onePayer} variant="ghost" onPress={() => update({ payerAmounts: null })} />
-        </Card>
-      ) : (
-        <>
-          <ChipGroup
-            label={f.paidBy}
-            options={members.map((m) => ({ value: m.id, label: m.display_name }))}
-            value={draft.payerId ?? ''}
-            onChange={(payerId) => update({ payerId })}
-          />
-          {members.length > 1 ? (
-            <Button
-              label={f.severalPayers}
-              variant="ghost"
-              onPress={() =>
-                update({
-                  payerAmounts: Object.fromEntries(
-                    members.map((m) => [m.id, m.id === draft.payerId && draft.amount ? draft.amount : '']),
-                  ),
-                })
-              }
-            />
-          ) : null}
-        </>
-      )}
-
-      <Card style={styles.gap}>
-        <Text variant="label" tone="muted">
-          {f.splitBetween}
-        </Text>
-        {members.map((m) => (
-          <Checkbox
-            key={m.id}
-            label={m.display_name}
-            checked={draft.participants.includes(m.id)}
-            onChange={(on) => toggle(m.id, on)}
-          />
-        ))}
-      </Card>
-
-      <ChipGroup
-        label={f.splitHow}
-        options={KINDS.map((k) => ({ value: k, label: t.expenses.splitKinds[k] }))}
-        value={draft.kind}
-        onChange={setKind}
-      />
-      {appliedPreset && suggestedMatches ? (
-        <Text variant="caption" tone="primary" accessibilityLiveRegion="polite">
-          {t.planning.presets.applied(appliedPreset)}
-        </Text>
-      ) : suggested && !suggestedMatches ? (
-        <View style={styles.row}>
-          <Text variant="caption" tone="muted" style={styles.flex}>
-            {t.planning.presets.apply(presetLabel(suggested.values))}
-          </Text>
-          <Button label={t.planning.presets.applyButton} variant="ghost" onPress={applySuggested} />
-        </View>
-      ) : null}
-      {draft.kind === 'percent' && hasAgreed && !suggested ? (
-        <Text variant="caption" tone="muted">
-          {f.agreed}
-        </Text>
-      ) : null}
-
-      <Card style={styles.gap}>
-        {draft.participants.map((mid) => {
-          const m = members.find((x) => x.id === mid);
-          const share = result.split?.[mid];
-          return (
-            <View key={mid} style={styles.row}>
-              <Text style={styles.flex} numberOfLines={1}>
-                {m?.display_name}
+            {/* Reparto vivo: el corte se mueve con cada cifra, con el área exacta de tu parte. */}
+            <View style={styles.circle}>
+              <ExpenseCircle
+                size={size}
+                mine={result.error ? 0 : myShare}
+                total={result.error ? 0 : (result.total ?? 0)}
+                others={draft.participants.filter((x) => x !== me?.id).length}
+                currency={currency as CurrencyCode}
+                status="pending"
+              />
+            </View>
+            {result.total && result.error ? (
+              <Text variant="bodyStrong" tone="danger" style={styles.center} accessibilityLiveRegion="polite">
+                {result.error}
               </Text>
-              {draft.kind !== 'equal' ? (
+            ) : null}
+          </>
+        }>
+        {editing ? <Notice tone="info" message={f.editWarning} /> : null}
+        <Notice message={notice} />
+        {suggestion ? (
+          <View style={styles.suggest}>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{f.suggest.question(categoryLabel(suggestion.category))}</Text>
+              <Text variant="caption" tone="muted">
+                {suggestion.reason === 'memory'
+                  ? f.suggest.memory(suggestion.word, categoryLabel(suggestion.category))
+                  : f.suggest.keyword(suggestion.word)}
+              </Text>
+            </View>
+            <Button label={f.suggest.use} variant="secondary" onPress={() => choose(suggestion.category, childId)} />
+          </View>
+        ) : null}
+
+        {draft.payerAmounts ? (
+          <Section label={f.paidBy}>
+            {members.map((m) => (
+              <View key={m.id} style={styles.row}>
+                <Text style={styles.flex} numberOfLines={1}>
+                  {m.display_name}
+                </Text>
                 <TextField
-                  label={f.perPersonLabel(m?.display_name ?? '')}
+                  label={f.paidAmount(m.display_name)}
                   hideLabel
-                  value={draft.values[mid] ?? ''}
-                  onChangeText={(v) => update({ values: { ...draft.values, [mid]: v } })}
-                  keyboardType={draft.kind === 'shares' ? 'number-pad' : 'decimal-pad'}
+                  value={draft.payerAmounts?.[m.id] ?? ''}
+                  onChangeText={(v) => update({ payerAmounts: { ...draft.payerAmounts, [m.id]: v } })}
+                  keyboardType="decimal-pad"
+                  placeholder="0,00"
                   style={styles.valueInput}
                 />
-              ) : null}
-              <Text variant="amount" style={styles.result}>
-                {share !== undefined ? formatCents(share, currency) : '—'}
-              </Text>
-            </View>
-          );
-        })}
-        <View style={styles.liveSplit}>
-          {/* Reparto vivo: la mitad de arriba es tu parte, con el área exacta del importe. */}
-          <SplitCircle
-            size={36}
-            fraction={result.total && me ? shareFraction(result.split?.[me.id] ?? 0, result.total) : 0.5}
-            apart={result.error && result.total ? 1 : 0}
-            label={
-              result.total && me && !result.error
-                ? f.liveSplit(formatCents(result.split?.[me.id] ?? 0, currency), formatCents(result.total, currency))
-                : undefined
-            }
-          />
-          <Text
-            variant="bodyStrong"
-            tone={result.error && result.total ? 'danger' : 'primary'}
-            accessibilityLiveRegion="polite"
-            style={styles.flex}>
-            {result.total === null ? ' ' : (result.error ?? perPerson ?? f.balanced)}
-          </Text>
-        </View>
-        {effect !== null ? (
-          <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
-            {effect > 0
-              ? f.effectOwed(formatCents(effect, currency))
-              : effect < 0
-                ? f.effectOwe(formatCents(-effect, currency))
-                : f.effectNone}
-          </Text>
-        ) : null}
-        {result.total ? (
-          <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
-            {t.expenses.rules.preview(
-              t.expenses.detail.modes[
-                extraordinary && preapprovalId
-                  ? 'preapproved'
-                  : expectedMode(rules, draft.category, result.total, Boolean(group.auto_accept))
-              ],
-            )}
-          </Text>
-        ) : null}
-      </Card>
-
-      {group.requires_approval ? (
-        <Card style={styles.gap}>
-          <Checkbox label={f.extraordinary} checked={extraordinary} onChange={setExtraordinary} />
-          <Text variant="caption" tone="muted">
-            {f.extraordinaryHint}
-          </Text>
-          {extraordinary ? (
-            usable.length > 0 ? (
-              <ChipGroup
-                label={f.preapproval}
-                options={usable.map((p) => ({
-                  value: p.id,
-                  label: `${p.description} · ${t.expenses.preapprovals.upTo(formatCents(p.max_amount_cents, currency))}`,
-                }))}
-                value={preapprovalId ?? ''}
-                onChange={setPreapprovalId}
+              </View>
+            ))}
+            <Button label={f.onePayer} variant="ghost" onPress={() => update({ payerAmounts: null })} />
+          </Section>
+        ) : (
+          <>
+            <ChipGroup
+              label={f.paidBy}
+              options={members.map((m) => ({ value: m.id, label: label(m.id) }))}
+              value={draft.payerId ?? ''}
+              onChange={(payerId) => update({ payerId })}
+            />
+            {members.length > 1 ? (
+              <Button
+                label={f.severalPayers}
+                variant="ghost"
+                onPress={() =>
+                  update({
+                    payerAmounts: Object.fromEntries(
+                      members.map((m) => [m.id, m.id === draft.payerId && draft.amount ? draft.amount : '']),
+                    ),
+                  })
+                }
               />
-            ) : (
-              <Notice tone="info" message={f.noPreapprovals} />
-            )
-          ) : null}
-        </Card>
-      ) : null}
+            ) : null}
+          </>
+        )}
 
-      <TextField
-        label={f.note}
-        placeholder={f.notePlaceholder}
-        value={note}
-        onChangeText={setNote}
-        maxLength={500}
-        multiline
-      />
+        <Section label={f.split}>
+          <View style={styles.how}>
+            <ChipGroup
+              options={KINDS.map((k) => ({ value: k, label: t.expenses.splitKinds[k] }))}
+              label={f.splitHow}
+              value={draft.kind}
+              onChange={setKind}
+            />
+            {appliedPreset && suggestedMatches ? (
+              <Text variant="caption" tone="primary" accessibilityLiveRegion="polite">
+                {t.planning.presets.applied(appliedPreset)}
+              </Text>
+            ) : suggested && !suggestedMatches ? (
+              <View style={styles.row}>
+                <Text variant="caption" tone="muted" style={styles.flex}>
+                  {t.planning.presets.apply(presetLabel(suggested.values))}
+                </Text>
+                <Button label={t.planning.presets.applyButton} variant="ghost" onPress={applySuggested} />
+              </View>
+            ) : null}
+            {draft.kind === 'percent' && hasAgreed && !suggested ? (
+              <Text variant="caption" tone="muted">
+                {f.agreed}
+              </Text>
+            ) : null}
+          </View>
+          {members.map((m) => {
+            const on = draft.participants.includes(m.id);
+            const share = result.split?.[m.id];
+            return (
+              <Fragment key={m.id}>
+                <Rule />
+                <View style={styles.person}>
+                  <View style={styles.flex}>
+                    <Checkbox label={label(m.id)} checked={on} onChange={(v) => toggle(m.id, v)} />
+                  </View>
+                  {on && draft.kind !== 'equal' ? (
+                    <TextField
+                      label={f.perPersonLabel(m.display_name)}
+                      hideLabel
+                      value={draft.values[m.id] ?? ''}
+                      onChangeText={(v) => update({ values: { ...draft.values, [m.id]: v } })}
+                      keyboardType={draft.kind === 'shares' ? 'number-pad' : 'decimal-pad'}
+                      style={styles.valueInput}
+                    />
+                  ) : null}
+                  <Text variant="amount" tone={on ? 'default' : 'muted'} style={styles.result}>
+                    {on && share !== undefined ? formatCents(share, currency) : '—'}
+                  </Text>
+                </View>
+              </Fragment>
+            );
+          })}
+          <Rule />
+        </Section>
 
-      <Text variant="caption" tone="muted">
-        {group.auto_accept ? f.autoNote : f.approvalNote}
-      </Text>
-      <Notice message={notice} />
-      <Button
-        label={editing ? f.saveEdit : f.save}
-        loading={saving}
-        disabled={Boolean(result.error) && tried}
-        onPress={save}
-      />
+        {!editing && ocrAvailable() ? <ReceiptReadButton onRead={onReceiptRead} /> : null}
+        {scan ? (
+          <ReceiptLines
+            scan={scan}
+            members={members
+              .filter((m) => draft.participants.includes(m.id))
+              .map((m) => ({ id: m.id, name: m.display_name }))}
+            assignment={lineAssign}
+            onAssign={(i, mid) => setLineAssign((prev) => ({ ...prev, [i]: mid }))}
+            onApply={applyLines}
+            attach={attachScan}
+            onAttach={setAttachScan}
+            currency={currency}
+          />
+        ) : null}
+
+        {more ? (
+          <Section label={f.more}>
+            <View style={styles.block}>
+              <Text variant="caption" tone="muted">
+                {f.category}
+              </Text>
+              <View style={styles.categories} accessibilityRole="radiogroup" accessibilityLabel={f.category}>
+                {CATEGORY_IDS.map((c) => {
+                  const selected = draft.category === c;
+                  return (
+                    <Pressable
+                      key={c}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected, selected }}
+                      aria-checked={selected}
+                      accessibilityLabel={t.expenses.categories[c]}
+                      onPress={() => choose(selected ? null : c, childId)}
+                      style={[
+                        styles.category,
+                        {
+                          borderColor: selected ? colors.primary : colors.border,
+                          backgroundColor: selected ? colors.primarySoft : colors.surface,
+                        },
+                      ]}>
+                      <CategoryIcon name={c} color={selected ? colors.primary : colors.text} />
+                      <Text variant="caption" tone={selected ? 'primary' : 'default'} numberOfLines={1}>
+                        {t.expenses.categories[c]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {children.some((c) => !c.archived_at || c.id === childId) ? (
+                <ChipGroup
+                  label={t.planning.children.label}
+                  options={[
+                    { value: '', label: t.planning.children.nobody },
+                    ...children
+                      .filter((c) => !c.archived_at || c.id === childId)
+                      .map((c) => ({ value: c.id, label: c.name })),
+                  ]}
+                  value={childId ?? ''}
+                  onChange={(v) => choose(draft.category, v || null)}
+                />
+              ) : null}
+
+              <TextField
+                label={f.date}
+                placeholder={f.datePlaceholder}
+                value={date}
+                onChangeText={setDate}
+                keyboardType="numbers-and-punctuation"
+                error={tried && !spentAt ? f.dateInvalid : null}
+              />
+
+              <Checkbox
+                label={f.fx.toggle}
+                checked={fx !== null}
+                onChange={(on) => {
+                  if (!on) return changeFx(null);
+                  const currency = CURRENCIES.find((c) => c !== group.currency) ?? 'USD';
+                  const base = { currency, amount: '', rate: '', date: null, source: 'manual' as const };
+                  setFx(base);
+                  void quoteFx(currency, base);
+                }}
+              />
+              {fx ? (
+                <View style={styles.gap}>
+                  <ChipGroup
+                    label={f.fx.currency}
+                    options={CURRENCIES.filter((c) => c !== group.currency).map((c) => ({ value: c, label: c }))}
+                    value={fx.currency}
+                    onChange={(c) => void quoteFx(c, fx)}
+                  />
+                  <TextField
+                    label={f.fx.amount(fx.currency)}
+                    keyboardType="decimal-pad"
+                    inputMode="decimal"
+                    value={fx.amount}
+                    onChangeText={(amount) => changeFx({ ...fx, amount })}
+                  />
+                  <TextField
+                    label={f.fx.rate(fx.currency, group.currency)}
+                    keyboardType="decimal-pad"
+                    inputMode="decimal"
+                    value={fx.rate}
+                    onChangeText={(rate) => changeFx({ ...fx, rate, source: 'manual', date: null })}
+                    hint={
+                      fxLoading
+                        ? f.fx.loading
+                        : fx.source === 'ecb' && fx.date
+                          ? f.fx.ecb(formatDateEs(fx.date))
+                          : f.fx.manual
+                    }
+                  />
+                  {fxGroupCents ? (
+                    <Text variant="bodyStrong">{f.fx.result(formatCents(fxGroupCents, currency))}</Text>
+                  ) : null}
+                </View>
+              ) : null}
+              {group.requires_approval ? (
+                <View style={styles.gap}>
+                  <Checkbox label={f.extraordinary} checked={extraordinary} onChange={setExtraordinary} />
+                  <Text variant="caption" tone="muted">
+                    {f.extraordinaryHint}
+                  </Text>
+                  {extraordinary ? (
+                    usable.length > 0 ? (
+                      <ChipGroup
+                        label={f.preapproval}
+                        options={usable.map((p) => ({
+                          value: p.id,
+                          label: `${p.description} · ${t.expenses.preapprovals.upTo(formatCents(p.max_amount_cents, currency))}`,
+                        }))}
+                        value={preapprovalId ?? ''}
+                        onChange={setPreapprovalId}
+                      />
+                    ) : (
+                      <Notice tone="info" message={f.noPreapprovals} />
+                    )
+                  ) : null}
+                </View>
+              ) : null}
+
+              <TextField
+                label={f.note}
+                placeholder={f.notePlaceholder}
+                value={note}
+                onChangeText={setNote}
+                maxLength={500}
+                multiline
+              />
+            </View>
+          </Section>
+        ) : (
+          <Button label={f.more} variant="ghost" onPress={() => setDetails(true)} />
+        )}
+
+        <Text variant="caption" tone="muted">
+          {[mode, group.auto_accept ? f.autoNote : f.approvalNote].filter(Boolean).join(' ')}
+        </Text>
+      </Columns>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  liveSplit: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  amount: { fontSize: 28, minHeight: 64 },
+  dock: { gap: space.sm },
+  start: { alignSelf: 'flex-start', marginLeft: -space.xl },
+  center: { textAlign: 'center' },
+  circle: { alignItems: 'center' },
+  // Importe y concepto no son campos de un formulario: son el titular del gasto que se está escribiendo.
+  bare: {
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
+    borderRadius: 0,
+    paddingHorizontal: 0,
+    backgroundColor: 'transparent',
+  },
+  amount: {
+    fontFamily: fonts.semibold,
+    fontSize: 64,
+    lineHeight: 72,
+    minHeight: 76,
+    letterSpacing: -2.6,
+    fontVariant: ['tabular-nums'],
+  },
+  concept: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, minHeight: 44 },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   category: {
     minHeight: touchTarget,
@@ -796,10 +847,12 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   gap: { gap: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  block: { gap: space.lg, paddingVertical: space.lg },
+  how: { gap: space.md, paddingVertical: space.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  person: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60 },
   flex: { flex: 1 },
-  fxCard: { gap: space.md },
-  suggest: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  suggest: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   valueInput: { width: 88, textAlign: 'right' },
   result: { minWidth: 84, textAlign: 'right' },
 });

@@ -2,6 +2,8 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from 'react';
 
 import { supabase } from './supabase';
+import { disablePush } from './push';
+import { clearOfflineCache } from './offlineCache';
 
 interface AuthValue {
   session: Session | null;
@@ -44,7 +46,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
-      if (event === 'SIGNED_OUT') setPasswordRecovery(false);
+      if (event === 'SIGNED_OUT') {
+        setPasswordRecovery(false);
+        // También al borrar la cuenta o si la sesión caduca: no quedan copias en el dispositivo.
+        void clearOfflineCache();
+      }
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -62,6 +68,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     signOut: async () => {
       setLocalPreview(false);
       setPasswordRecovery(false);
+      // Antes de salir (hace falta la sesión): este móvil deja de recibir avisos de esta cuenta.
+      await disablePush();
       await supabase?.auth.signOut();
     },
   };

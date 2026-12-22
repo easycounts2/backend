@@ -1,0 +1,58 @@
+import type { ShareCardText } from './shareCard';
+
+type Palette = { pino: string; alba: string; tinta: string; tiza: string };
+
+/** Mínimo 2D que necesitamos del canvas; permite probarlo sin navegador. */
+export interface Ctx2D {
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  font: string;
+  textBaseline: CanvasTextBaseline;
+  fillRect(x: number, y: number, w: number, h: number): void;
+  fillText(text: string, x: number, y: number): void;
+  beginPath(): void;
+  arc(x: number, y: number, r: number, a0: number, a1: number): void;
+  fill(): void;
+}
+
+const FONT = 'Onest, system-ui, sans-serif';
+
+/** Dibuja la misma tarjeta que ShareCard: fondo Tiza, círculo partido, recuento en Pino y marca. */
+export function drawShareCard(ctx: Ctx2D, text: ShareCardText, size: number, c: Palette) {
+  const k = size / 320;
+  const pad = 24 * k;
+  ctx.fillStyle = c.tiza;
+  ctx.fillRect(0, 0, size, size);
+  ctx.textBaseline = 'top';
+
+  ctx.fillStyle = c.tinta;
+  ctx.font = `${15 * k}px ${FONT}`;
+  ctx.fillText(text.month.charAt(0).toUpperCase() + text.month.slice(1), pad, pad + 10 * k);
+
+  // Círculo partido: dos semicírculos con un hueco horizontal.
+  const r = 20 * k;
+  const cx = size - pad - r;
+  const cy = pad + r;
+  const gap = 2 * k;
+  ctx.fillStyle = c.pino;
+  ctx.beginPath();
+  ctx.arc(cx, cy - gap / 2, r, Math.PI, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = c.alba;
+  ctx.beginPath();
+  ctx.arc(cx, cy + gap / 2, r, 0, Math.PI);
+  ctx.fill();
+
+  ctx.fillStyle = c.pino;
+  ctx.font = `700 ${30 * k}px ${FONT}`;
+  ctx.fillText(text.count, pad, 110 * k);
+
+  ctx.fillStyle = c.tinta;
+  ctx.font = `${16 * k}px ${FONT}`;
+  text.top.forEach((line, i) => ctx.fillText(line, pad, (160 + i * 24) * k));
+
+  ctx.font = `${14 * k}px ${FONT}`;
+  ctx.fillText(text.closing, pad, size - pad - 44 * k);
+  ctx.fillStyle = c.pino;
+  ctx.font = `700 ${16 * k}px ${FONT}`;
+  ctx.fillText(text.brand, pad, size - pad - 20 * k);
+}

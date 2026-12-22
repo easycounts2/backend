@@ -1,10 +1,23 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, ChipGroup, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
-import { splitExpense } from '@/domain';
+import { SplitCircle, useCircleSize } from '@/components/brand';
+import {
+  Amount,
+  Avatar,
+  Button,
+  ChipGroup,
+  Notice,
+  Rule,
+  Screen,
+  Section,
+  Spinner,
+  Text,
+  TextField,
+} from '@/components/ui';
+import { type CurrencyCode, splitExpense } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
 import { sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
@@ -13,6 +26,7 @@ import { categoryLabel } from '@/features/expenses/categories';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
+import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { t } from '@/i18n';
 import { space } from '@/theme';
 
@@ -23,6 +37,7 @@ import { space } from '@/theme';
 export default function ShareMovement() {
   const { tx: txId, group: suggestedGroup } = useLocalSearchParams<{ tx: string; group?: string }>();
   const bank = useBank();
+  const size = Math.min(useCircleSize(460), 300);
   const { data: groups, loading: loadingGroups } = useGroups();
   const [groupId, setGroupId] = useState<string | null>(suggestedGroup ?? null);
   const [concept, setConcept] = useState<string | null>(null);
@@ -57,8 +72,12 @@ export default function ShareMovement() {
     const left = Math.max(0, Math.ceil((done.until - now) / 1000));
     return (
       <Screen>
-        <Stack.Screen options={{ title: s.title }} />
-        <Notice tone={notice?.tone ?? 'info'} message={notice?.message ?? s.done} />
+        <Stack.Screen options={{ title: s.title, headerTitle: '' }} />
+        <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
+          {s.done}
+        </Text>
+        <SplitCircle size={200} settle />
+        <Notice tone={notice?.tone ?? 'info'} message={notice?.message} />
         <Button
           label={s.seeExpense}
           onPress={() =>
@@ -143,12 +162,22 @@ export default function ShareMovement() {
     }
   }
 
+  const mine = me ? (split[me.id] ?? 0) : 0;
   return (
-    <Screen>
-      <Stack.Screen options={{ title: s.title }} />
-      <Text variant="title" accessibilityRole="header">
+    <Screen
+      dock={
+        <Button
+          label={s.confirm}
+          disabled={!group || !me || description.length === 0 || busy}
+          loading={busy}
+          onPress={share}
+        />
+      }>
+      <Stack.Screen options={{ title: s.title, headerTitle: '' }} />
+      <Text variant="display" accessibilityRole="header">
         {s.title}
       </Text>
+      {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 
       {writable.length === 0 ? (
         <Notice message={s.noGroups} />
@@ -161,56 +190,66 @@ export default function ShareMovement() {
         />
       )}
 
-      <Text variant="label" tone="muted">
-        {s.previewTitle}
-      </Text>
-      <Card style={styles.gap}>
-        <TextField label={s.concept} value={concept ?? preview.description} onChangeText={setConcept} maxLength={120} />
-        <View style={styles.row}>
-          <Text style={styles.flex}>{[formatDateEs(preview.date), categoryLabel(preview.category)].join(' · ')}</Text>
-          <Amount cents={preview.amountCents} currency={tx.currency} />
-        </View>
-        <Text variant="caption" tone="muted">
-          {s.receipt}: {s.receiptNo}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {s.notShown}
-        </Text>
-      </Card>
-
       {group ? (
-        <>
-          <Text variant="label" tone="muted">
-            {s.split}
-          </Text>
-          <Card style={styles.gap}>
-            {people.map((p) => (
-              <View key={p.id} style={styles.row}>
-                <Text style={styles.flex}>{p.display_name}</Text>
-                <Amount cents={split[p.id] ?? 0} currency={tx.currency} />
-              </View>
-            ))}
-            <Text variant="caption" tone="muted">
-              {s.splitHint}
-            </Text>
-          </Card>
-          <Text tone="muted">{group.auto_accept ? s.autoAccept : s.approval}</Text>
-        </>
+        <View style={styles.circle}>
+          <ExpenseCircle
+            size={size}
+            mine={mine}
+            total={preview.amountCents}
+            others={people.length - 1}
+            currency={tx.currency as CurrencyCode}
+            status="pending"
+          />
+        </View>
       ) : null}
 
-      {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
-      <Button
-        label={s.confirm}
-        disabled={!group || !me || description.length === 0 || busy}
-        loading={busy}
-        onPress={share}
-      />
+      <Section label={s.previewTitle}>
+        <View style={styles.block}>
+          <TextField
+            label={s.concept}
+            value={concept ?? preview.description}
+            onChangeText={setConcept}
+            maxLength={120}
+          />
+          <View style={styles.row}>
+            <Text style={styles.flex}>{[formatDateEs(preview.date), categoryLabel(preview.category)].join(' · ')}</Text>
+            <Amount cents={preview.amountCents} currency={tx.currency} />
+          </View>
+          <Text variant="bodyStrong">{s.notShown}</Text>
+          <Text variant="caption" tone="muted">
+            {s.receipt}: {s.receiptNo}
+          </Text>
+        </View>
+      </Section>
+
+      {group ? (
+        <Section label={s.split}>
+          {people.map((p) => (
+            <Fragment key={p.id}>
+              <View style={styles.person}>
+                <Avatar name={p.display_name} size={40} />
+                <Text variant="bodyStrong" style={styles.flex}>
+                  {p.id === me?.id ? t.groups.you : p.display_name}
+                </Text>
+                <Amount cents={split[p.id] ?? 0} currency={tx.currency} />
+              </View>
+              <Rule />
+            </Fragment>
+          ))}
+          <Text variant="caption" tone="muted" style={styles.foot}>
+            {`${s.splitHint} ${group.auto_accept ? s.autoAccept : s.approval}`}
+          </Text>
+        </Section>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  gap: { gap: space.md },
+  circle: { marginHorizontal: -space.sm, alignItems: 'center' },
+  block: { gap: space.md, paddingVertical: space.lg },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
+  person: { flexDirection: 'row', gap: space.md, alignItems: 'center', minHeight: 64 },
+  foot: { paddingTop: space.md },
   flex: { flex: 1 },
 });

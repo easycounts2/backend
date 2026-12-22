@@ -14,6 +14,8 @@ interface Props extends Omit<PressableProps, 'children' | 'style'> {
   variant?: Variant;
   loading?: boolean;
   icon?: React.ReactNode;
+  /** Colores propios cuando el botón va sobre un campo de color (ver `fields` en tokens). */
+  tint?: { bg: string; fg: string; border?: string };
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -24,6 +26,7 @@ export function Button({
   loading = false,
   disabled,
   icon,
+  tint,
   style,
   onPressIn,
   onPressOut,
@@ -41,7 +44,7 @@ export function Button({
     ghost: { bg: 'transparent', fg: colors.primary },
     danger: { bg: colors.dangerSoft, fg: colors.danger },
   };
-  const p = palette[variant];
+  const p = tint ?? palette[variant];
   const isDisabled = disabled || loading;
 
   return (
@@ -74,7 +77,7 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {icon}
-          <Text variant="bodyStrong" style={{ color: p.fg }}>
+          <Text variant="bodyStrong" style={{ color: p.fg, textAlign: 'center' }}>
             {label}
           </Text>
         </View>
@@ -89,6 +92,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     paddingHorizontal: space.xl,
+    paddingVertical: space.xs,
     alignItems: 'center',
     justifyContent: 'center',
   },

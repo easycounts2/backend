@@ -10,6 +10,14 @@ import { curves, motion, type as typeScale, type TypeVariant, useTheme } from '@
 
 import { Text } from './Text';
 
+/**
+ * Anchura real de cada cifra en Onest SemiBold (avance / em). En cifras enormes, las tabulares
+ * dejan un hueco feo tras el 1; en modo `figure` cada columna toma la anchura de su cifra.
+ */
+const ADVANCE = [0.662, 0.381, 0.562, 0.608, 0.635, 0.615, 0.623, 0.509, 0.624, 0.621];
+type Sized = { fontSize: number; letterSpacing?: number };
+/** Cifra a medida: el mismo interletraje (−4 %) que los titulares del kit. */
+const sized = (size: number): Required<Sized> => ({ fontSize: size, letterSpacing: size * -0.04 });
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const ease = Easing.bezier(curves.reparto[0], curves.reparto[1], curves.reparto[2], curves.reparto[3]);
 
@@ -19,12 +27,16 @@ function Digit({
   lineHeight,
   color,
   variant,
+  figure,
+  size,
 }: {
   value: number;
   index: number;
   lineHeight: number;
   color: string;
   variant: TypeVariant;
+  figure: boolean;
+  size?: number;
 }) {
   const ok = useMotionAllowed();
   const y = useSharedValue(-value * lineHeight);
@@ -36,14 +48,23 @@ function Digit({
     );
   }, [value, lineHeight, index, ok, y]);
   const roll = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const { fontSize, letterSpacing = 0 } = size ? sized(size) : (typeScale[variant] as Sized);
+  const width = figure ? ADVANCE[value] * fontSize + letterSpacing : undefined;
   return (
-    <View style={[styles.window, { height: lineHeight }]}>
+    <View style={[styles.window, { height: lineHeight, width }]}>
       <Animated.View style={roll}>
         {DIGITS.map((d) => (
           <Text
             key={d}
             variant={variant}
-            style={{ color, lineHeight, height: lineHeight, fontVariant: ['tabular-nums'] }}>
+            style={{
+              color,
+              ...(size ? { fontSize, letterSpacing } : null),
+              lineHeight,
+              height: lineHeight,
+              fontVariant: figure ? ['proportional-nums'] : ['tabular-nums'],
+            }}
+            maxFontSizeMultiplier={figure ? 1 : undefined}>
             {d}
           </Text>
         ))}
@@ -63,6 +84,9 @@ export function Odometer({
   variant = 'title',
   signed = false,
   text,
+  color: ink,
+  figure = false,
+  size,
 }: {
   /** Texto ya formateado (p. ej. «42 %»). Si se da, se ignora `cents`. */
   text?: string;
@@ -70,18 +94,29 @@ export function Odometer({
   currency?: CurrencyCode;
   variant?: TypeVariant;
   signed?: boolean;
+  /** Color fijo, para importes sobre un campo de color. */
+  color?: string;
+  /** Cifra protagonista: columnas con la anchura de cada cifra. Ya es enorme, así que no escala. */
+  figure?: boolean;
+  /** Tamaño de letra a medida (cifras dentro del círculo). Manda sobre `variant`; usar con `figure`. */
+  size?: number;
 }) {
   const { colors } = useTheme();
   const prefix = signed && cents > 0 ? '+' : '';
   const label = text ?? `${prefix}${formatCents(cents, currency)}`;
-  const lineHeight = typeScale[variant].lineHeight;
+  const lineHeight = size ? Math.round(size * 1.08) : typeScale[variant].lineHeight;
   const color =
-    text !== undefined || !signed || cents === 0 ? colors.text : cents > 0 ? colors.positive : colors.negative;
+    ink ?? (text !== undefined || !signed || cents === 0 ? colors.text : cents > 0 ? colors.positive : colors.negative);
   const chars = label.split('');
   const { hidden } = useDiscreet();
   if (hidden)
     return (
-      <Text variant={variant} tone="muted" accessibilityLabel={t.design.hiddenAmount}>
+      <Text
+        variant={variant}
+        tone="muted"
+        style={[ink ? { color: ink } : null, size ? { ...sized(size), lineHeight } : null]}
+        maxFontSizeMultiplier={figure ? 1 : undefined}
+        accessibilityLabel={t.design.hiddenAmount}>
         {VEILED}
       </Text>
     );
@@ -98,9 +133,16 @@ export function Odometer({
             lineHeight={lineHeight}
             color={color}
             variant={variant}
+            figure={figure}
+            size={size}
           />
         ) : (
-          <Text key={`s${fromRight}`} variant={variant} style={{ color, lineHeight }} aria-hidden>
+          <Text
+            key={`s${fromRight}`}
+            variant={variant}
+            style={{ color, ...(size ? sized(size) : null), lineHeight }}
+            maxFontSizeMultiplier={figure ? 1 : undefined}
+            aria-hidden>
             {c}
           </Text>
         );

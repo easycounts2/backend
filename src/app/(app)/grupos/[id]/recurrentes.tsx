@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Section, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import {
   deleteRecurring,
@@ -13,9 +13,11 @@ import {
   saveRecurring,
 } from '@/features/expenses/api';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
+import { monthlyCommitment } from '@/features/expenses/summaries';
 import type { Recurrence, RecurringExpense } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
+import { DuoCircle, shareFraction } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -78,6 +80,10 @@ export default function RecurringScreen() {
   const admin = isAdminRole(me?.role);
   const members = sortMembers(activeMembers(group)).filter((m) => m.role !== 'observer');
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
+
+  const fixed = monthlyCommitment(rules, new Set(activeMembers(group).map((m) => m.id)), me?.id);
+  const people = new Set(rules.filter((x) => x.active && x.frequency === 'monthly').flatMap((x) => x.members));
+  if (me) people.delete(me.id);
 
   function blank(): Form {
     return {
@@ -160,7 +166,7 @@ export default function RecurringScreen() {
     }
 
     return (
-      <Card style={styles.gap}>
+      <Section inset>
         <TextField
           label={r.description}
           value={f.description}
@@ -227,28 +233,36 @@ export default function RecurringScreen() {
           />
           <Button label={r.save} style={styles.flex} loading={busy} onPress={() => void save()} />
         </View>
-      </Card>
+      </Section>
     );
   }
 
   return (
-    <Screen>
+    <Screen dock={writer && !form ? <Button label={r.add} onPress={() => setForm(blank())} /> : null}>
       <Stack.Screen options={{ title: r.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {r.title}
       </Text>
+      {/* Lo que ya sabes que llegará cada mes, con el corte en tu parte exacta. */}
+      {!form && fixed.total > 0 ? (
+        <DuoCircle
+          currency={group.currency}
+          fraction={shareFraction(fixed.mine, fixed.total)}
+          top={{ label: r.monthlyMine, cents: fixed.mine }}
+          bottom={{ label: t.circle.rest(people.size), cents: fixed.total - fixed.mine }}
+        />
+      ) : null}
       <Text tone="muted">{r.intro}</Text>
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 
       {form ? renderForm(form) : null}
-      {writer && !form ? <Button label={r.add} onPress={() => setForm(blank())} /> : null}
 
       {rules.length === 0 ? <Text tone="muted">{r.empty}</Text> : null}
       {rules.map((x) => {
         const mine = x.created_by === session?.user.id;
         const canEdit = writer && (mine || admin);
         return (
-          <Card key={x.id} style={styles.gap}>
+          <Section inset key={x.id}>
             <View style={styles.row}>
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{x.description}</Text>
@@ -300,7 +314,7 @@ export default function RecurringScreen() {
                 </View>
               </View>
             ) : null}
-          </Card>
+          </Section>
         );
       })}
     </Screen>

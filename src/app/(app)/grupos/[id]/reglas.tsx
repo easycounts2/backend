@@ -2,8 +2,9 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DuoCircle } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import {
   agreeSilence,
@@ -17,6 +18,7 @@ import {
 import { silenceMissing } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
 import { missingRules, templatesFor, type RuleTemplate } from '@/features/expenses/ruleTemplates';
+import { generalFreedom } from '@/features/expenses/summaries';
 import type { ApprovalMode, ApprovalRule } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
@@ -24,6 +26,7 @@ import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
+import { PremiumGate } from '@/features/billing/PremiumGate';
 
 const MODES: readonly ApprovalMode[] = ['preapproved', 'ask', 'inform', 'urgent'];
 const ANY = 'any';
@@ -39,7 +42,7 @@ interface Form {
 const newForm: Form = { ruleId: null, category: ANY, amount: '', mode: 'preapproved', docDays: '7' };
 
 /** Reglas de aprobación del grupo: modos por categoría e importe, plazo de decisión y silencio pactado. */
-export default function GroupRules() {
+function GroupRules() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
@@ -93,10 +96,20 @@ export default function GroupRules() {
   ];
   const modeOptions = MODES.map((m) => ({ value: m, label: r.modes[m].title }));
 
+  const freedom = generalFreedom(rules, Boolean(group.auto_accept));
+  const word =
+    freedom.kind === 'all'
+      ? r.all
+      : freedom.kind === 'upTo'
+        ? r.upToWord(formatCents(freedom.cents, group.currency))
+        : r.nothing;
+  const limit = (rule: ApprovalRule) =>
+    rule.max_amount_cents === null ? r.anyAmount : r.upTo(formatCents(rule.max_amount_cents, group.currency));
+
   const describe = (rule: ApprovalRule) =>
     r.summary(
       rule.category ? categoryLabel(rule.category) : r.anyCategory,
-      rule.max_amount_cents === null ? r.anyAmount : r.upTo(formatCents(rule.max_amount_cents, group.currency)),
+      limit(rule),
       rule.mode === 'urgent' && rule.doc_days
         ? `${r.modes.urgent.title} (${rule.doc_days} d)`
         : r.modes[rule.mode].title,
@@ -146,19 +159,31 @@ export default function GroupRules() {
   return (
     <Screen>
       <Stack.Screen options={{ title: r.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {r.title}
       </Text>
+      {/* En general: arriba lo que cuenta sin preguntar; abajo lo que necesita permiso. */}
+      {freedom.kind === 'mixed' ? null : (
+        <DuoCircle
+          top={{ label: r.freeLabel, word }}
+          bottom={{
+            label: r.askLabel,
+            word: freedom.kind === 'all' ? r.nothing : freedom.kind === 'none' ? r.all : r.others,
+          }}
+        />
+      )}
       <Text tone="muted">{r.intro}</Text>
       {!admin ? <Notice tone="info" message={r.adminOnly} /> : null}
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      <Card style={styles.gap}>
+      <Section inset>
         {rules.length === 0 ? <Text tone="muted">{group.auto_accept ? r.noneAuto : r.none}</Text> : null}
         {rules.map((rule) => (
           <View key={rule.id} style={styles.ruleRow}>
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">{describe(rule)}</Text>
+            <View>
+              <Text variant="bodyStrong">
+                {rule.category ? categoryLabel(rule.category) : r.anyCategory}, {limit(rule)}
+              </Text>
               <Text variant="caption" tone="muted">
                 {r.modes[rule.mode].body}
               </Text>
@@ -192,7 +217,7 @@ export default function GroupRules() {
           </View>
         ))}
         {admin && !form ? <Button label={r.add} variant="secondary" onPress={() => setForm(newForm)} /> : null}
-      </Card>
+      </Section>
 
       {admin && !form ? (
         <>
@@ -205,8 +230,7 @@ export default function GroupRules() {
           {templatesFor(group.kind).map((tpl) => {
             const todo = missingRules(tpl, rules);
             return (
-              <Card key={tpl.id} style={styles.gap}>
-                <Text variant="bodyStrong">{r.templates.names[tpl.id]}</Text>
+              <Section inset key={tpl.id} label={r.templates.names[tpl.id]}>
                 {tpl.rules.map((x, i) => (
                   <Text key={i} variant="caption" tone="muted">
                     ·{' '}
@@ -229,14 +253,14 @@ export default function GroupRules() {
                 ) : (
                   <Text variant="caption">{r.templates.allThere}</Text>
                 )}
-              </Card>
+              </Section>
             );
           })}
         </>
       ) : null}
 
       {admin && form ? (
-        <Card style={styles.gap}>
+        <Section inset>
           <ChipGroup
             label={r.category}
             options={categoryOptions}
@@ -293,24 +317,24 @@ export default function GroupRules() {
               }
             />
           </View>
-        </Card>
+        </Section>
       ) : null}
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong">{r.decisionDays}</Text>
+      <Section inset label={r.decisionDays}>
         <Text variant="caption" tone="muted">
           {r.decisionDaysHint}
         </Text>
         {admin ? (
           <View style={styles.actions}>
-            <TextField
-              label={r.decisionDays}
-              hideLabel
-              value={days ?? String(decisionDays)}
-              onChangeText={setDays}
-              keyboardType="number-pad"
-              style={styles.flex}
-            />
+            <View style={styles.flex}>
+              <TextField
+                label={r.decisionDays}
+                hideLabel
+                value={days ?? String(decisionDays)}
+                onChangeText={setDays}
+                keyboardType="number-pad"
+              />
+            </View>
             <Button
               label={r.save}
               variant="secondary"
@@ -332,10 +356,9 @@ export default function GroupRules() {
         ) : (
           <Text>{decisionDays}</Text>
         )}
-      </Card>
+      </Section>
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong">{r.silenceTitle}</Text>
+      <Section inset label={r.silenceTitle}>
         <Text variant="caption" tone="muted">
           {r.silenceBody}
         </Text>
@@ -356,7 +379,7 @@ export default function GroupRules() {
             }
           />
         ) : null}
-      </Card>
+      </Section>
     </Screen>
   );
 }
@@ -364,7 +387,16 @@ export default function GroupRules() {
 const styles = StyleSheet.create({
   gap: { gap: space.md },
   flex: { flex: 1 },
-  ruleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  ruleActions: { flexDirection: 'row' },
+  ruleRow: { gap: space.xs },
+  ruleActions: { flexDirection: 'row', marginLeft: -space.lg },
   actions: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
 });
+
+export default function GatedGroupRules() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <PremiumGate groupId={id} feature="advancedApproval">
+      <GroupRules />
+    </PremiumGate>
+  );
+}

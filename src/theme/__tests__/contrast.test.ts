@@ -1,4 +1,4 @@
-import { palettes } from '../tokens';
+import { type FieldName, fields, palettes } from '../tokens';
 
 /** Contraste WCAG 2.1 entre dos colores #RRGGBB. */
 function luminance(hex: string) {
@@ -35,6 +35,15 @@ describe.each(['light', 'dark'] as const)('contraste en modo %s', (scheme) => {
   it.each(PAIRS)('%s sobre %s cumple AA (4,5:1)', (fg, bg) => {
     const p = palettes[scheme];
     expect(contrast(p[fg], p[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each(['light', 'dark'] as const)('campos de color en modo %s', (scheme) => {
+  it.each(Object.keys(fields.light) as FieldName[])('%s: todo el texto cumple AA (4,5:1)', (name) => {
+    const f = fields[scheme][name];
+    expect(contrast(f.text, f.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(f.muted, f.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(f.onPill, f.pill)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

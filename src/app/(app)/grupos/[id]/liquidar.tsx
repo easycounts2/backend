@@ -4,15 +4,16 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
-import { SettleMoment } from '@/components/brand';
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField, useToast } from '@/components/ui';
-import { formatCents, parseAmount } from '@/domain';
+import { useCircleSize } from '@/components/brand';
+import { Button, ChipGroup, ListRow, Notice, Rule, Screen, Section, Text, TextField, useToast } from '@/components/ui';
+import { type CurrencyCode, formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
-import { formatDateEs, isoDate, maxSettlement, parseDateEs } from '@/features/expenses/rules';
+import { formatDateEs, isoDate, maxSettlement, parseDateEs, suggestedTransfers } from '@/features/expenses/rules';
 import type { SettlementMethod } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
+import { PayCircle } from '@/features/ledger/PayCircle';
 import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
@@ -33,12 +34,14 @@ import { space } from '@/theme';
 const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarjeta', 'otro'];
 
 export default function Settle() {
+  const size = Math.min(useCircleSize(420), 340);
   const params = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
   const { session } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(params.id);
   const { data, loading, error: ledgerError, reload } = useLedger(params.id);
-  const [from, setFrom] = useState(params.from ?? '');
-  const [to, setTo] = useState(params.to ?? '');
+  const [pickedFrom, setFrom] = useState<string | null>(params.from ?? null);
+  const [pickedTo, setTo] = useState<string | null>(params.to ?? null);
+  const [details, setDetails] = useState(false);
   const [typed, setAmount] = useState<string | null>(null);
   const [method, setMethod] = useState<SettlementMethod>('bizum');
   const [date, setDate] = useState(formatDateEs(isoDate()));
@@ -75,6 +78,13 @@ export default function Settle() {
       if (step === 'confirm') setStep('form');
     };
   }
+
+  // Sin elegir a nadie se propone tu pago pendiente (o el primero del grupo): solo queda revisarlo.
+  const meId = group ? (myMember(group, session?.user.id ?? null)?.id ?? null) : null;
+  const transfers = suggestedTransfers(data.balances);
+  const proposal = transfers.find((x) => x.from === meId || x.to === meId) ?? transfers[0];
+  const from = pickedFrom ?? proposal?.from ?? '';
+  const to = pickedTo ?? proposal?.to ?? '';
 
   const max = from && to ? maxSettlement(data.balances, from, to) : 0;
   // Mientras no se escriba otra cosa, se propone la deuda exacta: así no se apunta de más ni de menos.
@@ -121,7 +131,6 @@ export default function Settle() {
             : null;
   const ready = Boolean(from && to && cents && cents > 0 && !error && settledOn);
 
-  const meId = me?.id ?? null;
   const concept = paymentConcept(group.name);
   const phoneOk = !phone.trim() || normalizePhone(phone) !== null;
   const ibanOk = !iban.trim() || isValidIban(iban);
@@ -187,157 +196,171 @@ export default function Settle() {
     }
   }
 
-  if (step === 'done') {
-    return (
-      <Screen>
-        <Stack.Screen options={{ title: s.title }} />
-        <SettleMoment cleared={cleared} title={s.done} seal={s.seal(name(from), name(to))} />
-        <Text style={styles.center}>
-          {s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}
-        </Text>
-        <Notice message={notice} />
-        <Button label={t.common.back} onPress={() => router.back()} />
-        <Button label={s.undo} variant="ghost" loading={busy} onPress={undo} />
-      </Screen>
+  const person = (mid: string) => (mid === meId ? t.groups.you : name(mid));
+  const pair = Boolean(from && to && from !== to);
+  const circle = pair ? (
+    <View style={styles.circle}>
+      <PayCircle
+        size={size}
+        from={name(from)}
+        to={name(to)}
+        cents={error ? 0 : (cents ?? 0)}
+        currency={currency as CurrencyCode}
+        stage={step === 'done' ? (cleared ? 'cleared' : 'partial') : step === 'confirm' ? 'review' : 'draft'}
+      />
+    </View>
+  ) : null;
+  const summary = s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date);
+
+  const actions =
+    step === 'done' ? (
+      <View style={styles.row}>
+        <Button label={s.undo} variant="secondary" style={styles.flex} loading={busy} onPress={undo} />
+        <Button label={t.common.back} style={styles.main} onPress={() => router.back()} />
+      </View>
+    ) : step === 'confirm' ? (
+      <View style={styles.row}>
+        <Button label={s.back} variant="secondary" style={styles.flex} onPress={() => setStep('form')} />
+        <Button label={s.confirm} style={styles.main} loading={busy} disabled={busy} onPress={confirm} />
+      </View>
+    ) : (
+      <Button
+        label={s.review}
+        disabled={!ready}
+        onPress={() => {
+          setClientKey(Crypto.randomUUID());
+          setNotice(null);
+          setStep('confirm');
+        }}
+      />
     );
-  }
 
   return (
-    <Screen>
-      <Stack.Screen options={{ title: s.title }} />
-      <Text variant="title" accessibilityRole="header">
-        {s.title}
+    <Screen dock={actions}>
+      <Stack.Screen options={{ title: s.title, headerTitle: '' }} />
+      <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
+        {step === 'done' ? s.done : step === 'confirm' ? s.confirmTitle : s.title}
       </Text>
-      <Text tone="muted">{s.intro}</Text>
-
-      <ChipGroup
-        label={s.from}
-        options={options}
-        value={from}
-        onChange={edit((v: string) => {
-          setFrom(v);
-          setAmount(null);
-        })}
-      />
-      <ChipGroup
-        label={s.to}
-        options={options}
-        value={to}
-        onChange={edit((v: string) => {
-          setTo(v);
-          setAmount(null);
-        })}
-      />
-      <TextField
-        label={s.amount}
-        value={amount}
-        onChangeText={edit(setAmount)}
-        keyboardType="decimal-pad"
-        inputMode="decimal"
-        hint={max > 0 ? s.max(formatCents(max, currency)) : undefined}
-        error={error}
-      />
-      <ChipGroup
-        label={s.method}
-        options={METHODS.map((m) => ({ value: m, label: s.methods[m] }))}
-        value={method}
-        onChange={edit(setMethod)}
-      />
-      <TextField
-        label={s.date}
-        value={date}
-        onChangeText={edit(setDate)}
-        keyboardType="numbers-and-punctuation"
-        error={date && !settledOn ? t.expenses.form.dateInvalid : null}
-      />
-      <TextField label={s.note} value={note} onChangeText={edit(setNote)} maxLength={300} />
+      {circle}
       <Notice message={notice} />
 
-      {showRail && (method === 'bizum' || method === 'transferencia') ? (
-        <Card style={styles.gap}>
-          {to === meId ? (
-            <>
-              <Text variant="bodyStrong">{s.rail.requestTitle}</Text>
-              <Text variant="caption" tone="muted">
-                {s.rail.requestBody}
-              </Text>
-              <TextField
-                label={s.rail.phone}
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                autoComplete="tel"
-                error={phoneOk ? null : s.rail.invalidPhone}
-              />
-              <TextField
-                label={s.rail.iban}
-                value={iban}
-                onChangeText={setIban}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                error={ibanOk ? null : s.rail.invalidIban}
-              />
-              <Button
-                label={s.rail.send}
-                variant="secondary"
-                disabled={!phoneOk || !ibanOk}
-                onPress={() => void sendRequest()}
-              />
-            </>
-          ) : (
-            <>
-              <Text variant="bodyStrong">{s.rail.title}</Text>
-              <Text variant="caption" tone="muted">
-                {s.rail.body(name(to))}
-              </Text>
-              <Text>{s.rail.amount(formatCents(cents ?? 0, currency))}</Text>
-              <Text>{s.rail.concept(concept)}</Text>
-              <View style={styles.row}>
-                <Button
+      {step !== 'form' ? (
+        <Text style={styles.center}>{summary}</Text>
+      ) : (
+        <>
+          <TextField
+            label={s.amount}
+            value={amount}
+            onChangeText={edit(setAmount)}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            hint={max > 0 ? (cents === max ? s.suggested : s.max(formatCents(max, currency))) : undefined}
+            error={error}
+          />
+          <ChipGroup
+            label={s.method}
+            options={METHODS.map((m) => ({ value: m, label: s.methods[m] }))}
+            value={method}
+            onChange={edit(setMethod)}
+          />
+
+          {showRail && (method === 'bizum' || method === 'transferencia') ? (
+            to === meId ? (
+              <Section label={s.rail.requestTitle}>
+                <View style={styles.block}>
+                  <Text tone="muted">{s.rail.requestBody}</Text>
+                  <TextField
+                    label={s.rail.phone}
+                    value={phone}
+                    onChangeText={setPhone}
+                    keyboardType="phone-pad"
+                    autoComplete="tel"
+                    error={phoneOk ? null : s.rail.invalidPhone}
+                  />
+                  <TextField
+                    label={s.rail.iban}
+                    value={iban}
+                    onChangeText={setIban}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    error={ibanOk ? null : s.rail.invalidIban}
+                  />
+                  <Button
+                    label={s.rail.send}
+                    variant="secondary"
+                    disabled={!phoneOk || !ibanOk}
+                    onPress={() => void sendRequest()}
+                  />
+                </View>
+              </Section>
+            ) : (
+              <Section label={s.rail.title}>
+                <Text tone="muted" style={styles.block}>
+                  {s.rail.body(name(to))}
+                </Text>
+                <Rule />
+                <ListRow
                   label={s.rail.copyAmount}
-                  variant="ghost"
-                  style={styles.flex}
+                  hint={formatCents(cents ?? 0, currency)}
                   onPress={() => void copy(amountForBank(cents ?? 0))}
                 />
-                <Button
-                  label={s.rail.copyConcept}
-                  variant="ghost"
-                  style={styles.flex}
-                  onPress={() => void copy(concept)}
-                />
-              </View>
-            </>
-          )}
-        </Card>
-      ) : null}
+                <Rule />
+                <ListRow label={s.rail.copyConcept} hint={concept} onPress={() => void copy(concept)} />
+                <Rule />
+              </Section>
+            )
+          ) : null}
 
-      {step === 'form' ? (
-        <Button
-          label={s.review}
-          disabled={!ready}
-          onPress={() => {
-            setClientKey(Crypto.randomUUID());
-            setNotice(null);
-            setStep('confirm');
-          }}
-        />
-      ) : (
-        <Card style={styles.gap}>
-          <Text variant="bodyStrong">{s.confirmTitle}</Text>
-          <Text>{s.confirmBody(name(from), name(to), formatCents(cents ?? 0, currency), s.methods[method], date)}</Text>
-          <View style={styles.row}>
-            <Button label={s.back} variant="ghost" style={styles.flex} onPress={() => setStep('form')} />
-            <Button label={s.confirm} style={styles.flex} loading={busy} disabled={busy} onPress={confirm} />
-          </View>
-        </Card>
+          {details || !pair ? (
+            <Section label={s.details}>
+              <View style={styles.block}>
+                <ChipGroup
+                  label={s.from}
+                  options={options.map((o) => ({ ...o, label: person(o.value) }))}
+                  value={from}
+                  onChange={edit((v: string) => {
+                    setFrom(v);
+                    setTo(to);
+                    setAmount(null);
+                  })}
+                />
+                <ChipGroup
+                  label={s.to}
+                  options={options.map((o) => ({ ...o, label: person(o.value) }))}
+                  value={to}
+                  onChange={edit((v: string) => {
+                    setTo(v);
+                    setFrom(from);
+                    setAmount(null);
+                  })}
+                />
+                <TextField
+                  label={s.date}
+                  value={date}
+                  onChangeText={edit(setDate)}
+                  keyboardType="numbers-and-punctuation"
+                  error={date && !settledOn ? t.expenses.form.dateInvalid : null}
+                />
+                <TextField label={s.note} value={note} onChangeText={edit(setNote)} maxLength={300} />
+              </View>
+            </Section>
+          ) : (
+            <Button label={s.details} variant="ghost" onPress={() => setDetails(true)} />
+          )}
+          <Text variant="caption" tone="muted">
+            {s.intro}
+          </Text>
+        </>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  gap: { gap: space.md },
+  circle: { marginHorizontal: -space.sm, alignItems: 'center' },
+  block: { gap: space.lg, paddingVertical: space.lg },
   center: { textAlign: 'center' },
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
+  main: { flex: 1.6 },
 });

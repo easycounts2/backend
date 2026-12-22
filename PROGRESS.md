@@ -6,6 +6,85 @@ aquel se ha recolocado aquí. Plan técnico y fechas: [docs/PLAN.md](docs/PLAN.m
 
 Leyenda: ✅ hecho y probado · 🟡 parcial · ⬜ pendiente · ⛔ bloqueado (necesita a Sergio o a un tercero)
 
+## Plan de lanzamiento · 30 de enero de 2027
+
+Plan de Sergio del 22/12. **Funcionalidades congeladas el 25 de enero.** Después, solo correcciones.
+Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
+
+### Semanas
+
+| Semana | Objetivo | Estado |
+| --- | --- | --- |
+| 22–28 dic | Fusionar, desplegar la web y EAS | 🟡 Web en producción con PR 5–8. EAS preparado (PR 9) a falta de `eas init` de Sergio |
+| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal | ⬜ |
+| 5–11 ene | Monetización, login social, CAPTCHA, pendientes menores | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados |
+| 12–18 ene | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12) |
+| 19–25 ene | Fichas de tienda y envío a revisión (**necesita OK**) | 🟡 Borradores en `docs/TIENDAS.md` |
+| 26–30 ene | Solo correcciones | ⬜ |
+
+### Hecho (22/12)
+
+- Punto 1:
+  - PR 5, 6 y 7 auditados uno a uno y fusionados en main, con CI verde y las 4 pruebas de aceptación.
+  - Web en producción: https://easycounts-web.vercel.app, verificada (demo, rutas, conexión a Supabase).
+  - PR 8 fusionado: Apple y Google se ocultan hasta que se activen.
+- Punto 2 (PR 9):
+  - `eas.json` con perfiles internos y cliente de desarrollo.
+  - Avisos push activables en Perfil.
+  - `docs/MOVIL.md`, con la credencial que falta por función.
+- Punto 3 (PR 10):
+  - Pase de grupo con interruptor, apagado por defecto.
+  - Prueba de 30 días, beta de 90 días y referidos.
+  - Webhooks de RevenueCat y Stripe sin desplegar.
+  - `docs/MONETIZACION.md`.
+- Punto 4 (PR 11):
+  - Lista de espera del banco.
+  - Comparativa de agregadores en `docs/BANCO_AGREGADORES.md`.
+- Punto 5 (PR 12):
+  - CAPTCHA activable.
+  - Importación de Tricount y Splitwise con archivos de ejemplo.
+  - Lectura sin conexión.
+  - Borradores legales y fichas de tienda.
+
+### Pendiente del punto 5
+
+- ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
+- ⬜ Transición del círculo entre pantallas: el fundido que hice se retiró al integrar el rediseño (competía con el círculo vivo). El elemento compartido de verdad queda para la versión nativa (ver docs/DISENO.md §5).
+- ⛔ Passkeys: Supabase Auth no las ofrece de serie. Hay que investigar alternativas o dejarlas para después del lanzamiento.
+
+### Migraciones aplicadas en Supabase el 22/12 (OK de Sergio)
+
+| Migración | PR | Qué cambia |
+| --- | --- | --- |
+| `20261222073909_movil_push` | 9 | Tabla `push_tokens`, que nadie lee por la API |
+| `20261222073942_monetizacion` | 10 | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
+| `20261222073950_banco_lista_espera` | 11 | Lista de espera del banco |
+
+### Lo que necesitamos de Sergio y Jorge
+
+| Quién | Qué | Fecha límite | Para qué |
+| --- | --- | --- | --- |
+| Sergio | Revisar y fusionar PR 9–12, o decir qué cambiar | 27 dic | Cerrar la semana 1 |
+| ✅ Sergio | OK para aplicar las 3 migraciones (dado y aplicadas el 22/12) | — | — |
+| Sergio | Cuenta de expo.dev, `eas init` y variables en EAS (`docs/MOVIL.md`) | 28 dic | Compilaciones internas |
+| Sergio | Apple Developer Program (99 $/año, es gasto: decide) | 30 dic | iPhone, push en iOS, Entrar con Apple |
+| Sergio | Proyecto de Firebase (gratis) y `google-services.json` en EAS | 30 dic | Push en Android |
+| Sergio y Jorge | Prueba completa con dos personas reales en móvil y escritorio | 4 ene | Validar el recorrido de la fase 5 |
+| Jorge | Revisión legal de `docs/LEGAL_BORRADORES.md` | 4 ene | Privacidad y condiciones definitivas |
+| Jorge | Validar precios y condiciones del pase (`docs/MONETIZACION.md`) | 4 ene | Encender la monetización |
+| Sergio | Google Cloud (cliente OAuth) y Apple (Services ID) en Supabase | 8 ene | Entrar con Google y Apple |
+| Sergio | Cloudflare Turnstile: clave pública en Vercel/EAS y secreta en Supabase | 8 ene | CAPTCHA |
+| Jorge | Cuentas de pagos (App Store, Google Play, RevenueCat, Stripe) | 11 ene | Cobrar el pase |
+| Jorge | 4 presupuestos de agregadores bancarios (plantilla en `docs/BANCO_AGREGADORES.md`) | 15 ene | Elegir banco tras el lanzamiento |
+| Sergio y Jorge | Lista de 20–50 personas para la beta | 11 ene | Semana de beta |
+| Sergio | Exportación real de Tricount | 15 ene | Validar la importación |
+| Jorge | Revisión de fichas y capturas (`docs/TIENDAS.md`) | 20 ene | Envío a revisión |
+| Sergio | **OK para enviar a revisión de tiendas** | 22 ene | Llegar al 30/01 |
+
+### Formato de cada informe
+
+Unas pocas líneas: qué hice, qué verifiqué (con enlace), qué viene después y qué necesito.
+
 ## Estado por fase
 
 | Fase | Contenido | Estado |
@@ -188,7 +267,7 @@ Detalle completo en `docs/DISENO.md` (auditoría, rutas, tokens, catálogo de tr
 
 1. ⛔ Enlaces universales: Team ID de Apple y huella SHA-256 de Android.
 2. ⛔ Inicio de sesión con Google y Apple, passkeys y emails en castellano (configuración en Supabase y en las consolas de Google y Apple).
-3. ✅ Invitado que aprueba sin cuenta: resuelto el 21/12 (migración aplicada e inicio de sesión anónimo activado). Pendiente recomendado antes de abrir al público: activar CAPTCHA para sesiones anónimas (límite actual de Supabase: 30 por hora e IP).
+3. ✅ Invitado que aprueba sin cuenta: resuelto el 21/12. CAPTCHA preparado en el PR 12; falta la clave de Turnstile (Sergio).
 4. ⛔ Banco real: proveedor AISP autorizado en Europa (y agregador en EEUU), contrato y credenciales. Para enchufarlo: implementar `BankProvider` (`src/features/bank/types.ts`) con el flujo de redirección del proveedor, guardar movimientos en el servidor con acceso solo del dueño (tabla con RLS por usuario) y cambiar `getProvider()` en `src/features/bank/hooks.ts`.
 5. ⛔ Notificaciones push reales: cuenta de Expo/EAS y credenciales de Apple y Google.
 6. ⛔ Textos legales: revisión por un profesional antes del lanzamiento.
@@ -249,3 +328,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Fase 4: divisas y recibos.** Migración de varias divisas aplicada (OK de Sergio, 19:13) y registrada. Lectura de recibos en el dispositivo con reparto por líneas. 249 pruebas de la app en verde.
 - **21/12 · Fase 5.** Privacidad con dos usuarios de cada rol (17 personas × 26 tablas), aceptación innegociable seguida en el servidor, accesibilidad web AA sin incidencias, «Descargar mis datos», borrado en tres toques y política con plazos. 252 pruebas de la app y 16 archivos SQL en verde. Migración de índices aplicada el 22/12. Pendiente: el recorrido con dos personas reales en móvil.
 - **21/12 · Máquina de creatividad.** Máquina de creatividad en la rama `diseno-creatividad`. Círculo partido como componente vivo (`src/components/brand`), cuentakilómetros, modo discreto, vibraciones, demo interactiva. Nueva dependencia: expo-haptics (necesita compilación EAS para vibrar en nativo).
+- **22/12 · Plan de lanzamiento.** PR 5–8 fusionados y web en producción verificada. PR 9 (EAS y push), 10 (monetización apagada), 11 (lista de espera del banco y comparativa AISP) y 12 (CAPTCHA, importación real, sin conexión, legal y tiendas) en borrador con CI. 3 migraciones escritas sin aplicar.

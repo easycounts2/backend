@@ -2,10 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npx expo export -p web",
+  "buildCommand": "npx expo export -p web && cp \"dist/+not-found.html\" dist/404.html",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
+    {
+      "source": "/grupos/:id/premium",
+      "destination": "/grupos/[id]/premium"
+    },
     {
       "source": "/grupos/:id/estadisticas",
       "destination": "/grupos/[id]/estadisticas"

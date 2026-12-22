@@ -9,9 +9,10 @@ interface Props extends TextProps {
 
 /**
  * Letra grande (WCAG 1.4.4): el texto normal crece hasta el 200 % que pide el sistema. Los títulos
- * y cifras grandes ya parten de 28–36 px y se limitan al 150 % para que no partan palabras.
+ * y cifras grandes ya parten de 32–40 px y se limitan al 150 % para que no partan palabras. `hero` (56 px) ya es
+ * más de tres veces el texto normal y no crece.
  */
-const MAX_SCALE: Partial<Record<TypeVariant, number>> = { display: 1.5, title: 1.5 };
+const MAX_SCALE: Partial<Record<TypeVariant, number>> = { hero: 1, display: 1.5, title: 1.5 };
 
 export function Text({ variant = 'body', tone = 'default', style, ...rest }: Props) {
   const { colors } = useTheme();
@@ -23,6 +24,10 @@ export function Text({ variant = 'body', tone = 'default', style, ...rest }: Pro
     onPrimary: colors.onPrimary,
   }[tone];
   return (
-    <RNText {...rest} style={[typeScale[variant], { color }, style]} maxFontSizeMultiplier={MAX_SCALE[variant] ?? 2} />
+    <RNText
+      {...rest}
+      style={[typeScale[variant], { color }, style]}
+      maxFontSizeMultiplier={rest.maxFontSizeMultiplier ?? MAX_SCALE[variant] ?? 2}
+    />
   );
 }

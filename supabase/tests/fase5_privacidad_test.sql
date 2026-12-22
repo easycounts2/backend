@@ -160,6 +160,8 @@ reset role;
 -- 'admin'      → solo quien administra ese grupo
 -- 'grupos'     → la tabla groups (por id)
 -- 'perfiles'   → yo y quienes comparten grupo conmigo
+-- 'publica'    → todo el mundo (precios)
+-- 'referidor'  → solo los grupos que traje yo
 create temp table reglas (tabla text primary key, regla text not null) on commit drop;
 insert into reglas values
   ('approval_rules', 'grupo'), ('audit_log', 'grupo'), ('consent_events', 'mio'),
@@ -169,8 +171,10 @@ insert into reglas values
   ('group_invitations', 'admin'), ('group_members', 'grupo'), ('groups', 'grupos'),
   ('legal_reports', 'grupo'), ('mediator_access_log', 'grupo'), ('mediator_approvals', 'grupo'),
   ('mediator_grants', 'grupo'), ('month_closings', 'grupo'), ('notification_prefs', 'mio'),
-  ('product_events', 'nadie'), ('profiles', 'perfiles'), ('recurring_expenses', 'grupo'),
-  ('settlements', 'grupo'), ('split_presets', 'grupo');
+  ('product_events', 'nadie'), ('profiles', 'perfiles'), ('push_tokens', 'nadie'), ('recurring_expenses', 'grupo'),
+  ('settlements', 'grupo'), ('split_presets', 'grupo'),
+  ('billing_config', 'publica'), ('group_entitlements', 'grupo'), ('referral_codes', 'mio'), ('referral_redemptions', 'referidor'),
+  ('bank_waitlist', 'mio');
 grant select on reglas to authenticated, anon;
 
 do $$
@@ -220,6 +224,10 @@ begin
     when 'grupos' then
       execute 'select count(*) from public.groups x where x.id not in
         (select group_id from pertenencia where uid = $1)' using yo into c;
+    when 'publica' then
+      c := 0; -- precios públicos: no hay nada que filtrar
+    when 'referidor' then
+      execute format('select count(*) from public.%I x where x.referrer is distinct from $1', t) using yo into c;
     when 'perfiles' then
       execute 'select count(*) from public.profiles x where x.id <> $1 and x.id not in
         (select o.uid from pertenencia o join pertenencia y on y.group_id = o.group_id where y.uid = $1)'
@@ -282,7 +290,7 @@ select set_config('request.jwt.claim.sub', '', true);
 do $$
 declare t text; n bigint;
 begin
-  for t in select tabla from reglas loop
+  for t in select tabla from reglas where regla <> 'publica' loop
     begin
       execute format('select count(*) from public.%I', t) into n;
       assert n = 0, format('Sin sesión se ven %s filas de public.%s', n, t);

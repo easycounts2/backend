@@ -35,7 +35,7 @@ describe('idiomas', () => {
   it('las funciones devuelven texto en los dos idiomas', () => {
     expect(en.groups.members(1)).toBe('1 person');
     expect(es.groups.members(3)).toBe('3 personas');
-    expect(en.expenses.balances.youOwe('45,00 €')).toBe('You owe 45,00 €');
+    expect(en.expenses.balances.pays('Ana', 'Leo')).toBe('Ana pays Leo');
   });
   it('elige idioma por el móvil: castellano por defecto', () => {
     expect(pickLang(['en'])).toBe('en');

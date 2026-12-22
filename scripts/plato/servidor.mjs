@@ -1,0 +1,338 @@
+/**
+ * Plató de diseño: sirve la web exportada y un Supabase de mentira con datos INVENTADOS, para ver
+ * y capturar las pantallas con grupo sin tocar el proyecto real. Solo para desarrollo.
+ *
+ *   EXPO_PUBLIC_SUPABASE_URL=http://localhost:8098 EXPO_PUBLIC_SUPABASE_ANON_KEY=plato-de-diseno-sin-secretos \
+ *     npx expo export -p web --output-dir /tmp/plato
+ *   node scripts/plato/servidor.mjs /tmp/plato
+ *
+ * La cookie `plato=<clave>.<pendiente|liquidar|aldia|vacio>` elige los datos.
+ */
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize } from 'node:path';
+
+const root = process.argv[2] ?? '/tmp/plato';
+const port = Number(process.argv[3] ?? 8098);
+const ME = '00000000-0000-4000-8000-000000000001';
+const at = (d) => `2026-12-${String(d).padStart(2, '0')}T10:00:00Z`;
+
+const member = (group_id, id, display_name, user_id, role = 'member') => ({
+  id,
+  group_id,
+  user_id,
+  display_name,
+  role,
+  joined_at: at(1),
+  left_at: null,
+  default_basis_points: null,
+});
+const group = (id, name, kind, members, extra = {}) => ({
+  id,
+  name,
+  kind,
+  currency: 'EUR',
+  requires_approval: true,
+  auto_accept: false,
+  decision_days: 7,
+  archived_at: null,
+  created_at: at(1),
+  members,
+  ...extra,
+});
+
+/** Reparto a partes iguales sin perder céntimos, como src/domain/split.ts. */
+const equal = (total, ids) =>
+  ids.map((member_id, i) => ({
+    member_id,
+    amount_cents: Math.floor(total / ids.length) + (i < total % ids.length ? 1 : 0),
+    weight: null,
+  }));
+
+function expense(g, id, description, category, cents, payer, day, waiting = null) {
+  const ids = g.members.map((m) => m.id);
+  return {
+    id,
+    group_id: g.id,
+    description,
+    category,
+    amount_cents: cents,
+    currency: 'EUR',
+    split: 'equal',
+    status: waiting ? 'pending' : 'accepted',
+    is_extraordinary: false,
+    spent_at: at(day).slice(0, 10),
+    note: null,
+    version: 1,
+    created_by: g.members.find((m) => m.id === payer).user_id,
+    created_at: at(day),
+    deleted_at: null,
+    preapproval_id: null,
+    receipt_path: null,
+    approval_mode: 'ask',
+    decide_by: waiting ? '2026-12-29T10:00:00Z' : null,
+    doc_due: null,
+    disputed_by: null,
+    payers: [{ member_id: payer, amount_cents: cents }],
+    shares: equal(cents, ids),
+    approvals: ids
+      .filter((m) => m !== payer)
+      .map((m) => ({
+        member_id: m,
+        decision: m === waiting ? null : 'accepted',
+        reason: null,
+        decided_at: m === waiting ? null : at(day),
+        by_silence: false,
+      })),
+    messages: [],
+  };
+}
+const settlement = (g, id, from_member, to_member, amount_cents, day) => ({
+  id,
+  group_id: g.id,
+  from_member,
+  to_member,
+  amount_cents,
+  method: 'bizum',
+  settled_on: at(day).slice(0, 10),
+  note: null,
+  created_by: ME,
+  created_at: at(day),
+  voided_at: null,
+  void_reason: null,
+  confirmed_at: null,
+  confirmed_by: null,
+});
+
+function scene(name) {
+  const profiles = [
+    {
+      id: ME,
+      display_name: 'Alex',
+      avatar_url: null,
+      locale: 'es',
+      default_currency: 'EUR',
+      terms_accepted_at: at(1),
+      privacy_accepted_at: at(1),
+      consent_version: '2026-12-21',
+      marketing_opt_in: false,
+    },
+  ];
+  if (name === 'vacio') return { groups: [], expenses: [], settlements: [], profiles };
+  const piso = group('piso', 'Piso Lavapiés', 'piso', [
+    member('piso', 'p-alex', 'Alex', ME, 'owner'),
+    member('piso', 'p-lucia', 'Lucía', 'u-lucia'),
+    member('piso', 'p-marcos', 'Marcos', 'u-marcos'),
+  ]);
+  const viaje = group('lisboa', 'Lisboa', 'viaje', [
+    member('lisboa', 'l-alex', 'Alex', ME, 'owner'),
+    member('lisboa', 'l-nora', 'Nora', 'u-nora'),
+  ]);
+  const leo = group('leo', 'Cosas de Leo', 'coparentalidad', [
+    member('leo', 'c-alex', 'Alex', ME, 'owner'),
+    member('leo', 'c-irene', 'Irene', 'u-irene'),
+  ]);
+  const waiting = name === 'pendiente' ? 'p-alex' : null;
+  const expenses = [
+    expense(piso, 'mercado', 'Mercado', 'supermercado', 8460, 'p-lucia', 21, waiting),
+    expense(piso, 'luz', 'Luz de diciembre', 'casa', 9630, 'p-alex', 19),
+    expense(piso, 'cena', 'Cena de vecinos', 'restaurantes', 7200, 'p-marcos', 17),
+    expense(piso, 'internet', 'Internet', 'casa', 4500, 'p-alex', 12),
+    expense(piso, 'limpieza', 'Limpieza', 'casa', 3600, 'p-lucia', 8),
+    expense(piso, 'alquiler', 'Alquiler', 'alquiler', 129000, 'p-alex', 1),
+    expense(viaje, 'hotel', 'Hotel', 'viajes', 18640, 'l-nora', 14),
+    expense(leo, 'dentista', 'Dentista', 'salud', 6000, 'c-irene', 10),
+  ];
+  const settlements = [
+    settlement(piso, 's1', 'p-lucia', 'p-alex', 43000, 3),
+    settlement(piso, 's2', 'p-marcos', 'p-alex', 40000, 3),
+    settlement(leo, 's3', 'c-alex', 'c-irene', 3000, 11),
+  ];
+  const group_budgets = [
+    { id: 'b1', group_id: 'piso', category: null, amount_cents: 190000 },
+    { id: 'b2', group_id: 'piso', category: 'supermercado', amount_cents: 32000 },
+  ];
+  const approval_rules = [
+    ['r1', 'supermercado', 6000],
+    ['r2', null, 2000],
+  ].map(([id, category, max_amount_cents]) => ({
+    id,
+    group_id: 'piso',
+    category,
+    max_amount_cents,
+    mode: 'preapproved',
+    doc_days: null,
+    created_at: at(1),
+  }));
+  const recurring_expenses = [
+    ['x1', 'Alquiler', 129000, '2027-01-01'],
+    ['x2', 'Internet', 4500, '2027-01-12'],
+  ].map(([id, description, amount_cents, next_on]) => ({
+    id,
+    group_id: 'piso',
+    description,
+    amount_cents,
+    next_on,
+    category: null,
+    frequency: 'monthly',
+    payer_member: 'p-alex',
+    created_by: ME,
+    active: true,
+    members: ['p-alex', 'p-lucia', 'p-marcos'],
+    anchor_on: at(1).slice(0, 10),
+    created_at: at(1),
+  }));
+  const db = {
+    groups: [piso, viaje, leo],
+    expenses,
+    settlements,
+    profiles,
+    group_budgets,
+    approval_rules,
+    recurring_expenses,
+    // Escenas del informe: alguien de fuera pide ver el historial y, después, ya puede.
+    mediator_grants: ['mediador', 'mediador-activo'].includes(name)
+      ? [
+          {
+            id: 'm1',
+            group_id: 'piso',
+            label: 'Laura Gómez',
+            days: 7,
+            created_at: at(21),
+            activated_at: name === 'mediador' ? null : at(21),
+            expires_at: name === 'mediador' ? null : '2099-01-01T10:00:00Z',
+            revoked_at: null,
+            approvals: [{ member_id: 'p-alex' }],
+            accesses: [{ count: 0 }],
+          },
+        ]
+      : [],
+  };
+  // Marcos debe 69,30 €: 60 a Alex y 9,30 a Lucía.
+  if (name === 'aldia')
+    settlements.push(
+      settlement(piso, 's4', 'p-marcos', 'p-alex', 6000, 22),
+      settlement(piso, 's5', 'p-marcos', 'p-lucia', 930, 22),
+    );
+  return db;
+}
+
+function balances(db, g) {
+  const live = db.expenses.filter((e) => e.group_id === g && e.status === 'accepted');
+  const paid = db.settlements.filter((s) => s.group_id === g && !s.voided_at);
+  return db.groups
+    .find((x) => x.id === g)
+    .members.map(({ id }) => {
+      const sum = (list, key, f = 'amount_cents') => list.filter((x) => x[key] === id).reduce((a, x) => a + x[f], 0);
+      const p = sum(
+        live.flatMap((e) => e.payers),
+        'member_id',
+      );
+      const o = sum(
+        live.flatMap((e) => e.shares),
+        'member_id',
+      );
+      const s = sum(paid, 'from_member') - sum(paid, 'to_member');
+      return { member_id: id, paid_cents: p, owed_cents: o, settled_cents: s, net_cents: p - o + s };
+    });
+}
+
+/** Cada visita puede tener su copia: cookie `plato=<clave>.<escena>`. Sin cookie, `pendiente`. */
+const dbs = new Map();
+let db;
+function use(req) {
+  const key = /plato=([\w.-]+)/.exec(req.headers.cookie ?? '')?.[1] ?? 'web.pendiente';
+  if (!dbs.has(key)) dbs.set(key, scene(key.split('.').pop()));
+  db = dbs.get(key);
+}
+
+const rpc = {
+  saldos_grupo: (b) => balances(db, b.p_group),
+  generar_recurrentes: () => 0,
+  revisar_plazos: () => 0,
+  crear_invitacion: () => [{ invitation_id: 'inv', token: 'enlace-de-ejemplo', expires_at: at(28) }],
+  decidir_gasto: (b) => {
+    const e = db.expenses.find((x) => x.id === b.p_expense);
+    const mine = e.approvals.find((a) => a.decision === null);
+    if (mine) Object.assign(mine, { decision: b.p_accept ? 'accepted' : 'rejected', reason: b.p_reason ?? null });
+    e.status = b.p_accept ? 'accepted' : 'rejected';
+    return e.status;
+  },
+  registrar_liquidacion: (b) => {
+    const g = db.groups.find((x) => x.id === b.p_group);
+    const id = `n${db.settlements.length}`;
+    db.settlements.push(settlement(g, id, b.p_from, b.p_to, b.p_amount_cents, 22));
+    return id;
+  },
+  anular_liquidacion: (b) => {
+    db.settlements.find((s) => s.id === b.p_settlement).voided_at = at(22);
+    return null;
+  },
+};
+
+/** Filtros de PostgREST que usa la app: eq, in, is.null. El resto se ignora. */
+function select(table, q) {
+  let rows = db[table];
+  if (table === 'expense_approvals')
+    rows = db.expenses.flatMap((e) =>
+      e.approvals.map((a) => ({ ...a, expense_id: e.id, group_id: e.group_id, expense: e })),
+    );
+  if (!rows) return [];
+  for (const [k, v] of q) {
+    if (v.startsWith('eq.')) rows = rows.filter((r) => String(r[k]) === v.slice(3));
+    else if (v === 'is.null') rows = rows.filter((r) => r[k] == null);
+    else if (v.startsWith('in.')) {
+      const set = v
+        .slice(4, -1)
+        .split(',')
+        .map((x) => x.replaceAll('"', ''));
+      rows = rows.filter((r) => set.includes(String(r[k])));
+    }
+  }
+  if (table === 'expenses') rows = [...rows].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  return rows;
+}
+
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.ttf': 'font/ttf',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+};
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, `http://localhost:${port}`);
+  const json = (v, code = 200) => {
+    res.writeHead(code, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(v ?? null));
+  };
+  let raw = '';
+  for await (const c of req) raw += c;
+  const body = raw && req.headers['content-type']?.includes('json') ? JSON.parse(raw) : {};
+  const p = decodeURIComponent(url.pathname);
+  if (p.startsWith('/__olvida/')) {
+    dbs.delete(p.slice(10));
+    return json({ ok: true });
+  }
+  use(req);
+  if (p.startsWith('/rest/v1/rpc/')) {
+    const fn = rpc[p.slice(13)];
+    return json(fn ? fn(body) : null);
+  }
+  if (p.startsWith('/rest/v1/')) {
+    if (req.method !== 'GET') return json([]);
+    const rows = select(p.slice(9), url.searchParams);
+    return json(req.headers.accept?.includes('pgrst.object') ? rows[0] : rows);
+  }
+  if (p.startsWith('/auth/v1/settings')) return json({ external: { email: true } });
+  if (p.startsWith('/auth/v1/') || p.startsWith('/storage/')) return json({});
+  let file = normalize(join(root, p));
+  if (!file.startsWith(normalize(root))) return json({}, 403);
+  if (!existsSync(file) || statSync(file).isDirectory()) file = join(root, 'index.html');
+  res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(res);
+}).listen(port, () => console.log(`Plató en http://localhost:${port}`));

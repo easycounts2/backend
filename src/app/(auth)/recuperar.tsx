@@ -6,11 +6,13 @@ import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { sendPasswordReset } from '@/lib/authActions';
 import { validateEmail } from '@/lib/validation';
+import { useCaptcha } from '@/components/captcha';
 
 export default function ForgotPassword() {
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
@@ -19,7 +21,7 @@ export default function ForgotPassword() {
     setError(null);
     setBusy(true);
     try {
-      await sendPasswordReset(email);
+      await sendPasswordReset(email, captcha.take());
       router.replace({ pathname: '/revisa-email', params: { email, motivo: 'recuperar' } });
     } catch (e) {
       setError(authErrorMessage(e));
@@ -30,7 +32,7 @@ export default function ForgotPassword() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.auth.forgot.title}
       </Text>
       <Text tone="muted">{t.auth.forgot.body}</Text>
@@ -47,7 +49,8 @@ export default function ForgotPassword() {
         onSubmitEditing={submit}
       />
       <Notice message={error} />
-      <Button label={t.auth.forgot.submit} loading={busy} onPress={submit} />
+      {captcha.node}
+      <Button label={t.auth.forgot.submit} loading={busy} disabled={!captcha.ready} onPress={submit} />
     </Screen>
   );
 }

@@ -7,7 +7,7 @@ import { t } from '@/i18n';
 export default function ChangePassword() {
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.auth.newPassword.changeTitle}
       </Text>
       <NewPasswordForm onDone={() => router.back()} />

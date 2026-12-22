@@ -33,4 +33,4 @@ export function PasswordField(props: Props) {
   );
 }
 
-const styles = StyleSheet.create({ toggle: { position: 'absolute', right: space.lg, top: 34 } });
+const styles = StyleSheet.create({ toggle: { position: 'absolute', right: space.lg, top: 38 } });

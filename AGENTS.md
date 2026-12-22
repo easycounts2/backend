@@ -2,7 +2,7 @@
 
 - Idioma de la app y de la documentación: castellano de España.
 - Dinero SIEMPRE en céntimos enteros. Usa `src/domain`; no calcules importes en pantallas.
-- Colores y tipografía solo desde `src/theme` (marca: Pino #1F5442, Alba #F2A25C, Tinta #14201B, Tiza #FAFAF7; Onest). Sin degradados, sin morado, sin azul.
+- Colores y tipografía solo desde `src/theme` (marca: Pino #1F5442, Alba #F2A25C, Menta #CDE6D4, Tinta #14201B, Tiza #FAFAF7; Onest; fuente: kit de marca del Drive). Sin degradados, sin morado, sin azul.
 - Textos visibles solo desde `src/i18n`: `es.ts` es la fuente y `en.ts` tiene que tener las mismas claves (lo comprueban el tipado y una prueba).
 - Cada cambio de base de datos es una migración nueva en `supabase/migrations` con su prueba en `supabase/tests`.
 - Antes de dar algo por hecho: `npm run check`.

@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Notice, Screen, Text } from '@/components/ui';
+import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
+import { Button, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useProfile } from '@/lib/profile';
@@ -13,6 +15,8 @@ import { useProfile } from '@/lib/profile';
  */
 export default function DeleteAccount() {
   const { deleteAccount } = useProfile();
+  const size = Math.min(useCircleSize(460), 320);
+  const d = t.deleteAccount;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,15 +37,39 @@ export default function DeleteAccount() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
-        {t.deleteAccount.title}
+      <Text variant="display" accessibilityRole="header">
+        {d.title}
       </Text>
-      <Card>
-        <Text>{t.deleteAccount.body}</Text>
-      </Card>
+      {/* Lo que se va y lo que se queda, separados del todo: es lo único que hay que entender aquí. */}
+      <View style={styles.circle}>
+        <LivingCircle
+          size={size}
+          open={1}
+          top={{
+            label: `${d.goes}: ${d.goesWhat}`,
+            children: <CircleFace size={size} height={size / 2} side="top" label={d.goes} word={d.goesWhat} />,
+          }}
+          bottom={{
+            label: `${d.stays}: ${d.staysWhat}`,
+            children: (
+              <CircleFace
+                size={size}
+                height={size / 2}
+                side="bottom"
+                label={d.stays}
+                word={d.staysWhat}
+                line={d.staysHow}
+              />
+            ),
+          }}
+        />
+      </View>
+      <Text>{d.body}</Text>
       <Notice message={error} />
       <Button label={t.deleteAccount.submit} variant="danger" loading={busy} onPress={submit} />
       <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => router.back()} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ circle: { alignItems: 'center' } });

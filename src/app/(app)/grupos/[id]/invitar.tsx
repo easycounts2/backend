@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { QrCode } from '@/components/QrCode';
-import { Button, Card, ChipGroup, ListRow, Notice, Screen, Text } from '@/components/ui';
+import { Button, ChipGroup, ListRow, Notice, Screen, Section, Text } from '@/components/ui';
 import {
   createInvitation,
   getGroup,
@@ -90,7 +90,7 @@ export default function Invite() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.groups.invite.title}
       </Text>
       {group ? <Text tone="muted">{group.name}</Text> : null}
@@ -116,7 +116,7 @@ export default function Invite() {
       <Notice message={notice?.message} tone={notice?.tone} />
 
       {link ? (
-        <Card style={styles.linkCard}>
+        <View style={styles.linkCard}>
           <QrCode value={link} label={t.groups.invite.qrLabel} />
           <Text variant="caption" tone="muted" style={styles.center}>
             {t.groups.invite.qrHint}
@@ -129,33 +129,28 @@ export default function Invite() {
             <Button label={t.groups.invite.share} variant="secondary" onPress={() => void share()} />
             <Button label={t.groups.invite.copy} variant="ghost" onPress={() => void copy()} />
           </View>
-        </Card>
+        </View>
       ) : (
         <Button label={t.groups.invite.create} loading={busy} disabled={!roles.length} onPress={create} />
       )}
 
       {invitations.length ? (
-        <>
-          <Text variant="label" tone="muted">
-            {t.groups.invite.active}
-          </Text>
-          <Card>
-            {invitations.map((inv) => (
-              <View key={inv.id} style={styles.invRow}>
-                <View style={styles.flex}>
-                  <ListRow
-                    label={roleLabel(inv.role)}
-                    hint={t.groups.invite.expires(shortDate(inv.expires_at), inv.uses, inv.max_uses)}
-                  />
-                </View>
-                <Button label={t.groups.invite.revoke} variant="danger" onPress={() => void revoke(inv)} />
+        <Section label={t.groups.invite.active}>
+          {invitations.map((inv) => (
+            <View key={inv.id} style={styles.invRow}>
+              <View style={styles.flex}>
+                <ListRow
+                  label={roleLabel(inv.role)}
+                  hint={t.groups.invite.expires(shortDate(inv.expires_at), inv.uses, inv.max_uses)}
+                />
               </View>
-            ))}
-            <Text variant="caption" tone="muted">
-              {t.groups.invite.onlyOnce}
-            </Text>
-          </Card>
-        </>
+              <Button label={t.groups.invite.revoke} variant="danger" onPress={() => void revoke(inv)} />
+            </View>
+          ))}
+          <Text variant="caption" tone="muted">
+            {t.groups.invite.onlyOnce}
+          </Text>
+        </Section>
       ) : null}
     </Screen>
   );

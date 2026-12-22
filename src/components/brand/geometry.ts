@@ -46,3 +46,9 @@ export function pendingGap(pendingCents: number, totalCents: number): number {
   // Raíz: lo poco pendiente ya se nota, lo mucho no desborda.
   return Math.min(1, Math.sqrt(pendingCents / totalCents));
 }
+
+/** Ancho del círculo a `y` puntos de su centro. */
+export function chordAt(diameter: number, y: number): number {
+  const r = diameter / 2;
+  return 2 * Math.sqrt(Math.max(0, r * r - y * y));
+}

@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CategoryIcon } from '@/components/CategoryIcon';
+import { SplitCircle } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { Card, MotionItem, Notice, SkeletonList, Text } from '@/components/ui';
+import { MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
 import { formatDateEs } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
@@ -15,7 +15,7 @@ import { myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { radius, space, touchTarget, useTheme } from '@/theme';
+import { fonts, space, useTheme } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 import { useMoney } from '@/lib/discreet';
 
@@ -73,82 +73,73 @@ export default function Activity() {
             tintColor={colors.primary}
           />
         }>
-        <Text variant="title" accessibilityRole="header">
-          {a.title}
-        </Text>
+        <View style={styles.head}>
+          <Text variant="display" accessibilityRole="header" style={styles.flex}>
+            {toDecide.length ? a.toDecide(toDecide.length) : a.title}
+          </Text>
+          {/* Abierto mientras algo te espera; entero cuando no. */}
+          <SplitCircle size={76} apart={toDecide.length ? 0.8 : 0} />
+        </View>
         <Notice message={error} />
         {loading && !toDecide.length && !recent.length ? <SkeletonList rows={2} /> : null}
         {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} /> : null}
 
         {toDecide.length > 0 ? (
-          <>
-            <Text variant="label" tone="muted">
-              {a.toDecide(toDecide.length)}
-            </Text>
-            <Card style={styles.gap}>
-              {toDecide.map((item) => (
-                <MotionItem key={`${item.kind}-${item.id}`}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${item.description}, ${money(item.amountCents, item.currency)}, ${item.groupName}`}
-                    onPress={() =>
-                      item.kind === 'expense'
-                        ? router.push({
-                            pathname: '/grupos/[id]/gasto/[expenseId]',
-                            params: { id: item.groupId, expenseId: item.id },
-                          })
-                        : router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: item.groupId } })
-                    }
-                    style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}>
-                    <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-                      <CategoryIcon name={item.category} color={colors.primary} />
-                    </View>
-                    <View style={styles.flex}>
-                      <Text variant="bodyStrong" numberOfLines={1}>
-                        {item.description}
-                      </Text>
-                      <Text variant="caption" tone="primary" numberOfLines={1}>
-                        {[
-                          item.kind === 'expense' ? a.expenseToAccept : a.preapprovalToDecide,
-                          item.groupName,
-                          formatDateEs(item.date),
-                        ].join(' · ')}
-                      </Text>
-                    </View>
-                    <Text variant="amount">{money(item.amountCents, item.currency)}</Text>
-                  </Pressable>
-                </MotionItem>
-              ))}
-            </Card>
-          </>
+          <View>
+            {toDecide.map((item) => (
+              <MotionItem key={`${item.kind}-${item.id}`}>
+                <Rule />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.description}, ${money(item.amountCents, item.currency)}, ${item.groupName}`}
+                  onPress={() =>
+                    item.kind === 'expense'
+                      ? router.push({
+                          pathname: '/grupos/[id]/gasto/[expenseId]',
+                          params: { id: item.groupId, expenseId: item.id },
+                        })
+                      : router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: item.groupId } })
+                  }
+                  style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
+                  <View style={styles.flex}>
+                    <Text style={styles.big} numberOfLines={1}>
+                      {item.description}
+                    </Text>
+                    <Text tone="muted" numberOfLines={1}>
+                      {[
+                        item.kind === 'expense' ? item.groupName : `${a.preapprovalToDecide} · ${item.groupName}`,
+                        formatDateEs(item.date),
+                      ].join(' · ')}
+                    </Text>
+                  </View>
+                  <Text style={[styles.big, styles.figure]}>{money(item.amountCents, item.currency)}</Text>
+                </Pressable>
+              </MotionItem>
+            ))}
+            <Rule />
+          </View>
         ) : null}
 
         {recent.length > 0 ? (
-          <>
-            <Text variant="label" tone="muted">
-              {a.recent}
-            </Text>
-            <Card style={styles.gap}>
-              {recent.map((e) => (
-                <View key={e.id}>
-                  <ExpenseRow
-                    expense={e}
-                    payerName={memberName.get(e.payers[0]?.member_id ?? '') ?? '?'}
-                    needsMe={toDecide.some((x) => x.kind === 'expense' && x.id === e.id)}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/grupos/[id]/gasto/[expenseId]',
-                        params: { id: e.group_id, expenseId: e.id },
-                      })
-                    }
-                  />
-                  <Text variant="caption" tone="muted" style={styles.groupTag}>
-                    {groupName.get(e.group_id)}
-                  </Text>
-                </View>
-              ))}
-            </Card>
-          </>
+          <Section label={a.recent}>
+            {recent.map((e) => (
+              <Fragment key={e.id}>
+                <ExpenseRow
+                  expense={e}
+                  payerName={memberName.get(e.payers[0]?.member_id ?? '') ?? '?'}
+                  needsMe={toDecide.some((x) => x.kind === 'expense' && x.id === e.id)}
+                  place={groupName.get(e.group_id)}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/grupos/[id]/gasto/[expenseId]',
+                      params: { id: e.group_id, expenseId: e.id },
+                    })
+                  }
+                />
+                <Rule />
+              </Fragment>
+            ))}
+          </Section>
         ) : null}
       </ScrollView>
     </SafeAreaView>
@@ -157,10 +148,10 @@ export default function Activity() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: space.xl, gap: space.lg, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  gap: { gap: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touchTarget + 8 },
-  icon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  content: { padding: space.xl, gap: space.xl, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88, paddingVertical: space.md },
   flex: { flex: 1, gap: 2 },
-  groupTag: { marginLeft: 52 },
+  big: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
+  figure: { fontVariant: ['tabular-nums'] },
 });

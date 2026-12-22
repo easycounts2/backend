@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { FormHead } from '@/components/FormHead';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { setAgreedPercents } from '@/features/expenses/api';
 import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
@@ -98,14 +99,35 @@ export default function GroupSettings() {
     }
   }
 
+  const save = (
+    <Button
+      label={t.groups.settings.save}
+      loading={busy === 'save'}
+      disabled={!name.trim()}
+      onPress={() =>
+        void act(
+          'save',
+          () =>
+            updateGroup(group.id, {
+              name: name.trim(),
+              kind,
+              currency,
+              requires_approval: approval,
+              auto_accept: autoAccept,
+            }),
+          t.groups.settings.saved,
+        )
+      }
+    />
+  );
+
   return (
-    <Screen>
-      <Text variant="title" accessibilityRole="header">
-        {t.groups.settings.title}
-      </Text>
+    <Screen dock={admin && dirty ? save : null}>
+      {/* Abierto mientras haya cambios sin guardar. */}
+      <FormHead title={t.groups.settings.title} left={dirty ? 0.6 : 0} />
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      <Card>
+      <Section inset>
         <ListRow
           label={t.expenses.rules.open}
           hint={t.expenses.rules.openHint}
@@ -126,10 +148,15 @@ export default function GroupSettings() {
           hint={t.legalReport.openHint}
           onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}
         />
-      </Card>
+        <ListRow
+          label={t.premium.title}
+          hint={t.premium.perGroup}
+          onPress={() => router.push({ pathname: '/grupos/[id]/premium', params: { id: group.id } })}
+        />
+      </Section>
 
       {admin ? (
-        <Card style={styles.card}>
+        <Section inset>
           <TextField
             label={t.groups.new.name}
             value={name}
@@ -163,31 +190,11 @@ export default function GroupSettings() {
             value={autoAccept}
             onValueChange={(v) => setDraft((d) => ({ ...d, autoAccept: v }))}
           />
-          <Button
-            label={t.groups.settings.save}
-            loading={busy === 'save'}
-            disabled={!dirty || !name.trim()}
-            onPress={() =>
-              void act(
-                'save',
-                () =>
-                  updateGroup(group.id, {
-                    name: name.trim(),
-                    kind,
-                    currency,
-                    requires_approval: approval,
-                    auto_accept: autoAccept,
-                  }),
-                t.groups.settings.saved,
-              )
-            }
-          />
-        </Card>
+        </Section>
       ) : null}
 
       {admin && members.length > 1 ? (
-        <Card style={styles.card}>
-          <Text variant="bodyStrong">{t.expenses.agreed.title}</Text>
+        <Section inset label={t.expenses.agreed.title}>
           <Text variant="caption" tone="muted">
             {t.expenses.agreed.hint}
           </Text>
@@ -233,13 +240,13 @@ export default function GroupSettings() {
               onPress={() => void act('agreedClear', () => setAgreedPercents(group.id, {}), t.expenses.agreed.saved)}
             />
           ) : null}
-        </Card>
+        </Section>
       ) : null}
 
       {me ? <NoticePrefsCard groupId={group.id} memberId={me.id} /> : null}
 
       {me?.role === 'owner' ? (
-        <Card style={styles.card}>
+        <Section inset>
           <Button
             label={archived ? t.groups.settings.unarchive : t.groups.settings.archive}
             variant="secondary"
@@ -249,11 +256,11 @@ export default function GroupSettings() {
           <Text variant="caption" tone="muted">
             {t.groups.settings.archiveHint}
           </Text>
-        </Card>
+        </Section>
       ) : null}
 
       {me ? (
-        <Card style={styles.card}>
+        <Section inset>
           <Button
             label={t.groups.settings.leave}
             variant="danger"
@@ -268,7 +275,7 @@ export default function GroupSettings() {
                 ? t.groups.settings.confirmLeave
                 : t.groups.settings.leaveHint}
           </Text>
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

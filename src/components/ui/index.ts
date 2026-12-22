@@ -20,3 +20,5 @@ export * from './MotionItem';
 export * from './Bar';
 export * from './Odometer';
 export * from './BrandSwitch';
+export * from './Section';
+export * from './Columns';

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
-import { BarFill, Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { BarFill, Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
@@ -32,11 +32,13 @@ import {
   presetTotal,
   shortHash,
 } from '@/features/planning/rules';
+import { BudgetCircle } from '@/features/planning/BudgetCircle';
 import { monthLabel } from '@/features/planning/format';
 import type { Budget, Child, MonthClosing, SplitPreset } from '@/features/planning/types';
 import { formatBasisPoints } from '@/features/expenses/draft';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { useDiscreet, useMoney } from '@/lib/discreet';
 import { radius, space, useTheme } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
@@ -61,6 +63,8 @@ export default function GroupPlanning() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const { colors } = useTheme();
+  const money = useMoney();
+  const { hidden } = useDiscreet();
   const userId = session?.user.id ?? null;
   const { data: group, loading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { data: ledger } = useLedger(id);
@@ -116,6 +120,7 @@ export default function GroupPlanning() {
   const currency = group.currency;
   const today = isoDate();
   const progress = budgetProgress(data.budgets, ledger.expenses, monthOf(today));
+  const whole = progress.find((r) => r.budget.category === null);
   const toClose = closableMonths(
     ledger.expenses,
     data.closings.map((c) => c.month),
@@ -163,55 +168,61 @@ export default function GroupPlanning() {
   return (
     <Screen>
       <Stack.Screen options={{ title: p.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {p.title}
       </Text>
       <Text tone="muted">{p.intro}</Text>
       {!admin ? <Notice tone="info" message={p.adminOnly} /> : null}
       <Notice message={notice?.message} tone={notice?.tone} />
 
+      {/* El presupuesto del grupo entero es el círculo; los de categoría, filas. */}
+      {whole ? (
+        <BudgetCircle spentCents={whole.spentCents} budgetCents={whole.budget.amount_cents} currency={currency} />
+      ) : null}
+
       {/* ---------- Presupuesto ---------- */}
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {p.budgets.title}
-        </Text>
+      <Section inset label={p.budgets.title}>
         <Text variant="caption" tone="muted">
           {p.budgets.hint}
         </Text>
         {progress.length === 0 ? <Text tone="muted">{p.budgets.none}</Text> : null}
         {progress.map((row) => {
-          const pct = Math.min(1, row.ratio);
-          const barColor = row.level === 'over' ? colors.danger : row.level === 'near' ? colors.accent : colors.primary;
+          const pct = hidden ? 0 : Math.min(1, row.ratio);
+          const barColor =
+            row.level === 'over' ? colors.negative : row.level === 'near' ? colors.accent : colors.primary;
           return (
             <View key={row.budget.id} style={styles.gapSm}>
               <View style={styles.row}>
                 <Text variant="bodyStrong" style={styles.flex}>
                   {row.budget.category ? categoryLabel(row.budget.category) : p.budgets.total}
                 </Text>
-                <Text tone={row.level === 'over' ? 'danger' : 'muted'} variant="caption">
+                <Text
+                  tone="muted"
+                  variant="caption"
+                  // Pasarse del presupuesto no es un error: tono cálido, nunca rojo (kit de marca).
+                  style={row.level === 'over' ? { color: colors.negative } : undefined}>
                   {p.budgets.levels[row.level]}
                 </Text>
               </View>
-              <View
-                accessibilityRole="progressbar"
-                accessibilityValue={{ min: 0, max: 100, now: Math.round(row.ratio * 100) }}
-                accessibilityLabel={p.budgets.progress(
-                  formatCents(row.spentCents, currency),
-                  formatCents(row.budget.amount_cents, currency),
-                )}
-                style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
-                <BarFill ratio={pct} color={barColor} />
-              </View>
-              <View style={styles.row}>
-                <Text variant="caption" tone="muted" style={styles.flex}>
-                  {p.budgets.thisMonth} ·{' '}
-                  {p.budgets.progress(
-                    formatCents(row.spentCents, currency),
-                    formatCents(row.budget.amount_cents, currency),
+              {row === whole ? null : (
+                <View
+                  accessibilityRole="progressbar"
+                  accessibilityValue={{ min: 0, max: 100, now: hidden ? 0 : Math.round(row.ratio * 100) }}
+                  accessibilityLabel={p.budgets.progress(
+                    money(row.spentCents, currency),
+                    money(row.budget.amount_cents, currency),
                   )}
+                  style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
+                  <BarFill ratio={pct} color={barColor} />
+                </View>
+              )}
+              <View>
+                <Text variant="caption" tone="muted">
+                  {p.budgets.thisMonth} ·{' '}
+                  {p.budgets.progress(money(row.spentCents, currency), money(row.budget.amount_cents, currency))}
                 </Text>
                 {admin ? (
-                  <>
+                  <View style={styles.actions}>
                     <Button
                       label={p.edit}
                       variant="ghost"
@@ -234,7 +245,7 @@ export default function GroupPlanning() {
                         )
                       }
                     />
-                  </>
+                  </View>
                 ) : null}
               </View>
             </View>
@@ -285,13 +296,10 @@ export default function GroupPlanning() {
             </View>
           </View>
         ) : null}
-      </Card>
+      </Section>
 
       {/* ---------- Hijos ---------- */}
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {p.children.title}
-        </Text>
+      <Section inset label={p.children.title}>
         <Text variant="caption" tone="muted">
           {p.children.hint}
         </Text>
@@ -311,15 +319,16 @@ export default function GroupPlanning() {
         ))}
         {admin ? (
           <View style={styles.row}>
-            <TextField
-              label={p.children.name}
-              hideLabel
-              placeholder={p.children.name}
-              value={childName}
-              onChangeText={setChildName}
-              maxLength={40}
-              style={styles.flex}
-            />
+            <View style={styles.flex}>
+              <TextField
+                label={p.children.name}
+                hideLabel
+                placeholder={p.children.name}
+                value={childName}
+                onChangeText={setChildName}
+                maxLength={40}
+              />
+            </View>
             <Button
               label={p.children.add}
               variant="secondary"
@@ -336,13 +345,10 @@ export default function GroupPlanning() {
             />
           </View>
         ) : null}
-      </Card>
+      </Section>
 
       {/* ---------- Reparto pactado ---------- */}
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {p.presets.title}
-        </Text>
+      <Section inset label={p.presets.title}>
         <Text variant="caption" tone="muted">
           {p.presets.hint}
         </Text>
@@ -456,13 +462,10 @@ export default function GroupPlanning() {
             </View>
           </View>
         ) : null}
-      </Card>
+      </Section>
 
       {/* ---------- Cierre de mes ---------- */}
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {p.closings.title}
-        </Text>
+      <Section inset label={p.closings.title}>
         <Text variant="caption" tone="muted">
           {p.closings.hint}
         </Text>
@@ -549,7 +552,7 @@ export default function GroupPlanning() {
             </View>
           );
         })}
-      </Card>
+      </Section>
     </Screen>
   );
 }
@@ -557,6 +560,7 @@ export default function GroupPlanning() {
 const styles = StyleSheet.create({
   gap: { gap: space.md },
   gapSm: { gap: space.xs },
+  actions: { flexDirection: 'row', marginLeft: -space.lg },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   percent: { width: 80, textAlign: 'right' },
