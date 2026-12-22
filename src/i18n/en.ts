@@ -1091,6 +1091,14 @@ export const en: Messages = {
     title: 'Transactions',
     demoBank: 'Demo bank',
     demoBanner: "DEMO MODE · Sample data generated on your phone. It's not your bank and nothing leaves this device.",
+    waitlist: {
+      title: 'Tell me when my bank arrives',
+      body: 'We will write once, when connecting real banks is ready. Nothing else.',
+      join: 'Join',
+      joinedTitle: "You're on the list",
+      joinedBody: "We'll let you know when you can connect your bank.",
+      leave: 'Leave the list',
+    },
     intro: {
       title: 'Your bank, just for you',
       body: 'Connect an account and share only the expenses you choose. Nobody sees your other transactions.',

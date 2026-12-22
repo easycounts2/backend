@@ -48,6 +48,8 @@ export type Database = {
       };
       referral_redemptions: {
         Row: { activated_at: string | null; created_at: string; group_id: string; referrer: string };
+      bank_waitlist: {
+        Row: { bank_name: string | null; created_at: string; user_id: string };
         Insert: never;
         Update: never;
         Relationships: [];
@@ -1040,6 +1042,8 @@ export type Database = {
       mi_codigo_referido: { Args: Record<PropertyKey, never>; Returns: string };
       canjear_referido: { Args: { p_group: string; p_code: string }; Returns: undefined };
       usar_dias_referido: { Args: { p_group: string }; Returns: string };
+      apuntarme_lista_banco: { Args: { p_bank?: string }; Returns: undefined };
+      salir_lista_banco: { Args: Record<PropertyKey, never>; Returns: undefined };
       guardar_avisos: {
         Args: { p_group: string; p_muted: boolean; p_muted_kinds: Database['public']['Enums']['notice_kind'][] };
         Returns: undefined;
