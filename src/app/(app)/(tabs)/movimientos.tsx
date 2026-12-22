@@ -61,7 +61,7 @@ export default function Movements() {
 
   if (!c) {
     return (
-      <Screen>
+      <Screen key="intro">
         <Text variant="display" accessibilityRole="header">
           {m.intro.title}
         </Text>
@@ -81,8 +81,7 @@ export default function Movements() {
           />
         </View>
         <Text>{m.intro.body}</Text>
-        <BankWaitlist />
-        <Button label={m.intro.tryDemo} variant="secondary" onPress={() => router.push('/movimientos/conectar')} />
+        <Button label={m.intro.tryDemo} onPress={() => router.push('/movimientos/conectar')} />
         <View>
           {m.intro.points.map((p) => (
             <Fragment key={p}>
@@ -95,6 +94,7 @@ export default function Movements() {
         <Text variant="caption" tone="muted">
           {m.intro.realNotYet}
         </Text>
+        <BankWaitlist />
       </Screen>
     );
   }
@@ -127,7 +127,7 @@ export default function Movements() {
   }
 
   return (
-    <Screen>
+    <Screen key="bandeja">
       <Text variant="display" accessibilityRole="header">
         {m.title}
       </Text>

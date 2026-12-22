@@ -1330,6 +1330,11 @@ export const es = {
     today: (time: string) => `hoy a las ${time}`,
     onDate: (date: string, time: string) => `el ${date} a las ${time}`,
   },
+  notFound: {
+    title: 'Esta página no existe',
+    body: 'Puede que el enlace esté mal copiado o que ya no esté disponible.',
+    back: 'Ir a mis grupos',
+  },
   profile: {
     title: 'Perfil',
     you: 'Tú',

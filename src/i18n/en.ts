@@ -1330,6 +1330,11 @@ export const en: Messages = {
     today: (time: string) => `today at ${time}`,
     onDate: (date: string, time: string) => `${date} at ${time}`,
   },
+  notFound: {
+    title: 'This page does not exist',
+    body: 'The link may be mistyped or no longer available.',
+    back: 'Go to my groups',
+  },
   profile: {
     title: 'Profile',
     you: 'You',

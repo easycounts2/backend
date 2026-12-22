@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Notice, Text } from '@/components/ui';
+import { Button, Notice, Section, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
@@ -37,17 +37,19 @@ export function BankWaitlist() {
   }
 
   return (
-    <Card style={styles.gap}>
-      <Text variant="bodyStrong">{joined ? w.joinedTitle : w.title}</Text>
-      <Text tone="muted">{joined ? w.joinedBody : w.body}</Text>
-      <Button
-        label={joined ? w.leave : w.join}
-        variant={joined ? 'ghost' : 'primary'}
-        loading={busy}
-        onPress={() => void toggle()}
-      />
-      <Notice message={error} />
-    </Card>
+    <Section inset>
+      <View style={styles.gap}>
+        <Text variant="bodyStrong">{joined ? w.joinedTitle : w.title}</Text>
+        <Text tone="muted">{joined ? w.joinedBody : w.body}</Text>
+        <Button
+          label={joined ? w.leave : w.join}
+          variant={joined ? 'ghost' : 'secondary'}
+          loading={busy}
+          onPress={() => void toggle()}
+        />
+        <Notice message={error} />
+      </View>
+    </Section>
   );
 }
 
