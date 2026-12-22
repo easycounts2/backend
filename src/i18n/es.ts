@@ -242,6 +242,7 @@ export const es = {
       suggestedHint: (name: string) => `Si lo dejas vacío, se llamará «${name}».`,
     },
     detail: {
+      more: 'Más del grupo',
       members: 'Miembros',
       invite: 'Invitar',
       addWithoutAccount: 'Añadir sin cuenta',
@@ -1295,8 +1296,8 @@ export const es = {
     allOfYou: 'Todo el grupo',
     squareLabel: 'Cuentas cerradas',
     squareTitle: 'Nadie debe nada',
-    joinDecide: 'Junta las mitades para revisarlo',
-    joinSettle: 'Junta las mitades para liquidar',
+    joinDecide: 'Junta para revisar',
+    joinSettle: 'Junta para liquidar',
   },
   design: {
     inFavor: 'A tu favor',

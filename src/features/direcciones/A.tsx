@@ -24,7 +24,7 @@ export function EditorialA({ d }: { d: Datos }) {
         <Text variant="label">Diciembre 2026</Text>
       </View>
       <View style={line} />
-      <View style={{ position: 'absolute', right: wide ? 40 : -150, top: wide ? 60 : 206 }}>
+      <View style={{ position: 'absolute', right: wide ? 40 : -184, top: wide ? 60 : 206 }}>
         <SplitCircle size={circulo} apart={0.25} shift={0.4} />
       </View>
       <Text style={[s.hero, { fontSize: hero, lineHeight: hero * 0.94, marginTop: 18, maxWidth: wide ? 620 : 300 }]}>

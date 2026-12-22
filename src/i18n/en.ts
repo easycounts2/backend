@@ -243,6 +243,7 @@ export const en: Messages = {
       suggestedHint: (name: string) => `Leave it empty and it will be called “${name}”.`,
     },
     detail: {
+      more: 'More',
       members: 'Members',
       invite: 'Invite',
       addWithoutAccount: 'Add without account',
@@ -1294,8 +1295,8 @@ export const en: Messages = {
     allOfYou: 'The whole group',
     squareLabel: 'All settled',
     squareTitle: 'Nobody owes a thing',
-    joinDecide: 'Join the halves to review it',
-    joinSettle: 'Join the halves to settle up',
+    joinDecide: 'Join to review',
+    joinSettle: 'Join to settle',
   },
   design: {
     inFavor: 'In your favour',

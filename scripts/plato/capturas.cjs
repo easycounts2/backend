@@ -1,3 +1,4 @@
+/* global Buffer */
 /**
  * Capturas de las pantallas principales contra el plató (ver servidor.mjs).
  * Uso: node scripts/plato/capturas.cjs <carpeta> [nombre,nombre…]
@@ -76,9 +77,7 @@ const SHOTS = [
 const SIZES = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 } };
 
 module.exports = { session, bank, URL_, SHOTS, SIZES };
-if (require.main !== module) return;
-
-(async () => {
+async function main() {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROME });
   const list = SHOTS.filter(([n]) => !only || only.split(',').includes(n));
@@ -119,4 +118,6 @@ if (require.main !== module) return;
   };
   await Promise.all(Array.from({ length: 4 }, worker));
   await browser.close();
-})();
+}
+
+if (require.main === module) main();

@@ -20,12 +20,14 @@ interface Props {
   apart: number;
   shift: number;
   name: (memberId: string) => string;
+  /** Quien solo mira ve el estado, pero no se le propone hacer nada. */
+  writer?: boolean;
 }
 
 /** El grupo entero en un círculo: arriba tu saldo, abajo lo único que toca hacer. */
-export function GroupCircle({ groupId: id, size, net, currency, step, apart, shift, name }: Props) {
+export function GroupCircle({ groupId: id, size, net, currency, step, apart, shift, name, writer = true }: Props) {
   const { scheme } = useTheme();
-  const { hidden } = useDiscreet();
+  const { hidden, toggle } = useDiscreet();
   const money = useMoney();
   const c = t.circle;
   const ink = scheme === 'dark' ? brand.tinta : brand.tiza;
@@ -35,10 +37,10 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
 
   const amount = hidden ? VEILED : formatCents(Math.abs(net), currency);
   // La cifra ocupa el ancho del círculo a su altura: ni un punto menos, ni se sale.
-  const figure = Math.min(size * 0.235, (chordAt(size, size * 0.3) - space.md) / (amount.length * 0.545));
+  const figure = Math.min(size * 0.25, (chordAt(size, size * 0.27) - space.md) / (amount.length * 0.545));
   const caption = net > 0 ? t.design.inFavor : net < 0 ? t.design.toPay : t.design.even;
 
-  const go =
+  const act =
     step.kind === 'decide' || step.kind === 'waiting'
       ? () => router.push({ pathname: '/grupos/[id]/gasto/[expenseId]', params: { id, expenseId: step.expense.id } })
       : step.kind === 'settle'
@@ -48,7 +50,9 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
           : step.kind === 'empty'
             ? () => router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id } })
             : undefined;
-  const mine = step.kind === 'decide' || step.kind === 'settle';
+  const go = writer || step.kind === 'decide' || step.kind === 'waiting' ? act : undefined;
+  const mine = writer && (step.kind === 'decide' || step.kind === 'settle');
+  const hint = !mine || hidden ? null : step.kind === 'decide' ? c.joinDecide : c.joinSettle;
 
   const low =
     step.kind === 'decide'
@@ -82,6 +86,7 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
       shift={settled ? 0 : shift}
       veiled={hidden}
       onJoin={mine ? go : undefined}
+      unveil={{ label: t.design.discreetOn, onPress: toggle }}
       top={{
         label: hidden ? t.design.hiddenAmount : square ? t.design.square : `${caption}: ${amount}`,
         onPress: () => router.push({ pathname: '/grupos/[id]/saldos', params: { id } }),
@@ -104,16 +109,21 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
         label: [low.label, low.title, low.line].filter(Boolean).join('. '),
         onPress: go,
         children: (
-          <View style={[styles.bottom, { paddingTop: size * 0.075, maxWidth: chordAt(size, size * 0.26) }]}>
+          <View style={[styles.bottom, { paddingTop: size * 0.085, width: chordAt(size, size * 0.24) }]}>
             <Text variant="label" style={styles.tinta} numberOfLines={1}>
               {low.label}
             </Text>
-            <Text variant="title" style={[styles.tinta, styles.center]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text variant="title" style={[styles.tinta, styles.center, title(size, low.title)]} numberOfLines={2}>
               {low.title}
             </Text>
             {low.line ? (
               <Text variant="bodyStrong" style={[styles.tinta, styles.tabular]}>
                 {low.line}
+              </Text>
+            ) : null}
+            {hint ? (
+              <Text variant="caption" style={[styles.tinta, styles.hint, { top: size * 0.39 }]}>
+                {hint}
               </Text>
             ) : null}
           </View>
@@ -123,11 +133,18 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
   );
 }
 
+/** El titular de la mitad de abajo: grande si es corto, dos líneas si no cabe. */
+function title(size: number, text: string) {
+  const fontSize = text.length <= 10 ? size * 0.112 : text.length <= 16 ? size * 0.09 : size * 0.066;
+  return { fontSize, lineHeight: fontSize * 1.12, letterSpacing: fontSize * -0.03 };
+}
+
 const styles = StyleSheet.create({
   top: { alignItems: 'center', gap: space.xs },
   bottom: { alignItems: 'center', gap: space.xs },
   word: { fontFamily: 'Onest_600SemiBold', letterSpacing: -3 },
   tinta: { color: brand.tinta },
+  hint: { position: 'absolute' },
   center: { textAlign: 'center' },
   tabular: { fontVariant: ['tabular-nums'] },
 });

@@ -1,9 +1,10 @@
 import { type ReactNode, useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Text } from '@/components/ui/Text';
 import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
 import { brand, climaxSpring, livingCircle as lc, motion, useTheme } from '@/theme';
@@ -25,6 +26,8 @@ interface Props {
   bottom: Half;
   /** Modo discreto: la mitad de abajo se guarda detrás de la de arriba. */
   veiled?: boolean;
+  /** Con el velo puesto queda el contorno de la mitad guardada; tocarlo la devuelve. */
+  unveil?: { label: string; onPress: () => void };
   /**
    * Si hay algo que hacer, la mitad de arriba se puede bajar con el dedo hasta tocar la otra. Al
    * juntarlas se ABRE el paso siguiente; nunca acepta ni paga nada: eso se confirma en su pantalla.
@@ -35,7 +38,7 @@ interface Props {
 /**
  * El círculo partido como interfaz: arriba, cómo estás; abajo, qué toca. Solo transform y opacity.
  */
-export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = false, onJoin }: Props) {
+export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = false, unveil, onJoin }: Props) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
   const rest = d * lc.closed + open * d * lc.open;
@@ -44,6 +47,16 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
   const pull = useSharedValue(ok ? lc.arrive : 1);
   const veil = useSharedValue(veiled ? 1 : 0);
   const wasOpen = useRef(open);
+  // Arrastrar no es tocar: sin esto, al soltar se abriría también lo que abre la mitad de arriba.
+  const dragged = useRef(false);
+  const grab = () => {
+    dragged.current = true;
+  };
+  const release = () => {
+    setTimeout(() => {
+      dragged.current = false;
+    }, motion.slow);
+  };
 
   useEffect(() => {
     const closing = wasOpen.current > 0 && open === 0;
@@ -73,6 +86,10 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
     // Solo hacia abajo: hacia arriba, la pantalla se desplaza como siempre.
     activeOffsetY: 6,
     failOffsetY: -6,
+    onActivate: () => {
+      'worklet';
+      scheduleOnRN(grab);
+    },
     onUpdate: (e) => {
       'worklet';
       const p = 1 - e.translationY / (rest * lc.effort);
@@ -80,6 +97,7 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
     },
     onDeactivate: () => {
       'worklet';
+      scheduleOnRN(release);
       if (pull.get() < lc.snap) {
         pull.set(withSpring(0, climaxSpring));
         scheduleOnRN(joined);
@@ -101,12 +119,42 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
 
   return (
     <GestureHandlerRootView style={{ width: d, height: d + rest, alignSelf: 'center' }}>
+      {veiled && unveil ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={unveil.onPress}
+          style={[
+            styles.ghost,
+            {
+              top: d / 2 + rest,
+              width: d,
+              height: d / 2,
+              borderColor: colors.border,
+              borderBottomLeftRadius: d / 2,
+              borderBottomRightRadius: d / 2,
+            },
+          ]}>
+          <Text variant="bodyStrong">{unveil.label}</Text>
+        </Pressable>
+      ) : null}
       <Animated.View style={[styles.half, bottomMove]} aria-hidden={veiled} pointerEvents={veiled ? 'none' : 'auto'}>
         <Press half={bottom} color={brand.alba} size={d} flat="top" />
       </Animated.View>
       <GestureDetector gesture={pan} touchAction="pan-down">
         <Animated.View style={[styles.half, topMove]}>
-          <Press half={top} color={colors.symbolTop} size={d} flat="bottom" />
+          <Press
+            half={{
+              ...top,
+              onPress: top.onPress
+                ? () => {
+                    if (!dragged.current) top.onPress?.();
+                  }
+                : undefined,
+            }}
+            color={colors.symbolTop}
+            size={d}
+            flat="bottom"
+          />
         </Animated.View>
       </GestureDetector>
     </GestureHandlerRootView>
@@ -143,5 +191,6 @@ export function chordAt(size: number, y: number): number {
 
 const styles = StyleSheet.create({
   half: { position: 'absolute', left: 0, top: 0 },
+  ghost: { position: 'absolute', left: 0, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   face: { alignItems: 'center', overflow: 'hidden' },
 });
