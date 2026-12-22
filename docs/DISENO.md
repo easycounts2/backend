@@ -81,7 +81,9 @@ Fuente: Drive compartido, Marketing > Kit de marca EasyCounts (`easycounts-token
 
 **Rojo**: solo errores y acciones destructivas. Ni deudas ni presupuestos superados.
 
-Diferencias a propósito con el kit: el lema de la app sigue siendo «Tus cuentas, claras. Sin discutir.» (el kit dice «Comparte gastos, no tensiones.»); titulares de pantalla a 32 px en vez de 34 e interlineado de 24 en vez de 26, para que quepa más en el móvil.
+Lema único, decidido el 22/12: «Tus cuentas, claras. Sin discutir.».
+
+Diferencias a propósito con el kit: titulares de pantalla a 32 px en vez de 34 e interlineado de 24 en vez de 26, para que quepa más en el móvil.
 
 #### Rutas valoradas para llevar el kit a la app
 
