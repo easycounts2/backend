@@ -1089,6 +1089,14 @@ export const es = {
     title: 'Movimientos',
     demoBank: 'Banco de demostración',
     demoBanner: 'MODO DEMO · Datos de ejemplo generados en tu móvil. No es tu banco y no sale nada de aquí.',
+    waitlist: {
+      title: 'Avísame cuando llegue mi banco',
+      body: 'Te escribimos una sola vez, cuando la conexión con bancos reales esté lista. Nada más.',
+      join: 'Apuntarme',
+      joinedTitle: 'Estás en la lista',
+      joinedBody: 'Te avisaremos cuando puedas conectar tu banco.',
+      leave: 'Salir de la lista',
+    },
     intro: {
       title: 'Tu banco, solo para ti',
       body: 'Conecta una cuenta y comparte solo los gastos que elijas. El resto de movimientos no los ve nadie.',

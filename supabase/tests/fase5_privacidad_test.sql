@@ -170,7 +170,7 @@ insert into reglas values
   ('legal_reports', 'grupo'), ('mediator_access_log', 'grupo'), ('mediator_approvals', 'grupo'),
   ('mediator_grants', 'grupo'), ('month_closings', 'grupo'), ('notification_prefs', 'mio'),
   ('product_events', 'nadie'), ('profiles', 'perfiles'), ('recurring_expenses', 'grupo'),
-  ('settlements', 'grupo'), ('split_presets', 'grupo');
+  ('settlements', 'grupo'), ('split_presets', 'grupo'), ('bank_waitlist', 'mio');
 grant select on reglas to authenticated, anon;
 
 do $$

@@ -12,6 +12,7 @@ import {
   UNDO_SECONDS,
   visibleInbox,
 } from '@/features/bank/rules';
+import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { suggestionFor } from '@/features/bank/shareRules';
 import { useAutoShare } from '@/features/bank/useAutoShare';
 import { useBank } from '@/features/bank/hooks';
@@ -70,7 +71,8 @@ export default function Movements() {
           ))}
         </Card>
         <Text tone="muted">{m.intro.realNotYet}</Text>
-        <Button label={m.intro.tryDemo} onPress={() => router.push('/movimientos/conectar')} />
+        <BankWaitlist />
+        <Button label={m.intro.tryDemo} variant="secondary" onPress={() => router.push('/movimientos/conectar')} />
       </Screen>
     );
   }

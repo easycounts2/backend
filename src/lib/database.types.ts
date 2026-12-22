@@ -9,6 +9,12 @@ export type Database = {
   };
   public: {
     Tables: {
+      bank_waitlist: {
+        Row: { bank_name: string | null; created_at: string; user_id: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       approval_rules: {
         Row: {
           category: string | null;
@@ -991,6 +997,8 @@ export type Database = {
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
       borrar_recurrente: { Args: { p_id: string }; Returns: undefined };
+      apuntarme_lista_banco: { Args: { p_bank?: string }; Returns: undefined };
+      salir_lista_banco: { Args: Record<PropertyKey, never>; Returns: undefined };
       guardar_avisos: {
         Args: { p_group: string; p_muted: boolean; p_muted_kinds: Database['public']['Enums']['notice_kind'][] };
         Returns: undefined;
