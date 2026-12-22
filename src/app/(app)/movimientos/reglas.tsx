@@ -95,7 +95,7 @@ export default function ShareRulesScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: s.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {s.title}
       </Text>
       <Text tone="muted">{s.intro}</Text>
