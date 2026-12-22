@@ -1,0 +1,6 @@
+﻿Title;Amount;Currency;Exchange rate;Amount in default currency;Date & time;Paid by;Type;Category;Paid for Ana;Paid for Bruno
+Supermercado Lidl;-62,40;EUR;1;-62,40;02/11/2026 18:32;Ana;Normal;Groceries;31,20;31,20
+Gasolina;-55,00;EUR;1;-55,00;03/11/2026 09:10;Bruno;Normal;Transport;27,50;27,50
+Bruno reembolsa a Ana;-26,75;EUR;1;-26,75;05/11/2026 20:00;Bruno;Money transfer;;26,75;0,00
+Cena Lisboa;-80,00;EUR;1;-80,00;07/11/2026 22:15;Ana;Normal;Restaurants;40,00;40,00
+Ingreso devolución;15,00;EUR;1;15,00;08/11/2026 10:00;Ana;Income;;7,50;7,50

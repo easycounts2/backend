@@ -30,6 +30,7 @@ import type { Member } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { OfflineNotice } from '@/components/OfflineNotice';
 
 function memberHint(m: Member, me: Member | null) {
   return [m.id === me?.id ? t.groups.you : null, roleLabel(m.role), m.user_id ? null : t.groups.noAccount]
@@ -41,7 +42,7 @@ export default function GroupDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const { data: group, loading, error, reload } = useGroup(id);
+  const { data: group, loading, error, reload, offlineSince } = useGroup(id);
   const ledger = useLedger(id);
   const discreet = useDiscreet();
   const [newName, setNewName] = useState('');
@@ -96,6 +97,7 @@ export default function GroupDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: group.name }} />
+      <OfflineNotice since={ledger.offlineSince ?? offlineSince} />
       <View style={styles.header}>
         <Text variant="title" accessibilityRole="header">
           {group.name}

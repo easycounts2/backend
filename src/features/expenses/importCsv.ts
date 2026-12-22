@@ -44,12 +44,24 @@ const NOT_EXPENSE_TYPES = [
   'reimbursement',
   'saldo',
   'balance',
+  'income',
+  'ingreso',
 ];
 
 const HEADERS: Record<string, string[]> = {
-  date: ['fecha', 'date', 'dia'],
+  date: ['fecha', 'date', 'dia', 'date & time', 'fecha y hora', 'fecha & hora'],
   description: ['concepto', 'descripcion', 'description', 'gasto', 'title', 'titulo', 'what'],
-  amount: ['importe', 'amount', 'cantidad', 'cost', 'coste', 'total'],
+  // Tricount trae el importe en la divisa del gasto y en la del tricount: se prefiere la del tricount.
+  amount: [
+    'amount in default currency',
+    'importe en la divisa principal',
+    'importe',
+    'amount',
+    'cantidad',
+    'cost',
+    'coste',
+    'total',
+  ],
   payer: ['pago', 'pagado por', 'pagador', 'paid by', 'quien pago'],
   category: ['categoria', 'category', 'categoria / metodo'],
   type: ['tipo', 'type'],
@@ -118,7 +130,14 @@ export function buildImport(
   const table = parseCsv(text).filter((r) => r.some((c) => c.trim() !== ''));
   if (table.length < 2) return { rows: [], error: e.empty };
   const head = table[0].map(norm);
-  const col = (k: string) => head.findIndex((h) => HEADERS[k].includes(h));
+  // La primera cabecera de la lista que exista gana (las listas van de más a menos concreta).
+  const col = (k: string) => {
+    for (const name of HEADERS[k]) {
+      const i = head.indexOf(name);
+      if (i >= 0) return i;
+    }
+    return -1;
+  };
   const idx = {
     date: col('date'),
     description: col('description'),
@@ -141,7 +160,9 @@ export function buildImport(
     // En la exportación de easycounts hay filas de pagos y de resumen: solo se importan los gastos.
     if (idx.type >= 0 && NOT_EXPENSE_TYPES.includes(norm(cell('type')))) return;
     if (splitwise && (norm(cell('category')) === 'payment' || !cell('date'))) return;
-    const date = parseDateEs(cell('date'), today) ?? (/^\d{4}-\d{2}-\d{2}$/.test(cell('date')) ? cell('date') : null);
+    // «02/11/2026 18:32» (Tricount) → solo el día.
+    const rawDate = cell('date').split(/[ T]/)[0];
+    const date = parseDateEs(rawDate, today) ?? (/^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null);
     const amount = parseAmount(cell('amount').replace(/[€\s]/g, '').replace(/^-/, ''));
     // «Ana: 84,20» (exportación de easycounts) → «Ana»
     const payerName = splitwise

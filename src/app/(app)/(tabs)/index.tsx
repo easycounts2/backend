@@ -14,17 +14,20 @@ import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
+import { OfflineNotice } from '@/components/OfflineNotice';
+import { useCircleNavigate } from '@/components/brand';
 
 function GroupRow({ group }: { group: Group }) {
   const { colors } = useTheme();
   const n = activeMembers(group).length;
   const archived = Boolean(group.archived_at);
+  const circleGo = useCircleNavigate();
   const label = `${group.name}. ${t.groups.kinds[group.kind]}. ${t.groups.members(n)}. ${group.currency}`;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={archived ? `${label}. ${t.groups.archivedBadge}` : label}
-      onPress={() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } })}
+      onPress={(e) => circleGo(() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } }), e)}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : archived ? 0.6 : 1 },
@@ -53,7 +56,7 @@ function GroupRow({ group }: { group: Group }) {
 
 /** Pestaña Grupos: tus grupos activos primero, después los archivados. */
 export default function Groups() {
-  const { data: groups, loading, error, reload } = useGroups();
+  const { data: groups, loading, error, reload, offlineSince } = useGroups();
 
   const { session, isGuest } = useAuth();
   const userId = isGuest ? undefined : session?.user.id;
@@ -87,6 +90,7 @@ export default function Groups() {
 
   return (
     <Screen>
+      <OfflineNotice since={offlineSince} />
       <View style={styles.header}>
         <Text variant="title" accessibilityRole="header" style={styles.flex}>
           {t.groups.title}

@@ -3,6 +3,7 @@ import { createContext, PropsWithChildren, useContext, useEffect, useState } fro
 
 import { supabase } from './supabase';
 import { disablePush } from './push';
+import { clearOfflineCache } from './offlineCache';
 
 interface AuthValue {
   session: Session | null;
@@ -45,7 +46,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
-      if (event === 'SIGNED_OUT') setPasswordRecovery(false);
+      if (event === 'SIGNED_OUT') {
+        setPasswordRecovery(false);
+        // También al borrar la cuenta o si la sesión caduca: no quedan copias en el dispositivo.
+        void clearOfflineCache();
+      }
     });
     return () => data.subscription.unsubscribe();
   }, []);
