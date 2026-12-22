@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import {
   agreeSilence,
@@ -146,18 +146,18 @@ export default function GroupRules() {
   return (
     <Screen>
       <Stack.Screen options={{ title: r.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {r.title}
       </Text>
       <Text tone="muted">{r.intro}</Text>
       {!admin ? <Notice tone="info" message={r.adminOnly} /> : null}
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      <Card style={styles.gap}>
+      <Section inset>
         {rules.length === 0 ? <Text tone="muted">{group.auto_accept ? r.noneAuto : r.none}</Text> : null}
         {rules.map((rule) => (
           <View key={rule.id} style={styles.ruleRow}>
-            <View style={styles.flex}>
+            <View>
               <Text variant="bodyStrong">{describe(rule)}</Text>
               <Text variant="caption" tone="muted">
                 {r.modes[rule.mode].body}
@@ -192,7 +192,7 @@ export default function GroupRules() {
           </View>
         ))}
         {admin && !form ? <Button label={r.add} variant="secondary" onPress={() => setForm(newForm)} /> : null}
-      </Card>
+      </Section>
 
       {admin && !form ? (
         <>
@@ -205,8 +205,7 @@ export default function GroupRules() {
           {templatesFor(group.kind).map((tpl) => {
             const todo = missingRules(tpl, rules);
             return (
-              <Card key={tpl.id} style={styles.gap}>
-                <Text variant="bodyStrong">{r.templates.names[tpl.id]}</Text>
+              <Section inset key={tpl.id} label={r.templates.names[tpl.id]}>
                 {tpl.rules.map((x, i) => (
                   <Text key={i} variant="caption" tone="muted">
                     ·{' '}
@@ -229,14 +228,14 @@ export default function GroupRules() {
                 ) : (
                   <Text variant="caption">{r.templates.allThere}</Text>
                 )}
-              </Card>
+              </Section>
             );
           })}
         </>
       ) : null}
 
       {admin && form ? (
-        <Card style={styles.gap}>
+        <Section inset>
           <ChipGroup
             label={r.category}
             options={categoryOptions}
@@ -293,24 +292,24 @@ export default function GroupRules() {
               }
             />
           </View>
-        </Card>
+        </Section>
       ) : null}
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong">{r.decisionDays}</Text>
+      <Section inset label={r.decisionDays}>
         <Text variant="caption" tone="muted">
           {r.decisionDaysHint}
         </Text>
         {admin ? (
           <View style={styles.actions}>
-            <TextField
-              label={r.decisionDays}
-              hideLabel
-              value={days ?? String(decisionDays)}
-              onChangeText={setDays}
-              keyboardType="number-pad"
-              style={styles.flex}
-            />
+            <View style={styles.flex}>
+              <TextField
+                label={r.decisionDays}
+                hideLabel
+                value={days ?? String(decisionDays)}
+                onChangeText={setDays}
+                keyboardType="number-pad"
+              />
+            </View>
             <Button
               label={r.save}
               variant="secondary"
@@ -332,10 +331,9 @@ export default function GroupRules() {
         ) : (
           <Text>{decisionDays}</Text>
         )}
-      </Card>
+      </Section>
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong">{r.silenceTitle}</Text>
+      <Section inset label={r.silenceTitle}>
         <Text variant="caption" tone="muted">
           {r.silenceBody}
         </Text>
@@ -356,7 +354,7 @@ export default function GroupRules() {
             }
           />
         ) : null}
-      </Card>
+      </Section>
     </Screen>
   );
 }
@@ -364,7 +362,7 @@ export default function GroupRules() {
 const styles = StyleSheet.create({
   gap: { gap: space.md },
   flex: { flex: 1 },
-  ruleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  ruleActions: { flexDirection: 'row' },
+  ruleRow: { gap: space.xs },
+  ruleActions: { flexDirection: 'row', marginLeft: -space.lg },
   actions: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
 });

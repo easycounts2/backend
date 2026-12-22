@@ -24,7 +24,8 @@ function stateLine(state: GroupState, name: (id: string) => string = String): { 
   const c = t.circle;
   const { step } = state;
   if (step.kind === 'decide') return { line: `${c.decide}: ${step.expense.description}`, mine: true };
-  if (step.kind === 'settle') return { line: step.iPay ? `${c.iPay} ${name(step.to)}` : `${c.paysMe} ${name(step.from)}`, mine: step.iPay };
+  if (step.kind === 'settle')
+    return { line: step.iPay ? `${c.iPay} ${name(step.to)}` : `${c.paysMe} ${name(step.from)}`, mine: step.iPay };
   if (step.kind === 'waiting') return { line: `${c.waiting}: ${step.expense.description}`, mine: false };
   if (step.kind === 'others') return { line: `${c.others}. ${c.othersTitle}`, mine: false };
   if (step.kind === 'empty') return { line: c.emptyTitle, mine: false };

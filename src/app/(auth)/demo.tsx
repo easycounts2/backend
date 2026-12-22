@@ -150,7 +150,11 @@ export default function Demo() {
               <Fragment key={`${tr.from}-${tr.to}`}>
                 <View style={styles.row}>
                   <Text variant="bodyStrong" style={styles.flex}>
-                    {t.expenses.balances.pays(who(tr.from), who(tr.to))}
+                    {tr.to === 'me'
+                      ? d.paysYou(who(tr.from))
+                      : tr.from === 'me'
+                        ? d.youPay(who(tr.to))
+                        : t.expenses.balances.pays(who(tr.from), who(tr.to))}
                   </Text>
                   <Text variant="amount">{formatCents(tr.amount)}</Text>
                 </View>

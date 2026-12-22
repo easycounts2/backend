@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { setAgreedPercents } from '@/features/expenses/api';
 import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
@@ -100,12 +100,12 @@ export default function GroupSettings() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.groups.settings.title}
       </Text>
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      <Card>
+      <Section inset>
         <ListRow
           label={t.expenses.rules.open}
           hint={t.expenses.rules.openHint}
@@ -126,10 +126,10 @@ export default function GroupSettings() {
           hint={t.legalReport.openHint}
           onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}
         />
-      </Card>
+      </Section>
 
       {admin ? (
-        <Card style={styles.card}>
+        <Section inset>
           <TextField
             label={t.groups.new.name}
             value={name}
@@ -182,12 +182,11 @@ export default function GroupSettings() {
               )
             }
           />
-        </Card>
+        </Section>
       ) : null}
 
       {admin && members.length > 1 ? (
-        <Card style={styles.card}>
-          <Text variant="bodyStrong">{t.expenses.agreed.title}</Text>
+        <Section inset label={t.expenses.agreed.title}>
           <Text variant="caption" tone="muted">
             {t.expenses.agreed.hint}
           </Text>
@@ -233,13 +232,13 @@ export default function GroupSettings() {
               onPress={() => void act('agreedClear', () => setAgreedPercents(group.id, {}), t.expenses.agreed.saved)}
             />
           ) : null}
-        </Card>
+        </Section>
       ) : null}
 
       {me ? <NoticePrefsCard groupId={group.id} memberId={me.id} /> : null}
 
       {me?.role === 'owner' ? (
-        <Card style={styles.card}>
+        <Section inset>
           <Button
             label={archived ? t.groups.settings.unarchive : t.groups.settings.archive}
             variant="secondary"
@@ -249,11 +248,11 @@ export default function GroupSettings() {
           <Text variant="caption" tone="muted">
             {t.groups.settings.archiveHint}
           </Text>
-        </Card>
+        </Section>
       ) : null}
 
       {me ? (
-        <Card style={styles.card}>
+        <Section inset>
           <Button
             label={t.groups.settings.leave}
             variant="danger"
@@ -268,7 +267,7 @@ export default function GroupSettings() {
                 ? t.groups.settings.confirmLeave
                 : t.groups.settings.leaveHint}
           </Text>
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

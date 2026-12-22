@@ -129,6 +129,7 @@ export default function GroupDetail() {
             <Pressable
               accessibilityRole="switch"
               accessibilityState={{ checked: discreet.hidden }}
+              aria-checked={discreet.hidden}
               accessibilityLabel={t.design.discreet}
               onPress={discreet.toggle}
               hitSlop={8}
@@ -141,7 +142,7 @@ export default function GroupDetail() {
       <Columns
         lead={
           <>
-            <Text variant="display" accessibilityRole="header" numberOfLines={2}>
+            <Text variant="display" accessibilityRole="header" numberOfLines={3}>
               {group.name}
             </Text>
 

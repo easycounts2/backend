@@ -204,7 +204,7 @@ function Press({
 }) {
   return (
     <Pressable
-      accessibilityRole={half.onPress ? 'button' : undefined}
+      accessibilityRole={half.onPress ? 'button' : half.label ? 'image' : undefined}
       accessibilityLabel={half.label}
       disabled={!half.onPress}
       onPress={half.onPress}

@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Section, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import {
   deleteRecurring,
@@ -160,7 +160,7 @@ export default function RecurringScreen() {
     }
 
     return (
-      <Card style={styles.gap}>
+      <Section inset>
         <TextField
           label={r.description}
           value={f.description}
@@ -227,14 +227,14 @@ export default function RecurringScreen() {
           />
           <Button label={r.save} style={styles.flex} loading={busy} onPress={() => void save()} />
         </View>
-      </Card>
+      </Section>
     );
   }
 
   return (
     <Screen>
       <Stack.Screen options={{ title: r.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {r.title}
       </Text>
       <Text tone="muted">{r.intro}</Text>
@@ -248,7 +248,7 @@ export default function RecurringScreen() {
         const mine = x.created_by === session?.user.id;
         const canEdit = writer && (mine || admin);
         return (
-          <Card key={x.id} style={styles.gap}>
+          <Section inset key={x.id}>
             <View style={styles.row}>
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{x.description}</Text>
@@ -300,7 +300,7 @@ export default function RecurringScreen() {
                 </View>
               </View>
             ) : null}
-          </Card>
+          </Section>
         );
       })}
     </Screen>

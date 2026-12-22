@@ -37,7 +37,7 @@ export default function Consents() {
     <Screen>
       <View style={styles.hero}>
         <Logo size={56} />
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="display" accessibilityRole="header">
           {t.consent.title}
         </Text>
         <Text tone="muted">{t.consent.body}</Text>

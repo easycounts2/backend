@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { formatDateEs, isoDate } from '@/features/expenses/rules';
 import { sharePdf } from '@/features/expenses/share';
@@ -108,16 +108,13 @@ export default function LegalScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: L.screenTitle }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {L.screenTitle}
       </Text>
       <Text tone="muted">{L.intro}</Text>
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {L.reports.title}
-        </Text>
+      <Section inset label={L.reports.title}>
         {me ? (
           <>
             <ChipGroup
@@ -177,12 +174,9 @@ export default function LegalScreen() {
             ) : null}
           </View>
         ))}
-      </Card>
+      </Section>
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {L.mediator.title}
-        </Text>
+      <Section inset label={L.mediator.title}>
         <Text variant="caption" tone="muted">
           {L.mediator.body}
         </Text>
@@ -301,7 +295,7 @@ export default function LegalScreen() {
             />
           </View>
         ) : null}
-      </Card>
+      </Section>
     </Screen>
   );
 }

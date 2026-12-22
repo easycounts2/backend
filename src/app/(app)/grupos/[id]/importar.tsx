@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Notice, Screen, Text } from '@/components/ui';
+import { Amount, Button, Section, Notice, Screen, Text } from '@/components/ui';
 import { splitExpense } from '@/domain';
 import { expenseErrorMessage, saveExpense } from '@/features/expenses/api';
 import { buildImport, type ImportRow } from '@/features/expenses/importCsv';
@@ -117,7 +117,7 @@ export default function ImportExpenses() {
   return (
     <Screen>
       <Stack.Screen options={{ title: s.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {s.title}
       </Text>
       <Text tone="muted">{s.intro}</Text>
@@ -128,7 +128,7 @@ export default function ImportExpenses() {
       {rows ? (
         <>
           <Text variant="bodyStrong">{s.ready(valid.length, rows.length - valid.length)}</Text>
-          <Card style={styles.gap}>
+          <Section inset>
             {rows.map((r) => (
               <View key={r.key} style={styles.row}>
                 <View style={styles.flex}>
@@ -149,7 +149,7 @@ export default function ImportExpenses() {
                 {r.amountCents ? <Amount cents={r.amountCents} currency={group.currency} /> : null}
               </View>
             ))}
-          </Card>
+          </Section>
           {progress ? <Text accessibilityLiveRegion="polite">{s.progress(progress.done, progress.total)}</Text> : null}
           {pending.length > 0 ? (
             <Button label={s.confirm(pending.length)} loading={!!progress} onPress={importAll} />

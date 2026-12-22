@@ -18,7 +18,7 @@ export default function PasteInvite() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.join.pasteTitle}
       </Text>
       <TextField

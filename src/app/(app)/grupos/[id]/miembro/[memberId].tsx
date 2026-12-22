@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Avatar, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Avatar, Button, Section, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { changeRole, groupErrorMessage, removeMember, renameMember } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
@@ -58,7 +58,7 @@ export default function MemberDetail() {
     <Screen>
       <View style={styles.header}>
         <Avatar name={member.display_name} size={72} />
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="display" accessibilityRole="header">
           {member.display_name}
         </Text>
         <Text tone="muted">
@@ -72,7 +72,7 @@ export default function MemberDetail() {
       <Notice message={notice?.message} tone={notice?.tone} />
 
       {renamable ? (
-        <Card style={styles.card}>
+        <Section inset>
           <TextField
             label={t.groups.member.rename}
             value={name ?? member.display_name}
@@ -86,11 +86,11 @@ export default function MemberDetail() {
             disabled={!name?.trim() || name.trim() === member.display_name}
             onPress={() => act('rename', () => renameMember(member.id, name!.trim()), t.groups.member.saved)}
           />
-        </Card>
+        </Section>
       ) : null}
 
       {roles.length ? (
-        <Card style={styles.card}>
+        <Section inset>
           <Text variant="label" tone="muted">
             {t.groups.member.changeRole}
           </Text>
@@ -118,11 +118,11 @@ export default function MemberDetail() {
               </Text>
             </>
           ) : null}
-        </Card>
+        </Section>
       ) : null}
 
       {removable ? (
-        <Card style={styles.card}>
+        <Section inset>
           <Button
             label={t.groups.member.remove}
             variant="danger"
@@ -132,7 +132,7 @@ export default function MemberDetail() {
           <Text variant="caption" tone="muted">
             {t.groups.member.removeHint}
           </Text>
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

@@ -38,7 +38,7 @@ export default function CreateAccount() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t.guest.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.guest.title}
       </Text>
       <Text tone="muted">{t.guest.body}</Text>

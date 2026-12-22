@@ -53,7 +53,7 @@ export function BalanceHorizon({ people, currency }: { people: Person[]; currenc
       {list.map((p) => {
         const d = weight(p) * lo;
         const text = (
-          <View style={styles.text}>
+          <View style={[styles.text, { maxWidth: Math.max(column, d) }]}>
             <Text variant="caption" tone="muted" numberOfLines={1}>
               {p.name}
             </Text>

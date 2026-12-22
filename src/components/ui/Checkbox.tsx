@@ -20,6 +20,7 @@ export function Checkbox({ label, checked, onChange, action }: Props) {
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
+        aria-checked={checked}
         accessibilityLabel={label}
         onPress={() => onChange(!checked)}
         hitSlop={8}

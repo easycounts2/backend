@@ -12,7 +12,8 @@ export function Section({
   inset = false,
   children,
 }: {
-  label: string;
+  /** Sin etiqueta, solo la línea: para un bloque que se explica solo. */
+  label?: string;
   action?: ReactNode;
   /** Aire bajo la línea, para contenido que no son filas. */
   inset?: boolean;
@@ -21,12 +22,16 @@ export function Section({
   const { colors } = useTheme();
   return (
     <View>
-      <View style={[styles.head, { borderBottomColor: colors.text }]}>
-        <Text variant="label" accessibilityRole="header" style={styles.flex}>
-          {label}
-        </Text>
-        {action}
-      </View>
+      {label ? (
+        <View style={[styles.head, { borderBottomColor: colors.text }]}>
+          <Text variant="label" accessibilityRole="header" style={styles.flex}>
+            {label}
+          </Text>
+          {action}
+        </View>
+      ) : (
+        <Rule />
+      )}
       {inset ? <View style={styles.inset}>{children}</View> : children}
     </View>
   );

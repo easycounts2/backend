@@ -212,7 +212,12 @@ export default function Balances() {
                 </View>
                 {/* El tuyo ya está en el botón principal; aquí, los que un administrador puede apuntar. */}
                 {writer && tr !== myTransfer && (me?.id === tr.from || me?.id === tr.to || isAdminRole(me?.role)) ? (
-                  <Button label={b.settle} variant="ghost" style={styles.start} onPress={settle(tr.from, tr.to)} />
+                  <Button
+                    label={b.settleOf(label(tr.from))}
+                    variant="ghost"
+                    style={styles.start}
+                    onPress={settle(tr.from, tr.to)}
+                  />
                 ) : null}
                 <Rule />
               </Fragment>

@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import type { ShareAction, ShareRule } from '@/features/bank/shareRules';
@@ -101,16 +101,16 @@ export default function ShareRulesScreen() {
       <Text tone="muted">{s.intro}</Text>
       {notice ? <Notice tone="info" message={notice} /> : null}
 
-      <Card>
+      <Section inset>
         <ListRow
           label={s.suggestions}
           hint={s.suggestionsHint}
           value={!bank.inbox.suggestionsOff}
           onValueChange={(on) => void bank.saveInbox({ ...bank.inbox, suggestionsOff: !on })}
         />
-      </Card>
+      </Section>
 
-      <Card style={styles.gap}>
+      <Section inset>
         {bank.rules.length === 0 ? <Text tone="muted">{s.none}</Text> : null}
         {bank.rules.map((r) => (
           <View key={r.id} style={styles.row}>
@@ -130,10 +130,10 @@ export default function ShareRulesScreen() {
             onPress={() => setForm({ merchant: '', category: ANY, amount: '', groupId: null, action: 'suggest' })}
           />
         ) : null}
-      </Card>
+      </Section>
 
       {form ? (
-        <Card style={styles.gap}>
+        <Section inset>
           {writable.length === 0 ? <Notice message={s.noGroups} /> : null}
           <TextField
             label={s.merchant}
@@ -180,7 +180,7 @@ export default function ShareRulesScreen() {
             <Button label={s.cancel} variant="ghost" style={styles.flex} onPress={() => setForm(null)} />
             <Button label={s.save} style={styles.flex} disabled={!amountOk || !groupId} onPress={() => void save()} />
           </View>
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

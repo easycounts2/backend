@@ -94,7 +94,11 @@ export default function Welcome() {
       </View>
 
       <View style={styles.actions}>
-        <View style={styles.dots} accessible accessibilityLabel={w.stepLabel(step + 1, w.steps.length)}>
+        <View
+          style={styles.dots}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={w.stepLabel(step + 1, w.steps.length)}>
           {w.steps.map((_, i) => (
             <View
               key={i}
