@@ -148,7 +148,50 @@ function scene(name) {
     settlement(piso, 's2', 'p-marcos', 'p-alex', 40000, 3),
     settlement(leo, 's3', 'c-alex', 'c-irene', 3000, 11),
   ];
-  const db = { groups: [piso, viaje, leo], expenses, settlements, profiles };
+  const group_budgets = [
+    { id: 'b1', group_id: 'piso', category: null, amount_cents: 190000 },
+    { id: 'b2', group_id: 'piso', category: 'supermercado', amount_cents: 32000 },
+  ];
+  const approval_rules = [
+    ['r1', 'supermercado', 6000],
+    ['r2', null, 2000],
+  ].map(([id, category, max_amount_cents]) => ({
+    id,
+    group_id: 'piso',
+    category,
+    max_amount_cents,
+    mode: 'preapproved',
+    doc_days: null,
+    created_at: at(1),
+  }));
+  const recurring_expenses = [
+    ['x1', 'Alquiler', 129000, '2027-01-01'],
+    ['x2', 'Internet', 4500, '2027-01-12'],
+  ].map(([id, description, amount_cents, next_on]) => ({
+    id,
+    group_id: 'piso',
+    description,
+    amount_cents,
+    next_on,
+    category: null,
+    frequency: 'monthly',
+    payer_member: 'p-alex',
+    created_by: ME,
+    active: true,
+    split_method: 'equal',
+    parts: [],
+    participants: [],
+    created_at: at(1),
+  }));
+  const db = {
+    groups: [piso, viaje, leo],
+    expenses,
+    settlements,
+    profiles,
+    group_budgets,
+    approval_rules,
+    recurring_expenses,
+  };
   // Marcos debe 69,30 €: 60 a Alex y 9,30 a Lucía.
   if (name === 'aldia')
     settlements.push(
