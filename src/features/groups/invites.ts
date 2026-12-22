@@ -33,6 +33,10 @@ export const pendingInvite = {
   async save(token: string) {
     await AsyncStorage.setItem(PENDING_KEY, token);
   },
+  /** Mira si hay una guardada sin gastarla. */
+  async peek(): Promise<string | null> {
+    return extractInviteToken(await AsyncStorage.getItem(PENDING_KEY));
+  },
   async take(): Promise<string | null> {
     const token = await AsyncStorage.getItem(PENDING_KEY);
     if (token) await AsyncStorage.removeItem(PENDING_KEY);

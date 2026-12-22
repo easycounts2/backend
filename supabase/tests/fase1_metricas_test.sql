@@ -65,6 +65,29 @@ begin
   end;
 end $$;
 
+-- La entrada: iniciada, completada, saltada (y en qué segundo) y su efecto en el primer grupo.
+do $$
+declare v_n integer;
+begin
+  v_n := public.registrar_eventos('[
+    {"name":"film_started","install":"33333333-3333-4333-8333-333333333333","props":{"mode":"film"}},
+    {"name":"film_skipped","install":"33333333-3333-4333-8333-333333333333","props":{"mode":"film","second":"1","name":"Ana"}},
+    {"name":"group_created","install":"33333333-3333-4333-8333-333333333333","props":{"template":"flat","first":true,"film":"skipped"}}
+  ]'::jsonb);
+  if v_n <> 3 then raise exception 'La entrada debería guardar 3 eventos, guardó %', v_n; end if;
+end $$;
+reset role;
+do $$
+begin
+  if (select props from public.product_events where name = 'film_skipped') <> '{"mode":"film","second":"1"}'::jsonb then
+    raise exception 'film_skipped debería guardar solo modo y segundo';
+  end if;
+  if (select props ->> 'film' from public.product_events where name = 'group_created' and install = '33333333-3333-4333-8333-333333333333') <> 'skipped' then
+    raise exception 'group_created debería guardar cómo acabó la entrada';
+  end if;
+end $$;
+set role authenticated;
+
 -- Límite por envío.
 do $$
 begin

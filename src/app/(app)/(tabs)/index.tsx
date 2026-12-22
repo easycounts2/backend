@@ -8,6 +8,7 @@ import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { GuestBanner } from '@/components/GuestBanner';
 import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
+import { useEntrance } from '@/features/entrance/EntranceProvider';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
@@ -96,15 +97,17 @@ export default function Groups() {
     });
   }, []);
 
-  // Sin grupos y sin onboarding hecho en este dispositivo: las tres preguntas (saltables).
-  const empty = !loading && !error && groups.length === 0;
+  // Sin grupos y sin haber pasado por «Crear mi primer grupo» en este dispositivo. Si se está viendo la
+  // entrada, ella misma la abre por debajo.
+  const { state: entrance } = useEntrance();
+  const empty = entrance === 'idle' && !loading && !error && groups.length === 0;
   useEffect(() => {
     if (!empty || !userId || redirected.current) return;
     let alive = true;
     void onboardingStore.isDone(userId).then((done) => {
       if (!alive || done || redirected.current) return;
       redirected.current = true;
-      router.push('/empezar');
+      router.push('/primer-grupo');
     });
     return () => {
       alive = false;

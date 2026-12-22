@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Screen, Spinner, Text } from '@/components/ui';
+import { preloadFilm } from '@/features/entrance/FilmPlayer';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { completeAuthFromUrl } from '@/lib/authActions';
@@ -19,6 +20,9 @@ export default function AuthCallback() {
   const { setPasswordRecovery } = useAuth();
   const { colors } = useTheme();
   const [message, setMessage] = useState<string | null>(null);
+
+  // El enlace del email abre otra pestaña: aquí sale de la caché del navegador.
+  useEffect(preloadFilm, []);
 
   useEffect(() => {
     if (!url) return;

@@ -14,6 +14,9 @@ type Spec = readonly string[] | 'bool' | 'duration';
 const template = ['coparenting', 'couple', 'flat', 'family', 'trip', 'friends', 'other'] as const;
 const method = ['email', 'google', 'apple', 'passkey'] as const;
 const role = ['admin', 'member', 'observer'] as const;
+/** Segundo de la entrada (0–16) en el que se pulsa «Saltar». */
+const filmSecond = ['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16'] as const; // prettier-ignore
+const filmMode = ['film', 'native', 'still'] as const;
 
 export const EVENTS = {
   /** Descubrimiento y demo (4.1). */
@@ -22,6 +25,10 @@ export const EVENTS = {
   /** Registro (4.2). */
   signup_started: { method },
   signup_completed: { method, duration: 'duration' },
+  /** Entrada: qué versión se vio, si se acabó o en qué segundo se saltó. Solo la primera vez, no al reabrirla. */
+  film_started: { mode: filmMode },
+  film_completed: { mode: filmMode },
+  film_skipped: { mode: filmMode, second: filmSecond },
   /** Onboarding (4.3): tres preguntas, todas saltables. */
   onboarding_answered: {
     step: ['who', 'split', 'start'],
@@ -30,7 +37,7 @@ export const EVENTS = {
   },
   onboarding_completed: { template, skipped_all: 'bool', duration: 'duration' },
   /** Primer grupo e invitación (4.4). */
-  group_created: { template, first: 'bool' },
+  group_created: { template, first: 'bool', film: ['completed', 'skipped', 'none'] },
   invite_shared: { channel: ['link', 'qr', 'system'], role },
   invite_accepted: { role },
   /** Primer gasto (4.5) y gastos en general. */

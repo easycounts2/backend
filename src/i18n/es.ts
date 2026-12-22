@@ -166,6 +166,38 @@ export const es = {
     allSquare: 'Todo el piso, al día',
     back: 'Volver',
   },
+  /** La entrada. Los textos son los de la película aprobada; solo los rótulos dentro del círculo son nuevos. */
+  entrance: {
+    hello: 'Hola,',
+    helloAlone: 'Hola',
+    not: ['Esto', 'no es una', 'app.'],
+    mission: ['Hemos venido a', 'revolucionar', 'cómo compartes', 'tu dinero.'],
+    share: { lines: ['Comparte solo', 'lo que', 'elijas.'], top: 'Solo tuyo', bottom: 'Compartido' },
+    approve: { lines: ['Aprueba', 'antes de que', 'cuente.'], before: 'Pendiente', after: 'Aprobado' },
+    settle: { lines: ['Estáis', 'al día.'], before: 'Falta un pago', after: 'Al día' },
+    slogan: ['Tus cuentas, claras.', 'Sin discutir.'],
+    skip: 'Saltar',
+    skipHint: 'Va directamente a crear tu primer grupo',
+    closeHint: 'Vuelve a tu perfil',
+    /** Lo que oye el lector de pantalla, de una vez. */
+    spoken: (name: string | null) =>
+      `Hola${name ? `, ${name}` : ''}. Esto no es una app. Hemos venido a revolucionar cómo compartes tu dinero. Comparte solo lo que elijas. Aprueba antes de que cuente. Estáis al día. easycounts. Tus cuentas, claras. Sin discutir.`,
+    replay: 'Ver la película de easycounts',
+    replayHint: 'Dieciséis segundos, sin sonido',
+  },
+  firstGroup: {
+    label: 'Tu primer grupo',
+    title: '¿Con quién compartes?',
+    you: 'Tú',
+    and: 'y…',
+    choose: '¿Quién?',
+    name: 'Nombre del grupo (opcional)',
+    submit: 'Crear mi primer grupo',
+    missing: 'Elige con quién compartes y lo creamos.',
+    done: 'Creado',
+    custom: 'Prefiero ajustarlo paso a paso',
+    later: 'Ahora no',
+  },
   onboarding: {
     stepLabel: (n: number, total: number) => `Pregunta ${n} de ${total}`,
     skip: 'Saltar',

@@ -23,6 +23,18 @@ export const brand = {
   simboloClaro: '#F4F8F5',
 } as const;
 
+/**
+ * Paleta de la entrada (la película y su versión nativa), con los tonos exactos que Sergio fijó el
+ * 22/12 para la pieza. Es más profunda que la del kit a propósito: solo se usa a pantalla completa.
+ */
+export const film = {
+  crema: '#F6F7F1',
+  petroleo: '#173B33',
+  petroleoClaro: '#1D4A3E',
+  melocoton: '#F2A65A',
+  linea: '#E1E5DC',
+} as const;
+
 type PaletteKey =
   | 'background'
   | 'surface'

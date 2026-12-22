@@ -8,6 +8,7 @@ import { Avatar, ChipGroup, ListRow, Notice, Screen, Section, Text, useToast } f
 import { t } from '@/i18n';
 import { useDiscreet } from '@/lib/discreet';
 import { fetchMyData, myDataFileName } from '@/features/account/myData';
+import { useEntrance } from '@/features/entrance/EntranceProvider';
 import { shareJson } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
@@ -28,6 +29,7 @@ export default function ProfileTab() {
   const lock = useAppLock();
   const push = usePush();
   const theme = useTheme();
+  const { replay } = useEntrance();
   const [notice, setNotice] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const toast = useToast();
@@ -148,6 +150,7 @@ export default function ProfileTab() {
             onChange={theme.setPreference}
           />
         </View>
+        <ListRow label={t.entrance.replay} hint={t.entrance.replayHint} onPress={replay} />
       </Section>
 
       <Section label={t.profile.sections.security}>

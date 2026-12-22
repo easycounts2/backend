@@ -6,6 +6,7 @@ import { FormHead } from '@/components/FormHead';
 import { PasswordField } from '@/components/PasswordField';
 import { SocialSignIn } from '@/components/SocialSignIn';
 import { Button, Checkbox, Notice, Screen, TextField } from '@/components/ui';
+import { preloadFilm } from '@/features/entrance/FilmPlayer';
 import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { analytics, track } from '@/lib/analytics';
@@ -29,6 +30,8 @@ export default function SignUp() {
   // Mide cuánto tarda el registro (objetivo: menos de 60 s). Solo se guarda si la persona da permiso.
   useEffect(() => {
     analytics.startTimer('signup');
+    // La película se descarga mientras se rellena esto: al crear la cuenta ya está.
+    preloadFilm();
   }, []);
 
   const errors = {
