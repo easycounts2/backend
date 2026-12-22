@@ -13,14 +13,14 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 ### Semanas
 
-| Semana       | Objetivo                                                       | Estado                                                                                           |
-| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 22–28 dic    | Fusionar, desplegar la web y EAS                               | 🟡 Web en producción con PR 5–8. EAS preparado (PR 9) a falta de `eas init` de Sergio            |
-| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal      | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales |
-| 5–11 ene     | Monetización, login social, CAPTCHA, pendientes menores        | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados                             |
-| 12–18 ene    | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12)                                        |
-| 19–25 ene    | Fichas de tienda y envío a revisión (**necesita OK**)          | 🟡 Borradores en `docs/TIENDAS.md`                                                               |
-| 26–30 ene    | Solo correcciones                                              | ⬜                                                                                               |
+| Semana       | Objetivo                                                       | Estado                                                                                                           |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 22–28 dic    | Fusionar, desplegar la web y EAS                               | 🟡 Web en producción con todo lo fusionado hasta el PR 24 (22/12). EAS preparado a falta de `eas init` de Sergio |
+| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal      | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales                 |
+| 5–11 ene     | Monetización, login social, CAPTCHA, pendientes menores        | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados                                             |
+| 12–18 ene    | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12)                                                        |
+| 19–25 ene    | Fichas de tienda y envío a revisión (**necesita OK**)          | 🟡 Borradores en `docs/TIENDAS.md`                                                                               |
+| 26–30 ene    | Solo correcciones                                              | ⬜                                                                                                               |
 
 ### Hecho (22/12)
 
@@ -46,6 +46,34 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
   - Lectura sin conexión.
   - Borradores legales y fichas de tienda.
 
+### Inventario del 22/12, 19:15 (Madrid)
+
+Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
+
+**Código.** Todo lo hecho está en `main` y desplegado en https://easycounts-web.vercel.app.
+
+- Abiertos solo este inventario (PR 26) y el PR 27 (guiones de revisión del plató en `scripts/plato/revision.cjs`, no cambia la app); los dos esperan el OK de Sergio. El 14 (de `main` hacia una rama antigua) y el 15 (su contenido entró con el 16) se han cerrado sin fusionar. El 21 se cerró a favor del 20.
+- Las ramas se conservan. Solo dos tienen commits fuera de `main`, y ninguno hace falta: `entrada-pelicula`, la versión descartada del PR 21, y `vercel-web`, una primera versión de `vercel.json` que ya se sustituyó.
+- Migraciones: las 25 del repositorio están aplicadas en Supabase y no queda ninguna sin aplicar. Las últimas son `pelicula_metricas`, `familia` y `aprobar_entradas`.
+- Pruebas: `npm run check` con 325 pruebas, recorrido de dos personas 10/10 y galería de pantallas 99/99 (`GALERIA=1 scripts/e2e/run.sh`).
+
+**Pendiente que no es código.**
+
+| Quién          | Qué                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Sergio         | Subir al Drive las portadas de Facebook, X y LinkedIn y la firma con el lema nuevo (Archivos del proyecto › marca/kit-lema) |
+| Sergio         | Borrar el repositorio vacío `easycounts2/backend-easycounts` (GitHub pide un código por email)                              |
+| Sergio         | `eas init` y cuenta de expo.dev; Apple Developer (gasto: decide); Firebase                                                  |
+| Sergio         | Claves de Google, Apple y Cloudflare Turnstile para el inicio de sesión social y el CAPTCHA                                 |
+| Sergio         | Dominio definitivo (para passkeys) y activar en Supabase Auth la protección de contraseñas filtradas                        |
+| Sergio         | Decidir el verde: #1F5442 (kit, el que usa la app) o #173B33 (instrucciones y película)                                     |
+| Sergio y Jorge | Prueba con dos personas reales en móviles físicos y escritorio                                                              |
+| Jorge          | Revisión legal y validación de precios del pase                                                                             |
+
+**Pendiente de probar en un móvil real** (desde aquí no se puede): 60 fps, vibración, gesto del círculo, lector de pantalla, icono y pantalla de arranque nativos, punto de millar en Hermes, el alta completa y la película en iPhone, Android y Safari, el vídeo nativo (necesita compilación EAS), y el defecto de la película hacia el segundo 14,9.
+
+**Pendiente de código** (siguientes bloques): formatos de importes y fechas en inglés, auditoría AA con datos, transición del círculo entre pantallas (versión nativa), tarjeta para compartir en la compilación EAS.
+
 ### Pendiente del punto 5
 
 - ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
@@ -59,12 +87,15 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 | `20261222073909_movil_push`         | 9   | Tabla `push_tokens`, que nadie lee por la API                                     |
 | `20261222073942_monetizacion`       | 10  | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
 | `20261222073950_banco_lista_espera` | 11  | Lista de espera del banco                                                         |
+| `20261222120000_pelicula_metricas`  | 20  | Métricas de la película de introducción                                           |
+| `20261222170000_familia`            | 23  | Tipo de grupo «Familia»                                                           |
+| `20261222170100_aprobar_entradas`   | 23  | Invitaciones: aprobación de entradas                                              |
 
 ### Lo que necesitamos de Sergio y Jorge
 
 | Quién          | Qué                                                                                | Fecha límite | Para qué                              |
 | -------------- | ---------------------------------------------------------------------------------- | ------------ | ------------------------------------- |
-| Sergio         | Revisar y fusionar PR 9–12, o decir qué cambiar                                    | 27 dic       | Cerrar la semana 1                    |
+| ✅ Sergio      | Revisar y fusionar PR 9–12 (fusionados con el PR 16 el 22/12)                      | —            | —                                     |
 | ✅ Sergio      | OK para aplicar las 3 migraciones (dado y aplicadas el 22/12)                      | —            | —                                     |
 | Sergio         | Cuenta de expo.dev, `eas init` y variables en EAS (`docs/MOVIL.md`)                | 28 dic       | Compilaciones internas                |
 | Sergio         | Apple Developer Program (99 $/año, es gasto: decide)                               | 30 dic       | iPhone, push en iOS, Entrar con Apple |
@@ -325,4 +356,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Máquina de creatividad.** Máquina de creatividad en la rama `diseno-creatividad`. Círculo partido como componente vivo (`src/components/brand`), cuentakilómetros, modo discreto, vibraciones, demo interactiva. Nueva dependencia: expo-haptics (necesita compilación EAS para vibrar en nativo).
 - **22/12 · Plan de lanzamiento.** PR 5–8 fusionados y web en producción verificada. PR 9 (EAS y push), 10 (monetización apagada), 11 (lista de espera del banco y comparativa AISP) y 12 (CAPTCHA, importación real, sin conexión, legal y tiendas) en borrador con CI. 3 migraciones escritas sin aplicar.
 - **22/12 · Película de introducción** integrada tras el registro y en Perfil (`DISENO.md` §9). Llega a la pantalla nueva «Crear mi primer grupo» (`/primer-grupo`). Dependencias nuevas: `expo-video` y `expo-asset` (hace falta una compilación nueva de EAS). Migración `20261222120000_pelicula_metricas.sql`, aplicada al fusionar el PR 20.
-- **22/12 · Auditoría del alta y la invitación:** película de 13,4 s, círculo continuo desde el registro, primer grupo en dos pasos, tipo «familia», permisos opcionales fuera del registro e invitaciones con caducidad y aprobación (`DISENO.md` §9). Migraciones `20261222170000_familia.sql` y `20261222170100_aprobar_entradas.sql`, **sin aplicar**: se aplican solas al fusionar en `main`, a la vez que la web.
+- **22/12 · Auditoría del alta y la invitación:** película de 13,4 s, círculo continuo desde el registro, primer grupo en dos pasos, tipo «familia», permisos opcionales fuera del registro e invitaciones con caducidad y aprobación (`DISENO.md` §9). Migraciones `20261222170000_familia.sql` y `20261222170100_aprobar_entradas.sql`, aplicadas al fusionar el PR 23 (OK de Sergio) y comprobadas en la lista de migraciones de Supabase. Falta probar el alta completa en un iPhone real y en producción con dos cuentas.
