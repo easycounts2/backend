@@ -85,6 +85,9 @@ Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
 | `20261222073909_movil_push`         | 9   | Tabla `push_tokens`, que nadie lee por la API                                     |
 | `20261222073942_monetizacion`       | 10  | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
 | `20261222073950_banco_lista_espera` | 11  | Lista de espera del banco                                                         |
+| `20261222120000_pelicula_metricas`  | 20  | Métricas de la película de introducción                                           |
+| `20261222170000_familia`            | 23  | Tipo de grupo «Familia»                                                           |
+| `20261222170100_aprobar_entradas`   | 23  | Invitaciones: aprobación de entradas                                              |
 
 ### Lo que necesitamos de Sergio y Jorge
 
@@ -351,4 +354,4 @@ Chat general, calendario de custodia completo, asesoramiento legal, mediación d
 - **21/12 · Máquina de creatividad.** Máquina de creatividad en la rama `diseno-creatividad`. Círculo partido como componente vivo (`src/components/brand`), cuentakilómetros, modo discreto, vibraciones, demo interactiva. Nueva dependencia: expo-haptics (necesita compilación EAS para vibrar en nativo).
 - **22/12 · Plan de lanzamiento.** PR 5–8 fusionados y web en producción verificada. PR 9 (EAS y push), 10 (monetización apagada), 11 (lista de espera del banco y comparativa AISP) y 12 (CAPTCHA, importación real, sin conexión, legal y tiendas) en borrador con CI. 3 migraciones escritas sin aplicar.
 - **22/12 · Película de introducción** integrada tras el registro y en Perfil (`DISENO.md` §9). Llega a la pantalla nueva «Crear mi primer grupo» (`/primer-grupo`). Dependencias nuevas: `expo-video` y `expo-asset` (hace falta una compilación nueva de EAS). Migración `20261222120000_pelicula_metricas.sql`, aplicada al fusionar el PR 20.
-- **22/12 · Auditoría del alta y la invitación:** película de 13,4 s, círculo continuo desde el registro, primer grupo en dos pasos, tipo «familia», permisos opcionales fuera del registro e invitaciones con caducidad y aprobación (`DISENO.md` §9). Migraciones `20261222170000_familia.sql` y `20261222170100_aprobar_entradas.sql`, **sin aplicar**: se aplican solas al fusionar en `main`, a la vez que la web.
+- **22/12 · Auditoría del alta y la invitación:** película de 13,4 s, círculo continuo desde el registro, primer grupo en dos pasos, tipo «familia», permisos opcionales fuera del registro e invitaciones con caducidad y aprobación (`DISENO.md` §9). Migraciones `20261222170000_familia.sql` y `20261222170100_aprobar_entradas.sql`, aplicadas al fusionar el PR 23 (OK de Sergio) y comprobadas en la lista de migraciones de Supabase. Falta probar el alta completa en un iPhone real y en producción con dos cuentas.
