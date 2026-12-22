@@ -6,7 +6,7 @@ import { formatCents } from '@/domain';
 import { categoryLabel } from '@/features/expenses/categories';
 import { escapeHtml } from '@/features/expenses/export';
 import { formatDateEs } from '@/features/expenses/rules';
-import { t } from '@/i18n';
+import { lang, t } from '@/i18n';
 import { env } from '@/lib/env';
 
 import type { GrantState, LegalContent, MediatorGrant } from './types';
@@ -112,7 +112,7 @@ export function buildLegalHtml(c: LegalContent, hash: string): string {
     .map(([n, v]) => `<li>${esc(n)}: <b>${money(v)}</b></li>`)
     .join('');
 
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(L.title)} · ${esc(c.group.name)}</title>
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(L.title)} · ${esc(c.group.name)}</title>
 <style>
 body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#14201B;margin:32px;font-size:11px}
 h1{color:#1F5442;font-size:20px;margin:0 0 4px}h2{color:#1F5442;font-size:14px;margin:22px 0 8px}

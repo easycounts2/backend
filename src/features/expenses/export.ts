@@ -2,27 +2,28 @@
  * Exportar las cuentas de un grupo (CSV para Excel/Numbers y HTML para el PDF).
  * Funciones puras: reciben los datos ya cargados y devuelven texto.
  */
-import { formatCents } from '@/domain';
+import { formatCents, localizeDecimal } from '@/domain';
 import type { Group } from '@/features/groups/types';
-import { t } from '@/i18n';
+import { lang, t } from '@/i18n';
 
 import { categoryLabel } from './categories';
 import type { Ledger } from './hooks';
 import { formatDateEs, suggestedTransfers } from './rules';
 
-const SEP = ';';
+// Cada Excel espera lo suyo: «;» y coma decimal en español; «,» y punto en inglés. importar lee los dos.
+const SEP = lang === 'en' ? ',' : ';';
 
-/** Céntimos a "1234,50" (sin símbolo ni separador de miles, para hojas de cálculo en español). */
+/** Céntimos a "1234,50" o "1234.50" (sin símbolo ni miles, para hojas de cálculo). */
 export function centsPlain(c: number): string {
   const sign = c < 0 ? '-' : '';
   const abs = Math.abs(c);
-  return `${sign}${Math.floor(abs / 100)},${String(abs % 100).padStart(2, '0')}`;
+  return localizeDecimal(`${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`);
 }
 
 export function csvCell(v: string): string {
   // Evita fórmulas inyectadas al abrir en Excel (=, +, -, @) y escapa comillas.
-  const safe = /^[=+\-@\t\r]/.test(v) && !/^-?\d+(,\d+)?$/.test(v) ? `'${v}` : v;
-  return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  const safe = /^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v) ? `'${v}` : v;
+  return safe.includes(SEP) || /["\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 export function buildCsv(group: Pick<Group, 'name' | 'currency' | 'members'>, ledger: Ledger): string {
@@ -129,7 +130,7 @@ export function buildReportHtml(
     .map((tr) => `<li>${name(tr.from)} → ${name(tr.to)}: <b>${money(tr.amount)}</b></li>`)
     .join('');
 
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(group.name)}</title>
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${escapeHtml(group.name)}</title>
 <style>
 body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#14201B;margin:32px;font-size:12px}
 h1{color:#1F5442;font-size:22px;margin:0 0 4px}h2{color:#1F5442;font-size:15px;margin:24px 0 8px}

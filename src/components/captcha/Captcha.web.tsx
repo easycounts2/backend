@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { lang } from '@/i18n';
+
 import { CAPTCHA_SITE_KEY, type CaptchaProps, TURNSTILE_SCRIPT } from './shared';
 
 type Turnstile = {
@@ -41,7 +43,7 @@ export function Captcha({ onToken, resetKey = 0 }: CaptchaProps) {
         if (!alive || !ref.current) return;
         id = ts.render(ref.current, {
           sitekey: CAPTCHA_SITE_KEY,
-          language: 'es',
+          language: lang,
           appearance: 'interaction-only',
           callback: (token: string) => onToken(token),
           'expired-callback': () => onToken(null),

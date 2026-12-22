@@ -22,7 +22,7 @@ import { updateInbox } from '@/features/bank/store';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
-import { t } from '@/i18n';
+import { locale, t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
 import { brand, space, touchTarget, useTheme } from '@/theme';
 
@@ -278,7 +278,7 @@ export default function Movements() {
                       m.status.accounts(c.selectedAccountIds.length),
                       c.lastSyncAt
                         ? m.status.lastSync(
-                            new Date(c.lastSyncAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }),
+                            new Date(c.lastSyncAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }),
                           )
                         : m.status.neverSynced,
                     ].join(' · ')

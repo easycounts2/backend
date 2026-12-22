@@ -6,7 +6,7 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { useCircleSize } from '@/components/brand';
 import { Button, ChipGroup, ListRow, Notice, Rule, Screen, Section, Text, TextField, useToast } from '@/components/ui';
-import { type CurrencyCode, formatCents, parseAmount } from '@/domain';
+import { centsToInput, type CurrencyCode, formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
 import { formatDateEs, isoDate, maxSettlement, parseDateEs, suggestedTransfers } from '@/features/expenses/rules';
@@ -89,7 +89,7 @@ export default function Settle() {
 
   const max = from && to ? maxSettlement(data.balances, from, to) : 0;
   // Mientras no se escriba otra cosa, se propone la deuda exacta: así no se apunta de más ni de menos.
-  const amount = typed ?? (max > 0 ? (max / 100).toFixed(2).replace('.', ',') : '');
+  const amount = typed ?? (max > 0 ? centsToInput(max) : '');
 
   if (!group || (loading && data.balances.length === 0)) {
     return (

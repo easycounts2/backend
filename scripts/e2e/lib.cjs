@@ -22,4 +22,44 @@ async function shot(page, name) {
 async function text(page) {
   return (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 1500);
 }
-module.exports = { chromium, BASE, person, shot, text };
+// Pantallas del grupo y pestañas que recorren galeria.cjs e ingles.cjs.
+const SCREENS = [
+  ['grupo', ''],
+  ['saldos', '/saldos'],
+  ['estadisticas', '/estadisticas'],
+  ['ajustes', '/ajustes'],
+  ['reglas', '/reglas'],
+  ['preaprobaciones', '/preaprobaciones'],
+  ['presupuesto', '/presupuesto'],
+  ['recurrentes', '/recurrentes'],
+  ['informe', '/informe'],
+  ['importar', '/importar'],
+  ['invitar', '/invitar'],
+  ['premium', '/premium'],
+  ['liquidar', '/liquidar'],
+  ['nuevo-gasto', '/gasto/nuevo'],
+];
+const TABS = [
+  ['inicio', '/'],
+  ['actividad', '/actividad'],
+  ['movimientos', '/movimientos'],
+  ['perfil', '/perfil'],
+  ['borrar-cuenta', '/perfil/borrar-cuenta'],
+];
+
+const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+// axe-core con WCAG 2.0/2.1 A y AA, más reflujo sin barra horizontal. Devuelve las incidencias.
+async function audit(p) {
+  await p.addScriptTag({ content: axeSrc });
+  const v = await p.evaluate(async () =>
+    (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => ({
+      id: x.id,
+      n: x.nodes.length,
+      ex: x.nodes.slice(0, 2).map((y) => y.target.join(' ') + ' :: ' + (y.failureSummary || '').split('\n')[1]),
+    })),
+  );
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 0) v.push({ id: 'reflujo-horizontal', n: overflow, ex: [] });
+  return v;
+}
+module.exports = { chromium, BASE, SCREENS, TABS, audit, person, shot, text };

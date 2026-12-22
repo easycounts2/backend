@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
+import { lang } from '@/i18n';
 import { env } from '@/lib/env';
 
 import { CAPTCHA_SITE_KEY, type CaptchaProps, TURNSTILE_SCRIPT } from './shared';
@@ -11,7 +12,7 @@ export function Captcha({ onToken, resetKey = 0 }: CaptchaProps) {
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="${TURNSTILE_SCRIPT}" async defer></script></head>
 <body style="margin:0;display:flex;justify-content:center">
-<div class="cf-turnstile" data-sitekey="${CAPTCHA_SITE_KEY}" data-language="es" data-appearance="interaction-only"
+<div class="cf-turnstile" data-sitekey="${CAPTCHA_SITE_KEY}" data-language="${lang}" data-appearance="interaction-only"
  data-callback="ok" data-expired-callback="ko" data-error-callback="ko"></div>
 <script>
 function ok(t){window.ReactNativeWebView.postMessage(t)}

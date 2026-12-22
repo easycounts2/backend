@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Amount, Button, Section, Checkbox, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
-import { formatCents, parseAmount } from '@/domain';
+import { centsToInput, formatCents, parseAmount } from '@/domain';
 import {
   deleteRecurring,
   expenseErrorMessage,
@@ -102,7 +102,7 @@ export default function RecurringScreen() {
     return {
       id: x.id,
       description: x.description,
-      amount: (x.amount_cents / 100).toFixed(2).replace('.', ','),
+      amount: centsToInput(x.amount_cents),
       payer: x.payer_member,
       members: x.members.filter((m) => members.some((a) => a.id === m)),
       frequency: x.frequency,

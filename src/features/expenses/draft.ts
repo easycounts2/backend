@@ -4,7 +4,16 @@
  * La pantalla solo guarda textos; aquí se convierten y se reparten con src/domain
  * (método del mayor resto), así que lo que se ve es exactamente lo que se guarda.
  */
-import { Cents, formatCents, parseAmount, splitExpense, SplitError, SplitMode } from '@/domain';
+import {
+  Cents,
+  centsToInput,
+  formatCents,
+  localizeDecimal,
+  parseAmount,
+  SplitError,
+  splitExpense,
+  SplitMode,
+} from '@/domain';
 import { t } from '@/i18n';
 
 import type { ExpensePart, SplitKind } from './types';
@@ -60,7 +69,7 @@ export function evenPercents(ids: readonly string[]): Record<string, string> {
 export function formatBasisPoints(bp: number): string {
   const int = Math.floor(bp / 100);
   const dec = bp % 100;
-  return dec === 0 ? String(int) : `${int},${String(dec).padStart(2, '0').replace(/0$/, '')}`;
+  return dec === 0 ? String(int) : localizeDecimal(`${int}.${String(dec).padStart(2, '0').replace(/0$/, '')}`);
 }
 
 function fail(total: Cents | null, error: string, remaining: number | null = null): DraftResult {
@@ -199,7 +208,7 @@ export function defaultValues(
   if (kind === 'exact') {
     if (!opts.total || ids.length === 0) return Object.fromEntries(ids.map((id) => [id, '']));
     const split = splitExpense(opts.total, { kind: 'equal', members: ids });
-    return Object.fromEntries(ids.map((id) => [id, (split[id] / 100).toFixed(2).replace('.', ',')]));
+    return Object.fromEntries(ids.map((id) => [id, centsToInput(split[id])]));
   }
   return {};
 }
