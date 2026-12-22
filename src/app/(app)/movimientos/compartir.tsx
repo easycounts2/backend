@@ -29,6 +29,7 @@ import { canWrite, myMember } from '@/features/groups/rules';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { t } from '@/i18n';
 import { space } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
 
 /**
  * Compartir un cargo del banco con un grupo: siempre con confirmación, vista previa exacta de lo que
@@ -104,7 +105,7 @@ export default function ShareMovement() {
             }
           />
         ) : null}
-        <Button label={t.common.back} variant="ghost" onPress={() => router.back()} />
+        <Button label={t.common.back} variant="ghost" onPress={() => goBackOr('/movimientos')} />
       </Screen>
     );
   }
@@ -113,7 +114,7 @@ export default function ShareMovement() {
     return (
       <Screen>
         <Notice message={s.notFound} />
-        <Button label={t.common.back} variant="secondary" onPress={() => router.back()} />
+        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr('/movimientos')} />
       </Screen>
     );
   }
@@ -121,7 +122,7 @@ export default function ShareMovement() {
     return (
       <Screen>
         <Notice tone="info" message={s.already} />
-        <Button label={t.common.back} variant="secondary" onPress={() => router.back()} />
+        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr('/movimientos')} />
       </Screen>
     );
   }

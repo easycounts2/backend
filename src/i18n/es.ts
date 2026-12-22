@@ -379,6 +379,7 @@ export const es = {
       empty: 'Aún no hay gastos. Apunta el primero y aparecerá aquí.',
       add: 'Añadir gasto',
       paidBy: (name: string) => `Pagó ${name}`,
+      paidByYou: 'Pagaste tú',
       waitingFor: (names: string) => `Falta que lo acepte: ${names}`,
       needsYou: 'Te toca revisarlo',
       deleted: 'Borrado',

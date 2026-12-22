@@ -116,9 +116,9 @@ export default function Groups() {
   useFocusEffect(useCallback(() => () => setFirst((f) => (f === 'film' ? 'no' : f)), []));
 
   // Sin grupos y sin haber pasado por «Crear mi primer grupo» en este dispositivo.
-  // Una cuenta de hace un momento no tiene grupos: no hace falta esperar a que el servidor lo confirme.
-  const [fresh] = useState(() => isNewAccount(createdAt, 10 * 60 * 1000));
-  const empty = !error && groups.length === 0 && (!loading || (fresh && first === 'film'));
+  // Se espera siempre a la respuesta del servidor: quien se registró hace un momento en otro
+  // dispositivo puede tener ya su grupo. Mientras tanto, el telón tapa esta pantalla.
+  const empty = !error && !loading && groups.length === 0;
   useEffect(() => {
     if (!empty || !userId || redirected.current || first === 'checking') return;
     let alive = true;

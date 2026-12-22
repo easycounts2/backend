@@ -37,6 +37,7 @@ import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space, touchTarget, useTheme } from '@/theme';
 import { OfflineNotice } from '@/components/OfflineNotice';
+import { goBackOr } from '@/lib/upFrom';
 
 /** Los gastos que caben de un vistazo; el resto, a un toque. */
 const PREVIEW = 6;
@@ -74,7 +75,7 @@ export default function GroupDetail() {
     return (
       <Screen>
         <Notice message={error ?? t.groups.detail.notFound} />
-        <Button label={t.common.back} variant="secondary" onPress={() => router.back()} />
+        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr('/')} />
       </Screen>
     );
   }
@@ -192,6 +193,7 @@ export default function GroupDetail() {
                 <ExpenseRow
                   expense={e}
                   payerName={names.get(e.payers[0]?.member_id ?? '') ?? '?'}
+                  paidByMe={!!me && e.payers[0]?.member_id === me.id}
                   needsMe={needsMyDecision(e, me?.id)}
                   onPress={() =>
                     router.push({

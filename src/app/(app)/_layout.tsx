@@ -4,10 +4,12 @@ import { View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
+import { UpButton } from '@/components/UpButton';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
+import { upFrom } from '@/lib/upFrom';
 import { needsConsent } from '@/lib/legal';
 import { ProfileProvider, useProfile } from '@/lib/profile';
 import { fonts, useTheme } from '@/theme';
@@ -40,7 +42,13 @@ function AppNavigator() {
   return (
     <View style={{ flex: 1 }}>
       <Stack
-        screenOptions={{
+        screenOptions={({ navigation, route }) => ({
+          // Sin historial (enlace, recarga, web instalada), la flecha sube a la pantalla de la que cuelga.
+          headerLeft: navigation.canGoBack()
+            ? undefined
+            : () => (
+                <UpButton to={upFrom(route.name, route.params as Record<string, unknown>)} color={colors.primary} />
+              ),
           headerShown: false,
           headerTitle: '',
           headerBackTitle: t.common.back,
@@ -49,7 +57,7 @@ function AppNavigator() {
           headerStyle: { backgroundColor: colors.background },
           headerTitleStyle: { fontFamily: fonts.semibold },
           contentStyle: { backgroundColor: colors.background },
-        }}>
+        })}>
         {/* Tras un enlace de recuperar contraseña: primero, la contraseña nueva */}
         <Stack.Protected guard={passwordRecovery}>
           <Stack.Screen name="nueva-contrasena" />
@@ -88,6 +96,7 @@ function AppNavigator() {
           <Stack.Screen name="grupos/[id]/presupuesto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/informe" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/estadisticas" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/premium" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>
       <LockScreen />

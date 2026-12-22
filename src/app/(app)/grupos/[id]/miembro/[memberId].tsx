@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import type { MemberRole } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
 
 export default function MemberDetail() {
   const { id, memberId } = useLocalSearchParams<{ id: string; memberId: string }>();
@@ -42,7 +43,7 @@ export default function MemberDetail() {
     setNotice(null);
     try {
       await fn();
-      if (back) return router.back();
+      if (back) return goBackOr(`/grupos/${id}`);
       setNotice({ message: done, tone: 'info' });
       await reload();
     } catch (e) {

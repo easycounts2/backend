@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -58,6 +58,7 @@ import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
 
 const KINDS: SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
 
@@ -217,7 +218,7 @@ export default function ExpenseForm() {
     return (
       <Screen>
         <Notice message={notice ?? t.groups.detail.readOnly} />
-        <Button label={t.common.back} variant="secondary" onPress={() => router.back()} />
+        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr(`/grupos/${id}`)} />
       </Screen>
     );
   }
@@ -424,7 +425,7 @@ export default function ExpenseForm() {
           .then((first) => track('expense_created', { first, split: draft!.kind, payers, source: 'manual', duration }))
           .catch(() => undefined);
       }
-      router.back();
+      goBackOr(`/grupos/${id}`);
     } catch (e) {
       if (isNetworkError(e) && userId) {
         if (expenseId) {
@@ -434,7 +435,7 @@ export default function ExpenseForm() {
           await queueExpense(userId, { ...input, clientKey: attempt.current.key });
           void catSuggest.learn(input.description, input.category ?? null);
           toast({ message: t.expenses.outbox.queued, duration: 6000 });
-          router.back();
+          goBackOr(`/grupos/${id}`);
         }
       } else setNotice(expenseErrorMessage(e));
     } finally {

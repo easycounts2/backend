@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -16,6 +16,7 @@ import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
 
 type Keyed = ImportRow & { key: string; saved: boolean };
 
@@ -154,7 +155,7 @@ export default function ImportExpenses() {
           {pending.length > 0 ? (
             <Button label={s.confirm(pending.length)} loading={!!progress} onPress={importAll} />
           ) : (
-            <Button label={t.common.back} variant="secondary" onPress={() => router.back()} />
+            <Button label={t.common.back} variant="secondary" onPress={() => goBackOr(`/grupos/${id}`)} />
           )}
         </>
       ) : null}

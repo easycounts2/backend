@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { getProvider, useBank } from '@/features/bank/hooks';
 import type { BankAccount } from '@/features/bank/types';
 import { t } from '@/i18n';
 import { space } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
 
 /** Consentimiento: cuentas elegidas una a una, solo lectura, sin pedir claves bancarias. */
 export default function ConnectBank() {
@@ -37,7 +38,7 @@ export default function ConnectBank() {
     setBusy(true);
     try {
       await bank.connect(selected);
-      router.back();
+      goBackOr('/movimientos');
     } finally {
       setBusy(false);
     }
