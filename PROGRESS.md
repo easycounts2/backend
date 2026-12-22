@@ -52,20 +52,20 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 - 🟡 Transición del círculo al abrir un grupo desde la lista (`CircleTransition`): probada solo con pruebas unitarias; falta verla con datos reales y a 60 fps en móvil.
 - ⛔ Passkeys: Supabase Auth no las ofrece de serie. Hay que investigar alternativas o dejarlas para después del lanzamiento.
 
-### Migraciones escritas y SIN aplicar en Supabase (necesitan OK)
+### Migraciones aplicadas en Supabase el 22/12 (OK de Sergio)
 
 | Migración | PR | Qué cambia |
 | --- | --- | --- |
-| `20261222020000_movil_push` | 9 | Tabla `push_tokens`, que nadie lee por la API |
-| `20261222030000_monetizacion` | 10 | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
-| `20261222040000_banco_lista_espera` | 11 | Lista de espera del banco |
+| `20261222073909_movil_push` | 9 | Tabla `push_tokens`, que nadie lee por la API |
+| `20261222073942_monetizacion` | 10 | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
+| `20261222073950_banco_lista_espera` | 11 | Lista de espera del banco |
 
 ### Lo que necesitamos de Sergio y Jorge
 
 | Quién | Qué | Fecha límite | Para qué |
 | --- | --- | --- | --- |
 | Sergio | Revisar y fusionar PR 9–12, o decir qué cambiar | 27 dic | Cerrar la semana 1 |
-| Sergio | OK para aplicar las 3 migraciones de arriba | 27 dic | Que funcionen push, pase y lista de espera |
+| ✅ Sergio | OK para aplicar las 3 migraciones (dado y aplicadas el 22/12) | — | — |
 | Sergio | Cuenta de expo.dev, `eas init` y variables en EAS (`docs/MOVIL.md`) | 28 dic | Compilaciones internas |
 | Sergio | Apple Developer Program (99 $/año, es gasto: decide) | 30 dic | iPhone, push en iOS, Entrar con Apple |
 | Sergio | Proyecto de Firebase (gratis) y `google-services.json` en EAS | 30 dic | Push en Android |
