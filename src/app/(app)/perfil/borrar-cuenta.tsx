@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,6 +6,7 @@ import { Button, Notice, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useProfile } from '@/lib/profile';
+import { goBackOr } from '@/lib/upFrom';
 
 /**
  * Borrar la cuenta desde la app (obligatorio en App Store y Google Play). Tres toques desde la app:
@@ -67,7 +67,7 @@ export default function DeleteAccount() {
       <Text>{d.body}</Text>
       <Notice message={error} />
       <Button label={t.deleteAccount.submit} variant="danger" loading={busy} onPress={submit} />
-      <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => router.back()} />
+      <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => goBackOr('/perfil')} />
     </Screen>
   );
 }

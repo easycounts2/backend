@@ -423,6 +423,7 @@ export const en: Messages = {
       empty: 'No expenses yet. Add the first one and it will show up here.',
       add: 'Add expense',
       paidBy: (name: string) => `Paid by ${name}`,
+      paidByYou: 'You paid',
       waitingFor: (names: string) => `Waiting for: ${names}`,
       needsYou: 'Needs your review',
       deleted: 'Deleted',

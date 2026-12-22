@@ -56,6 +56,7 @@ export default function Activity() {
 
   const a = t.activity;
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
+  const mine = new Set(groups.map((g) => myMember(g, userId)?.id).filter(Boolean));
   const memberName = new Map(groups.flatMap((g) => g.members.map((m) => [m.id, m.display_name] as const)));
   const titleOf = (item: InboxItem) =>
     item.kind === 'payment' ? a.paymentFrom(memberName.get(item.fromMember ?? '') ?? '') : item.description;
@@ -133,6 +134,7 @@ export default function Activity() {
                 <ExpenseRow
                   expense={e}
                   payerName={memberName.get(e.payers[0]?.member_id ?? '') ?? '?'}
+                  paidByMe={mine.has(e.payers[0]?.member_id)}
                   needsMe={toDecide.some((x) => x.kind === 'expense' && x.id === e.id)}
                   place={groupName.get(e.group_id)}
                   onPress={() =>

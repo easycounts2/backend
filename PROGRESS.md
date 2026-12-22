@@ -13,14 +13,14 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 ### Semanas
 
-| Semana | Objetivo | Estado |
-| --- | --- | --- |
-| 22–28 dic | Fusionar, desplegar la web y EAS | 🟡 Web en producción con PR 5–8. EAS preparado (PR 9) a falta de `eas init` de Sergio |
-| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales |
-| 5–11 ene | Monetización, login social, CAPTCHA, pendientes menores | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados |
-| 12–18 ene | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12) |
-| 19–25 ene | Fichas de tienda y envío a revisión (**necesita OK**) | 🟡 Borradores en `docs/TIENDAS.md` |
-| 26–30 ene | Solo correcciones | ⬜ |
+| Semana       | Objetivo                                                       | Estado                                                                                           |
+| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 22–28 dic    | Fusionar, desplegar la web y EAS                               | 🟡 Web en producción con PR 5–8. EAS preparado (PR 9) a falta de `eas init` de Sergio            |
+| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal      | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales |
+| 5–11 ene     | Monetización, login social, CAPTCHA, pendientes menores        | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados                             |
+| 12–18 ene    | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12)                                        |
+| 19–25 ene    | Fichas de tienda y envío a revisión (**necesita OK**)          | 🟡 Borradores en `docs/TIENDAS.md`                                                               |
+| 26–30 ene    | Solo correcciones                                              | ⬜                                                                                               |
 
 ### Hecho (22/12)
 
@@ -54,32 +54,32 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 ### Migraciones aplicadas en Supabase el 22/12 (OK de Sergio)
 
-| Migración | PR | Qué cambia |
-| --- | --- | --- |
-| `20261222073909_movil_push` | 9 | Tabla `push_tokens`, que nadie lee por la API |
-| `20261222073942_monetizacion` | 10 | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
-| `20261222073950_banco_lista_espera` | 11 | Lista de espera del banco |
+| Migración                           | PR  | Qué cambia                                                                        |
+| ----------------------------------- | --- | --------------------------------------------------------------------------------- |
+| `20261222073909_movil_push`         | 9   | Tabla `push_tokens`, que nadie lee por la API                                     |
+| `20261222073942_monetizacion`       | 10  | Precios, interruptor (apagado), pases, referidos; prueba al crear el primer grupo |
+| `20261222073950_banco_lista_espera` | 11  | Lista de espera del banco                                                         |
 
 ### Lo que necesitamos de Sergio y Jorge
 
-| Quién | Qué | Fecha límite | Para qué |
-| --- | --- | --- | --- |
-| Sergio | Revisar y fusionar PR 9–12, o decir qué cambiar | 27 dic | Cerrar la semana 1 |
-| ✅ Sergio | OK para aplicar las 3 migraciones (dado y aplicadas el 22/12) | — | — |
-| Sergio | Cuenta de expo.dev, `eas init` y variables en EAS (`docs/MOVIL.md`) | 28 dic | Compilaciones internas |
-| Sergio | Apple Developer Program (99 $/año, es gasto: decide) | 30 dic | iPhone, push en iOS, Entrar con Apple |
-| Sergio | Proyecto de Firebase (gratis) y `google-services.json` en EAS | 30 dic | Push en Android |
-| Sergio y Jorge | Prueba completa con dos personas reales en móvil y escritorio | 4 ene | Validar el recorrido de la fase 5 |
-| Jorge | Revisión legal de `docs/LEGAL_BORRADORES.md` | 4 ene | Privacidad y condiciones definitivas |
-| Jorge | Validar precios y condiciones del pase (`docs/MONETIZACION.md`) | 4 ene | Encender la monetización |
-| Sergio | Google Cloud (cliente OAuth) y Apple (Services ID) en Supabase | 8 ene | Entrar con Google y Apple |
-| Sergio | Cloudflare Turnstile: clave pública en Vercel/EAS y secreta en Supabase | 8 ene | CAPTCHA |
-| Jorge | Cuentas de pagos (App Store, Google Play, RevenueCat, Stripe) | 11 ene | Cobrar el pase |
-| Jorge | 4 presupuestos de agregadores bancarios (plantilla en `docs/BANCO_AGREGADORES.md`) | 15 ene | Elegir banco tras el lanzamiento |
-| Sergio y Jorge | Lista de 20–50 personas para la beta | 11 ene | Semana de beta |
-| Sergio | Exportación real de Tricount | 15 ene | Validar la importación |
-| Jorge | Revisión de fichas y capturas (`docs/TIENDAS.md`) | 20 ene | Envío a revisión |
-| Sergio | **OK para enviar a revisión de tiendas** | 22 ene | Llegar al 30/01 |
+| Quién          | Qué                                                                                | Fecha límite | Para qué                              |
+| -------------- | ---------------------------------------------------------------------------------- | ------------ | ------------------------------------- |
+| Sergio         | Revisar y fusionar PR 9–12, o decir qué cambiar                                    | 27 dic       | Cerrar la semana 1                    |
+| ✅ Sergio      | OK para aplicar las 3 migraciones (dado y aplicadas el 22/12)                      | —            | —                                     |
+| Sergio         | Cuenta de expo.dev, `eas init` y variables en EAS (`docs/MOVIL.md`)                | 28 dic       | Compilaciones internas                |
+| Sergio         | Apple Developer Program (99 $/año, es gasto: decide)                               | 30 dic       | iPhone, push en iOS, Entrar con Apple |
+| Sergio         | Proyecto de Firebase (gratis) y `google-services.json` en EAS                      | 30 dic       | Push en Android                       |
+| Sergio y Jorge | Prueba completa con dos personas reales en móvil y escritorio                      | 4 ene        | Validar el recorrido de la fase 5     |
+| Jorge          | Revisión legal de `docs/LEGAL_BORRADORES.md`                                       | 4 ene        | Privacidad y condiciones definitivas  |
+| Jorge          | Validar precios y condiciones del pase (`docs/MONETIZACION.md`)                    | 4 ene        | Encender la monetización              |
+| Sergio         | Google Cloud (cliente OAuth) y Apple (Services ID) en Supabase                     | 8 ene        | Entrar con Google y Apple             |
+| Sergio         | Cloudflare Turnstile: clave pública en Vercel/EAS y secreta en Supabase            | 8 ene        | CAPTCHA                               |
+| Jorge          | Cuentas de pagos (App Store, Google Play, RevenueCat, Stripe)                      | 11 ene       | Cobrar el pase                        |
+| Jorge          | 4 presupuestos de agregadores bancarios (plantilla en `docs/BANCO_AGREGADORES.md`) | 15 ene       | Elegir banco tras el lanzamiento      |
+| Sergio y Jorge | Lista de 20–50 personas para la beta                                               | 11 ene       | Semana de beta                        |
+| Sergio         | Exportación real de Tricount                                                       | 15 ene       | Validar la importación                |
+| Jorge          | Revisión de fichas y capturas (`docs/TIENDAS.md`)                                  | 20 ene       | Envío a revisión                      |
+| Sergio         | **OK para enviar a revisión de tiendas**                                           | 22 ene       | Llegar al 30/01                       |
 
 ### Formato de cada informe
 
@@ -87,18 +87,19 @@ Unas pocas líneas: qué hice, qué verifiqué (con enlace), qué viene después
 
 ## Estado por fase
 
-| Fase | Contenido | Estado |
-|------|-----------|--------|
-| 0 | Confianza y suelo competitivo | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5) |
-| 1 | User-flow perfecto de principio a fin | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12) |
-| 2 | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase |
-| 3 | Identidad, perfección visual y capa dinámica | 🟡 identidad y capa dinámica hechas; bucle visual completo en las pantallas sin datos; las de grupo con datos reales, solo revisadas en código (falta verlas con Supabase) |
-| 4 | Crecimiento, retención y viralidad sana | 🟡 en curso: sugerencia de categoría, redacción tranquila, estadísticas y resumen, importar Tricount/Splitwise, plantillas de reglas y gastos sin conexión hechos; varias divisas (migración aplicada) y lectura de recibos en el dispositivo hechas; widgets, pase de grupo y referidos bloqueados (ver abajo) |
-| 5 | Pruebas, seguridad, cumplimiento y cierre | 🟡 hecho lo que se puede probar desde aquí (privacidad por rol, aceptación, accesibilidad web, RGPD); falta el recorrido completo con dos personas reales en móvil y escritorio (ver «Fase 5») |
+| Fase | Contenido                                       | Estado                                                                                                                                                                                                                                                                                                          |
+| ---- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Confianza y suelo competitivo                   | ✅ cerrada el 21/12 salvo lo bloqueado por terceros (avisos push, banco real) y lo parcial anotado abajo (inglés: formatos y errores del servidor; accesibilidad AA completa en fase 5)                                                                                                                         |
+| 1    | User-flow perfecto de principio a fin           | ✅ cerrada el 21/12 salvo el registro con passkey, Apple o Google (se deja para la publicación en tiendas, decisión de Sergio del 21/12)                                                                                                                                                                        |
+| 2    | Privacidad bancaria y aprobación anti-conflicto | 🟡 todo hecho y probado salvo la monetización (necesita decisión de Sergio y Jorge) ; migraciones aplicadas en Supabase                                                                                                                                                                                         |
+| 3    | Identidad, perfección visual y capa dinámica    | 🟡 identidad y capa dinámica hechas; bucle visual completo en las pantallas sin datos; las de grupo con datos reales, solo revisadas en código (falta verlas con Supabase)                                                                                                                                      |
+| 4    | Crecimiento, retención y viralidad sana         | 🟡 en curso: sugerencia de categoría, redacción tranquila, estadísticas y resumen, importar Tricount/Splitwise, plantillas de reglas y gastos sin conexión hechos; varias divisas (migración aplicada) y lectura de recibos en el dispositivo hechas; widgets, pase de grupo y referidos bloqueados (ver abajo) |
+| 5    | Pruebas, seguridad, cumplimiento y cierre       | 🟡 hecho lo que se puede probar desde aquí (privacidad por rol, aceptación, accesibilidad web, RGPD); falta el recorrido completo con dos personas reales en móvil y escritorio (ver «Fase 5»)                                                                                                                  |
 
 ## Fase 0 · checklist
 
 Dinero
+
 - ✅ Reparto a partes iguales, porcentaje, importe fijo y partes, recalculado en cada pulsación; nunca pierde céntimos
   (mayor resto en la app y el servidor rechaza lo que no cuadra).
 - ✅ Grupos de tres o más: cada persona tiene su parte.
@@ -110,11 +111,13 @@ Dinero
 - ✅ «Ver cómo se calcula» en Saldos: tu saldo asiento a asiento con la misma regla que el servidor; avisa si la lista no cabe entera.
 
 Aprobación
+
 - ✅ Un gasto no cuenta hasta que lo aceptan las personas implicadas con cuenta; aceptación automática solo como ajuste explícito y visible del grupo.
 - ✅ Rechazar exige motivo (app y servidor). Editar vuelve a pendiente (versión +1); borrar es lógico, con motivo, y queda en el historial.
 - ✅ Preaprobación de gasto futuro como flujo aparte.
 
 Grupos y cuenta
+
 - ✅ Crear grupo, invitar por enlace, QR y compartir (WhatsApp/email vía hoja del sistema), rol preasignado, caducidad y revocación.
 - ✅ Roles (admin, miembro, observador) y miembros sin cuenta (p. ej. un hijo).
 - ✅ Perfil, contraseña, consentimientos y borrar cuenta desde Perfil (los asientos compartidos se conservan sin datos personales).
@@ -131,42 +134,50 @@ Grupos y cuenta
 ## Fase 2 · checklist
 
 Banco privado
+
 - ✅ Bandeja privada con sugerencias transparentes: por regla propia o aprendidas de lo que ya compartiste; se pueden descartar o apagar. Las reglas viven solo en el dispositivo.
 - ✅ Compartir selectivo con vista previa exacta (fase 0) y «Compartir siempre así».
 - ✅ Reglas por comercio, categoría e importe con modo «sugerir» o «compartir solo». Lo automático nunca es retroactivo, se puede deshacer y lo deshecho no se vuelve a compartir.
 
 Motor de reglas anti-conflicto (servidor; `20261221232900_fase2_enums` y `20261221233000_fase2_reglas`, aplicadas el 21/12 con OK de Sergio)
+
 - ✅ Modos por categoría e importe: preaprobado, pedir permiso, solo informar y urgente con recibo después.
 - ✅ Plazos de decisión (1–30 días, por grupo) y de recibo en urgentes; vencido el recibo, pasa a pedir permiso.
 - ✅ Silencio pactado solo si lo registran todas las personas con cuenta; aprueba por silencio de forma visible.
 - ✅ Pedir información sin rechazar, responder, disputar lo informado y retirar la disputa; historial de mensajes en cada gasto.
 
 Acuerdos del grupo (`20261221234500_fase2_presupuesto`, aplicada el 21/12 con OK de Sergio)
+
 - ✅ Hijos del grupo y asignar hijo a un gasto.
 - ✅ Reparto pactado por categoría y/o hijo (debe sumar 100 %); el formulario de gasto lo propone y se puede cambiar.
 - ✅ Presupuesto mensual total o por categoría, con aviso al 80 %.
 - ✅ Cierre de mes con foto (totales por categoría, hijo y persona, saldos) y huella SHA-256 verificable.
 
 Liquidación
+
 - ✅ Raíl local sin mover dinero: importe y concepto para copiar en la app del banco (Bizum o transferencia), y «Pedir el pago» con móvil de Bizum o IBAN validado, guardados solo en el dispositivo. Confirmación bilateral ya existente («Lo he recibido»). Bizum no ofrece enlace público para iniciar pagos desde otra app.
 
 Informe legal y mediador (`20261221235500_fase2_mediador`, aplicada el 21/12 con OK de Sergio)
+
 - ✅ Informe de un periodo con todo el historial (también borrados y rechazos con motivo, mensajes, pagos y anulaciones), guardado con huella SHA-256, verificable y exportable a PDF.
 - ✅ Acceso de solo lectura para mediador o abogado: 1–30 días, solo se activa cuando lo aprueban todas las personas con cuenta (no observadoras), cualquiera lo revoca, el enlace se muestra una vez (solo se guarda su hash) y cada consulta queda registrada. Vista pública en `/mediador/<token>`.
 - ⚠️ No es asesoramiento legal: la validez del informe ante un juzgado depende del caso; conviene que un profesional revise el formato antes del lanzamiento.
 
 Monetización
+
 - ⬜ Por familia o grupo con prueba larga sin tarjeta y exenciones. No se ha construido: requiere decidir precios, duración de la prueba, exenciones y proveedor de cobro (Sergio y Jorge). Nada cobra ni pide tarjeta hoy.
 
 ## Fase 3 · checklist
 
 Identidad
+
 - ✅ Símbolo de círculo partido (pino arriba, melocotón abajo) y nombre «easycounts» en minúsculas y negrita (`Wordmark`) en bienvenida, acceso y registro; símbolo arriba del lateral de escritorio.
 - ✅ Nota de marca: el prompt pide el punto de la «i» en melocotón, pero «easycounts» no tiene «i». El melocotón vive en la mitad inferior del símbolo; no se ha inventado otra marca.
 - ✅ Títulos grandes y en negrita (display 36, título 28, encabezado 19, Onest Bold); etiquetas pequeñas en mayúsculas con tracking; tarjetas blancas de 22 px con borde fino; iconos de línea de una sola familia; barra inferior estilo iOS.
 - ✅ Auditoría de código: ningún color, peso de letra, radio o indicador fuera de `src/theme` y `src/components/ui`.
 
 Capa dinámica (todo respeta «reducir movimiento» con `useMotionAllowed`)
+
 - ✅ Botones que se hunden al pulsar (escala 0,97 y muelle al soltar).
 - ✅ Símbolo animado: las mitades se separan y se juntan en estados vacíos, en cada paso de la bienvenida y al registrar un pago.
 - ✅ Contadores de saldo honestos (`AnimatedAmount`): al montar enseñan ya el valor real, solo cuentan al cambiar, nunca cruzan el cero, céntimos enteros y monótonos, el lector de pantalla oye el valor final (pruebas en `countUp.test.ts`).
@@ -177,11 +188,12 @@ Capa dinámica (todo respeta «reducir movimiento» con `useMotionAllowed`)
 - 🟡 60 fps: animaciones en el hilo de UI con Reanimated 4 salvo el contador (JS, 480 ms); sin medir en un móvil real.
 
 Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscuro, export web)
+
 - ✅ Navegación y estructura. Arreglado: las pestañas montadas justo al entrar se quedaban cargando para siempre (`useFocusLoad` carga también al montar).
 - ✅ Acceso, bienvenida, demo y onboarding.
 - ✅ Movimientos (modo demo) y Actividad vacía.
 - ✅ Perfil y editar perfil. Arreglado: nombre «—» y avatar con un punto cuando no hay nombre.
-- 🟡 Grupos con datos, Aprobar, Ajustes, hojas y borrado de cuenta: revisados en código; no se pueden capturar desde aquí porque el contenedor no llega a Supabase. Pendiente verlos con datos reales (Vercel de pruebas o el móvil de Sergio).
+- ✅ Grupos con datos, Aprobar, Ajustes, hojas y borrado de cuenta: capturados con datos en móvil y escritorio (22/12, `GALERIA=1 scripts/e2e/run.sh`, 19 pantallas por tamaño). Falta verlos en un móvil físico.
 
 ## Fase 4 · checklist
 
@@ -216,30 +228,30 @@ Están en [QA.md](QA.md), con el registro de cada verificación.
 
 ## Fallos conocidos de la demo y su estado en la app Expo
 
-| Fallo | Estado |
-|-------|--------|
-| La liquidación registraba el doble | ✅ El servidor rechaza pagos mayores que la deuda. Falta idempotencia (arriba) |
-| Porcentaje e importe fijo no funcionaban | ✅ |
-| Grupo de tres repartido como «tú contra el resto» | ✅ |
-| Deslizar compartía al instante | ✅ Compartir siempre pasa por confirmación con grupo, vista previa y «Deshacer» 30 s |
-| Rechazar anunciaba un motivo nunca pedido | ✅ |
-| Privacidad prometía desconectar el banco sin controles | ✅ «Desconectar banco» real en Movimientos (revoca y borra del dispositivo) |
-| Sesión simulada afirmaba Face ID sin configurarlo | ✅ El bloqueo con Face ID/huella solo aparece si el usuario lo activa |
+| Fallo                                                                     | Estado                                                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| La liquidación registraba el doble                                        | ✅ El servidor rechaza pagos mayores que la deuda. Falta idempotencia (arriba)                         |
+| Porcentaje e importe fijo no funcionaban                                  | ✅                                                                                                     |
+| Grupo de tres repartido como «tú contra el resto»                         | ✅                                                                                                     |
+| Deslizar compartía al instante                                            | ✅ Compartir siempre pasa por confirmación con grupo, vista previa y «Deshacer» 30 s                   |
+| Rechazar anunciaba un motivo nunca pedido                                 | ✅                                                                                                     |
+| Privacidad prometía desconectar el banco sin controles                    | ✅ «Desconectar banco» real en Movimientos (revoca y borra del dispositivo)                            |
+| Sesión simulada afirmaba Face ID sin configurarlo                         | ✅ El bloqueo con Face ID/huella solo aparece si el usuario lo activa                                  |
 | Faltaban crear grupos, invitar, alta manual, categorías, exportar, perfil | ✅ Hechos. Recibos, preferencias de avisos y escritorio hechos; avisos push y estadísticas: pendientes |
 
 ## Máquina de creatividad (rama diseno-creatividad)
 
 Detalle completo en `DISENO.md` (auditoría, rutas, tokens, catálogo de transiciones, descartes) y `docs/CONTENIDO.md` (plantillas y 30 piezas). Capturas en `capturas/diseno/antes` y `capturas/diseno/despues`.
 
-| Fase | Estado |
-| --- | --- |
-| Auditoría visual sin cambios | Hecha (16 capturas) |
-| Tokens de diseño y movimiento | Hechos: duraciones, 4 curvas con nombre, muelle del clímax, distancias del círculo |
-| Momentos firma | Apertura, reparto vivo, sello con cuentakilómetros, clímax «al día», modo discreto, resumen del mes, vacíos |
-| Pantalla por pantalla | Nuevo gasto, detalle, liquidar, grupo, estadísticas, perfil, bienvenida y demo interactiva. Las de grupo no se pueden capturar con datos desde el contenedor |
-| Catálogo de transiciones | Documentado. Pendiente: elemento compartido entre pantallas (sin soporte estable en web) |
-| Sistema de contenido | 5 plantillas grabables desde la demo y 30 piezas. Pendiente: tarjeta PNG (necesita módulo nativo y EAS) |
-| Auditoría final | 7 pruebas del criterio de salida pasadas en web; axe AA sin incidencias; versión con «reducir movimiento» probada. Pendiente: 60 fps y vibración en móvil real |
+| Fase                          | Estado                                                                                                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auditoría visual sin cambios  | Hecha (16 capturas)                                                                                                                                            |
+| Tokens de diseño y movimiento | Hechos: duraciones, 4 curvas con nombre, muelle del clímax, distancias del círculo                                                                             |
+| Momentos firma                | Apertura, reparto vivo, sello con cuentakilómetros, clímax «al día», modo discreto, resumen del mes, vacíos                                                    |
+| Pantalla por pantalla         | Nuevo gasto, detalle, liquidar, grupo, estadísticas, perfil, bienvenida y demo interactiva. Las de grupo no se pueden capturar con datos desde el contenedor   |
+| Catálogo de transiciones      | Documentado. Pendiente: elemento compartido entre pantallas (sin soporte estable en web)                                                                       |
+| Sistema de contenido          | 5 plantillas grabables desde la demo y 30 piezas. Pendiente: tarjeta PNG (necesita módulo nativo y EAS)                                                        |
+| Auditoría final               | 7 pruebas del criterio de salida pasadas en web; axe AA sin incidencias; versión con «reducir movimiento» probada. Pendiente: 60 fps y vibración en móvil real |
 
 ## Decisiones
 
@@ -264,19 +276,19 @@ Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/li
 - **Destino:** función `registrar_eventos` (lotes de 50) y tabla `product_events` sin usuario ni grupo, que nadie lee desde la app; se borran a los 13 meses (`private.purgar_eventos`). Migración `20261221220000_fase1_metricas.sql` con prueba SQL; **aplicada el 21/12 (OK de Sergio)** y registrada en el historial: RLS activa, anon solo puede llamar a la función, nadie lee ni inserta en la tabla. Si no hay red, los eventos esperan en el dispositivo (máx. 200).
 - **Limitación honesta:** como el permiso se pide en el registro, no se puede medir el abandono del registro ni la visita a la landing desde la app. Para eso harán falta cifras agregadas del servidor (altas iniciadas frente a confirmadas) o la analítica de la web pública.
 
-| Etapa | Evento | Dónde |
-|-------|--------|-------|
-| 4.1 Descubrimiento | `welcome_viewed` (idioma) | Bienvenida |
-| 4.2 Registro | `signup_completed` (método, tramo de tiempo) | Registro con email |
-| 4.4 Grupo e invitación | `group_created` (plantilla, primero), `invite_shared` (canal, rol), `invite_accepted` | Nuevo grupo, Invitar, Unirse |
-| 4.5 Primer gasto | `expense_created` (primero, reparto, uno o varios pagadores, origen, tramo de tiempo) | Nuevo gasto |
-| 4.9 Aprobación | `expense_decided` (aceptado/rechazado, primero) | Detalle del gasto |
-| 4.11 Liquidación | `settlement_recorded` (método, tramo de tiempo), `settlement_confirmed` | Liquidar, Saldos |
-| 4.12 Retención | `app_opened` (como mucho uno al día) | Al entrar |
-| 4.14 Exportación | `export_done` (formato, tramo de tiempo) | Saldos |
-| 4.15 Baja | `account_deleted` | Borrar cuenta |
-| 4.3 Película | `intro_started`, `intro_completed`, `intro_skipped` (metraje o nativa, repetida, segundo del salto) | Empezar, Perfil |
-| 4.3 Onboarding | `onboarding_answered` (paso, respuesta, saltada), `onboarding_completed` (plantilla, todo saltado, tramo de tiempo) | Empezar |
+| Etapa                  | Evento                                                                                                              | Dónde                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 4.1 Descubrimiento     | `welcome_viewed` (idioma)                                                                                           | Bienvenida                   |
+| 4.2 Registro           | `signup_completed` (método, tramo de tiempo)                                                                        | Registro con email           |
+| 4.4 Grupo e invitación | `group_created` (plantilla, primero), `invite_shared` (canal, rol), `invite_accepted`                               | Nuevo grupo, Invitar, Unirse |
+| 4.5 Primer gasto       | `expense_created` (primero, reparto, uno o varios pagadores, origen, tramo de tiempo)                               | Nuevo gasto                  |
+| 4.9 Aprobación         | `expense_decided` (aceptado/rechazado, primero)                                                                     | Detalle del gasto            |
+| 4.11 Liquidación       | `settlement_recorded` (método, tramo de tiempo), `settlement_confirmed`                                             | Liquidar, Saldos             |
+| 4.12 Retención         | `app_opened` (como mucho uno al día)                                                                                | Al entrar                    |
+| 4.14 Exportación       | `export_done` (formato, tramo de tiempo)                                                                            | Saldos                       |
+| 4.15 Baja              | `account_deleted`                                                                                                   | Borrar cuenta                |
+| 4.3 Película           | `intro_started`, `intro_completed`, `intro_skipped` (metraje o nativa, repetida, segundo del salto)                 | Empezar, Perfil              |
+| 4.3 Onboarding         | `onboarding_answered` (paso, respuesta, saltada), `onboarding_completed` (plantilla, todo saltado, tramo de tiempo) | Empezar                      |
 
 ## Ideas futuras (fuera de alcance)
 

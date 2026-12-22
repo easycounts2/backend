@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
@@ -30,6 +30,7 @@ import {
   setPayout,
 } from '@/features/settle/payout';
 import { space } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
 
 const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarjeta', 'otro'];
 
@@ -188,7 +189,7 @@ export default function Settle() {
     setBusy(true);
     try {
       await voidSettlement(savedId);
-      router.back();
+      goBackOr(`/grupos/${params.id}`);
     } catch (e) {
       setNotice(expenseErrorMessage(e));
     } finally {
@@ -216,7 +217,7 @@ export default function Settle() {
     step === 'done' ? (
       <View style={styles.row}>
         <Button label={s.undo} variant="secondary" style={styles.flex} loading={busy} onPress={undo} />
-        <Button label={t.common.back} style={styles.main} onPress={() => router.back()} />
+        <Button label={t.common.back} style={styles.main} onPress={() => goBackOr(`/grupos/${params.id}`)} />
       </View>
     ) : step === 'confirm' ? (
       <View style={styles.row}>

@@ -46,6 +46,7 @@ import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 import { useMoney } from '@/lib/discreet';
+import { goBackOr } from '@/lib/upFrom';
 
 export default function ExpenseDetail() {
   const money = useMoney();
@@ -72,7 +73,7 @@ export default function ExpenseDetail() {
     return (
       <Screen>
         <Notice message={error ?? notice?.message ?? t.groups.detail.notFound} />
-        <Button label={t.common.back} variant="secondary" onPress={() => router.back()} />
+        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr(`/grupos/${id}`)} />
       </Screen>
     );
   }
