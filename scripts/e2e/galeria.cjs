@@ -2,9 +2,10 @@
 // añaden gastos variados y se captura cada pantalla del grupo en móvil y escritorio.
 // Falla si alguna pantalla enseña «Algo ha fallado», se queda cargando o da errores de consola.
 // Se lanza con GALERIA=1 scripts/e2e/run.sh.
-const { chromium, BASE, shot, text } = require('./lib.cjs');
+const { chromium, BASE, SCREENS, TABS, audit, shot, text } = require('./lib.cjs');
 const { devices } = require('playwright');
 const { execSync } = require('child_process');
+const a11y = {};
 const q = (sql) => execSync(`PGPASSWORD=postgres psql -h localhost -U postgres rest -Atc "${sql}"`).toString().trim();
 const fails = [];
 function check(ok, what) {
@@ -16,7 +17,12 @@ async function open(browser, label, email, desktop) {
   const profile = desktop
     ? { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 }
     : { ...devices['iPhone 13'] };
-  const ctx = await browser.newContext({ ...profile, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  const ctx = await browser.newContext({
+    ...profile,
+    locale: process.env.LOCALE || 'es-ES',
+    timezoneId: 'Europe/Madrid',
+    colorScheme: process.env.SCHEME === 'dark' ? 'dark' : 'light',
+  });
   const p = await ctx.newPage();
   p.label = label;
   p.errors = [];
@@ -44,30 +50,6 @@ async function addExpense(p, groupUrl, amount, concept) {
   await p.waitForTimeout(2500);
 }
 
-const SCREENS = [
-  ['grupo', ''],
-  ['saldos', '/saldos'],
-  ['estadisticas', '/estadisticas'],
-  ['ajustes', '/ajustes'],
-  ['reglas', '/reglas'],
-  ['preaprobaciones', '/preaprobaciones'],
-  ['presupuesto', '/presupuesto'],
-  ['recurrentes', '/recurrentes'],
-  ['informe', '/informe'],
-  ['importar', '/importar'],
-  ['invitar', '/invitar'],
-  ['premium', '/premium'],
-  ['liquidar', '/liquidar'],
-  ['nuevo-gasto', '/gasto/nuevo'],
-];
-const TABS = [
-  ['inicio', '/'],
-  ['actividad', '/actividad'],
-  ['movimientos', '/movimientos'],
-  ['perfil', '/perfil'],
-  ['borrar-cuenta', '/perfil/borrar-cuenta'],
-];
-
 async function visit(p, url, name) {
   await p.goto(url);
   await p.waitForTimeout(3000);
@@ -75,6 +57,13 @@ async function visit(p, url, name) {
   const body = await text(p);
   check(!/Algo ha fallado/.test(body), `${p.label} · ${name}: sin «Algo ha fallado»`);
   check(body.replace(/\|/g, '').trim().length > 40, `${p.label} · ${name}: la pantalla tiene contenido`);
+  // Accesibilidad: axe-core con WCAG 2.0/2.1 A y AA, y reflujo sin barra horizontal.
+  const v = await audit(p);
+  a11y[`${p.label} · ${name}`] = v;
+  check(
+    v.length === 0,
+    `${p.label} · ${name}: accesibilidad AA sin incidencias` + (v.length ? ' → ' + v.map((x) => x.id).join(', ') : ''),
+  );
 }
 
 (async () => {
@@ -120,6 +109,7 @@ async function visit(p, url, name) {
     console.log('FALLO', e.message.split('\n')[0]);
     await shot(ana, 'fallo');
   }
+  require('fs').writeFileSync((process.env.SHOTS || '/tmp/e2e/shots') + '/a11y.json', JSON.stringify(a11y, null, 1));
   await b.close();
   console.log(fails.length ? `${fails.length} FALLAN` : 'TODO OK');
   process.exitCode = fails.length ? 1 : 0;

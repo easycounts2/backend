@@ -22,4 +22,8 @@ node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
 node scripts/e2e/srv.cjs > /dev/null 2>&1 &
 sleep 2; mkdir -p "$SHOTS"; rm -f "$SHOTS"/*.png
 node scripts/e2e/flow.cjs || exit 1
-[ "$GALERIA" = 1 ] && mkdir -p "$SHOTS/galeria" && rm -f "$SHOTS"/galeria/*.png && SHOTS="$SHOTS/galeria" node scripts/e2e/galeria.cjs
+if [ "$GALERIA" = 1 ]; then
+  mkdir -p "$SHOTS/galeria" "$SHOTS/ingles"; rm -f "$SHOTS"/galeria/*.png "$SHOTS"/ingles/*.png
+  SHOTS="$SHOTS/galeria" node scripts/e2e/galeria.cjs || exit 1
+  SHOTS="$SHOTS/ingles" node scripts/e2e/ingles.cjs
+fi

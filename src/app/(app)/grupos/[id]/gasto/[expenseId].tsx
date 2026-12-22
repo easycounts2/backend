@@ -21,7 +21,7 @@ import {
   TextField,
   useWide,
 } from '@/components/ui';
-import { type CurrencyCode } from '@/domain';
+import { type CurrencyCode, localizeDecimal } from '@/domain';
 import {
   answerInfo,
   askInfo,
@@ -424,7 +424,7 @@ export default function ExpenseDetail() {
             expense.orig_currency && expense.orig_amount_cents && expense.fx_rate && expense.fx_date
               ? t.expenses.form.fx.shown(
                   money(expense.orig_amount_cents, expense.orig_currency),
-                  String(expense.fx_rate).replace('.', ','),
+                  localizeDecimal(String(expense.fx_rate)),
                   formatDateEs(expense.fx_date),
                 )
               : null,

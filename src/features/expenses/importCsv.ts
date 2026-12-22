@@ -163,7 +163,7 @@ export function buildImport(
     // «02/11/2026 18:32» (Tricount) → solo el día.
     const rawDate = cell('date').split(/[ T]/)[0];
     const date = parseDateEs(rawDate, today) ?? (/^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null);
-    const amount = parseAmount(cell('amount').replace(/[€\s]/g, '').replace(/^-/, ''));
+    const amount = parseAmount(cell('amount').replace(/[€\s]/g, '').replace(/^-/, ''), 'es-ES');
     // «Ana: 84,20» (exportación de easycounts) → «Ana»
     const payerName = splitwise
       ? splitwisePayer(table[0], r, currencyCol)

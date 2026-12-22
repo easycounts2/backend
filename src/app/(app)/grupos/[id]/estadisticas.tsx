@@ -17,7 +17,7 @@ import { shareCardText } from '@/features/stats/shareCard';
 import { shareCardImage } from '@/features/stats/shareImage';
 
 import type { CurrencyCode } from '@/domain';
-import { t } from '@/i18n';
+import { percentText, t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { useDiscreet, useMoney } from '@/lib/discreet';
 import { chordHeight, CircleFace, FACE_MIN, LivingCircle, shareFraction, useCircleSize } from '@/components/brand';
@@ -68,7 +68,7 @@ function GroupStats() {
 
   async function share() {
     const sum = shareableSummary(stats, settled);
-    const top = sum.top.map((c) => `${categoryLabel(c.category).toLowerCase()} ${c.percent} %`).join(', ');
+    const top = sum.top.map((c) => `${categoryLabel(c.category).toLowerCase()} ${percentText(c.percent)}`).join(', ');
     await Share.share({ message: s.summary(monthLabel(sum.month), sum.count, top, sum.settled) });
   }
 
@@ -163,7 +163,7 @@ function GroupStats() {
                     <CategoryIcon name={c.category} color={colors.primary} />
                     <Text style={styles.flex}>{categoryLabel(c.category)}</Text>
                     {/* Los porcentajes ruedan al cambiar de mes (cuentakilómetros). */}
-                    <Odometer cents={0} text={`${c.percent} %`} variant="caption" />
+                    <Odometer cents={0} text={percentText(c.percent)} variant="caption" />
                     <Text variant="amount">{money(c.cents, currency)}</Text>
                   </View>
                   <View

@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { DuoCircle } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
-import { formatCents, parseAmount } from '@/domain';
+import { centsToInput, formatCents, parseAmount } from '@/domain';
 import {
   agreeSilence,
   deleteRule,
@@ -197,10 +197,7 @@ function GroupRules() {
                     setForm({
                       ruleId: rule.id,
                       category: rule.category ?? ANY,
-                      amount:
-                        rule.max_amount_cents === null
-                          ? ''
-                          : (rule.max_amount_cents / 100).toFixed(2).replace('.', ','),
+                      amount: rule.max_amount_cents === null ? '' : centsToInput(rule.max_amount_cents),
                       mode: rule.mode,
                       docDays: String(rule.doc_days ?? 7),
                     })

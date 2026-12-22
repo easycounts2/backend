@@ -19,7 +19,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui';
-import { type CurrencyCode, formatCents, parseAmount } from '@/domain';
+import { centsToInput, type CurrencyCode, formatCents, localizeDecimal, parseAmount } from '@/domain';
 import {
   expenseErrorMessage,
   getExpense,
@@ -56,7 +56,7 @@ import { activeMembers, canWrite, myMember, sortMembers } from '@/features/group
 import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { SplitDial } from '@/features/ledger/SplitDial';
-import { t } from '@/i18n';
+import { percentText, t } from '@/i18n';
 import { useDiscreet } from '@/lib/discreet';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -149,18 +149,16 @@ export default function ExpenseForm() {
       for (const s of e.shares) {
         if (e.split === 'percent') values[s.member_id] = formatBasisPoints(s.weight ?? 0);
         if (e.split === 'shares') values[s.member_id] = String(s.weight ?? 0);
-        if (e.split === 'exact') values[s.member_id] = (s.amount_cents / 100).toFixed(2).replace('.', ',');
+        if (e.split === 'exact') values[s.member_id] = centsToInput(s.amount_cents);
       }
       setDraft({
         description: e.description,
-        amount: (e.amount_cents / 100).toFixed(2).replace('.', ','),
+        amount: centsToInput(e.amount_cents),
         category: e.category,
         payerId: e.payers[0]?.member_id ?? null,
         payerAmounts:
           e.payers.length > 1
-            ? Object.fromEntries(
-                e.payers.map((p) => [p.member_id, (p.amount_cents / 100).toFixed(2).replace('.', ',')]),
-              )
+            ? Object.fromEntries(e.payers.map((p) => [p.member_id, centsToInput(p.amount_cents)]))
             : null,
         kind: e.split,
         participants: e.shares.map((s) => s.member_id),
@@ -175,8 +173,8 @@ export default function ExpenseForm() {
       if (e.orig_currency && e.orig_amount_cents && e.fx_rate && e.fx_date)
         setFx({
           currency: e.orig_currency,
-          amount: (e.orig_amount_cents / 100).toFixed(2).replace('.', ','),
-          rate: String(e.fx_rate).replace('.', ','),
+          amount: centsToInput(e.orig_amount_cents),
+          rate: localizeDecimal(String(e.fx_rate)),
           date: e.fx_date,
           source: e.fx_source ?? 'manual',
         });
@@ -243,7 +241,7 @@ export default function ExpenseForm() {
   const fxOrig = fx ? parseAmount(fx.amount) : null;
   const fxRate = fx ? parseRate(fx.rate) : null;
   const fxGroupCents = fxOrig && fxOrig > 0 && fxRate ? toGroupCents(fxOrig, fxRate) : null;
-  const centsText = (c: number | null) => (c === null ? '' : (c / 100).toFixed(2).replace('.', ','));
+  const centsText = (c: number | null) => (c === null ? '' : centsToInput(c));
 
   function changeFx(next: typeof fx) {
     setFx(next);
@@ -260,7 +258,7 @@ export default function ExpenseForm() {
     const next = {
       ...base,
       currency,
-      rate: q ? String(q.rate).replace('.', ',') : '',
+      rate: q ? localizeDecimal(String(q.rate)) : '',
       date: q?.date ?? null,
       source: q ? ('ecb' as const) : ('manual' as const),
     };
@@ -321,7 +319,7 @@ export default function ExpenseForm() {
   const presetLabel = (values: Record<string, number>) =>
     members
       .filter((m) => values[m.id])
-      .map((m) => `${m.display_name} ${formatBasisPoints(values[m.id])} %`)
+      .map((m) => `${m.display_name} ${percentText(formatBasisPoints(values[m.id]))}`)
       .join(' · ');
   const presetUsable = (preset: SplitPreset | null) =>
     preset && Object.keys(preset.values).every((mid) => activeIds.has(mid)) ? preset : null;
@@ -597,7 +595,7 @@ export default function ExpenseForm() {
                   value={draft.payerAmounts?.[m.id] ?? ''}
                   onChangeText={(v) => update({ payerAmounts: { ...draft.payerAmounts, [m.id]: v } })}
                   keyboardType="decimal-pad"
-                  placeholder="0,00"
+                  placeholder={centsToInput(0)}
                   style={styles.valueInput}
                 />
               </View>

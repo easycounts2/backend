@@ -1,6 +1,6 @@
 import { en } from '../en';
 import { es } from '../es';
-import { pickLang } from '../index';
+import { localeFor, percentText, pickLang } from '../index';
 
 function shape(v: unknown): unknown {
   if (typeof v === 'function') return `fn${v.length}`;
@@ -36,6 +36,13 @@ describe('idiomas', () => {
     expect(en.groups.members(1)).toBe('1 person');
     expect(es.groups.members(3)).toBe('3 personas');
     expect(en.expenses.balances.pays('Ana', 'Leo')).toBe('Ana pays Leo');
+  });
+  it('el inglés no lleva importes ni porcentajes a la española', () => {
+    const bad = strings(en).filter(([, s]) => /\d,\d{2}(?!\d)|\d\s?€|\d\s%/.test(s));
+    expect(bad).toEqual([]);
+    expect(localeFor('en')).toBe('en-GB');
+    expect(percentText(42, 'en')).toBe('42%');
+    expect(percentText(42, 'es')).toBe('42\u00a0%');
   });
   it('elige idioma por el móvil: castellano por defecto', () => {
     expect(pickLang(['en'])).toBe('en');

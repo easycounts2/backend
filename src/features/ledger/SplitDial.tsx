@@ -9,7 +9,7 @@ import { fractionAt } from '@/components/brand/geometry';
 import { Text } from '@/components/ui';
 import { type CurrencyCode, formatCents } from '@/domain';
 import { formatBasisPoints } from '@/features/expenses/draft';
-import { t } from '@/i18n';
+import { percentText, t } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
 import { brand, flightSpring, livingCircle as lc, radius, space, touchTarget, useTheme } from '@/theme';
@@ -188,7 +188,7 @@ export function SplitDial({
             aria-valuemin={enabled ? 1 : undefined}
             aria-valuemax={enabled ? 99 : undefined}
             aria-valuenow={enabled ? Math.round(bp / 100) : undefined}
-            aria-valuetext={enabled ? `${formatBasisPoints(bp)} %. ${spoken}` : undefined}
+            aria-valuetext={enabled ? `${percentText(formatBasisPoints(bp))}. ${spoken}` : undefined}
             accessibilityActions={enabled ? [{ name: 'increment' }, { name: 'decrement' }] : undefined}
             onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 100 : -100)}
             {...keyboard}

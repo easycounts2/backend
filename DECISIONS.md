@@ -57,3 +57,10 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **QR con corrección de errores alta** para que el círculo del centro no impida leerlo.
 - **No se han hecho:** rachas, confeti, sonidos ni deslizar para aceptar. Con dinero de otras personas, un gesto accidental sale caro.
 - El verde sigue siendo el del kit (#1F5442): falta que Sergio decida.
+
+## Formatos en inglés (22/12/2026)
+
+- **Inglés británico (`en-GB`), no estadounidense.** Mantiene día/mes/año, el orden que ya piden los campos de fecha. Con mes/día, un 03/04 cambiaría de significado entre dos personas del mismo grupo.
+- **Lo ambiguo se rechaza, no se adivina.** «1,234» es mil doscientos treinta y cuatro en inglés y se rechaza en español; «12.345», al revés. «12.50» y «12,50» valen en los dos.
+- **CSV según el idioma:** «;» y coma decimal en español, «,» y punto en inglés. El importador lee los dos.
+- **El importe para pegar en el banco sigue con coma**, porque Bizum y los bancos españoles lo esperan así.

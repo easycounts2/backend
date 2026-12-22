@@ -79,7 +79,7 @@ Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
 
 **Pendiente de probar en un móvil real** (desde aquí no se puede): 60 fps, vibración, gesto del círculo, lector de pantalla, icono y pantalla de arranque nativos, punto de millar en Hermes, el alta completa y la película en iPhone, Android y Safari, el vídeo nativo (necesita compilación EAS), y el defecto de la película hacia el segundo 14,9.
 
-**Pendiente de código** (siguientes bloques): formatos de importes y fechas en inglés, auditoría AA con datos, transición del círculo entre pantallas (versión nativa), tarjeta para compartir en la compilación EAS.
+**Pendiente de código** (siguientes bloques): transición del círculo entre pantallas (versión nativa), tarjeta para compartir en la compilación EAS.
 
 ### Pendiente del punto 5
 
@@ -165,9 +165,9 @@ Grupos y cuenta
 - ✅ Gastos recurrentes básicos (semanal, mensual, anual; reparto igual; cada vez entran pendientes y los demás los aceptan; pausar, reanudar sin recuperar lo pasado, borrar sin tocar lo apuntado). Migración `20261221180000_fase0_recurrentes.sql` aplicada el 21/12 (OK de Sergio) y registrada en el historial.
 - 🟡 Notificaciones controlables por grupo y tipo: preferencias privadas por grupo (silenciar grupo o 5 tipos) en Ajustes del grupo, y `private.quiere_aviso()` para que el futuro envío las respete. Silenciar no oculta lo pendiente en Actividad. Migración `20261221200000_fase0_avisos.sql` aplicada el 21/12 (OK de Sergio) y registrada en el historial. El envío push real sigue bloqueado (punto 5 de Bloqueos).
 - ✅ Capa bancaria intercambiable (`src/features/bank`) con proveedor de demostración siempre marcado «MODO DEMO»: consentimiento eligiendo cuentas una a una, sincronizar, renovar a los 180 días (aviso 14 días antes), desconectar (borra todo del dispositivo), bandeja privada, ocultar y compartir con vista previa exacta (concepto saneado sin tarjeta, IBAN ni referencias), reparto a partes iguales y «Deshacer» 30 s. Sin gestos que compartan solos.
-- 🟡 Inglés: toda la interfaz traducida (`src/i18n/en.ts`), se elige por el idioma del móvil o navegador y el castellano es el idioma por defecto. El tipado y una prueba obligan a que los dos idiomas tengan las mismas claves. Pendiente: importes y fechas en formato inglés, mensajes de error que vienen del servidor (siguen en castellano), textos nativos de permisos de iOS y Android, y revisión legal de las condiciones y la privacidad en inglés.
+- 🟡 Inglés: toda la interfaz traducida (`src/i18n/en.ts`), se elige por el idioma del móvil o navegador y el castellano es el idioma por defecto. Una prueba obliga a que los dos idiomas tengan las mismas claves. Desde el 22/12 los importes («€1,234.50»), porcentajes («42%»), horas y CSV siguen el idioma; las fechas son día/mes/año en los dos. Pendiente: mensajes de error que vienen del servidor (siguen en castellano), textos nativos de permisos de iOS y Android, y revisión legal de las condiciones y la privacidad en inglés.
 - ✅ Escritorio y modo oscuro: navegación lateral a partir de 1024 px, contenido centrado a 560 px; tema Como el móvil/Claro/Oscuro en Perfil (se guarda en el dispositivo); contraste AA (4,5:1) comprobado por prueba en 14 pares de colores de ambos temas; indicadores de carga y interruptores con colores de marca. Probado en web a 1280 px y 390 px.
-- 🟡 Accesibilidad: roles, etiquetas y avisos en pantallas nuevas; auditoría AA pendiente (fase 5).
+- 🟡 Accesibilidad: axe WCAG 2.0/2.1 A y AA sin incidencias en las 21 pantallas con datos, en móvil y escritorio, en claro y oscuro (22/12). Pendiente: lector de pantalla en un móvil real, que axe no sustituye.
 
 ## Fase 2 · checklist
 
@@ -231,7 +231,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 - ✅ Acceso, bienvenida, demo y onboarding.
 - ✅ Movimientos (modo demo) y Actividad vacía.
 - ✅ Perfil y editar perfil. Arreglado: nombre «—» y avatar con un punto cuando no hay nombre.
-- ✅ Grupos con datos, Aprobar, Ajustes, hojas y borrado de cuenta: capturados con datos en móvil y escritorio (22/12, `GALERIA=1 scripts/e2e/run.sh`, 19 pantallas por tamaño). Falta verlos en un móvil físico.
+- ✅ Grupos con datos, Aprobar, Ajustes, hojas y borrado de cuenta: capturados con datos en móvil y escritorio (22/12, `GALERIA=1 scripts/e2e/run.sh`, 21 pantallas por tamaño). Falta verlos en un móvil físico.
 
 ## Fase 4 · checklist
 

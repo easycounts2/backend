@@ -319,7 +319,7 @@ const rpc = {
       needs_approval: b.p_needs_approval ?? g.kind === 'coparentalidad',
     };
     db.group_invitations.push(inv);
-    return [{ invitation_id: inv.id, token: 'enlace-de-ejemplo-del-plato-0001', ...inv }];
+    return [{ invitation_id: inv.id, token: 'ejemploPlatoIQgudkid6XdHlZTlNhmv1p0001', ...inv }];
   },
   revocar_invitacion: (b) => {
     db.group_invitations.find((i) => i.id === b.p_invitation).revoked_at = at(22);

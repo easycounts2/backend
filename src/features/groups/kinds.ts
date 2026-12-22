@@ -1,4 +1,4 @@
-import { t } from '@/i18n';
+import { locale, t } from '@/i18n';
 
 import type { GroupKind, MemberRole } from './types';
 
@@ -13,5 +13,5 @@ export const roleLabel = (r: MemberRole) => t.groups.roles[r];
 
 /** Formato corto de fecha para caducidades: «28 dic». */
 export function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }

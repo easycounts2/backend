@@ -149,8 +149,9 @@ export default function Invite() {
           <Text variant="caption" tone="muted" style={styles.center}>
             {v.qrHint}
           </Text>
-          <Text selectable style={styles.center}>
-            {link.url}
+          {/* Una línea: el enlace real no tiene por dónde partirse y se salía de la pantalla. */}
+          <Text selectable numberOfLines={1} ellipsizeMode="middle" style={styles.url}>
+            {link.url.replace(/^https?:\/\//, '')}
           </Text>
           <View style={styles.actions}>
             <Button label={v.whatsapp} variant="secondary" onPress={() => void Linking.openURL(whatsappUrl(message))} />
@@ -218,6 +219,7 @@ const styles = StyleSheet.create({
   options: { gap: space.lg },
   linkCard: { alignItems: 'center', gap: space.md },
   center: { textAlign: 'center' },
+  url: { textAlign: 'center', alignSelf: 'stretch' },
   actions: { alignSelf: 'stretch', gap: space.sm },
   invRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
