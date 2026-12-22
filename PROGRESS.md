@@ -49,7 +49,7 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 ### Pendiente del punto 5
 
 - ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
-- ⬜ Transición del círculo entre pantallas: el fundido que hice se retiró al integrar el rediseño (competía con el círculo vivo). El elemento compartido de verdad queda para la versión nativa (ver docs/DISENO.md §5).
+- ⬜ Transición del círculo entre pantallas: el fundido que hice se retiró al integrar el rediseño (competía con el círculo vivo). El elemento compartido de verdad queda para la versión nativa (ver DISENO.md §5).
 - ⛔ Passkeys: Supabase Auth no las ofrece de serie. Hay que investigar alternativas o dejarlas para después del lanzamiento.
 
 ### Migraciones aplicadas en Supabase el 22/12 (OK de Sergio)
@@ -212,17 +212,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 
 ## Pruebas de aceptación innegociables
 
-| Prueba | Estado | Dónde |
-|--------|--------|-------|
-| 84,20 € entre 3 suma 84,20 € (28,07 + 28,07 + 28,06) y todo reparto suma el total | ✅ | `supabase/tests/fase3_gastos_test.sql`, `src/features/expenses/__tests__/draft.test.ts` |
-| 90 € pagados por la otra parte, 50/50 → 45 € de deuda solo tras aceptar | ✅ | `fase3_gastos_test.sql` |
-| Liquidar 26,75 € registra 26,75 € **una sola vez**, aunque se toque dos veces o se reintente | ✅ probado con la misma clave dos veces (un solo asiento de 26,75 €); aplicado en Supabase | `fase0_confianza_test.sql` |
-| Todo balance de grupo suma cero y se explica gasto a gasto | ✅ suma cero y desglose en pantalla | `rules.test.ts`, `explain.test.ts` |
-| Ningún movimiento no compartido llega a otra persona | ✅ en servidor: 17 personas (dos de cada rol en dos grupos, más una sin grupo y sin sesión) × 26 tablas + recibos + funciones de lectura, sin una sola fila ajena; los movimientos del banco no salen del dispositivo hasta compartirlos. 🟡 Con banco real habrá que repetirlo con su tabla | `fase5_privacidad_test.sql`, `src/features/bank/__tests__/rules.test.ts` |
-| Rechazar sin motivo es imposible; editar o borrar deja historial | ✅ | `fase3_gastos_test.sql` |
-| Un invitado aprueba desde el enlace sin crear cuenta; el enlace caduca y se revoca | ✅ migración `20261221230000_fase1_invitados.sql` aplicada y registrada el 21/12, inicio de sesión anónimo activado (OK de Sergio). Prueba en vivo con sesión anónima real: crear grupo e insertar directamente → 42501; enlace falso → «El enlace no es válido»; borrar acceso de invitado → usuario eliminado | `fase1_invitados_test.sql` |
-| Exportar gratis en menos de 30 s; borrar cuenta en ≤3 toques desde ajustes | ✅ Perfil → «Descargar mis datos» (JSON) y Saldos → CSV/PDF del grupo, en el dispositivo; borrar: Perfil → «Borrar mi cuenta» → confirmar (ya no hay que escribir nada) | `myData.test.ts`, `fase1_cuentas_test.sql` |
-| Flujos completos en móvil y escritorio | 🟡 cada paso probado por separado (servidor y app); el recorrido seguido con dos personas reales necesita un móvil y la vista previa de Vercel con Supabase, que el contenedor no alcanza | `fase5_aceptacion_test.sql` (los siete casos seguidos en un mismo grupo) |
+Están en [QA.md](QA.md), con el registro de cada verificación.
 
 ## Fallos conocidos de la demo y su estado en la app Expo
 
@@ -239,7 +229,7 @@ Bucle visual por sección (móvil 390×844 y escritorio 1280×800, claro y oscur
 
 ## Máquina de creatividad (rama diseno-creatividad)
 
-Detalle completo en `docs/DISENO.md` (auditoría, rutas, tokens, catálogo de transiciones, descartes) y `docs/CONTENIDO.md` (plantillas y 30 piezas). Capturas en `capturas/diseno/antes` y `capturas/diseno/despues`.
+Detalle completo en `DISENO.md` (auditoría, rutas, tokens, catálogo de transiciones, descartes) y `docs/CONTENIDO.md` (plantillas y 30 piezas). Capturas en `capturas/diseno/antes` y `capturas/diseno/despues`.
 
 | Fase | Estado |
 | --- | --- |
@@ -253,15 +243,7 @@ Detalle completo en `docs/DISENO.md` (auditoría, rutas, tokens, catálogo de tr
 
 ## Decisiones
 
-- **Expo (iOS, Android y web)** en vez de solo PWA: el proyecto ya lo usaba y Sergio lo confirmó (21/12). El prompt lo permite.
-- **Backend real:** Supabase (UE, Irlanda). Toda escritura de gastos, pagos y aprobaciones va por funciones del servidor; las tablas son de solo lectura para la app.
-- **Marca visible:** «easycounts» en minúsculas; eslogan «Tus cuentas, claras. Sin discutir.».
-- `groups.requires_approval` = los extraordinarios necesitan preaprobación. La aceptación de cada gasto es la regla por defecto y se quita con `groups.auto_accept` (visible en ajustes del grupo).
-- Aprueban las personas implicadas con cuenta que no son observadoras. Un miembro sin cuenta no bloquea.
-- Una preaprobación la decide una persona distinta de quien la pide.
-- Pagos: el máximo es el menor entre lo que debe quien paga y lo que le deben a quien cobra.
-- **Liquidación:** registro del pago; la app no inicia pagos. Bizum no tiene enlace público para pagar, así que se ofrecen importe y concepto para copiar en la app del banco.
-- **Banco:** solo capa intercambiable y modo demo identificado. Nada real sin permiso expreso.
+Están en [DECISIONS.md](DECISIONS.md).
 
 ## Bloqueos (necesitan a Sergio o a terceros)
 
