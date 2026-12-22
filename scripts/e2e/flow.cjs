@@ -17,7 +17,6 @@ async function register(p, name, email) {
     .getByLabel(/contraseña/i)
     .first()
     .fill('Contrasena-segura-1');
-  await p.getByText('Acepto las Condiciones').click();
   await shot(p, 'registro');
   await p.getByRole('button', { name: 'Crear cuenta' }).click();
   await p.waitForTimeout(2500);
@@ -29,11 +28,13 @@ async function register(p, name, email) {
     await register(ana, 'Ana', 'ana@prueba.es');
     await shot(ana, 'primer-grupo');
     await ana.getByText('Piso', { exact: true }).last().click();
+    await ana.getByRole('button', { name: 'Continuar' }).click();
     await ana
       .getByLabel(/Nombre del grupo/)
       .last()
       .fill('Piso Lavapiés');
-    await ana.getByText('Crear mi primer grupo', { exact: true }).last().click();
+    await ana.getByRole('button', { name: 'Crear grupo' }).click();
+    await ana.getByRole('button', { name: 'Invitar ahora' }).click();
     await ana.waitForTimeout(3000);
     console.log('TRAS-CREAR', ana.url());
     if (!ana.url().includes('/invitar')) {
@@ -60,7 +61,6 @@ async function register(p, name, email) {
       .getByLabel(/contraseña/i)
       .first()
       .fill('Contrasena-segura-1');
-    await bruno.getByText('Acepto las Condiciones').click();
     await bruno.getByRole('button', { name: 'Crear cuenta' }).click();
     await bruno.waitForTimeout(3000);
     await shot(bruno, 'invitacion-con-cuenta');
@@ -152,6 +152,39 @@ async function register(p, name, email) {
       (await text(ana)).includes('Nadie debe nada') && (await text(bruno)).includes('Nadie debe nada'),
       'al final los dos ven «Nadie debe nada»',
     );
+    // Grupo sensible: el enlace no basta, Ana decide quién entra.
+    await ana.goto(BASE + '/grupos/nuevo');
+    await ana.waitForTimeout(2000);
+    await ana.getByRole('radio', { name: 'Coparentalidad' }).click();
+    await ana.getByLabel('Nombre del grupo').last().fill('Los peques');
+    await ana.getByRole('button', { name: 'Crear grupo' }).last().click();
+    await ana.waitForTimeout(3000);
+    const peques = q("select id from groups where name = 'Los peques'");
+    await ana.goto(`${BASE}/grupos/${peques}/invitar`);
+    await ana.waitForTimeout(2500);
+    await ana.getByRole('button', { name: 'Crear enlace' }).click();
+    await ana.waitForTimeout(2000);
+    await shot(ana, 'enlace-con-aprobacion');
+    const link = (await ana.content()).match(/https?:[^"'<\s]*unirse[^"'<\s]*/)[0].split('/unirse/')[1];
+    await bruno.goto(BASE + '/unirse/' + link);
+    await bruno.waitForTimeout(2500);
+    await bruno.getByRole('button', { name: 'Pedir entrar' }).click();
+    await bruno.waitForTimeout(1500);
+    await shot(bruno, 'peticion-enviada');
+    const inside = () => q(`select count(*) from group_members where group_id = '${peques}' and left_at is null`);
+    check(inside() === '1', 'con el enlace de coparentalidad, Bruno no entra hasta que Ana lo apruebe');
+    await ana.goto(`${BASE}/grupos/${peques}`);
+    await ana.waitForTimeout(3000);
+    await shot(ana, 'quieren-entrar');
+    await ana.getByRole('button', { name: 'Dejar entrar' }).click();
+    await ana.waitForTimeout(2000);
+    check(inside() === '2', 'Ana lo aprueba y Bruno ya está dentro');
+    await bruno.getByRole('button', { name: 'Comprobar ahora' }).click();
+    await bruno.waitForTimeout(1500);
+    await bruno.getByRole('button', { name: 'Abrir el grupo' }).click();
+    await bruno.waitForTimeout(2500);
+    await shot(bruno, 'dentro-de-los-peques');
+    check((await text(bruno)).includes('Los peques'), 'Bruno ve el grupo tras la aprobación');
   } catch (e) {
     fails.push('paso interrumpido: ' + e.message.split('\n')[0]);
     console.log('FALLO', e.message.split('\n')[0]);

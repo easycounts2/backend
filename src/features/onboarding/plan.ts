@@ -3,6 +3,7 @@
  * ¿con quién compartes?, ¿qué reparto por defecto?, ¿empiezas a mano o conectas el banco?
  * Lo que se responde precarga el grupo nuevo con reglas sensatas; nada se guarda en el servidor.
  */
+import { GROUP_KINDS } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 
 export type SplitChoice = 'equal' | 'percent';
@@ -40,8 +41,7 @@ export function presetParams(p: Preset): Record<string, string> {
 /** Lee los parámetros de vuelta, ignorando lo que no sea válido. */
 export function readPreset(params: Record<string, string | string[] | undefined>): Partial<Preset> | null {
   if (params.from !== 'onboarding') return null;
-  const kinds: GroupKind[] = ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'];
-  const kind = kinds.find((k) => k === params.kind);
+  const kind = GROUP_KINDS.find((k) => k === params.kind);
   const split = params.split === 'percent' || params.split === 'equal' ? params.split : undefined;
   const start = params.start === 'bank' || params.start === 'manual' ? params.start : undefined;
   return { kind, split, start, requiresApproval: kind === 'coparentalidad' };

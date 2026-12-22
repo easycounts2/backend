@@ -1,4 +1,15 @@
-import { BLEED, coverRadius, FRAME, greetingName, isNewAccount, NAME, nameSize, skipSecond, stage } from '../timeline';
+import {
+  BLEED,
+  coverRadius,
+  FRAME,
+  greetingName,
+  isNewAccount,
+  NAME,
+  nameSize,
+  skipSecond,
+  stage,
+  TIME,
+} from '../timeline';
 
 describe('el fotograma nunca se recorta ni se deforma', () => {
   it.each([
@@ -67,4 +78,10 @@ it('solo sale sola a cuentas recientes', () => {
   expect(isNewAccount('2026-12-22T11:59:00Z', undefined, now)).toBe(true);
   expect(isNewAccount('2026-12-01T12:00:00Z', undefined, now)).toBe(false);
   expect(isNewAccount(undefined, undefined, now)).toBe(false);
+});
+
+it('toda la película, con el vuelo final, dura entre 12 y 14 s', () => {
+  const total = TIME.greeting + TIME.zoom + TIME.footage + TIME.end + TIME.fly;
+  expect(total).toBeGreaterThanOrEqual(12000);
+  expect(total).toBeLessThanOrEqual(14000);
 });

@@ -1,4 +1,4 @@
-import { ComponentRef, Ref, useState } from 'react';
+import { ComponentRef, ReactNode, Ref, useState } from 'react';
 import { Platform, StyleSheet, TextInput, TextInputProps, type TextStyle, View } from 'react-native';
 
 import { radius, space, type, useTheme } from '@/theme';
@@ -11,10 +11,14 @@ interface Props extends TextInputProps {
   hint?: string;
   /** Oculta la etiqueta visible (se mantiene para lectores de pantalla). */
   hideLabel?: boolean;
+  /** Guarda sitio para el aviso: al aparecer no empuja lo de debajo. */
+  reserve?: boolean;
+  /** Botón dentro de la caja, a la derecha. */
+  accessory?: ReactNode;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
-export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }: Props) {
+export function TextField({ label, error, hint, hideLabel, reserve, accessory, style, ref, ...rest }: Props) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
@@ -26,27 +30,30 @@ export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }
           {label}
         </Text>
       )}
-      <TextInput
-        ref={ref}
-        accessibilityLabel={label}
-        placeholderTextColor={colors.textMuted}
-        onFocus={(e) => {
-          setFocused(true);
-          rest.onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          rest.onBlur?.(e);
-        }}
-        style={[
-          styles.input,
-          noOutline,
-          type.body,
-          { color: colors.text, backgroundColor: colors.surface, borderColor },
-          style,
-        ]}
-        {...rest}
-      />
+      <View>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          placeholderTextColor={colors.textMuted}
+          onFocus={(e) => {
+            setFocused(true);
+            rest.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            rest.onBlur?.(e);
+          }}
+          style={[
+            styles.input,
+            noOutline,
+            type.body,
+            { color: colors.text, backgroundColor: colors.surface, borderColor },
+            style,
+          ]}
+          {...rest}
+        />
+        {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
+      </View>
       {error ? (
         <Text variant="caption" tone="danger" accessibilityLiveRegion="polite">
           {error}
@@ -54,6 +61,10 @@ export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }
       ) : hint ? (
         <Text variant="caption" tone="muted">
           {hint}
+        </Text>
+      ) : reserve ? (
+        <Text variant="caption" aria-hidden importantForAccessibility="no">
+          {' '}
         </Text>
       ) : null}
     </View>
@@ -66,5 +77,6 @@ const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown a
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
   label: { marginLeft: space.xs },
+  accessory: { position: 'absolute', right: space.sm, top: 0, bottom: 0, justifyContent: 'center' },
   input: { minHeight: 52, borderWidth: 1.5, borderRadius: radius.field, paddingHorizontal: space.lg },
 });

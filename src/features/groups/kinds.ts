@@ -5,7 +5,7 @@ import type { GroupKind, MemberRole } from './types';
 /** Divisas que ofrece la app (ISO 4217). La base de datos acepta cualquier código de 3 letras. */
 export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'MXN', 'ARS', 'COP', 'CLP'] as const;
 
-export const GROUP_KINDS: GroupKind[] = ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'];
+export const GROUP_KINDS: GroupKind[] = ['pareja', 'piso', 'viaje', 'coparentalidad', 'familia', 'amigos', 'otro'];
 
 export const kindOptions = GROUP_KINDS.map((k) => ({ value: k, label: t.groups.kinds[k] }));
 

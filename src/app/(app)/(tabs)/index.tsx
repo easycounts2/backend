@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SplitCircle } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
+import { ConsentCard } from '@/components/ConsentCard';
 import { GuestBanner } from '@/components/GuestBanner';
 import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
@@ -14,7 +15,7 @@ import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
 import { useDiscreet, useMoney } from '@/lib/discreet';
-import { filmStore, isNewAccount } from '@/features/film';
+import { filmBridge, filmStore, isNewAccount } from '@/features/film';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -106,6 +107,7 @@ export default function Groups() {
         !isNewAccount(createdAt) ||
         (await filmStore.isSeen(userId)) ||
         (await onboardingStore.isDone(userId));
+      if (known) filmBridge.clear(); // no va a salir la película: el círculo del registro se retira
       if (alive) setFirst(known ? 'no' : 'film');
     });
     return () => {
@@ -176,6 +178,8 @@ export default function Groups() {
         </View>
       )}
 
+      {/* Lo opcional, cuando ya hay un grupo: nunca en el registro. */}
+      {groups.length && !isGuest ? <ConsentCard /> : null}
       {groups.length ? <Button label={t.groups.create} onPress={() => router.push('/grupos/nuevo')} /> : null}
       <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />
 

@@ -1,7 +1,9 @@
 /**
  * Medición de producto con permiso explícito.
  *
- * - Desactivada por defecto: sin permiso, `track` no guarda nada.
+ * - Desactivada por defecto: sin permiso, `track` no guarda nada en el dispositivo ni envía nada.
+ * - Mientras no se ha preguntado, los eventos de esta sesión esperan en memoria: si la persona acepta,
+ *   entran en la cola; si dice que no o cierra la app, desaparecen.
  * - Cada evento pasa por `sanitize` (catálogo cerrado, sin importes, conceptos ni datos personales).
  * - Identificador seudónimo aleatorio de instalación, sin relación con la cuenta. Se borra y se
  *   regenera al retirar el permiso.
@@ -49,6 +51,9 @@ export function createTracker(store: KeyValue, now: () => Date = () => new Date(
   let sink: Sink | null = null;
   let consentCache: Consent | null = null;
   const timers = new Map<string, number>();
+  /** Solo en memoria: lo de esta sesión antes de preguntar. */
+  let waiting: Omit<TrackedEvent, 'install'>[] = [];
+  const waitingOnce = new Set<string>();
   let chain: Promise<unknown> = Promise.resolve();
   /** Serializa lecturas y escrituras de la cola para no perder eventos simultáneos. */
   const serial = <T>(fn: () => Promise<T>): Promise<T> => {
@@ -87,6 +92,18 @@ export function createTracker(store: KeyValue, now: () => Date = () => new Date(
     async setConsent(granted: boolean) {
       consentCache = granted ? 'granted' : 'denied';
       await store.setItem(K.consent, consentCache);
+      const held = waiting;
+      const once = [...waitingOnce];
+      waiting = [];
+      waitingOnce.clear();
+      if (granted && (held.length || once.length)) {
+        for (const k of once) await store.setItem(K.once(k), '1');
+        await serial(async () => {
+          const install = await installId();
+          const q = [...(await readQueue()), ...held.map((e) => ({ ...e, install }))];
+          await store.setItem(K.queue, JSON.stringify(q.slice(-MAX_QUEUE)));
+        });
+      }
       if (!granted) {
         timers.clear();
         await serial(async () => {
@@ -98,11 +115,17 @@ export function createTracker(store: KeyValue, now: () => Date = () => new Date(
 
     /** Guarda un evento si hay permiso. Devuelve lo que se guardó (para pruebas), o null. */
     async track<N extends EventName>(name: N, props?: EventProps<N>): Promise<TrackedEvent | null> {
-      if ((await getConsent()) !== 'granted') return null;
+      const at = now().toISOString();
+      const consent = await getConsent();
+      if (consent === 'denied') return null;
       const clean = sanitize(name, props as Record<string, unknown>);
       if (!clean) return null;
+      if (consent === 'unset') {
+        waiting = [...waiting, { name, props: clean, at }].slice(-BATCH);
+        return null;
+      }
       return serial(async () => {
-        const ev: TrackedEvent = { name, props: clean, at: now().toISOString(), install: await installId() };
+        const ev: TrackedEvent = { name, props: clean, at, install: await installId() };
         const q = await readQueue();
         q.push(ev);
         await store.setItem(K.queue, JSON.stringify(q.slice(-MAX_QUEUE)));
@@ -112,15 +135,18 @@ export function createTracker(store: KeyValue, now: () => Date = () => new Date(
 
     /** Como `track`, pero solo la primera vez en este dispositivo para esa clave. */
     async trackOnce<N extends EventName>(key: string, name: N, props?: EventProps<N>) {
-      if ((await getConsent()) !== 'granted') return null;
-      if (await store.getItem(K.once(key)).catch(() => null)) return null;
-      await store.setItem(K.once(key), '1');
-      return api.track(name, props);
+      return (await api.isFirst(key)) ? api.track(name, props) : null;
     },
 
     /** ¿Es la primera vez que pasa esto en este dispositivo? No guarda nada sin permiso. */
     async isFirst(key: string): Promise<boolean> {
-      if ((await getConsent()) !== 'granted') return false;
+      const consent = await getConsent();
+      if (consent === 'denied') return false;
+      if (consent === 'unset') {
+        if (waitingOnce.has(key)) return false;
+        waitingOnce.add(key);
+        return true;
+      }
       if (await store.getItem(K.once(key)).catch(() => null)) return false;
       await store.setItem(K.once(key), '1');
       return true;

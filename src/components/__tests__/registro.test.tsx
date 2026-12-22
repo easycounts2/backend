@@ -29,13 +29,23 @@ describe('registro', () => {
     mockSignUp.mockReset();
   });
 
-  it('no envía nada sin aceptar las condiciones y explica por qué', async () => {
+  it('no pide permisos opcionales ni enseña datos de ejemplo; las condiciones van en una línea con enlaces', async () => {
     await renderScreen();
-    await fireEvent.changeText(screen.getByLabelText(t.auth.name), 'Lucía');
-    await fireEvent.changeText(screen.getByLabelText(t.auth.email), 'lucia@example.com');
-    await fireEvent.changeText(screen.getByLabelText(t.auth.password), 'cuentasclaras26');
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryByPlaceholderText(/.+/)).toBeNull();
+    expect(screen.getByText(t.consent.termsLink)).toBeTruthy();
+    expect(screen.getByText(t.consent.privacyLink)).toBeTruthy();
+  });
+
+  it('cada campo avisa al salir de él, no mientras se escribe, y no envía nada si falta algo', async () => {
+    await renderScreen();
+    const email = screen.getByLabelText(t.auth.email);
+    await fireEvent.changeText(email, 'lucia@');
+    expect(screen.queryByText(t.auth.validation.emailInvalid)).toBeNull();
+    await fireEvent(email, 'blur');
+    expect(screen.getByText(t.auth.validation.emailInvalid)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: t.auth.signUp.submit }));
-    expect(await screen.findByText(t.auth.validation.termsRequired)).toBeTruthy();
+    expect(screen.getByText(t.auth.validation.nameRequired)).toBeTruthy();
     expect(mockSignUp).not.toHaveBeenCalled();
   });
 
@@ -45,7 +55,6 @@ describe('registro', () => {
     await fireEvent.changeText(screen.getByLabelText(t.auth.name), 'Lucía');
     await fireEvent.changeText(screen.getByLabelText(t.auth.email), 'lucia@example.com');
     await fireEvent.changeText(screen.getByLabelText(t.auth.password), 'cuentasclaras26');
-    await fireEvent.press(screen.getAllByRole('checkbox')[0]);
     await fireEvent.press(screen.getByRole('button', { name: t.auth.signUp.submit }));
     await waitFor(() =>
       expect(mockSignUp).toHaveBeenCalledWith({
@@ -67,7 +76,6 @@ describe('registro', () => {
     await fireEvent.changeText(screen.getByLabelText(t.auth.name), 'Lucía');
     await fireEvent.changeText(screen.getByLabelText(t.auth.email), 'lucia@example.com');
     await fireEvent.changeText(screen.getByLabelText(t.auth.password), 'cuentasclaras26');
-    await fireEvent.press(screen.getAllByRole('checkbox')[0]);
     await fireEvent.press(screen.getByRole('button', { name: t.auth.signUp.submit }));
     expect(await screen.findByText(t.auth.errors.userExists)).toBeTruthy();
   });

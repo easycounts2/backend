@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { QrCode } from '@/components/QrCode';
+import { RadioList } from '@/components/RadioList';
 import { Button, ChipGroup, ListRow, Notice, Screen, Section, Text } from '@/components/ui';
 import {
   createInvitation,
@@ -13,9 +14,11 @@ import {
   listInvitations,
   revokeInvitation,
 } from '@/features/groups/api';
+import { InvitationCard } from '@/features/groups/InvitationCard';
+import { JoinRequests } from '@/features/groups/JoinRequests';
 import { buildInviteUrl, whatsappUrl } from '@/features/groups/invites';
 import { roleLabel, shortDate } from '@/features/groups/kinds';
-import { invitableRoles, isInvitationActive, myMember } from '@/features/groups/rules';
+import { activeMembers, invitableRoles, isAdminRole, isInvitationActive, myMember } from '@/features/groups/rules';
 import type { Group, Invitation, MemberRole } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -23,13 +26,24 @@ import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
+/** Caducidades que se ofrecen, en días. El servidor admite de 1 a 30. */
+const DAYS = [1, 7, 30] as const;
+
+/**
+ * Invitar. Lo normal es un toque: los valores por defecto son prudentes y se leen en una línea.
+ * Quien quiera cambiarlos los abre. Arriba, siempre, lo que verá la otra persona.
+ */
 export default function Invite() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const [group, setGroup] = useState<Group | null>(null);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [role, setRole] = useState<MemberRole>('member');
-  const [link, setLink] = useState<string | null>(null);
+  const [days, setDays] = useState<(typeof DAYS)[number]>(7);
+  /** null = lo que recomienda el tipo de grupo. */
+  const [approval, setApproval] = useState<boolean | null>(null);
+  const [options, setOptions] = useState(false);
+  const [link, setLink] = useState<{ url: string; until: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
@@ -45,16 +59,20 @@ export default function Invite() {
 
   useFocusLoad(load);
 
-  const mine = group ? myMember(group, session?.user.id)?.role : null;
+  const me = group ? myMember(group, session?.user.id) : null;
+  const mine = me?.role;
   const roles = invitableRoles(mine);
-  const message = link && group ? t.groups.invite.message(group.name, link) : '';
+  const approve = approval ?? group?.kind === 'coparentalidad';
+  const v = t.groups.invite;
+  const message = link && group ? v.message(group.name, link.url) : '';
 
   async function create() {
     setBusy(true);
     setNotice(null);
     try {
-      const inv = await createInvitation(id, role);
-      setLink(buildInviteUrl(inv.token));
+      const inv = await createInvitation(id, role, { days, needsApproval: approve });
+      setLink({ url: buildInviteUrl(inv.token), until: inv.expires_at });
+      setOptions(false);
       await load();
     } catch (e) {
       setNotice({ message: groupErrorMessage(e), tone: 'danger' });
@@ -67,13 +85,13 @@ export default function Invite() {
     if (!link) return;
     // En web, el menú de compartir no siempre existe: se copia.
     if (Platform.OS === 'web' && !('share' in globalThis.navigator)) return copy();
-    await Share.share(Platform.OS === 'ios' ? { message, url: link } : { message });
+    await Share.share(Platform.OS === 'ios' ? { message, url: link.url } : { message });
     track('invite_shared', { channel: 'system', role });
   }
 
   async function copy() {
     if (!link) return;
-    await Clipboard.setStringAsync(link);
+    await Clipboard.setStringAsync(link.url);
     track('invite_shared', { channel: 'link', role });
     setNotice({ message: t.groups.invite.copied, tone: 'info' });
   }
@@ -89,49 +107,81 @@ export default function Invite() {
   }
 
   return (
-    <Screen>
+    <Screen
+      dock={
+        link ? (
+          <Button label={v.share} onPress={() => void share()} />
+        ) : (
+          <Button label={v.create} loading={busy} disabled={!roles.length} onPress={create} />
+        )
+      }>
       <Text variant="display" accessibilityRole="header">
-        {t.groups.invite.title}
+        {v.title}
       </Text>
-      {group ? <Text tone="muted">{group.name}</Text> : null}
-      <Text>{t.groups.invite.body}</Text>
+      <Notice message={notice?.message} tone={notice?.tone} />
+      {group && isAdminRole(mine) ? <JoinRequests group={group} onChange={load} /> : null}
 
-      {roles.length > 1 ? (
-        <>
-          <ChipGroup
-            label={t.groups.invite.as}
-            options={roles.map((r) => ({ value: r, label: roleLabel(r) }))}
-            value={role}
-            onChange={(r) => {
-              setRole(r);
-              setLink(null);
+      {group ? (
+        <View style={styles.preview}>
+          <Text variant="label" tone="muted">
+            {v.preview}
+          </Text>
+          <InvitationCard
+            invitation={{
+              group_name: group.name,
+              group_kind: group.kind,
+              currency: group.currency,
+              role,
+              invited_by: me?.display_name ?? '',
+              members: activeMembers(group).length,
+              needs_approval: approve,
             }}
           />
-          <Text variant="caption" tone="muted">
-            {t.groups.roleHints[role]}
-          </Text>
-        </>
+        </View>
       ) : null}
-
-      <Notice message={notice?.message} tone={notice?.tone} />
 
       {link ? (
         <View style={styles.linkCard}>
-          <QrCode value={link} label={t.groups.invite.qrLabel} />
+          <Text style={styles.center}>{v.ready(shortDate(link.until))}</Text>
+          <QrCode value={link.url} label={v.qrLabel} />
           <Text variant="caption" tone="muted" style={styles.center}>
-            {t.groups.invite.qrHint}
+            {v.qrHint}
           </Text>
           <Text selectable style={styles.center}>
-            {link}
+            {link.url}
           </Text>
           <View style={styles.actions}>
-            <Button label={t.groups.invite.whatsapp} onPress={() => void Linking.openURL(whatsappUrl(message))} />
-            <Button label={t.groups.invite.share} variant="secondary" onPress={() => void share()} />
-            <Button label={t.groups.invite.copy} variant="ghost" onPress={() => void copy()} />
+            <Button label={v.whatsapp} variant="secondary" onPress={() => void Linking.openURL(whatsappUrl(message))} />
+            <Button label={v.copy} variant="secondary" onPress={() => void copy()} />
+            <Button label={v.another} variant="ghost" onPress={() => setLink(null)} />
           </View>
         </View>
+      ) : !options ? (
+        <View>
+          <Text style={styles.center}>{v.summary(roleLabel(role), v.day(days), approve)}</Text>
+          <Button label={v.change} variant="ghost" onPress={() => setOptions(true)} />
+        </View>
       ) : (
-        <Button label={t.groups.invite.create} loading={busy} disabled={!roles.length} onPress={create} />
+        <View style={styles.options}>
+          <RadioList
+            label={v.as}
+            options={roles.map((r) => ({ value: r, label: roleLabel(r), hint: t.groups.roleHints[r] }))}
+            value={role}
+            onChange={setRole}
+          />
+          <ChipGroup
+            label={v.days}
+            options={DAYS.map((d) => ({ value: String(d), label: v.day(d) }))}
+            value={String(days)}
+            onChange={(d) => setDays(Number(d) as (typeof DAYS)[number])}
+          />
+          <ListRow
+            label={v.approve}
+            hint={approve ? v.approveOn : v.approveOff}
+            value={approve}
+            onValueChange={setApproval}
+          />
+        </View>
       )}
 
       {invitations.length ? (
@@ -141,10 +191,15 @@ export default function Invite() {
               <View style={styles.flex}>
                 <ListRow
                   label={roleLabel(inv.role)}
-                  hint={t.groups.invite.expires(shortDate(inv.expires_at), inv.uses, inv.max_uses)}
+                  hint={v.expires(shortDate(inv.expires_at), inv.uses, inv.max_uses, inv.needs_approval)}
                 />
               </View>
-              <Button label={t.groups.invite.revoke} variant="danger" onPress={() => void revoke(inv)} />
+              <Button
+                label={v.revoke}
+                accessibilityLabel={`${v.revoke}: ${roleLabel(inv.role)}, ${shortDate(inv.expires_at)}`}
+                variant="danger"
+                onPress={() => void revoke(inv)}
+              />
             </View>
           ))}
           <Text variant="caption" tone="muted">
@@ -157,6 +212,8 @@ export default function Invite() {
 }
 
 const styles = StyleSheet.create({
+  preview: { gap: space.sm },
+  options: { gap: space.lg },
   linkCard: { alignItems: 'center', gap: space.md },
   center: { textAlign: 'center' },
   actions: { alignSelf: 'stretch', gap: space.sm },

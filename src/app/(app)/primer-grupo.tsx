@@ -21,9 +21,14 @@ import { livingCircle, motion, space } from '@/theme';
 const OPEN = 1;
 const CHOSEN = 0.35;
 
+type Step = 'who' | 'name' | 'done';
+
 /**
- * «Crear mi primer grupo». Arriba tú, abajo con quién. Una decisión y listo; lo demás (divisa,
- * aprobación previa, reparto) tiene un valor sensato y se cambia luego.
+ * El primer grupo: una decisión por pantalla. Primero con quién, después cómo se llama (con una
+ * sugerencia puesta). Lo demás (divisa, aprobación previa, reparto) tiene un valor sensato y se
+ * cambia luego. Acaba en lo siguiente que da valor: invitar o apuntar el primer gasto.
+ *
+ * El círculo no se mueve de sitio en los tres pasos: arriba tú, abajo la otra persona. Nunca el grupo.
  *
  * La primera vez (`?pelicula=1`) la película va encima, y su círculo aterriza en el de esta pantalla: no
  * hay cambio de ruta ni corte entre una cosa y la otra.
@@ -35,11 +40,12 @@ export default function FirstGroup() {
   const [playing, setPlaying] = useState(pelicula === '1');
   const { width, height } = useWindowDimensions();
   // En pantallas bajas se encoge: la pregunta y las opciones tienen que verse sin desplazar.
-  const size = Math.min(useCircleSize(440), width >= 1024 ? 440 : Math.max(168, Math.min(320, height * 0.38)));
+  const size = Math.min(useCircleSize(440), width >= 1024 ? 440 : Math.max(168, Math.min(320, height * 0.35)));
   const [kind, setKind] = useState<GroupKind | null>(null);
+  const [step, setStep] = useState<Step>('who');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const [groupId, setGroupId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const box = useRef<HostInstance>(null);
   const page = useRef<HostInstance>(null);
@@ -77,12 +83,16 @@ export default function FirstGroup() {
 
   function choose(next: GroupKind) {
     setKind(next);
+    // Lo escrito a mano se respeta; la sugerencia cambia con el tipo.
+    if (!name || (kind && name === t.groups.new.suggested[kind])) setName(t.groups.new.suggested[next]);
     setError(null);
   }
 
-  async function submit() {
+  async function forward() {
     if (busy) return;
     if (!kind) return setError(f.missing);
+    if (step === 'who') return setStep('name');
+    if (step === 'done') return enter('/grupos/[id]/invitar');
     setBusy(true);
     setError(null);
     try {
@@ -97,19 +107,25 @@ export default function FirstGroup() {
       void Promise.all([analytics.isFirst('group_created'), filmStore.outcome(userId)])
         .then(([first, film]) => track('group_created', { template, first, film }))
         .catch(() => undefined);
-      // Se ve encajar y se pasa a lo siguiente: invitar.
-      setDone(true);
-      setTimeout(() => {
-        router.replace({ pathname: '/grupos/[id]', params: { id } });
-        router.push({ pathname: '/grupos/[id]/invitar', params: { id } });
-      }, motion.climax);
+      setGroupId(id);
+      setStep('done');
     } catch (e) {
       setError(groupErrorMessage(e));
+    } finally {
       setBusy(false);
     }
   }
 
-  const other = name.trim() || (kind ? t.groups.new.suggested[kind] : f.choose);
+  /** El grupo queda debajo: al cerrar lo siguiente se vuelve a él, no a esta pantalla. */
+  function enter(next?: '/grupos/[id]/invitar' | '/grupos/[id]/gasto/nuevo') {
+    if (!groupId) return;
+    router.replace({ pathname: '/grupos/[id]', params: { id: groupId } });
+    if (next) router.push({ pathname: next, params: { id: groupId } });
+  }
+
+  const done = step === 'done';
+  const other = kind ? f.others[kind] : f.choose;
+  const groupName = name.trim() || (kind ? t.groups.new.suggested[kind] : '');
   const circle = (
     // Alto fijo: al cerrarse el círculo, lo de debajo no salta. Hasta que aterriza el de la película,
     // se le guarda el sitio.
@@ -132,7 +148,7 @@ export default function FirstGroup() {
           label: `${f.and} ${other}`,
           children: (
             <Words shown={!playing}>
-              <CircleFace size={size} height={size / 2} side="bottom" label={done ? f.done : f.and} word={other} />
+              <CircleFace size={size} height={size / 2} side="bottom" label={f.and} word={other} />
             </Words>
           ),
         }}
@@ -147,31 +163,61 @@ export default function FirstGroup() {
         style={styles.flex}
         accessibilityElementsHidden={playing}
         importantForAccessibility={playing ? 'no-hide-descendants' : 'auto'}>
-        <Screen wide dock={<Button label={f.submit} loading={busy && !done} onPress={() => void submit()} />}>
+        <Screen
+          wide
+          dock={
+            <Button
+              label={step === 'who' ? f.next : step === 'name' ? f.submit : f.invite}
+              loading={busy}
+              onPress={() => void forward()}
+            />
+          }>
           <View style={styles.top}>
-            <Text variant="label" tone="muted">
-              {f.label}
-            </Text>
-            <Button label={f.later} variant="ghost" style={styles.later} onPress={() => router.dismissTo('/')} />
+            {step === 'name' ? (
+              <Button label={f.back} variant="ghost" style={styles.back} onPress={() => setStep('who')} />
+            ) : (
+              <Text variant="label" tone="muted" style={styles.shrink} numberOfLines={2}>
+                {f.label}
+              </Text>
+            )}
+            {done ? (
+              <Button label={f.open} variant="ghost" style={styles.later} onPress={() => enter()} />
+            ) : (
+              <Button label={f.later} variant="ghost" style={styles.later} onPress={() => router.dismissTo('/')} />
+            )}
           </View>
           <Columns lead={circle}>
-            <View style={styles.form}>
-              <Text variant="display" accessibilityRole="header">
-                {f.title}
+            <View key={step} style={styles.form} accessibilityLiveRegion="polite">
+              <Text variant="display" accessibilityRole="header" numberOfLines={3}>
+                {step === 'who' ? f.title : step === 'name' ? f.nameTitle : f.doneTitle(groupName)}
               </Text>
-              <ChipGroup options={kindOptions} value={(kind ?? '') as GroupKind} onChange={choose} disabled={busy} />
-              {kind ? (
-                <TextField
-                  label={f.name}
-                  placeholder={t.groups.new.suggested[kind]}
-                  value={name}
-                  onChangeText={setName}
-                  maxLength={60}
-                  returnKeyType="done"
-                />
-              ) : null}
-              <Notice message={error} />
-              <Button label={f.custom} variant="ghost" onPress={() => router.push('/empezar')} />
+              {step === 'who' ? (
+                <>
+                  <ChipGroup options={kindOptions} value={(kind ?? '') as GroupKind} onChange={choose} />
+                  <Notice message={error} />
+                  <Button label={f.custom} variant="ghost" onPress={() => router.push('/empezar')} />
+                </>
+              ) : step === 'name' ? (
+                <>
+                  <TextField
+                    label={f.name}
+                    hint={f.nameHint}
+                    value={name}
+                    onChangeText={setName}
+                    maxLength={60}
+                    selectTextOnFocus
+                    returnKeyType="done"
+                    onSubmitEditing={() => void forward()}
+                  />
+                  {kind === 'coparentalidad' ? <Text tone="muted">{f.sensitive}</Text> : null}
+                  <Notice message={error} />
+                </>
+              ) : (
+                <>
+                  <Text tone="muted">{f.doneBody}</Text>
+                  <Button label={f.expense} variant="secondary" onPress={() => enter('/grupos/[id]/gasto/nuevo')} />
+                </>
+              )}
             </View>
           </Columns>
         </Screen>
@@ -193,7 +239,9 @@ function Words({ shown, children }: { shown: boolean; children: ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
+  shrink: { flexShrink: 1 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 48 },
   later: { marginRight: -space.xl },
+  back: { marginLeft: -space.xl },
   form: { gap: space.lg },
 });

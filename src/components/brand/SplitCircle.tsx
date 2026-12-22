@@ -24,6 +24,11 @@ export type SplitCircleProps = {
   settle?: boolean;
   /** 3D: 0 = planas; 1 = cada mitad girada 75° sobre la línea del corte, como una tapa abierta. */
   fold?: number;
+  /**
+   * Corte vertical: el círculo es la marca o un avance. Tumbado (por defecto) significa «tú arriba, los
+   * demás abajo» o el estado de un grupo. Ver DISENO.md §9.
+   */
+  upright?: boolean;
   /** Texto para lectores de pantalla. Sin él, el círculo es decorativo. */
   label?: string;
 };
@@ -46,6 +51,7 @@ export function SplitCircle({
   bottom = brand.alba,
   settle = false,
   fold = 0,
+  upright = false,
   label,
 }: SplitCircleProps) {
   const { colors } = useTheme();
@@ -111,9 +117,9 @@ export function SplitCircle({
   const disc = (color: string) => ({ width: d, height: d, borderRadius: d / 2, backgroundColor: color });
   const pad = d * (circle.gap / 2 + circle.apart);
 
-  return (
+  const body = (
     <View
-      style={{ width: d, height: d + 2 * pad, paddingTop: pad }}
+      style={[{ width: d, height: d + 2 * pad, paddingTop: pad }, upright && styles.upright]}
       accessible={!!label}
       accessibilityRole={label ? 'image' : undefined}
       accessibilityLabel={label}
@@ -129,8 +135,12 @@ export function SplitCircle({
       </View>
     </View>
   );
+  // De pie, lo que se abre es el ancho: se guarda ese sitio y no el alto.
+  return upright ? <View style={{ width: d + 2 * pad, height: d, ...styles.center }}>{body}</View> : body;
 }
 
 const styles = StyleSheet.create({
+  center: { alignItems: 'center', justifyContent: 'center' },
+  upright: { transform: [{ rotate: '-90deg' }] },
   window: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
 });

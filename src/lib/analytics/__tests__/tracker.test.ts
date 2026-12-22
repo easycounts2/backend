@@ -17,8 +17,27 @@ describe('medición con permiso', () => {
     expect(await t.getConsent()).toBe('unset');
     expect(await t.track('demo_opened')).toBeNull();
     expect(await t.opened()).toBeNull();
-    expect(await t.isFirst('x')).toBe(false);
     expect(s.data.size).toBe(0);
+  });
+
+  it('antes de preguntar, la sesión espera en memoria: si acepta entra; si no, desaparece', async () => {
+    const s = memory();
+    const t = createTracker(s, () => new Date('2026-12-21T10:00:00Z'));
+    await t.track('signup_completed', { method: 'email' });
+    expect(await t.isFirst('group_created')).toBe(true);
+    expect(await t.isFirst('group_created')).toBe(false);
+    await t.track('group_created', { template: 'flat', first: true });
+    expect(s.data.size).toBe(0);
+    await t.setConsent(true);
+    expect((await t.pending()).map((e) => e.name)).toEqual(['signup_completed', 'group_created']);
+    expect(await t.isFirst('group_created')).toBe(false);
+
+    const s2 = memory();
+    const no = createTracker(s2);
+    await no.track('signup_completed', { method: 'email' });
+    await no.setConsent(false);
+    await no.setConsent(true);
+    expect(await no.pending()).toEqual([]);
   });
 
   it('con permiso guarda solo lo limpio', async () => {

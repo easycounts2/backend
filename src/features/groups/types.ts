@@ -1,5 +1,5 @@
 /** Tipos de grupos y miembros tal como los devuelve Supabase (ver supabase/migrations). */
-export type GroupKind = 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
+export type GroupKind = 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'otro';
 export type MemberRole = 'owner' | 'admin' | 'member' | 'observer';
 
 export interface Member {
@@ -36,7 +36,18 @@ export interface Invitation {
   uses: number;
   revoked_at: string | null;
   created_at: string;
+  /** Quien lo abre pide entrar y alguien que administra decide. */
+  needs_approval: boolean;
 }
+
+/** Alguien ha pedido entrar con un enlace que necesita aprobación. */
+export interface JoinRequest {
+  id: string;
+  display_name: string;
+  role: MemberRole;
+  created_at: string;
+}
+export type JoinStatus = 'pending' | 'accepted' | 'rejected';
 
 export type InvitationStatus = 'valida' | 'revocada' | 'caducada' | 'agotada' | 'archivado';
 
@@ -51,4 +62,7 @@ export interface InvitationPreview {
   status: InvitationStatus;
   already_member: boolean;
   unclaimed: { id: string; display_name: string }[];
+  needs_approval: boolean;
+  /** Mi petición para entrar, si la hay. */
+  request_status: JoinStatus | null;
 }

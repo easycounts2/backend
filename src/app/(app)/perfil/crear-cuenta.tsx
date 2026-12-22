@@ -48,7 +48,7 @@ export default function CreateAccount() {
         <>
           <TextField
             label={t.auth.name}
-            placeholder={t.auth.namePlaceholder}
+            hint={t.auth.nameHint}
             value={name}
             onChangeText={setName}
             autoComplete="name"
