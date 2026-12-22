@@ -65,10 +65,12 @@ Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
 | Sergio         | Borrar el repositorio vacío `easycounts2/backend-easycounts` (GitHub pide un código por email)                              |
 | Sergio         | `eas init` y cuenta de expo.dev; Apple Developer (gasto: decide); Firebase                                                  |
 | Sergio         | Claves de Google, Apple y Cloudflare Turnstile para el inicio de sesión social y el CAPTCHA                                 |
+| Sergio         | Dominio definitivo (para passkeys) y activar en Supabase Auth la protección de contraseñas filtradas                        |
+| Sergio         | Decidir el verde: #1F5442 (kit, el que usa la app) o #173B33 (instrucciones y película)                                     |
 | Sergio y Jorge | Prueba con dos personas reales en móviles físicos y escritorio                                                              |
 | Jorge          | Revisión legal y validación de precios del pase                                                                             |
 
-**Pendiente de probar en un móvil real** (desde aquí no se puede): 60 fps, vibración, gesto del círculo, lector de pantalla, icono y pantalla de arranque nativos, punto de millar en Hermes, la película en iPhone, Android y Safari, y el defecto de la película hacia el segundo 14,9.
+**Pendiente de probar en un móvil real** (desde aquí no se puede): 60 fps, vibración, gesto del círculo, lector de pantalla, icono y pantalla de arranque nativos, punto de millar en Hermes, el alta completa y la película en iPhone, Android y Safari, el vídeo nativo (necesita compilación EAS), y el defecto de la película hacia el segundo 14,9.
 
 **Pendiente de código** (siguientes bloques): formatos de importes y fechas en inglés, auditoría AA con datos, transición del círculo entre pantallas (versión nativa), tarjeta para compartir en la compilación EAS.
 
