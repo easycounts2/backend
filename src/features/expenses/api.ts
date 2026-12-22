@@ -201,7 +201,9 @@ export const setAutoAccept = (groupId: string, value: boolean) =>
   run(db().from('groups').update({ auto_accept: value }).eq('id', groupId));
 
 export interface InboxItem {
-  kind: 'expense' | 'preapproval';
+  kind: 'expense' | 'preapproval' | 'payment';
+  /** Solo en pagos: el miembro que dice haber pagado. */
+  fromMember?: string;
   id: string;
   groupId: string;
   groupName: string;
@@ -212,7 +214,46 @@ export interface InboxItem {
   category: string | null;
 }
 
-/** Lo que te toca decidir en todos tus grupos: gastos por aceptar y preaprobaciones de otras personas. */
+interface IncomingPayment {
+  id: string;
+  group_id: string;
+  from_member: string;
+  to_member: string;
+  amount_cents: number;
+  settled_on: string;
+  confirmed_at: string | null;
+  voided_at: string | null;
+}
+
+/**
+ * Pagos que alguien dice haberte hecho y aún no has confirmado. Sin esto, quien cobra
+ * no se entera de que tiene que decir «Lo he recibido» (solo lo veía en Saldos).
+ */
+export function paymentsToConfirm(
+  rows: IncomingPayment[],
+  groups: Map<string, { name: string; currency: string; myMemberId: string | null }>,
+): InboxItem[] {
+  return rows.flatMap((r) => {
+    const g = groups.get(r.group_id);
+    if (!g || r.confirmed_at || r.voided_at || r.to_member !== g.myMemberId) return [];
+    return [
+      {
+        kind: 'payment' as const,
+        id: r.id,
+        fromMember: r.from_member,
+        groupId: r.group_id,
+        groupName: g.name,
+        description: '',
+        amountCents: r.amount_cents,
+        currency: g.currency,
+        date: r.settled_on,
+        category: null,
+      },
+    ];
+  });
+}
+
+/** Lo que te toca decidir en todos tus grupos: gastos por aceptar, preaprobaciones de otras personas y pagos que te han hecho por confirmar. */
 export async function listInbox(groups: { id: string; name: string; currency: string; myMemberId: string | null }[]) {
   const mine = groups.filter((g) => g.myMemberId);
   if (!supabase || mine.length === 0) return { toDecide: [] as InboxItem[], recent: [] as Expense[] };
@@ -220,7 +261,7 @@ export async function listInbox(groups: { id: string; name: string; currency: st
   const memberIds = mine.map((g) => g.myMemberId!);
   const groupIds = mine.map((g) => g.id);
 
-  const [approvals, pre, recent] = await Promise.all([
+  const [approvals, pre, recent, incoming] = await Promise.all([
     run(
       db()
         .from('expense_approvals')
@@ -245,6 +286,14 @@ export async function listInbox(groups: { id: string; name: string; currency: st
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
         .limit(20),
+    ),
+    run(
+      db()
+        .from('settlements')
+        .select('id, group_id, from_member, to_member, amount_cents, settled_on, confirmed_at, voided_at')
+        .in('to_member', memberIds)
+        .is('confirmed_at', null)
+        .is('voided_at', null),
     ),
   ]);
 
@@ -289,6 +338,7 @@ export async function listInbox(groups: { id: string; name: string; currency: st
       category: p.category,
     });
   }
+  toDecide.push(...paymentsToConfirm(incoming ?? [], byGroup));
   toDecide.sort((a, b) => b.date.localeCompare(a.date));
   return { toDecide, recent: (recent ?? []) as unknown as Expense[] };
 }

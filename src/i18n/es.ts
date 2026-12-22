@@ -1314,6 +1314,8 @@ export const es = {
     toDecide: (n: number) => (n === 1 ? 'Te toca decidir 1 cosa' : `Te toca decidir ${n} cosas`),
     expenseToAccept: 'Gasto por aceptar',
     preapprovalToDecide: 'Preaprobación por decidir',
+    paymentToConfirm: 'Cobro por confirmar',
+    paymentFrom: (name: string) => `Pago de ${name}`,
     recent: 'Lo último apuntado',
   },
   premium: {
