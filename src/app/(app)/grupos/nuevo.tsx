@@ -7,12 +7,15 @@ import { normalizeReferralCode } from '@/features/billing/plans';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { readPreset } from '@/features/onboarding/plan';
+import { filmStore } from '@/features/film';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { TEMPLATE_OF } from '@/lib/analytics/mapping';
+import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 
 export default function NewGroup() {
+  const { session } = useAuth();
   const { profile } = useProfile();
   const params = useLocalSearchParams();
   const [preset] = useState(() => readPreset(params));
@@ -38,9 +41,8 @@ export default function NewGroup() {
       const id = await createGroup({ name: finalName, kind, currency, requiresApproval });
       // Un código que no vale no impide crear el grupo: el grupo ya existe y no se pierde nada.
       if (referral) await redeemReferral(id, referral).catch(() => undefined);
-      analytics
-        .isFirst('group_created')
-        .then((first) => track('group_created', { template: TEMPLATE_OF[kind], first }))
+      void Promise.all([analytics.isFirst('group_created'), filmStore.outcome(session?.user.id)])
+        .then(([first, film]) => track('group_created', { template: TEMPLATE_OF[kind], first, film }))
         .catch(() => undefined);
       // Recién creado, lo lógico es invitar: se abre el grupo y, encima, la invitación.
       router.replace({ pathname: '/grupos/[id]', params: { id } });
