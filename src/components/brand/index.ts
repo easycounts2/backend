@@ -9,3 +9,4 @@ export * from './groupState';
 export * from './OpeningMark';
 export * from './WordWheel';
 export * from './EndCard';
+export * from './LivingCircle';

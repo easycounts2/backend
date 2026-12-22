@@ -179,3 +179,80 @@ Pendientes del catálogo pedido, con motivo:
 Accesibilidad: axe WCAG 2.1 AA sin incidencias en 11 pantallas (claro y oscuro, 390 px). Con «reducir movimiento» la demo completa funciona sin animaciones (`despues/reducido-*.png`).
 
 No verificable desde este entorno: 60 fps medidos en un móvil real, vibraciones, y las pantallas de grupo con datos reales (el contenedor no llega a Supabase). Hay que comprobarlo en un móvil.
+
+## 8. Rediseño de la experiencia (22/12)
+
+### 8.1 Diagnóstico del punto de partida
+
+Base: rama `diseno-kit-marca` (PR 13), que ya incluye el kit de marca. 21 pantallas y estados, en 390 × 844 y
+1280 × 800, con datos inventados servidos por el plató (`scripts/plato/`).
+
+![Móvil 1](diseno/antes-movil-1.jpg)
+![Móvil 2](diseno/antes-movil-2.jpg)
+![Móvil 3](diseno/antes-movil-3.jpg)
+![Escritorio](diseno/antes-escritorio.jpg)
+
+De 0 a 10. El movimiento se juzga por el código y por la demo, no en un móvil real.
+
+| Pantalla | Jerarquía | Tipografía | Color | Espaciado | Originalidad | Movimiento | Claridad | Deseo | Media |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bienvenida | 7 | 7 | 8 | 6 | 7 | 7 | 7 | 6 | 6,9 |
+| Acceso y registro | 5 | 5 | 6 | 5 | 2 | 2 | 7 | 2 | 4,3 |
+| Grupos | 4 | 5 | 6 | 5 | 2 | 3 | 4 | 2 | 3,9 |
+| Grupos vacío | 6 | 5 | 6 | 4 | 4 | 4 | 7 | 3 | 4,9 |
+| Detalle de grupo | 7 | 7 | 8 | 6 | 6 | 7 | 7 | 6 | 6,8 |
+| Aprobar | 4 | 4 | 6 | 4 | 2 | 5 | 6 | 2 | 4,1 |
+| Nuevo gasto | 4 | 4 | 6 | 5 | 2 | 4 | 6 | 2 | 4,1 |
+| Registrar pago | 3 | 4 | 6 | 5 | 2 | 5 | 5 | 2 | 4,0 |
+| Movimientos (sin banco) | 4 | 4 | 6 | 5 | 2 | 2 | 6 | 2 | 3,9 |
+| Actividad | 5 | 5 | 6 | 5 | 2 | 4 | 6 | 2 | 4,4 |
+| Privacidad y ajustes | 4 | 4 | 6 | 5 | 2 | 4 | 6 | 2 | 4,1 |
+| Baja de cuenta | 5 | 5 | 5 | 4 | 2 | 2 | 7 | 2 | 4,0 |
+
+**Por qué parece una plantilla**
+
+1. **Grupos es la primera pantalla y no dice nada.** Tres tarjetas idénticas con un icono genérico en un cuadradito
+   menta, «Piso · 3 personas · EUR» y una flecha. No hay ni un importe ni un estado.
+2. **La misma tarjeta blanca para todo.** Quién pagó, reparto, aceptación, recibo y ajustes van en cajas iguales. En
+   Aprobar hay cuatro seguidas; el ojo no sabe cuál importa.
+3. **El círculo es un sello de 72 px en una esquina.** En Acceso, Aprobar, Actividad y Perfil no aparece o es el logo.
+   Si se quita, la app podría ser de cualquiera.
+4. **Aprobar es un formulario.** El importe compite con el concepto, tu parte (lo único que te afecta) es una línea
+   más en la tercera caja, y antes de los botones hay cuatro avisos.
+5. **Titulares de 32 px para todo.** «Perfil», «Movimientos» y «Registrar pago» pesan lo mismo que un saldo.
+6. **Registrar pago pregunta lo que la app ya sabe.** Quién paga, quién cobra y cuánto salen de los saldos.
+7. **Escritorio es el móvil estirado**: una columna de 560 px y dos tercios de pantalla vacíos.
+8. **Defecto real:** en móvil web, los rótulos de la barra inferior salen cortados por abajo.
+
+Lo que se conserva: la paleta, Onest, el corte por área exacta, el campo de color que sale del círculo, el
+cuentakilómetros y el tono de los textos.
+
+### 8.2 Tres direcciones para la pantalla del grupo
+
+Se elige el detalle de grupo como pantalla principal porque es la única donde coinciden saldo, aprobación, reparto y
+liquidación. Las tres leen los mismos datos con los mismos hooks.
+
+![Direcciones en móvil](diseno/direcciones-movil.jpg)
+![Direcciones en escritorio](diseno/direcciones-escritorio.jpg)
+
+| | A. Editorial cálida | B. Objeto vivo | C. Calma premium |
+| --- | --- | --- | --- |
+| Composición | Portada de revista, círculo a sangre, índice por días | El círculo es la interfaz: arriba tu saldo, abajo lo que toca | Una cifra, una frase, un punto |
+| Tipografía | SemiBold gigante, céntimos volados | SemiBold ajustada al ancho del círculo | Regular grande, sin titulares |
+| Movimiento | Las filas entran en orden | Bajas tu mitad con el dedo hasta juntarlas | Un fundido |
+| Deseo | 9 | 9 | 6 |
+| Firma | 8 | 10 | 3 |
+| Jerarquía | 7 | 9 | 9 |
+| Tipografía y espaciado | 9 | 8 | 8 |
+| Color | 8 | 9 | 9 |
+| Movimiento | 6 | 9 | 6 |
+| Claridad | 7 | 9 | 9 |
+| Contención | 7 | 8 | 10 |
+| **Media** | **7,6** | **8,9** | **7,5** |
+
+**Se recomienda B**, con dos préstamos: el índice por días con líneas finas de A en lugar de tarjetas, y la norma de C
+de un solo foco. A es la mejor lámina, pero el círculo es ilustración y no dice qué tocar. C es la más clara, pero sin
+el logo podría ser de cualquiera. En B el logo contesta a las dos preguntas del producto: cómo estoy y qué me toca.
+
+El gesto de B **no acepta ni paga**: juntar las mitades abre el paso siguiente, que se confirma en su pantalla. Se
+mantiene así el descarte de «deslizar para aceptar» (§6). Tocar la mitad de abajo hace lo mismo sin gesto.

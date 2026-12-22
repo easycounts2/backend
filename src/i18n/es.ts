@@ -1281,6 +1281,23 @@ export const es = {
     undo: 'Deshacer',
     copied: 'Copiado',
   },
+  /** El círculo como interfaz: lo que dice la mitad de abajo. */
+  circle: {
+    decide: 'Te toca decidir',
+    decideMore: (n: number) => `Te toca decidir · ${n}`,
+    iPay: 'Te toca pagar a',
+    paysMe: 'Te tiene que pagar',
+    waiting: 'Falta un visto bueno',
+    others: 'Tú ya estás',
+    othersTitle: 'Faltan pagos',
+    emptyLabel: 'Para empezar',
+    emptyTitle: 'Primer gasto',
+    allOfYou: 'Todo el grupo',
+    squareLabel: 'Cuentas cerradas',
+    squareTitle: 'Nadie debe nada',
+    joinDecide: 'Junta las mitades para revisarlo',
+    joinSettle: 'Junta las mitades para liquidar',
+  },
   design: {
     inFavor: 'A tu favor',
     toPay: 'Te toca poner',

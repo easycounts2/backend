@@ -231,6 +231,24 @@ export const circle = {
   shift: 0.12,
 } as const;
 
+/** El círculo como interfaz (`LivingCircle`), en proporción a su diámetro. */
+export const livingCircle = {
+  /** Al día: las mitades casi se tocan. */
+  closed: 0.024,
+  /** Abertura máxima, sumada a la anterior. */
+  open: 0.1,
+  /** Desalineado horizontal máximo. */
+  shift: 0.05,
+  /** Desde dónde llegan al entrar (1 = reposo). */
+  arrive: 1.9,
+  /** Cuánto más recorre el dedo que la mitad: se nota el peso. */
+  effort: 2,
+  /** Más allá de los topes, solo pasa esta parte del recorrido. */
+  rubber: 0.25,
+  /** Al soltar por debajo de este valor, encajan. */
+  snap: 0.4,
+} as const;
+
 export const fonts = {
   regular: 'Onest_400Regular',
   medium: 'Onest_500Medium',
