@@ -1090,7 +1090,9 @@ export const es = {
     demoBank: 'Banco de demostración',
     demoBanner: 'MODO DEMO · Datos de ejemplo generados en tu móvil. No es tu banco y no sale nada de aquí.',
     intro: {
-      title: 'Tu banco, solo para ti',
+      title: 'Tu banco,\nsolo para ti',
+      onlyYou: 'Solo los ves tú',
+      groupSees: 'El grupo no ve nada',
       body: 'Conecta una cuenta y comparte solo los gastos que elijas. El resto de movimientos no los ve nadie.',
       points: [
         'Solo lectura: easycounts no puede mover dinero.',
@@ -1129,6 +1131,7 @@ export const es = {
     },
     inbox: {
       title: 'Tu bandeja privada',
+      onlyYou: 'Solo lo ves tú',
       hint: 'Solo la ves tú. Comparte un cargo con un grupo cuando quieras.',
       empty: 'No hay movimientos en los últimos 60 días.',
       share: 'Compartir',
@@ -1324,6 +1327,10 @@ export const es = {
     empty: 'Aún no hay gastos que cuenten',
     squareLine: 'Cuentas cerradas. Nadie debe nada.',
     veiled: 'Importes ocultos',
+    amounts: 'Tus importes',
+    visible: 'Importes a la vista',
+    visibleWord: 'A la vista',
+    veiledWord: 'Ocultos',
     hiddenAmount: 'Importe oculto',
     discreet: 'Modo discreto',
     discreetHint:

@@ -2,51 +2,77 @@ import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { GroupKindIcon } from '@/components/GroupKindIcon';
-import { touchShadow } from '@/theme/tokens';
+import { SplitCircle } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { GuestBanner } from '@/components/GuestBanner';
-import { Button, Card, MotionItem, Notice, Screen, SkeletonList, Text } from '@/components/ui';
+import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text } from '@/components/ui';
+import type { CurrencyCode } from '@/domain';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
+import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
+import { useDiscreet, useMoney } from '@/lib/discreet';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { radius, space, useTheme } from '@/theme';
+import { fonts, space } from '@/theme';
 
-function GroupRow({ group }: { group: Group }) {
-  const { colors } = useTheme();
+/** Lo que se lee de un grupo sin entrar: una frase y, si hay, tu saldo. */
+function stateLine(state: GroupState, name: (id: string) => string = String): { line: string; mine: boolean } {
+  const c = t.circle;
+  const { step } = state;
+  if (step.kind === 'decide') return { line: `${c.decide}: ${step.expense.description}`, mine: true };
+  if (step.kind === 'settle') return { line: step.iPay ? `${c.iPay} ${name(step.to)}` : `${c.paysMe} ${name(step.from)}`, mine: step.iPay };
+  if (step.kind === 'waiting') return { line: `${c.waiting}: ${step.expense.description}`, mine: false };
+  if (step.kind === 'others') return { line: `${c.others}. ${c.othersTitle}`, mine: false };
+  if (step.kind === 'empty') return { line: c.emptyTitle, mine: false };
+  return { line: c.squareTitle, mine: false };
+}
+
+function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
+  const money = useMoney();
+  const { hidden } = useDiscreet();
   const n = activeMembers(group).length;
   const archived = Boolean(group.archived_at);
-  const label = `${group.name}. ${t.groups.kinds[group.kind]}. ${t.groups.members(n)}. ${group.currency}`;
+  const about = [t.groups.kinds[group.kind], t.groups.members(n), archived ? t.groups.archivedBadge : null]
+    .filter(Boolean)
+    .join(' · ');
+  const now = state ? stateLine(state, (id) => group.members.find((m) => m.id === id)?.display_name ?? '?') : null;
+  const net = state && state.net !== 0 ? money(Math.abs(state.net), group.currency as CurrencyCode) : null;
+  const side = state && state.net !== 0 ? (state.net > 0 ? t.design.inFavor : t.design.toPay) : null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={archived ? `${label}. ${t.groups.archivedBadge}` : label}
+      accessibilityLabel={[group.name, now?.line, net && `${side}: ${net}`, about].filter(Boolean).join('. ')}
       onPress={() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } })}
-      style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : archived ? 0.6 : 1 },
-      ]}>
-      <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
-        <GroupKindIcon kind={group.kind} color={colors.primary} />
-      </View>
-      <View style={styles.rowText}>
-        <Text variant="bodyStrong" numberOfLines={1}>
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : archived ? 0.6 : 1 }]}>
+      <SplitCircle
+        size={76}
+        apart={state ? Math.max(state.step.kind === 'decide' ? 0.6 : 0, state.apart) : 0}
+        shift={hidden ? 0 : (state?.shift ?? 0)}
+      />
+      <View style={styles.text}>
+        <Text style={styles.name} numberOfLines={1}>
           {group.name}
         </Text>
-        <Text variant="caption" tone="muted">
-          {[t.groups.kinds[group.kind], t.groups.members(n), group.currency, archived ? t.groups.archivedBadge : null]
-            .filter(Boolean)
-            .join(' · ')}
+        <Text variant={now?.mine ? 'bodyStrong' : 'body'} tone={now?.mine ? 'default' : 'muted'} numberOfLines={1}>
+          {now?.line ?? about}
         </Text>
+        {net ? (
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            <Text variant="caption" style={styles.net}>
+              {net}
+            </Text>
+            {` ${side!.toLocaleLowerCase()}`}
+          </Text>
+        ) : now ? (
+          <Text variant="caption" tone="muted">
+            {about}
+          </Text>
+        ) : null}
       </View>
-      <Text tone="muted" importantForAccessibility="no">
-        ›
-      </Text>
     </Pressable>
   );
 }
@@ -84,17 +110,18 @@ export default function Groups() {
   }, [empty, userId]);
   const active = groups.filter((g) => !g.archived_at);
   const archived = groups.filter((g) => g.archived_at);
+  const states = useGroupStates(groups, session?.user.id);
+  // Primero donde te toca hacer algo.
+  const sorted = [...active].sort(
+    (a, b) =>
+      Number(states[b.id] ? stateLine(states[b.id]).mine : 0) - Number(states[a.id] ? stateLine(states[a.id]).mine : 0),
+  );
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <Text variant="title" accessibilityRole="header" style={styles.flex}>
-          {t.groups.title}
-        </Text>
-        {groups.length ? (
-          <Button label={t.groups.create} variant="secondary" onPress={() => router.push('/grupos/nuevo')} />
-        ) : null}
-      </View>
+      <Text variant="display" accessibilityRole="header">
+        {t.groups.title}
+      </Text>
 
       <GuestBanner />
       <OutboxBanner />
@@ -110,48 +137,37 @@ export default function Groups() {
           action={{ label: t.groups.create, onPress: () => router.push('/grupos/nuevo') }}
         />
       ) : (
-        <View style={styles.list}>
-          {active.map((g) => (
+        <View>
+          {sorted.map((g) => (
             <MotionItem key={g.id}>
-              <GroupRow group={g} />
+              <Rule />
+              <GroupRow group={g} state={states[g.id]} />
             </MotionItem>
           ))}
-          {archived.length ? (
-            <Text variant="label" tone="muted" style={styles.section}>
-              {t.groups.archived}
-            </Text>
-          ) : null}
-          {archived.map((g) => (
-            <MotionItem key={g.id}>
-              <GroupRow group={g} />
-            </MotionItem>
-          ))}
+          <Rule />
         </View>
       )}
 
-      <Card style={styles.joinCard}>
-        <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />
-      </Card>
+      {groups.length ? <Button label={t.groups.create} onPress={() => router.push('/grupos/nuevo')} /> : null}
+      <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />
+
+      {archived.length ? (
+        <Section label={t.groups.archived}>
+          {archived.map((g) => (
+            <MotionItem key={g.id}>
+              <GroupRow group={g} />
+              <Rule />
+            </MotionItem>
+          ))}
+        </Section>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  flex: { flex: 1 },
-  list: { gap: space.md },
-  section: { marginTop: space.md },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: space.md,
-    minHeight: 72,
-    boxShadow: touchShadow,
-  },
-  badge: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  rowText: { flex: 1, gap: 2 },
-  joinCard: { padding: space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 120, paddingVertical: space.lg },
+  text: { flex: 1, gap: 2 },
+  name: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
+  net: { fontFamily: fonts.semibold, fontVariant: ['tabular-nums'] },
 });

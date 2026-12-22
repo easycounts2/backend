@@ -1092,6 +1092,8 @@ export const en: Messages = {
     demoBank: 'Demo bank',
     demoBanner: "DEMO MODE · Sample data generated on your phone. It's not your bank and nothing leaves this device.",
     intro: {
+      onlyYou: 'Only you see them',
+      groupSees: 'The group sees nothing',
       title: 'Your bank, just for you',
       body: 'Connect an account and share only the expenses you choose. Nobody sees your other transactions.',
       points: [
@@ -1131,6 +1133,7 @@ export const en: Messages = {
       disconnected: 'Bank disconnected. Nothing from it is left on this device.',
     },
     inbox: {
+      onlyYou: 'Only you see it',
       title: 'Your private inbox',
       hint: 'Only you can see it. Share a charge with a group whenever you want.',
       empty: 'No transactions in the last 60 days.',
@@ -1323,6 +1326,10 @@ export const en: Messages = {
     empty: 'No expenses count yet',
     squareLine: 'Everything settled. Nobody owes anything.',
     veiled: 'Amounts hidden',
+    amounts: 'Your amounts',
+    visible: 'Amounts visible',
+    visibleWord: 'Visible',
+    veiledWord: 'Hidden',
     hiddenAmount: 'Amount hidden',
     discreet: 'Discreet mode',
     discreetHint:

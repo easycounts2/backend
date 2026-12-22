@@ -91,9 +91,6 @@ const SHOTS = [
   ['actividad', '/actividad'],
   ['perfil', '/perfil'],
   ['perfil-discreto', '/grupos/piso', { discreet: 1 }],
-  ['dir-a', '/grupos/piso/direccion/a'],
-  ['dir-b', '/grupos/piso/direccion/b'],
-  ['dir-c', '/grupos/piso/direccion/c'],
   ['borrar-cuenta', '/perfil/borrar-cuenta'],
 ];
 const SIZES = { movil: { width: 390, height: 844 }, escritorio: { width: 1280, height: 800 } };

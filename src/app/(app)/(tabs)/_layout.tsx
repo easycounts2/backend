@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { BottomTabBar } from 'expo-router/tabs';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon } from '@/components/TabIcon';
 import { Logo } from '@/components/ui';
@@ -9,6 +10,7 @@ import { fonts, space, useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   // En escritorio y tablet en horizontal, la navegación pasa a un lateral: más cómodo con ratón.
   const wide = useWindowDimensions().width >= 1024;
   return (
@@ -35,8 +37,14 @@ export default function TabsLayout() {
         tabBarLabelPosition: wide ? 'below-icon' : undefined,
         tabBarStyle: wide
           ? { backgroundColor: colors.background, borderRightWidth: 0, minWidth: 96, flex: 1 }
-          : { backgroundColor: colors.background, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
+          : {
+              backgroundColor: colors.background,
+              borderTopColor: colors.border,
+              // Alto propio: con el de serie, en la web móvil las etiquetas quedaban cortadas.
+              height: 62 + insets.bottom,
+              paddingTop: 6,
+            },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 16 },
       }}>
       <Tabs.Screen
         name="index"
