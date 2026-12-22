@@ -53,7 +53,7 @@ export default function EditProfile() {
   }
 
   return (
-    <Screen>
+    <Screen title={t.profile.edit} pinned>
       <View style={styles.photo}>
         <Avatar uri={avatarUri} name={name} size={96} />
         <Button label={t.profile.changePhoto} variant="secondary" loading={busy === 'photo'} onPress={pickPhoto} />

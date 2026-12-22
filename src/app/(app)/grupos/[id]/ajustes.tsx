@@ -3,7 +3,7 @@ import { FormHead } from '@/components/FormHead';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Section, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, ListRow, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
 import { setAgreedPercents } from '@/features/expenses/api';
 import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
@@ -33,7 +33,12 @@ export default function GroupSettings() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
-  if (loading && !group) return <Spinner accessibilityLabel={t.common.loading} />;
+  if (loading && !group)
+    return (
+      <Screen>
+        <ScreenSkeleton />
+      </Screen>
+    );
   if (!group) {
     return (
       <Screen>
@@ -122,7 +127,7 @@ export default function GroupSettings() {
   );
 
   return (
-    <Screen dock={admin && dirty ? save : null}>
+    <Screen title={t.groups.settings.title} dock={admin && dirty ? save : null}>
       {/* Abierto mientras haya cambios sin guardar. */}
       <FormHead title={t.groups.settings.title} left={dirty ? 0.6 : 0} />
       <Notice message={notice?.message} tone={notice?.tone} />

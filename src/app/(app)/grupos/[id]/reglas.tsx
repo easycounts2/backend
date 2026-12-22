@@ -157,7 +157,7 @@ function GroupRules() {
   }
 
   return (
-    <Screen>
+    <Screen title={r.title}>
       <Stack.Screen options={{ title: r.title }} />
       <Text variant="display" accessibilityRole="header">
         {r.title}

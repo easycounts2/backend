@@ -1,10 +1,12 @@
 /**
  * Revisión de la web con el plató, sin tocar el proyecto real:
  *   gesto     → juntar las mitades abre el gasto y no llama a `decidir_gasto`.
+ *   viaje     → el círculo vuela de la lista al grupo, al gasto, al siguiente y de vuelta, y se posa.
+ *   reparto   → arrastrar la línea reparte y las dos partes suman el gasto al céntimo.
  *   extremos  → pantallas pequeñas, nombres largos, importes grandes, modo discreto y movimiento reducido.
  *   axe       → WCAG 2.1 A/AA y desborde a 320 px en todas las capturas, en claro y oscuro.
  * Uso: node scripts/plato/servidor.mjs <web exportada> &
- *      node scripts/plato/revision.cjs <gesto|extremos|axe> [carpeta o capturas,separadas,por,comas]
+ *      node scripts/plato/revision.cjs <gesto|viaje|reparto|extremos|axe> [carpeta o capturas,separadas,por,comas]
  * Necesita `playwright` y, para axe, `axe-core` (valen en NODE_PATH). Termina con código 1 si algo falla.
  */
 const { mkdirSync, readFileSync } = require('fs');
@@ -61,6 +63,75 @@ async function gesto(browser) {
   if (!page.url().endsWith('/gasto/mercado')) fail('El gesto no abre el gasto:', page.url());
   if (calls.includes('decidir_gasto')) fail('El gesto ha decidido el gasto');
   console.log('gesto:', page.url(), [...new Set(calls)].join(', '));
+}
+
+/** El círculo viaja de la fila al grupo, al gasto y vuelve, y siempre acaba en su sitio. */
+async function viaje(browser) {
+  const { page } = await open(browser, 'viaje', 'cadena', { viewport: { width: 390, height: 844 } });
+  page.on('pageerror', (e) => fail('Error de página:', e.message));
+  const press = (name) => page.getByRole('button', { name }).filter({ visible: true }).first().click();
+  // Durante el viaje hay una capa por encima con el círculo; al posarse, se retira.
+  const flying = () => page.evaluate(() => !!document.querySelector('[data-testid="flight"]'));
+  const leg = async (name, end) => {
+    await press(name);
+    const left = await page.waitForSelector('[data-testid="flight"]', { state: 'attached', timeout: 1000 }).then(
+      () => true,
+      () => false,
+    );
+    await page.waitForTimeout(1200);
+    if (!left) fail(`Sin viaje al pulsar ${name}`);
+    if (await flying()) fail(`El viaje de ${name} no termina`);
+    if (new URL(page.url()).pathname !== end) fail(`${name} lleva a ${page.url()}`);
+  };
+  await page.goto(URL_);
+  await page.waitForTimeout(2000);
+  await leg(/Piso/, '/grupos/piso');
+  await leg(/decidir/, '/grupos/piso/gasto/mercado');
+  await press('Aceptar');
+  await page.waitForTimeout(1000);
+  await leg(/Siguiente/, '/grupos/piso/gasto/cena');
+  await leg('Atrás', '/grupos/piso');
+  await leg('Atrás', '/');
+  console.log('viaje: 5 tramos');
+}
+
+/** La línea del círculo reparte: con el dedo, con el teclado y de vuelta a partes iguales. */
+async function reparto(browser) {
+  const { page } = await open(browser, 'reparto', 'pendiente', { viewport: { width: 390, height: 844 } });
+  page.on('pageerror', (e) => fail('Error de página:', e.message));
+  await page.goto(`${URL_}/grupos/piso/gasto/nuevo`);
+  await page.waitForTimeout(1500);
+  await page.keyboard.type('84,61');
+  await page.waitForTimeout(700);
+  const dial = page.getByRole('slider');
+  const drag = async (dy) => {
+    const r = await dial.boundingBox();
+    const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 20; i++) await page.mouse.move(x, y + (dy * i) / 20);
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    await page.waitForTimeout(600);
+  };
+  // Las dos partes que lee la pantalla tienen que sumar el gasto, al céntimo.
+  const read = async (what) => {
+    const text = await dial.getAttribute('aria-valuetext');
+    const cents = [...text.matchAll(/(\d+),(\d\d)\s?€/g)].map((m) => Number(m[1] + m[2]));
+    if (cents.length !== 2 || cents[0] + cents[1] !== 8461) fail(`${what}: no suma 84,61 € →`, text);
+    return text;
+  };
+  const even = await read('al escribir');
+  await drag(90);
+  const moved = await read('al arrastrar');
+  if (moved === even) fail('Arrastrar la línea no cambia el reparto');
+  await dial.focus();
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(500);
+  if ((await read('con el teclado')) === moved) fail('La flecha no cambia el reparto');
+  await drag(-500);
+  if (!/^1\s%/.test(await read('al tope'))) fail('El tope de arriba no es 1 %');
+  console.log('reparto:', even, '→', moved);
 }
 
 async function extremos(browser, out = '/tmp/extremos') {
@@ -136,8 +207,8 @@ async function axe(browser, only) {
 
 async function main() {
   const [, , what, arg] = process.argv;
-  const checks = { gesto, extremos, axe };
-  if (!checks[what]) throw new Error('Di qué revisar: gesto, extremos o axe');
+  const checks = { gesto, viaje, reparto, extremos, axe };
+  if (!checks[what]) throw new Error('Di qué revisar: gesto, viaje, reparto, extremos o axe');
   const browser = await chromium.launch();
   await checks[what](browser, arg);
   await browser.close();

@@ -2,11 +2,13 @@ import { useCallback, useState } from 'react';
 
 import { groupCircleState } from '@/components/brand';
 import { getBalances, listExpenses } from '@/features/expenses/api';
+import { rememberGlance } from '@/features/expenses/hooks';
 import { netOf } from '@/features/expenses/rules';
 import { myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
+import { setAttention } from './attention';
 import { nextStep, type NextStep } from './nextStep';
 
 export interface GroupState {
@@ -28,12 +30,17 @@ export function useGroupStates(groups: Group[], userId: string | undefined) {
     const results = await Promise.allSettled(
       active.map(async (g) => {
         const [expenses, balances] = await Promise.all([listExpenses(g.id), getBalances(g.id)]);
+        rememberGlance(g.id, expenses, balances);
         const me = myMember(g, userId ?? null)?.id;
         const { apart, shift } = groupCircleState(balances, expenses);
         return [g.id, { net: netOf(balances, me), step: nextStep(expenses, balances, me), apart, shift }] as const;
       }),
     );
-    setStates(Object.fromEntries(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))));
+    const read = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+    setStates(Object.fromEntries(read));
+    const some = read.some(([, s]) => s.step.kind === 'decide');
+    // Si algún grupo no se ha podido leer, no se afirma que no quede nada.
+    if (some || read.length === active.length) setAttention('expenses', some);
   }, [groups, userId]);
   useFocusLoad(load);
   return states;

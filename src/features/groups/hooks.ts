@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { getGroup, groupErrorMessage, listGroups } from './api';
 import type { Group } from './types';
-import { loadWithCache } from '@/lib/offlineCache';
+import { loadWithCache, peek, remember } from '@/lib/offlineCache';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
 interface Loadable<T> {
@@ -16,9 +16,11 @@ interface Loadable<T> {
 
 /** Carga al enfocar la pantalla (al volver de crear o invitar se ve el cambio). `load` debe ser estable. */
 function useLoader<T>(load: () => Promise<T>, initial: T, cacheKey: string | null): Loadable<T> {
-  const [data, setData] = useState<T>(initial);
+  // Lo ya visto se enseña al momento y se refresca por detrás: entrar en un grupo no tiene espera.
+  const [seen] = useState(() => (cacheKey ? peek<T>(cacheKey) : null));
+  const [data, setData] = useState<T>(seen ?? initial);
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(seen === null);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
@@ -43,7 +45,13 @@ function useLoader<T>(load: () => Promise<T>, initial: T, cacheKey: string | nul
   return { data, loading, error, offlineSince, reload };
 }
 
-export const useGroups = () => useLoader<Group[]>(listGroups, [], 'groups');
+async function loadGroups(): Promise<Group[]> {
+  const groups = await listGroups();
+  groups.forEach((g) => remember(`group.${g.id}`, g));
+  return groups;
+}
+
+export const useGroups = () => useLoader<Group[]>(loadGroups, [], 'groups');
 
 export function useGroup(id: string | undefined) {
   const load = useCallback(() => (id ? getGroup(id) : Promise.resolve(null)), [id]);

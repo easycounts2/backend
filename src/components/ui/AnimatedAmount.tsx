@@ -18,11 +18,14 @@ export function AnimatedAmount({
   currency = 'EUR',
   signed = false,
   variant = 'amount',
+  figure = false,
 }: {
   cents: number;
   currency?: CurrencyCode;
   signed?: boolean;
   variant?: TypeVariant;
+  /** Cifra protagonista: sin el hueco que las tabulares dejan junto al 1. */
+  figure?: boolean;
 }) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
@@ -62,7 +65,10 @@ export function AnimatedAmount({
       </Text>
     );
   return (
-    <Text variant={variant} style={{ color, fontVariant: ['tabular-nums'] }} accessibilityLabel={finalLabel}>
+    <Text
+      variant={variant}
+      style={{ color, fontVariant: [figure ? 'proportional-nums' : 'tabular-nums'] }}
+      accessibilityLabel={finalLabel}>
       {prefix}
       {formatCents(shown, currency)}
     </Text>

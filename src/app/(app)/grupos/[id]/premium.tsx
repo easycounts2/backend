@@ -58,7 +58,7 @@ export default function PremiumScreen() {
       : p.statusNone;
 
   return (
-    <Screen>
+    <Screen title={p.title}>
       <Stack.Screen options={{ title: p.title }} />
       <View style={styles.hero}>
         <SplitCircle size={72} fraction={0.5} settle={billing.premium} />

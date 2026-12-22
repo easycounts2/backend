@@ -174,8 +174,8 @@ export default function Balances() {
   const action = myTransfer ? <Button label={b.settle} onPress={settle(myTransfer.from, myTransfer.to)} /> : null;
 
   return (
-    <Screen wide dock={wide ? null : action}>
-      <Stack.Screen options={{ title: b.title, headerTitle: '' }} />
+    <Screen title={b.title} wide dock={wide ? null : action}>
+      <Stack.Screen options={{ title: b.title }} />
       <Columns
         lead={
           <>

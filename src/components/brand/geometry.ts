@@ -6,8 +6,16 @@
 
 /** Área del segmento circular de altura h (0..2r) en un círculo de radio r. */
 export function segmentArea(r: number, h: number): number {
+  'worklet';
   const hh = Math.min(Math.max(h, 0), 2 * r);
   return r * r * Math.acos((r - hh) / r) - (r - hh) * Math.sqrt(2 * r * hh - hh * hh);
+}
+
+/** Al revés que `chordHeight`: qué parte del área queda por encima de una línea a `h` del borde. */
+export function fractionAt(diameter: number, h: number): number {
+  'worklet';
+  const r = diameter / 2;
+  return segmentArea(r, h) / (Math.PI * r * r);
 }
 
 /**

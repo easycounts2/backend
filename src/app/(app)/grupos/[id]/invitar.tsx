@@ -108,6 +108,7 @@ export default function Invite() {
 
   return (
     <Screen
+      title={v.title}
       dock={
         link ? (
           <Button label={v.share} onPress={() => void share()} />
@@ -121,7 +122,8 @@ export default function Invite() {
       <Notice message={notice?.message} tone={notice?.tone} />
       {group && isAdminRole(mine) ? <JoinRequests group={group} onChange={load} /> : null}
 
-      {group ? (
+      {/* Con el enlace hecho, lo importante es el código: la vista previa ya cumplió. */}
+      {group && !link ? (
         <View style={styles.preview}>
           <Text variant="label" tone="muted">
             {v.preview}
@@ -143,12 +145,13 @@ export default function Invite() {
       {link ? (
         <View style={styles.linkCard}>
           <Text style={styles.center}>{v.ready(shortDate(link.until))}</Text>
-          <QrCode value={link.url} label={v.qrLabel} />
+          <QrCode value={link.url} size={272} label={v.qrLabel} />
           <Text variant="caption" tone="muted" style={styles.center}>
             {v.qrHint}
           </Text>
-          <Text selectable style={styles.center}>
-            {link.url}
+          {/* Una línea: el enlace real no tiene por dónde partirse y se salía de la pantalla. */}
+          <Text selectable numberOfLines={1} ellipsizeMode="middle" style={styles.url}>
+            {link.url.replace(/^https?:\/\//, '')}
           </Text>
           <View style={styles.actions}>
             <Button label={v.whatsapp} variant="secondary" onPress={() => void Linking.openURL(whatsappUrl(message))} />
@@ -216,6 +219,7 @@ const styles = StyleSheet.create({
   options: { gap: space.lg },
   linkCard: { alignItems: 'center', gap: space.md },
   center: { textAlign: 'center' },
+  url: { textAlign: 'center', alignSelf: 'stretch' },
   actions: { alignSelf: 'stretch', gap: space.sm },
   invRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },

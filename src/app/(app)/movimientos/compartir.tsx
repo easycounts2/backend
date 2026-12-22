@@ -13,7 +13,7 @@ import {
   Rule,
   Screen,
   Section,
-  Spinner,
+  ScreenSkeleton,
   Text,
   TextField,
 } from '@/components/ui';
@@ -60,7 +60,7 @@ export default function ShareMovement() {
   if (bank.loading || bank.syncing || loadingGroups) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton />
       </Screen>
     );
   }
@@ -72,8 +72,8 @@ export default function ShareMovement() {
   if (done) {
     const left = Math.max(0, Math.ceil((done.until - now) / 1000));
     return (
-      <Screen>
-        <Stack.Screen options={{ title: s.title, headerTitle: '' }} />
+      <Screen title={s.title}>
+        <Stack.Screen options={{ title: s.title }} />
         <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
           {s.done}
         </Text>
@@ -174,7 +174,7 @@ export default function ShareMovement() {
           onPress={share}
         />
       }>
-      <Stack.Screen options={{ title: s.title, headerTitle: '' }} />
+      <Stack.Screen options={{ title: s.title }} />
       <Text variant="display" accessibilityRole="header">
         {s.title}
       </Text>

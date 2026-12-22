@@ -29,6 +29,7 @@ function Digit({
   variant,
   figure,
   size,
+  still,
 }: {
   value: number;
   index: number;
@@ -37,8 +38,9 @@ function Digit({
   variant: TypeVariant;
   figure: boolean;
   size?: number;
+  still: boolean;
 }) {
-  const ok = useMotionAllowed();
+  const ok = useMotionAllowed() && !still;
   const y = useSharedValue(-value * lineHeight);
   useEffect(() => {
     const target = -value * lineHeight;
@@ -87,6 +89,7 @@ export function Odometer({
   color: ink,
   figure = false,
   size,
+  still = false,
 }: {
   /** Texto ya formateado (p. ej. «42 %»). Si se da, se ignora `cents`. */
   text?: string;
@@ -100,6 +103,8 @@ export function Odometer({
   figure?: boolean;
   /** Tamaño de letra a medida (cifras dentro del círculo). Manda sobre `variant`; usar con `figure`. */
   size?: number;
+  /** Cambia sin rodar: cuando la cifra sigue al dedo. */
+  still?: boolean;
 }) {
   const { colors } = useTheme();
   const prefix = signed && cents > 0 ? '+' : '';
@@ -135,6 +140,7 @@ export function Odometer({
             variant={variant}
             figure={figure}
             size={size}
+            still={still}
           />
         ) : (
           <Text

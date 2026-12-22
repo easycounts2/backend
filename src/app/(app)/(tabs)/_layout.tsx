@@ -5,12 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon } from '@/components/TabIcon';
 import { Logo } from '@/components/ui';
+import { useAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { fonts, space, useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const waiting = useAttention();
   // En escritorio y tablet en horizontal, la navegación pasa a un lateral: más cómodo con ratón.
   const wide = useWindowDimensions().width >= 1024;
   return (
@@ -48,7 +50,10 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: t.tabs.groups, tabBarIcon: ({ color }) => <TabIcon name="groups" color={String(color)} /> }}
+        options={{
+          title: t.tabs.groups,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="groups" color={String(color)} on={focused} />,
+        }}
       />
       <Tabs.Screen
         name="movimientos"
@@ -61,7 +66,8 @@ export default function TabsLayout() {
         name="actividad"
         options={{
           title: t.tabs.activity,
-          tabBarIcon: ({ color }) => <TabIcon name="activity" color={String(color)} />,
+          tabBarAccessibilityLabel: waiting ? t.activity.waiting : undefined,
+          tabBarIcon: ({ color }) => <TabIcon name="activity" color={String(color)} dot={waiting} />,
         }}
       />
       <Tabs.Screen

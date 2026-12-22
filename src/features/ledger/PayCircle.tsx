@@ -10,15 +10,17 @@ interface Props {
   currency: CurrencyCode;
   /** `draft` y `review` esperan tu confirmación; `partial` queda algo por pagar; `cleared` cierra el círculo. */
   stage: 'draft' | 'review' | 'partial' | 'cleared';
+  flight?: { id: string; back?: string };
 }
 
 /** Un pago: arriba quien paga, abajo quien cobra. Solo se cierra si salda toda la deuda entre los dos. */
-export function PayCircle({ size, from, to, cents, currency, stage }: Props) {
+export function PayCircle({ size, from, to, cents, currency, stage, flight }: Props) {
   const c = t.circle;
   const done = stage === 'cleared' || stage === 'partial';
   return (
     <LivingCircle
       size={size}
+      flight={flight}
       open={stage === 'cleared' ? 0 : stage === 'draft' ? 1 : stage === 'review' ? 0.55 : 0.4}
       shift={stage === 'draft' ? 1 : stage === 'cleared' ? 0 : 0.4}
       top={{

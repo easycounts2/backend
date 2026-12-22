@@ -181,7 +181,7 @@ const ok = (n, c, x = '') => {
   await reg(p);
   await p.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
   await p.waitForTimeout(2500);
-  await p.goto(U + '/unirse/enlace-de-ejemplo-del-plato-0001');
+  await p.goto(U + '/unirse/ejemploPlatoIQgudkid6XdHlZTlNhmv1p0001');
   await p.waitForTimeout(1500);
   await p.S('1');
   await ax(p, 'unirse');

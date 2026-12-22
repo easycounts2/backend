@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { FlightLayer } from '@/components/brand';
 import { ToastProvider } from '@/components/ui';
 import { FilmBridge } from '@/features/film';
 import { lang } from '@/i18n';
@@ -58,6 +59,7 @@ function RootNavigator() {
         {/* Enlace de solo lectura para mediador: sin cuenta, solo si todo el grupo lo aprobó */}
         <Stack.Screen name="mediador/[token]" />
       </Stack>
+      <FlightLayer />
       <FilmBridge />
     </>
   );

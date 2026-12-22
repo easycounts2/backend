@@ -5,7 +5,7 @@ import { goBackOr } from '@/lib/upFrom';
 
 export default function ChangePassword() {
   return (
-    <Screen>
+    <Screen title={t.auth.newPassword.changeTitle}>
       <Text variant="display" accessibilityRole="header">
         {t.auth.newPassword.changeTitle}
       </Text>

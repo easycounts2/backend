@@ -78,6 +78,7 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
       shift={settled ? 0 : shift}
       veiled={hidden}
       onJoin={mine ? go : undefined}
+      flight={{ id: `group:${id}`, back: `row:${id}` }}
       unveil={{ label: t.design.discreetOn, onPress: toggle }}
       top={{
         label: hidden ? t.design.hiddenAmount : square ? t.design.square : `${caption}: ${amount}`,
@@ -97,6 +98,12 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
       bottom={{
         label: [low.label, low.title, low.line].filter(Boolean).join('. '),
         onPress: go,
+        to:
+          step.kind === 'decide' || step.kind === 'waiting'
+            ? `expense:${step.expense.id}`
+            : step.kind === 'settle'
+              ? `pay:${id}`
+              : undefined,
         children: (
           <CircleFace
             size={size}

@@ -17,25 +17,28 @@ interface Props {
   others: number;
   currency: CurrencyCode;
   status: ExpenseStatus;
+  flight?: { id: string; back?: string };
 }
 
 /**
  * Un gasto es un círculo cortado por tu parte. Abierto mientras alguien tiene que decidir,
  * cerrado cuando cuenta en el saldo, sin color si se rechaza.
  */
-export function ExpenseCircle({ size, mine, total, others, currency, status }: Props) {
+export function ExpenseCircle({ size, mine, total, others, currency, status, flight }: Props) {
   const { hidden } = useDiscreet();
   const money = useMoney();
   const c = t.circle;
   const rest = total - mine;
   // Con los importes ocultos la proporción también es privada: se dibuja el logo, no el reparto.
   const blank = total === 0;
-  const shared = blank || (mine > 0 && rest > 0);
+  // Sin nadie más en el grupo no hay «los otros», tampoco antes de escribir el importe.
+  const alone = blank && others === 0;
+  const shared = (blank && !alone) || (mine > 0 && rest > 0);
   const fraction = shared && !hidden ? shareFraction(mine, total) : 0.5;
   const cut = chordHeight(size, fraction);
   const topFits = cut >= FACE_MIN;
   const lowFits = size - cut >= FACE_MIN;
-  const label = status === 'accepted' ? c.partCounts : c.part;
+  const label = c.part;
   const restLabel = c.rest(others);
 
   return (
@@ -53,8 +56,9 @@ export function ExpenseCircle({ size, mine, total, others, currency, status }: P
         shift={status === 'disputed' ? 1 : 0}
         off={status === 'rejected'}
         closes="sello"
+        flight={flight}
         top={{
-          label: mine > 0 ? `${label}: ${money(mine, currency)}` : `${c.total}: ${money(total, currency)}`,
+          label: mine > 0 || alone ? `${label}: ${money(mine, currency)}` : `${c.total}: ${money(total, currency)}`,
           children:
             shared && !topFits ? null : (
               <CircleFace
@@ -68,7 +72,7 @@ export function ExpenseCircle({ size, mine, total, others, currency, status }: P
             ),
         }}
         bottom={{
-          label: shared ? `${restLabel}: ${money(rest, currency)}` : mine > 0 ? c.onlyYou : c.notYours,
+          label: shared ? `${restLabel}: ${money(rest, currency)}` : mine > 0 || alone ? c.onlyYou : c.notYours,
           children: !lowFits ? null : shared ? (
             <CircleFace
               size={size}
@@ -84,7 +88,7 @@ export function ExpenseCircle({ size, mine, total, others, currency, status }: P
               height={size - cut}
               side="bottom"
               label={c.part}
-              word={mine > 0 ? c.onlyYou : c.notYours}
+              word={mine > 0 || alone ? c.onlyYou : c.notYours}
             />
           ),
         }}

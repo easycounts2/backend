@@ -46,8 +46,8 @@ async function register(p, name, email) {
     await ana.getByRole('button', { name: 'Crear enlace' }).click();
     await ana.waitForTimeout(2000);
     const html = await ana.content();
-    const m = html.match(/https?:[^"'<\s]*unirse[^"'<\s]*/);
-    const token = m[0].split('/unirse/')[1];
+    // El enlace se enseña sin «https://» y en una línea; en el texto sigue entero.
+    const token = html.match(/\/unirse\/([\w-]+)/)[1];
     const bruno = await person(b, 'bruno');
     global.bruno = bruno;
     await bruno.goto(BASE + '/unirse/' + token);
@@ -165,7 +165,7 @@ async function register(p, name, email) {
     await ana.getByRole('button', { name: 'Crear enlace' }).click();
     await ana.waitForTimeout(2000);
     await shot(ana, 'enlace-con-aprobacion');
-    const link = (await ana.content()).match(/https?:[^"'<\s]*unirse[^"'<\s]*/)[0].split('/unirse/')[1];
+    const link = (await ana.content()).match(/\/unirse\/([\w-]+)/)[1];
     await bruno.goto(BASE + '/unirse/' + link);
     await bruno.waitForTimeout(2500);
     await bruno.getByRole('button', { name: 'Pedir entrar' }).click();
