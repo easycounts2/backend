@@ -84,3 +84,14 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/monetizacion_test.sql
       - name: Lista de espera del banco
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/banco_lista_espera_test.sql
+      # PostgREST es el motor de consultas de Supabase: si una consulta de la app es ambigua (PGRST201)
+      # o nombra una columna o función que no existe, se ve aquí y no en el móvil.
+      - name: Consultas de la app contra PostgREST
+        env:
+          JWT_SECRET: clave-solo-para-ci-de-32-caracteres-o-mas
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "create role authenticator login password 'auth' noinherit" -c "grant anon, authenticated, service_role to authenticator"
+          curl -sSL https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz | tar xJ
+          PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/postgres PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon PGRST_JWT_SECRET="$JWT_SECRET" PGRST_SERVER_PORT=3300 ./postgrest &
+          for i in $(seq 1 20); do curl -sf localhost:3300/ >/dev/null && break; sleep 1; done
+          REST_URL=http://localhost:3300 node scripts/consultas-rest.cjs

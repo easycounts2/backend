@@ -198,7 +198,7 @@ export const touchShadow = '0 8px 20px -10px rgba(20,32,27,0.5)';
  * Regla: cada animación explica un cambio (repartir, aprobar, liquidar, ocultar), usa solo
  * transform y opacity, dura entre 150 y 450 ms (la liquidación, el clímax, hasta 900 ms) y se
  * puede interrumpir. Con «reducir movimiento» todo salta al estado final con un fundido corto
- * (ver src/lib/motion.ts). Catálogo completo: docs/DISENO.md.
+ * (ver src/lib/motion.ts). Catálogo completo: DISENO.md.
  */
 export const motion = {
   /** Pulsaciones, cambios de color. */
