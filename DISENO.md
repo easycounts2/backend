@@ -489,5 +489,4 @@ pruebe en un móvil real, así que ninguna pantalla se da por 10 en todo.
 | Registrar pago | 9       | 10    | 9         | 9                      | 9     | 9                | 10       | 9          |
 | Invitar        | 9       | 9 → 10| 9 → 10    | 9                      | 9     | 9                | 9        | 9          |
 
-Lo que impide el 10: en Nuevo gasto conviven tres maneras de repartir (dial, chips y «Pagaron varios»); el enlace de
-Invitar ocupa tres líneas; y en un procesador cuatro veces más lento el viaje espera unos 350 ms antes de salir.
+Lo que impide el 10: en Nuevo gasto conviven tres maneras de repartir (dial, chips y «Pagaron varios»); y en un procesador cuatro veces más lento el viaje espera unos 350 ms antes de salir.

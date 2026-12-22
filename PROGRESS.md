@@ -48,10 +48,10 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 ### Nivel premium (22/12, noche)
 
-Rama `nivel-premium`, PR en borrador, **sin publicar**: espera el OK de Sergio. El círculo viaja entre pantallas, el gasto se
+Rama `nivel-premium`, PR 29. Sergio dio el OK para publicarlo después del PR 28. El círculo viaja entre pantallas, el gasto se
 reparte arrastrando, los pendientes se aprueban en cadena, y Grupos, Grupo e Invitar están reorganizados. Qué cambia y notas
-en DISENO.md §10; pruebas y pendientes en QA.md. Siguiente: juntarlo con el PR 28 (formatos en inglés), probarlo en un móvil
-real y pasar el recorrido de dos personas.
+en DISENO.md §10; pruebas y pendientes en QA.md. Ya incluye el PR 28 y pasa el
+recorrido de dos personas. Siguiente: probarlo en un móvil real y hacer la versión nativa del viaje.
 
 ### Inventario del 22/12, 19:15 (Madrid)
 
@@ -84,7 +84,7 @@ Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
 ### Pendiente del punto 5
 
 - ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
-- ✅ Transición del círculo entre pantallas en web (rama `nivel-premium`, sin publicar). ⬜ Versión nativa.
+- ✅ Transición del círculo entre pantallas en web (PR 29). ⬜ Versión nativa.
 - ⛔ Passkeys: Supabase Auth no las ofrece de serie. Hay que investigar alternativas o dejarlas para después del lanzamiento.
 
 ### Migraciones aplicadas en Supabase el 22/12 (OK de Sergio)

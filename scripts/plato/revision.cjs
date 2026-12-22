@@ -130,7 +130,7 @@ async function reparto(browser) {
   await page.waitForTimeout(500);
   if ((await read('con el teclado')) === moved) fail('La flecha no cambia el reparto');
   await drag(-500);
-  if (!/^1 %/.test(await read('al tope'))) fail('El tope de arriba no es 1 %');
+  if (!/^1\s%/.test(await read('al tope'))) fail('El tope de arriba no es 1 %');
   console.log('reparto:', even, '→', moved);
 }
 
