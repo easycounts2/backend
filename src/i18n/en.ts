@@ -1504,7 +1504,6 @@ export const en: Messages = {
     dialHint: 'Drag the line to split',
     dialNow: (pct: string, mine: string, rest: string) => `${pct}% for you · ${mine} and ${rest}`,
     part: 'Your share',
-    partCounts: 'Your share · counted',
     rest: (n: number) => (n === 1 ? 'The other person' : `The other ${n}`),
     total: 'In total',
     notYours: 'Nothing to pay',

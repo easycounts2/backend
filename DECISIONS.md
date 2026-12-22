@@ -46,3 +46,14 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **Sin acceso a la agenda:** el menú de compartir del sistema ya ofrece los contactos sin pedir ese permiso.
 - **Passkeys, aplazadas:** la librería de Supabase ya las tiene, pero hay que activarlas en el proyecto y fijar el dominio definitivo. No se enseña un botón que no funciona.
 - **Al revés que la auditoría:** no se cambia el verde del kit (Pino) por #173B33, ni el símbolo tumbado del icono. Son decisiones de marca de Sergio.
+
+## Nivel premium (22/12/2026)
+
+- **El viaje del círculo está hecho a mano** (`src/components/brand/flight.tsx`), porque Expo Router y Reanimated no traen elemento compartido estable en web. Solo web: en nativo no se activa. Para quitarlo: retirar `FlightLayer` de `app/_layout.tsx`.
+- **`asyncRoutes` desactivado en web:** la primera navegación se paraba unos 330 ms. Cuesta un 9 % más de JavaScript inicial (893 a 975 KB comprimidos). Se revierte en `app.json`.
+- **Arrastrar reparte, no guarda.** Igual que juntar las mitades abre y no acepta. Guardar sigue siendo un botón.
+- **Tras aceptar se propone el siguiente gasto por decidir**, sin cuenta atrás ni avance automático. Rechazar sigue pidiendo motivo.
+- **El punto de Actividad** solo sale si algo espera a esta persona, y no lleva número: no se mete prisa.
+- **QR con corrección de errores alta** para que el círculo del centro no impida leerlo.
+- **No se han hecho:** rachas, confeti, sonidos ni deslizar para aceptar. Con dinero de otras personas, un gesto accidental sale caro.
+- El verde sigue siendo el del kit (#1F5442): falta que Sergio decida.

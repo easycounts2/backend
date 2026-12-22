@@ -169,7 +169,10 @@ export function RowCircle({
 /** Capa de vuelo, encima de todas las rutas. */
 export function FlightLayer() {
   const now = useTrip();
-  return now && (now.land || !now.back) ? <Traveller key={now.id} trip={now} /> : null;
+  if (!now || (now.back && !now.land)) return null;
+  // Se monta de nuevo al conocer el destino. Si cambiara de tamaño ya montado, el tamaño nuevo se
+  // pintaría con la escala vieja hasta el siguiente cálculo: en un móvil lento, un fogonazo.
+  return <Traveller key={`${now.id}-${now.land ? 'vuela' : 'espera'}`} trip={now} />;
 }
 
 function Traveller({ trip: { id, from, land } }: { trip: Trip }) {
@@ -182,12 +185,19 @@ function Traveller({ trip: { id, from, land } }: { trip: Trip }) {
 
   useEffect(() => {
     if (!land) return;
-    p.set(
-      withSpring(1, flightSpring, (done) => {
-        'worklet';
-        if (done) scheduleOnRN(finish, id);
-      }),
-    );
+    // Arranca cuando la pantalla nueva ya está montada: en un móvil lento, ese trabajo se come los
+    // primeros fotogramas, y es mejor esperar quieto que saltar a mitad de camino.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() =>
+        p.set(
+          withSpring(1, flightSpring, (done) => {
+            'worklet';
+            if (done) scheduleOnRN(finish, id);
+          }),
+        ),
+      );
+    });
+    return () => cancelAnimationFrame(frame);
   }, [land, id, p]);
 
   const scale = (at: number) => {
@@ -224,7 +234,7 @@ function Traveller({ trip: { id, from, land } }: { trip: Trip }) {
   const disc = (backgroundColor: string) => ({ ...box, borderRadius: d / 2, backgroundColor });
 
   return (
-    <View style={styles.layer} aria-hidden importantForAccessibility="no-hide-descendants">
+    <View testID="flight" style={styles.layer} aria-hidden importantForAccessibility="no-hide-descendants">
       <Animated.View style={[styles.half, styles.origin, box, place]}>
         <Animated.View style={[styles.half, styles.window, box, topWindow]}>
           <Animated.View style={[disc(colors.symbolTop), topDisc]} />

@@ -1508,7 +1508,6 @@ export const es = {
     dialHint: 'Arrastra la línea para repartir',
     dialNow: (pct: string, mine: string, rest: string) => `${pct} % para ti · ${mine} y ${rest}`,
     part: 'Tu parte',
-    partCounts: 'Tu parte · ya cuenta',
     rest: (n: number) => (n === 1 ? 'La otra persona' : `Los otros ${n}`),
     total: 'En total',
     notYours: 'No pones nada',

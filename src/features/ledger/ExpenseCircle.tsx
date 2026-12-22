@@ -36,7 +36,7 @@ export function ExpenseCircle({ size, mine, total, others, currency, status, fli
   const cut = chordHeight(size, fraction);
   const topFits = cut >= FACE_MIN;
   const lowFits = size - cut >= FACE_MIN;
-  const label = status === 'accepted' ? c.partCounts : c.part;
+  const label = c.part;
   const restLabel = c.rest(others);
 
   return (

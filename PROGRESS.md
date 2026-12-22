@@ -46,6 +46,13 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
   - Lectura sin conexión.
   - Borradores legales y fichas de tienda.
 
+### Nivel premium (22/12, noche)
+
+Rama `nivel-premium`, PR en borrador, **sin publicar**: espera el OK de Sergio. El círculo viaja entre pantallas, el gasto se
+reparte arrastrando, los pendientes se aprueban en cadena, y Grupos, Grupo e Invitar están reorganizados. Qué cambia y notas
+en DISENO.md §10; pruebas y pendientes en QA.md. Siguiente: juntarlo con el PR 28 (formatos en inglés), probarlo en un móvil
+real y pasar el recorrido de dos personas.
+
 ### Inventario del 22/12, 19:15 (Madrid)
 
 Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
@@ -77,7 +84,7 @@ Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
 ### Pendiente del punto 5
 
 - ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
-- ⬜ Transición del círculo entre pantallas: el fundido que hice se retiró al integrar el rediseño (competía con el círculo vivo). El elemento compartido de verdad queda para la versión nativa (ver DISENO.md §5).
+- ✅ Transición del círculo entre pantallas en web (rama `nivel-premium`, sin publicar). ⬜ Versión nativa.
 - ⛔ Passkeys: Supabase Auth no las ofrece de serie. Hay que investigar alternativas o dejarlas para después del lanzamiento.
 
 ### Migraciones aplicadas en Supabase el 22/12 (OK de Sergio)

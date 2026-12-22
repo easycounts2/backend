@@ -127,6 +127,8 @@ Se combinan A, B y C sobre la base de D. E se descarta: decora sin contar nada. 
 
 | Nombre                   | Qué cuenta                                       | Implementación                                                                                        | Duración | Interrupción                           | Reducir movimiento       |
 | ------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------- | -------------------------------------- | ------------------------ |
+| Viaje entre pantallas    | De dónde viene lo que abres                      | `flight.tsx`: una copia vuela de la fila al círculo grande y vuelve; `flightSpring`                   | ~600 ms  | Se puede salir a mitad                 | Fundido, sin viaje       |
+| Repartir con el dedo     | La línea es el reparto                           | `SplitDial`: el corte sigue al dedo; imán en partes iguales, mitad y acordado                         | Directa  | Manda el dedo                          | Igual, sin muelle        |
 | Reparto vivo             | El corte se mueve al cambiar importes o personas | `SplitCircle` `fraction`, `curves.reparto`                                                            | 420 ms   | Retoma desde donde esté (shared value) | Salta                    |
 | Separación por pendiente | Hay algo por aceptar                             | `apart`, `curves.encaje`                                                                              | 240 ms   | Igual                                  | Salta                    |
 | Sello                    | Aceptado                                         | `LivingCircle` se cierra con `closes="sello"` + `haptic('sello')`                                     | 240 ms   | Retoma                                 | Cerrado sin recorrido    |
@@ -144,7 +146,7 @@ color, pliegue y tarjeta final 3D.
 
 Pendientes del catálogo pedido, con motivo:
 
-- **Elemento compartido entre pantallas** (el círculo viajando de la lista al detalle): Expo Router y Reanimated 4 no traen transiciones de elemento compartido estables en web; hacerlo a mano rompe la navegación con teclado. Queda para cuando lo soporte la versión nativa.
+- **Elemento compartido entre pantallas:** hecho en web (ver §10). En las apps nativas falta.
 - **Tarjetas que se parten** y **gráficos que se transforman**: se probaron en papel y se descartaron por ahora (ver §6); las estadísticas ya animan sus barras con `BarFill`.
 
 ## 6. Descartado y por qué
@@ -185,10 +187,10 @@ No verificable desde este entorno: 60 fps medidos en un móvil real, vibraciones
 Base: rama `diseno-kit-marca` (PR 13), que ya incluye el kit de marca. 21 pantallas y estados, en 390 × 844 y
 1280 × 800, con datos inventados servidos por el plató (`scripts/plato/`).
 
-![Móvil 1](diseno/antes-movil-1.jpg)
-![Móvil 2](diseno/antes-movil-2.jpg)
-![Móvil 3](diseno/antes-movil-3.jpg)
-![Escritorio](diseno/antes-escritorio.jpg)
+![Móvil 1](docs/diseno/antes-movil-1.jpg)
+![Móvil 2](docs/diseno/antes-movil-2.jpg)
+![Móvil 3](docs/diseno/antes-movil-3.jpg)
+![Escritorio](docs/diseno/antes-escritorio.jpg)
 
 De 0 a 10. El movimiento se juzga por el código y por la demo, no en un móvil real.
 
@@ -230,8 +232,8 @@ cuentakilómetros y el tono de los textos.
 Se elige el detalle de grupo como pantalla principal porque es la única donde coinciden saldo, aprobación, reparto y
 liquidación. Las tres leen los mismos datos con los mismos hooks.
 
-![Direcciones en móvil](diseno/direcciones-movil.jpg)
-![Direcciones en escritorio](diseno/direcciones-escritorio.jpg)
+![Direcciones en móvil](docs/diseno/direcciones-movil.jpg)
+![Direcciones en escritorio](docs/diseno/direcciones-escritorio.jpg)
 
 |                        | A. Editorial cálida                                   | B. Objeto vivo                                                | C. Calma premium               |
 | ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------- | ------------------------------ |
@@ -295,11 +297,11 @@ estado final, con la misma composición y los mismos avisos.
 
 ### 8.4 Rúbrica, pantalla a pantalla
 
-![Después, móvil 1](diseno/despues-movil-1.jpg)
-![Después, móvil 2](diseno/despues-movil-2.jpg)
-![Después, móvil 3](diseno/despues-movil-3.jpg)
-![Después, escritorio](diseno/despues-escritorio.jpg)
-![Después, oscuro](diseno/despues-oscuro.jpg)
+![Después, móvil 1](docs/diseno/despues-movil-1.jpg)
+![Después, móvil 2](docs/diseno/despues-movil-2.jpg)
+![Después, móvil 3](docs/diseno/despues-movil-3.jpg)
+![Después, escritorio](docs/diseno/despues-escritorio.jpg)
+![Después, oscuro](docs/diseno/despues-oscuro.jpg)
 
 **Cómo leer esta tabla.** Las notas son una autoevaluación de quien ha hecho el diseño, sobre capturas y sobre la web en
 marcha. No las ha puesto un usuario. «Movimiento» se juzga en navegador: **no se ha probado en un móvil real**, así que
@@ -335,7 +337,7 @@ sin nada que contar. No se les puso un círculo de adorno: cada uno contesta la 
 
 Si las reglas generales no caben en una frase (`mixed`), no hay círculo: mejor nada que una simplificación falsa.
 
-![Segunda vuelta](diseno/despues-ajustes.jpg)
+![Segunda vuelta](docs/diseno/despues-ajustes.jpg)
 
 ### 8.5 Comprobado y sin comprobar
 
@@ -437,3 +439,55 @@ menos que quien la salta, o si más de la mitad salta antes del segundo 6, se ac
 señal, no una prueba.
 
 **Sin comprobar:** móvil real (iOS y Android), lector de pantalla y Safari.
+
+## 10. Nivel premium (22/12/2026)
+
+Objetivo: que cada pantalla nazca de la anterior y que las tres acciones del día (mirar, decidir, apuntar) se hagan sobre
+el mismo círculo. Los cinco vídeos de referencia dieron principios (un objeto que no se corta entre planos, respuesta
+pegada al dedo, vacío alrededor de lo importante), no estética.
+
+![Antes, arriba; después, abajo](docs/diseno/premium-antes-despues.jpg)
+![El viaje, fotograma a fotograma](docs/diseno/premium-viaje.jpg)
+![Escritorio: antes, arriba; después, abajo](docs/diseno/premium-escritorio.jpg)
+![Oscuro](docs/diseno/premium-oscuro.jpg)
+
+### 10.1 Qué cambia y por qué
+
+| Pantalla       | Qué fallaba                                          | Qué hace ahora                                                                   |
+| -------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Todas          | Corte seco al navegar                                | El círculo tocado viaja, crece y vuelve a su fila; el titular pasa a la barra    |
+| Grupos         | Los permisos ocupaban la portada; sin visión de todo | Cuánto está a tu favor y cuánto te toca poner; permisos al final                 |
+| Grupo          | Lista plana                                          | «Te toca decidir» primero; el resto, por meses                                   |
+| Aprobar        | Callejón tras aceptar                                | «Siguiente: Cena de vecinos», y al acabar «Volver al grupo»                      |
+| Nuevo gasto    | El reparto desigual era un formulario                | Se arrastra la línea del círculo; los importes suman siempre el total            |
+| Registrar pago | Terminaba en «Atrás»                                 | Termina en «Listo»                                                               |
+| Invitar        | El QR quedaba debajo de una tarjeta                  | El QR es el protagonista, con el círculo en el centro                            |
+| Barra          | Iconos quietos                                       | Grupos es el círculo; Actividad lleva un punto melocotón solo si hay algo tuyo   |
+| Carga          | Tarjetas grises                                      | La silueta de la pantalla que viene, sin parón en la primera navegación          |
+
+Sin cambios de estructura, a propósito: bienvenida, acceso, saldos, estadísticas, informe, reglas y baja de cuenta ya
+contestaban su pregunta. Solo heredan titular, carga y transición.
+
+### 10.2 Reglas del viaje
+
+- Viaja el objeto tocado y solo él; lo demás funde. El texto del círculo aparece al posarse.
+- Sale de la medida real en pantalla. Si el destino no aparece en 1,5 s (0,2 s a la vuelta), no hay viaje y no se nota.
+- Nunca bloquea: la pantalla nueva se puede tocar y leer mientras vuela.
+- Con movimiento reducido no vuela: funde.
+
+### 10.3 Autoevaluación
+
+Notas de quien lo ha hecho, sobre capturas y grabaciones. **No son de usuarios.** Movimiento no pasa de 9 mientras no se
+pruebe en un móvil real, así que ninguna pantalla se da por 10 en todo.
+
+| Pantalla       | Deseo   | Firma | Jerarquía | Tipografía y espaciado | Color | Movimiento (web) | Claridad | Contención |
+| -------------- | ------- | ----- | --------- | ---------------------- | ----- | ---------------- | -------- | ---------- |
+| Grupos         | 9 → 9,5 | 10    | 9 → 10    | 9                      | 9     | 9                | 9 → 10   | 9          |
+| Grupo          | 10      | 10    | 10        | 9                      | 10    | 9                | 9 → 10   | 9          |
+| Aprobar        | 9 → 10  | 10    | 10        | 9                      | 9     | 9                | 10       | 9          |
+| Nuevo gasto    | 9 → 10  | 10    | 9 → 9,5   | 9                      | 9     | 9                | 9        | 9          |
+| Registrar pago | 9       | 10    | 9         | 9                      | 9     | 9                | 10       | 9          |
+| Invitar        | 9       | 9 → 10| 9 → 10    | 9                      | 9     | 9                | 9        | 9          |
+
+Lo que impide el 10: en Nuevo gasto conviven tres maneras de repartir (dial, chips y «Pagaron varios»); el enlace de
+Invitar ocupa tres líneas; y en un procesador cuatro veces más lento el viaje espera unos 350 ms antes de salir.
