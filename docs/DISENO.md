@@ -276,6 +276,7 @@ simula el resultado.
 | `LivingCircle` | El círculo como interfaz: dos mitades pulsables y el gesto |
 | `CircleFace` | Texto dentro de una mitad: etiqueta, cifra o palabra ajustada a la cuerda, línea. Por debajo de 84 px no se escribe dentro |
 | `GroupCircle`, `ExpenseCircle`, `PayCircle`, `BudgetCircle` | El círculo de cada pantalla, alimentado por las funciones puras de saldos |
+| `DuoCircle` | Círculo que solo cuenta algo: dos lados, sin gesto ni acción |
 | `nextStep` | Qué toca ahora en un grupo: decidir, pagar, cobrar o nada (con pruebas) |
 | `BalanceHorizon` | Saldos: cúpulas (se les debe) y cuencos (deben), con área proporcional |
 | `Section`, `Rule` | Apartado sin caja: etiqueta en mayúsculas y línea fina. Sustituye a la tarjeta |
@@ -318,10 +319,22 @@ los 60 fps, la vibración y el tacto del gesto están por confirmar.
 | Privacidad y perfil | 4,1 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
 | Baja de cuenta | 4,0 | 9 | 10 | 9 | 9 | 9 | 9 | 10 | 9 |
 | Presupuesto y estadísticas | – | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
+| Reglas, recurrentes e informe | – | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 |
+| Ajustes del grupo | – | 8 | 8 | 9 | 9 | 9 | 9 | 9 | 9 |
 
-**Por debajo de 9, dicho claro.** Ajustes del grupo, reglas, recurrentes e informe legal son formularios. Tienen el mismo
-sistema (titular, líneas, sin tarjetas), pero no un momento protagonista: 8 en deseo y 7 en firma. Ponerles un círculo
-sería decorar. En 320 px de ancho el primer paso de la bienvenida necesita desplazarse.
+**Segunda vuelta.** Ajustes, reglas, recurrentes e informe se quedaron en 8 de deseo y 7 de firma porque eran formularios
+sin nada que contar. No se les puso un círculo de adorno: cada uno contesta la pregunta con la que se entra.
+
+| Pantalla | Arriba | Abajo |
+| --- | --- | --- |
+| Reglas | Lo que cuenta sin preguntar («Hasta 20,00 €») | Lo que necesita permiso |
+| Recurrentes | Tu parte fija al mes, al céntimo | La de los demás |
+| Informe | El grupo ve el historial | Contorno si nadie de fuera lo ve; cuántos faltan por aprobar; o quién lo ve y hasta cuándo |
+| Ajustes | El círculo se abre con cambios sin guardar | Se cierra al guardar; el botón solo aparece entonces |
+
+Si las reglas generales no caben en una frase (`mixed`), no hay círculo: mejor nada que una simplificación falsa.
+
+![Segunda vuelta](diseno/despues-ajustes.jpg)
 
 ### 8.5 Comprobado y sin comprobar
 
@@ -329,6 +342,7 @@ sería decorar. En 320 px de ancho el primer paso de la bienvenida necesita desp
 - axe (WCAG 2.1 A y AA) en 40 pantallas y estados, a 320 px, claro y oscuro: sin incidencias ni desbordes.
 - Nombres largos, importes de cinco cifras, modo discreto y movimiento reducido: revisados en capturas.
 - El gesto, en navegador con ratón: abre la pantalla del gasto y no llama a ninguna función de aceptar.
+- En 320 × 568 el texto de la bienvenida se lee desplazando; círculo y botones están siempre a la vista.
 - **Sin comprobar:** móvil real (60 fps, vibración, gesto con el dedo, lector de pantalla) y datos reales de Supabase.
 
 Para repetir las capturas: `scripts/plato/` sirve la web exportada con datos inventados, sin tocar el proyecto real.
