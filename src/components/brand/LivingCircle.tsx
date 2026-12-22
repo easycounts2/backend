@@ -35,7 +35,7 @@ interface Props {
   /** Qué se nota al cerrarse: el grupo queda al día o un gasto queda aceptado. */
   closes?: 'aldia' | 'sello';
   /** Con el velo puesto queda el contorno de la mitad guardada; tocarlo la devuelve. */
-  unveil?: { label: string; onPress: () => void };
+  unveil?: { label: string; onPress?: () => void };
   /**
    * Si hay algo que hacer, la mitad de arriba se puede bajar con el dedo hasta tocar la otra. Al
    * juntarlas se ABRE el paso siguiente; nunca acepta ni paga nada: eso se confirma en su pantalla.
@@ -148,7 +148,8 @@ export function LivingCircle({
     <GestureHandlerRootView style={{ width: d, height: d + rest, alignSelf: 'center' }}>
       {veiled && unveil ? (
         <Pressable
-          accessibilityRole="button"
+          accessibilityRole={unveil.onPress ? 'button' : undefined}
+          disabled={!unveil.onPress}
           onPress={unveil.onPress}
           style={[
             styles.ghost,

@@ -178,9 +178,8 @@ function scene(name) {
     payer_member: 'p-alex',
     created_by: ME,
     active: true,
-    split_method: 'equal',
-    parts: [],
-    participants: [],
+    members: ['p-alex', 'p-lucia', 'p-marcos'],
+    anchor_on: at(1).slice(0, 10),
     created_at: at(1),
   }));
   const db = {
@@ -191,6 +190,23 @@ function scene(name) {
     group_budgets,
     approval_rules,
     recurring_expenses,
+    // Escenas del informe: alguien de fuera pide ver el historial y, después, ya puede.
+    mediator_grants: ['mediador', 'mediador-activo'].includes(name)
+      ? [
+          {
+            id: 'm1',
+            group_id: 'piso',
+            label: 'Laura Gómez',
+            days: 7,
+            created_at: at(21),
+            activated_at: name === 'mediador' ? null : at(21),
+            expires_at: name === 'mediador' ? null : '2099-01-01T10:00:00Z',
+            revoked_at: null,
+            approvals: [{ member_id: 'p-alex' }],
+            accesses: [{ count: 0 }],
+          },
+        ]
+      : [],
   };
   // Marcos debe 69,30 €: 60 a Alex y 9,30 a Lucía.
   if (name === 'aldia')

@@ -75,6 +75,8 @@ const SHOTS = [
   ['ajustes', '/grupos/piso/ajustes'],
   ['reglas', '/grupos/piso/reglas'],
   ['recurrentes', '/grupos/piso/recurrentes'],
+  ['informe-pendiente', '/grupos/piso/informe', { scene: 'mediador' }],
+  ['informe-activo', '/grupos/piso/informe', { scene: 'mediador-activo' }],
   ['presupuesto', '/grupos/piso/presupuesto'],
   ['estadisticas', '/grupos/piso/estadisticas'],
   ['informe', '/grupos/piso/informe'],

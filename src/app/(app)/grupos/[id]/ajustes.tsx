@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { FormHead } from '@/components/FormHead';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -98,11 +99,32 @@ export default function GroupSettings() {
     }
   }
 
+  const save = (
+    <Button
+      label={t.groups.settings.save}
+      loading={busy === 'save'}
+      disabled={!name.trim()}
+      onPress={() =>
+        void act(
+          'save',
+          () =>
+            updateGroup(group.id, {
+              name: name.trim(),
+              kind,
+              currency,
+              requires_approval: approval,
+              auto_accept: autoAccept,
+            }),
+          t.groups.settings.saved,
+        )
+      }
+    />
+  );
+
   return (
-    <Screen>
-      <Text variant="display" accessibilityRole="header">
-        {t.groups.settings.title}
-      </Text>
+    <Screen dock={admin && dirty ? save : null}>
+      {/* Abierto mientras haya cambios sin guardar. */}
+      <FormHead title={t.groups.settings.title} left={dirty ? 0.6 : 0} />
       <Notice message={notice?.message} tone={notice?.tone} />
 
       <Section inset>
@@ -162,25 +184,6 @@ export default function GroupSettings() {
             hint={t.expenses.autoAcceptHint}
             value={autoAccept}
             onValueChange={(v) => setDraft((d) => ({ ...d, autoAccept: v }))}
-          />
-          <Button
-            label={t.groups.settings.save}
-            loading={busy === 'save'}
-            disabled={!dirty || !name.trim()}
-            onPress={() =>
-              void act(
-                'save',
-                () =>
-                  updateGroup(group.id, {
-                    name: name.trim(),
-                    kind,
-                    currency,
-                    requires_approval: approval,
-                    auto_accept: autoAccept,
-                  }),
-                t.groups.settings.saved,
-              )
-            }
           />
         </Section>
       ) : null}

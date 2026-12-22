@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DuoCircle } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
@@ -17,6 +18,7 @@ import {
 import { silenceMissing } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
 import { missingRules, templatesFor, type RuleTemplate } from '@/features/expenses/ruleTemplates';
+import { generalFreedom } from '@/features/expenses/summaries';
 import type { ApprovalMode, ApprovalRule } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
@@ -93,10 +95,20 @@ export default function GroupRules() {
   ];
   const modeOptions = MODES.map((m) => ({ value: m, label: r.modes[m].title }));
 
+  const freedom = generalFreedom(rules, Boolean(group.auto_accept));
+  const word =
+    freedom.kind === 'all'
+      ? r.all
+      : freedom.kind === 'upTo'
+        ? r.upToWord(formatCents(freedom.cents, group.currency))
+        : r.nothing;
+  const limit = (rule: ApprovalRule) =>
+    rule.max_amount_cents === null ? r.anyAmount : r.upTo(formatCents(rule.max_amount_cents, group.currency));
+
   const describe = (rule: ApprovalRule) =>
     r.summary(
       rule.category ? categoryLabel(rule.category) : r.anyCategory,
-      rule.max_amount_cents === null ? r.anyAmount : r.upTo(formatCents(rule.max_amount_cents, group.currency)),
+      limit(rule),
       rule.mode === 'urgent' && rule.doc_days
         ? `${r.modes.urgent.title} (${rule.doc_days} d)`
         : r.modes[rule.mode].title,
@@ -149,6 +161,16 @@ export default function GroupRules() {
       <Text variant="display" accessibilityRole="header">
         {r.title}
       </Text>
+      {/* En general: arriba lo que cuenta sin preguntar; abajo lo que necesita permiso. */}
+      {freedom.kind === 'mixed' ? null : (
+        <DuoCircle
+          top={{ label: r.freeLabel, word }}
+          bottom={{
+            label: r.askLabel,
+            word: freedom.kind === 'all' ? r.nothing : freedom.kind === 'none' ? r.all : r.others,
+          }}
+        />
+      )}
       <Text tone="muted">{r.intro}</Text>
       {!admin ? <Notice tone="info" message={r.adminOnly} /> : null}
       <Notice message={notice?.message} tone={notice?.tone} />
@@ -158,7 +180,9 @@ export default function GroupRules() {
         {rules.map((rule) => (
           <View key={rule.id} style={styles.ruleRow}>
             <View>
-              <Text variant="bodyStrong">{describe(rule)}</Text>
+              <Text variant="bodyStrong">
+                {rule.category ? categoryLabel(rule.category) : r.anyCategory}, {limit(rule)}
+              </Text>
               <Text variant="caption" tone="muted">
                 {r.modes[rule.mode].body}
               </Text>
