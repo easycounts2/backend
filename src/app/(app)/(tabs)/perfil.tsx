@@ -196,6 +196,10 @@ export default function ProfileTab() {
         ) : null}
       </Section>
 
+      <Section label="easycounts">
+        <ListRow label={t.film.watch} hint={t.film.watchHint} onPress={() => router.push('/pelicula')} />
+      </Section>
+
       <Text variant="caption" tone="muted">
         {t.profile.environment(env.EXPO_PUBLIC_APP_ENV)}
       </Text>

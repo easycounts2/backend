@@ -167,8 +167,27 @@ export const en: Messages = {
     allSquare: 'The whole flat, all square',
     back: 'Back',
   },
+  film: {
+    hello: 'Hi',
+    skip: 'Skip',
+    skipLabel: 'Skip the film',
+    next: 'Next',
+    start: 'Create my first group',
+    close: 'Close',
+    scenes: [
+      { lines: ["We're here to", 'revolutionise', 'how you share', 'your money.'], strong: [1] },
+      { lines: ['Share only', 'what you', 'choose.'], strong: [2] },
+      { lines: ['Approve', 'before it', 'counts.'], strong: [2] },
+      { lines: ["You're all", 'square.'], strong: [1] },
+    ],
+    slogan: ['Your accounts, clear.', 'No arguments.'],
+    description:
+      "The easycounts film, with no sound. We're here to revolutionise how you share your money. Share only what you choose. Approve before it counts. You're all square. easycounts: your accounts, clear. No arguments.",
+    watch: 'Watch the easycounts film',
+    watchHint: 'A few seconds, no sound.',
+  },
   onboarding: {
-    stepLabel: (n: number, total: number) => `Question ${n} of ${total}`,
+    stepLabel: (n: number, total: number) => `Your first group · ${n} of ${total}`,
     skip: 'Skip',
     skipAll: 'Skip all',
     back: 'Back',

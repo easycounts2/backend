@@ -351,3 +351,40 @@ Para repetir las capturas: `scripts/plato/` sirve la web exportada con datos inv
 
 - **Transición del círculo (retirada al integrar el rediseño, 22/12):** el fundido en círculo desde el dedo competía con el círculo vivo de la fila y del grupo. Queda el elemento compartido de arriba como pendiente.
 - **Tarjeta para compartir** (`src/features/stats/ShareCard.tsx`): cuadrada, 1080 × 1080, Tiza con el círculo partido, recuento en Pino y marca. Sin importes, nombres ni conceptos. Captura: `capturas/diseno/tarjeta-compartir.png`.
+
+## 9. Película de introducción (22/12)
+
+Código: `src/features/film/`. Metraje: `assets/film/`. Se ve una vez, tras registrarse, encima de `/empezar`; y desde
+Perfil, «Ver la película de easycounts» (`/pelicula`).
+
+**Tres piezas que se ven como una.** Un solo círculo nativo las recorre.
+
+| Tramo | Qué es | Duración |
+| --- | --- | --- |
+| Saludo | Nativo: plano técnico, logo y «Hola, {nombre}.» en Onest Bold, calcado de los fotogramas 1–60 | 2,5 s |
+| Metraje | Fotogramas 61–356 de la pieza aprobada, sin nombre y sin pista de audio | 12,3 s |
+| Cierre | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts.» y el lema | 1,9 s |
+| Vuelo | El círculo gira 90° (de pie en la película, tumbado en la app) y aterriza en el de «Tu primer grupo» | 0,64 s |
+
+**Por qué el cierre no es el del vídeo.** Los fotogramas 358–384 traen un parche oscuro sobre el logo, «counts.» con el
+borde dentado y un pie falso («EST. 2025»). En nativo queda nítido, y el círculo puede seguir viaje.
+
+**Encuadre.** El texto quemado llega a los lados, así que el fotograma nunca se recorta: cabe entero y el metraje lleva
+160 px más arriba y abajo (borde reflejado que se funde al verde) para llenar móviles de hasta 9:20. En pantallas anchas
+es una lámina con marcas de corte sobre la retícula, y al margen se encienden las tres ideas.
+
+**Archivos.** `pelicula.webm` (VP9, 6,3 MB), `pelicula.mp4` (H.264, 7,1 MB) y `pelicula-ligera.mp4` (480 px, 1,4 MB, solo con
+ahorro de datos o 3G). Se descarga uno, entero, durante el registro. En iOS y Android el MP4 va dentro de la app. PSNR frente
+al original: 39 dB. No volver a comprimirlos: partir siempre del original.
+
+**Versión nativa** (movimiento reducido, inglés, o si el metraje falla o el navegador no deja reproducir): mismo saludo,
+manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento reducido no avanza sola.
+
+**Excepción a las reglas de la marca.** Es el único sitio con brillos, partículas y movimiento de más de 900 ms. Los tonos
+`film` de `tokens.ts` están medidos en el metraje y no se usan fuera.
+
+**Medición.** `intro_started`, `intro_completed`, `intro_skipped` (con el segundo, de 0 a 20) y `group_created` con `first`.
+Solo de quien da permiso. Regla: si quien la ve crea su primer grupo menos que quien la salta en los 3 primeros segundos,
+o si más de la mitad salta antes del segundo 6, se acorta. Son dos grupos que se eligen solos: es una señal, no una prueba.
+
+**Sin comprobar:** móvil real (iOS y Android), lector de pantalla y Safari.

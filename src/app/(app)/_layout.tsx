@@ -29,7 +29,7 @@ function AppNavigator() {
   if ((loading && !profile) || !ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <Spinner color={colors.primary} accessibilityLabel={t.common.loading} />
+        <Spinner late color={colors.primary} accessibilityLabel={t.common.loading} />
       </View>
     );
   }
@@ -64,7 +64,9 @@ function AppNavigator() {
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/crear-cuenta" options={{ headerShown: true }} />
-          <Stack.Screen name="empezar" />
+          {/* Fundido, no deslizamiento: la película empieza donde acaba el registro. */}
+          <Stack.Screen name="empezar" options={{ animation: 'fade' }} />
+          <Stack.Screen name="pelicula" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, presentation: 'modal' }} />

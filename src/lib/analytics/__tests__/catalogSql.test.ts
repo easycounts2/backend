@@ -3,11 +3,14 @@ import { join } from 'path';
 
 import { bucketDuration, DURATION_BUCKETS, EVENTS } from '../catalog';
 
-const sql = readFileSync(join(__dirname, '../../../../supabase/migrations/20261221220000_fase1_metricas.sql'), 'utf8');
+const migration = (name: string) => readFileSync(join(__dirname, '../../../../supabase/migrations', name), 'utf8');
+/** La última migración que define el catálogo; los tramos siguen en la primera. */
+const catalogSql = migration('20261222120000_pelicula_metricas.sql');
+const sql = migration('20261221220000_fase1_metricas.sql');
 
 describe('el servidor usa el mismo catálogo que la app', () => {
   it('catálogo idéntico', () => {
-    const m = sql.match(/select '(\{.*\})'::jsonb/);
+    const m = catalogSql.match(/select '(\{.*\})'::jsonb/);
     expect(m).not.toBeNull();
     expect(JSON.parse(m![1])).toEqual(JSON.parse(JSON.stringify(EVENTS)));
   });

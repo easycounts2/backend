@@ -302,6 +302,8 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 
 createServer(async (req, res) => {
@@ -327,6 +329,30 @@ createServer(async (req, res) => {
     if (req.method !== 'GET') return json([]);
     const rows = select(p.slice(9), url.searchParams);
     return json(req.headers.accept?.includes('pgrst.object') ? rows[0] : rows);
+  }
+  // Alta sin confirmar el email: devuelve la sesión y se entra directamente.
+  if (p.startsWith('/auth/v1/signup')) {
+    const user = {
+      id: ME,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: body.email,
+      app_metadata: { provider: 'email' },
+      user_metadata: {},
+      created_at: new Date().toISOString(),
+    };
+    const exp = Math.floor(Date.now() / 1000) + 86400;
+    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const access_token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: ME, exp, role: 'authenticated' })}.plato`;
+    if (db.profiles[0]) db.profiles[0].display_name = body.data?.display_name ?? db.profiles[0].display_name;
+    return json({
+      access_token,
+      refresh_token: 'plato',
+      token_type: 'bearer',
+      expires_in: 86400,
+      expires_at: exp,
+      user,
+    });
   }
   if (p.startsWith('/auth/v1/settings')) return json({ external: { email: true } });
   if (p.startsWith('/auth/v1/') || p.startsWith('/storage/')) return json({});

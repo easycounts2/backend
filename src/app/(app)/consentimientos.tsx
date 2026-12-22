@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Checkbox, Logo, Notice, Screen, Text } from '@/components/ui';
+import { preloadFilm } from '@/features/film/source';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -19,6 +20,9 @@ export default function Consents() {
   const [metrics, setMetrics] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Con Apple o Google no se pasa por el formulario de registro: se precarga aquí.
+  useEffect(() => preloadFilm(), []);
 
   async function submit() {
     setBusy(true);
