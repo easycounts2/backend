@@ -1068,13 +1068,161 @@ export const es = {
       paidOwed: (paid: string, owed: string) => `pagó ${paid} · le tocaba ${owed}`,
     },
   },
+  verify: {
+    title: 'Comprobar un informe',
+    intro:
+      'Para abogados, mediadores y juzgados. Comprueba sin cuenta que un informe lo emitió easycounts y que no se ha cambiado después.',
+    circle: {
+      yours: 'Lo que traes',
+      ours: 'Lo que consta',
+      file: 'Archivo',
+      hash: 'Huella',
+      waiting: '¿Coincide?',
+      same: 'Lo mismo',
+      different: 'No coincide',
+      nothing: 'No consta',
+    },
+    verdicts: {
+      genuine: {
+        title: 'Coincide',
+        body: 'easycounts emitió este informe y sigue igual que ese día. Compara los datos de abajo con los del papel.',
+      },
+      unknown: {
+        title: 'No consta',
+        body: 'Esta huella no corresponde a ningún informe guardado. O el archivo se ha cambiado, o la huella está mal copiada, o el grupo ya no existe.',
+      },
+      altered: {
+        title: 'No coincide',
+        body: 'El informe existe, pero su contenido guardado ya no da esta huella. No te fíes de él sin aclararlo con easycounts.',
+      },
+      chainBroken: {
+        title: 'Registro cambiado',
+        body: 'El informe es el que se emitió, pero el registro del grupo se ha rehecho después. Pide una explicación antes de usarlo.',
+      },
+    },
+    facts: {
+      section: 'Lo que consta en easycounts',
+      created: 'Emitido el',
+      period: 'Periodo',
+      range: (a: string, b: string) => `${a} – ${b}`,
+      expenses: 'Gastos, con los borrados',
+      accepted: 'Total aceptado',
+      settlements: 'Pagos entre personas',
+      people: 'Personas',
+      peopleOf: (n: number, withAccount: number) => `${n} (${withAccount} con cuenta)`,
+      chain: 'Registro del grupo',
+      chainOk: 'Sin cambios anteriores',
+      chainBad: 'No coincide',
+      noChain: 'Sin registro',
+    },
+    oneSided:
+      'Informe de una sola parte: solo una persona tenía cuenta. Nadie más ha confirmado estos gastos en easycounts.',
+    onlyHash:
+      'Esto confirma el informe, no el papel: un PDF se puede retocar dejando la huella. Para comprobar cada palabra, pide el archivo de datos y ábrelo abajo.',
+    view: 'Ver el informe auténtico',
+    file: {
+      section: 'Con el archivo de datos',
+      body: 'La comprobación completa, palabra por palabra. El archivo no sale de tu dispositivo: solo se envía su huella.',
+      pick: 'Elegir archivo',
+    },
+    hash: {
+      section: 'Con la huella del PDF',
+      body: 'Está al final del informe: 64 letras y números tras «SHA-256».',
+      label: 'Huella',
+      check: 'Comprobar huella',
+    },
+    badHash: 'Eso no es una huella completa: son 64 caracteres, del 0 al 9 y de la a a la f.',
+    unreadable: 'No se ha podido leer ese archivo.',
+    offline: 'No se ha podido comprobar. Revisa la conexión y vuelve a intentarlo.',
+    limits: {
+      section: 'Lo que esto no demuestra',
+      items: [
+        'Que un gasto sea cierto: solo quién lo apuntó, quién lo aceptó y cuándo.',
+        'La identidad de las personas: easycounts no pide el DNI.',
+        'La fecha ante terceros: todavía no lleva un sello de tiempo cualificado.',
+      ],
+    },
+  },
+  safety: {
+    title: 'Tu seguridad',
+    intro:
+      'Compartir cuentas no puede ponerte en riesgo. Si la otra persona te amenaza, te controla o hay una orden de protección, no la invites hasta hablarlo con quien te asesore.',
+    ask: {
+      title: '¿Es seguro invitar a la otra persona?',
+      body: 'Si hay miedo, amenazas o una orden de protección, míralo antes. No guardamos tu respuesta.',
+      no: 'Sí, es seguro',
+      yes: 'No, o no lo sé',
+    },
+    exit: {
+      section: 'En este dispositivo',
+      toggle: 'Botón de salida rápida',
+      hint: 'Una barra siempre visible que cambia easycounts por Google al tocarla.',
+      button: 'Salida rápida',
+      buttonHint: 'Cierra easycounts y abre Google',
+    },
+    calls: {
+      section: 'Pedir ayuda',
+      emergency: 'Emergencias: 112',
+      help: 'Violencia de género: 016',
+      whatsapp: 'WhatsApp del 016',
+      email: 'Correo del 016',
+      hints: {
+        emergency: 'Si hay peligro ahora.',
+        help: 'Gratis y confidencial, a cualquier hora.',
+        whatsapp: '600 000 016',
+        email: '016-online@igualdad.gob.es',
+      },
+      trace:
+        'La llamada al 016 no sale en la factura, pero sí puede quedar en el registro del teléfono: bórrala. La salida rápida tampoco borra el historial del navegador.',
+    },
+    options: {
+      section: 'Lo que puedes hacer aquí',
+      items: [
+        {
+          title: 'Llevarlo sin invitar a nadie',
+          body: 'Apuntas los gastos tú y generas el informe. La otra persona no recibe nada ni se entera.',
+        },
+        {
+          title: 'Un grupo sin mensajes',
+          body: 'En Ajustes del grupo. Los motivos salen de una lista neutra y no se admiten notas. Solo puede quitarlo quien lo activa. En un grupo de dos, la otra persona puede deducir que has sido tú.',
+        },
+        {
+          title: 'Dar acceso a tu mediador o abogado',
+          body: 'Si la otra persona está en el grupo, tiene que aprobarlo. Si lo llevas tú, puedes darlo directamente.',
+        },
+      ],
+    },
+    sees: {
+      section: 'Lo que ve quien está en tu grupo',
+      items: [
+        'Tu nombre y tu foto, los gastos del grupo, sus fechas y sus recibos.',
+        'Un recibo puede enseñar la tienda, la calle y la hora. Tápalo antes de subirlo si eso te preocupa.',
+        'No ve tu correo, tu ubicación ni tus otros grupos.',
+      ],
+    },
+    notStored: 'easycounts no guarda que has abierto esta pantalla ni lo que has contestado.',
+    open: 'Tu seguridad',
+    openHint: 'Salida rápida, ayuda y cómo usar easycounts sin riesgo',
+    noMessages: 'Grupo sin mensajes',
+    noMessagesHint:
+      'Los motivos salen de una lista neutra y no se admiten notas. Lo activa cualquiera; solo lo quita quien lo activó.',
+    noMessagesOn: 'Este grupo funciona sin mensajes: elige una de estas opciones.',
+    noMessagesNote: 'Este grupo funciona sin mensajes: no se admiten notas.',
+    pick: 'Elige un motivo',
+    solo: {
+      action: 'Llevarlo sin invitar a nadie',
+      hint: 'La otra persona no recibe nada. Podrás invitarla más adelante.',
+      other: 'El otro hogar',
+      notice: (names: string) => `Solo lo apuntas tú. ${names} no tiene cuenta y no ha confirmado nada.`,
+    },
+  },
   legalReport: {
     title: 'Informe de cuentas',
     open: 'Informe legal y mediador',
     openHint: 'Informe verificable y acceso temporal de solo lectura',
     screenTitle: 'Informe legal y mediador',
     intro:
-      'Para una mediación o un juzgado: un informe con todo el historial (también lo borrado y los rechazos con su motivo) y una huella que demuestra que no se ha tocado. No es asesoramiento legal.',
+      'Para una mediación o un juzgado: un informe con todo el historial (también lo borrado y los rechazos con su motivo) y una huella para comprobar que no se ha tocado. No es asesoramiento legal.',
     period: (from: string, to: string) => `Periodo: del ${from} al ${to}`,
     generated: (d: string) => `Generado el ${d} con easycounts`,
     mediatorView: (label: string, until: string) => `Vista de solo lectura para ${label}, válida hasta el ${until}.`,
@@ -1086,7 +1234,7 @@ export const es = {
     balances: 'Saldos actuales',
     integrity: 'Integridad',
     integrityBody:
-      'El servidor guardó este informe con la huella SHA-256 de abajo. Cualquier persona del grupo puede comprobar en la app que la huella sigue coincidiendo; si alguien cambiara una sola cifra, dejaría de coincidir.',
+      'El servidor guardó este informe con la huella SHA-256 de abajo. Cualquiera puede comprobarla sin cuenta en la dirección indicada. Un PDF se puede retocar: para comprobar cada palabra, pide también el archivo de datos.',
     cols: {
       date: 'Fecha',
       description: 'Concepto',
@@ -1110,6 +1258,24 @@ export const es = {
     unconfirmed: 'Sin confirmar por quien cobra',
     joined: (d: string) => `desde el ${d}`,
     left: (d: string) => `salió el ${d}`,
+    noAccountMark: 'sin cuenta: no ha confirmado nada en easycounts',
+    oneSided:
+      'Informe de una sola parte: lo ha apuntado una única persona con cuenta. Nadie más ha confirmado estos gastos en easycounts.',
+    ledger: (n: number, since: string) =>
+      `Registro del grupo: ${n} cambios anotados desde el ${since}. Último eslabón:`,
+    ledgerBad: 'ATENCIÓN: al emitir este informe, el registro del grupo no cuadraba.',
+    checkAt: 'Comprobar en',
+    dataFile: 'Archivo de datos',
+    dataFileHint: 'Entrégalo junto al PDF: permite comprobar cada palabra sin cuenta en la página de verificación.',
+    record: {
+      title: 'Registro del grupo',
+      body: 'Cada gasto, decisión y pago deja un eslabón que no se puede cambiar sin que se note.',
+      check: 'Comprobar el registro',
+      ok: (n: number) => (n === 1 ? 'Cuadra: 1 cambio anotado.' : `Cuadra: ${n} cambios anotados.`),
+      empty: 'Aún no hay nada anotado.',
+      bad: 'NO cuadra: algún dato se ha cambiado sin pasar por la app. No uses el informe hasta aclararlo.',
+      verifier: 'Abrir la página de verificación',
+    },
     circle: {
       groupSees: 'Lo ve el grupo',
       everything: 'El historial',

@@ -178,7 +178,7 @@ insert into reglas values
   ('product_events', 'nadie'), ('profiles', 'perfiles'), ('push_tokens', 'nadie'), ('recurring_expenses', 'grupo'),
   ('settlements', 'grupo'), ('split_presets', 'grupo'),
   ('billing_config', 'publica'), ('group_entitlements', 'grupo'), ('referral_codes', 'mio'), ('referral_redemptions', 'referidor'),
-  ('bank_waitlist', 'mio');
+  ('bank_waitlist', 'mio'), ('ledger_chain', 'grupo'), ('group_safety', 'grupo');
 grant select on reglas to authenticated, anon;
 
 do $$

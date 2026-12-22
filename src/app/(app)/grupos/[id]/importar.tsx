@@ -1,9 +1,8 @@
 import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Amount, Button, Section, Notice, Screen, Text } from '@/components/ui';
 import { splitExpense } from '@/domain';
@@ -15,15 +14,11 @@ import { activeMembers, canWrite, myMember } from '@/features/groups/rules';
 import { LoadState } from '@/components/LoadState';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { readText } from '@/lib/readText';
 import { space } from '@/theme';
 import { goBackOr } from '@/lib/upFrom';
 
 type Keyed = ImportRow & { key: string; saved: boolean };
-
-async function readText(uri: string): Promise<string> {
-  if (Platform.OS === 'web') return (await fetch(uri)).text();
-  return new File(uri).text();
-}
 
 export default function ImportExpenses() {
   const { id } = useLocalSearchParams<{ id: string }>();

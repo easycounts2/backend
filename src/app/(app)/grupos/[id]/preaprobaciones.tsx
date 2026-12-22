@@ -10,6 +10,8 @@ import { formatDateEs } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { LoadState } from '@/components/LoadState';
+import { useNoMessages } from '@/features/safety/api';
+import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
@@ -23,6 +25,7 @@ export default function Preapprovals() {
   const [max, setMax] = useState('');
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [reason, setReason] = useState('');
+  const { on: quiet } = useNoMessages(id);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
@@ -135,7 +138,11 @@ export default function Preapprovals() {
             ) : null}
             {rejecting === pre.id ? (
               <View style={styles.gap}>
-                <TextField label={p.reason} value={reason} onChangeText={setReason} maxLength={300} autoFocus />
+                {quiet ? (
+                  <PhrasePicker kind="reason" label={p.reason} value={reason} onChange={setReason} />
+                ) : (
+                  <TextField label={p.reason} value={reason} onChangeText={setReason} maxLength={300} autoFocus />
+                )}
                 <View style={styles.row}>
                   <Button
                     label={t.expenses.detail.cancel}

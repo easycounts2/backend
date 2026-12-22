@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FlightLayer } from '@/components/brand';
 import { ToastProvider } from '@/components/ui';
+import { QuickExitProvider } from '@/features/safety/QuickExit';
 import { FilmBridge } from '@/features/film';
 import { lang } from '@/i18n';
 import { AppLockProvider } from '@/lib/appLock';
@@ -58,6 +59,9 @@ function RootNavigator() {
         <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
         {/* Enlace de solo lectura para mediador: sin cuenta, solo si todo el grupo lo aprobó */}
         <Stack.Screen name="mediador/[token]" />
+        {/* Comprobar un informe y ayuda de seguridad: para cualquiera, con o sin cuenta */}
+        <Stack.Screen name="verificar" />
+        <Stack.Screen name="seguridad" />
       </Stack>
       <FlightLayer />
       <FilmBridge />
@@ -75,9 +79,11 @@ export default function RootLayout() {
         <AuthProvider>
           <AppLockProvider>
             <DiscreetProvider>
-              <ToastProvider>
-                <RootNavigator />
-              </ToastProvider>
+              <QuickExitProvider>
+                <ToastProvider>
+                  <RootNavigator />
+                </ToastProvider>
+              </QuickExitProvider>
             </DiscreetProvider>
           </AppLockProvider>
         </AuthProvider>

@@ -157,6 +157,7 @@ export default function ProfileTab() {
           value={lock.enabled}
           onValueChange={toggleLock}
         />
+        <ListRow label={t.safety.open} hint={t.safety.openHint} onPress={() => router.push('/seguridad')} />
         {push.supported ? (
           <ListRow label={t.profile.push} hint={t.profile.pushHint} value={push.enabled} onValueChange={togglePush} />
         ) : null}
