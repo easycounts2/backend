@@ -143,3 +143,8 @@ Pendientes del catálogo pedido, con motivo:
 Accesibilidad: axe WCAG 2.1 AA sin incidencias en 11 pantallas (claro y oscuro, 390 px). Con «reducir movimiento» la demo completa funciona sin animaciones (`despues/reducido-*.png`).
 
 No verificable desde este entorno: 60 fps medidos en un móvil real, vibraciones, y las pantallas de grupo con datos reales (el contenedor no llega a Supabase). Hay que comprobarlo en un móvil.
+
+## Añadido el 22/12
+
+- **Transición del círculo** (`src/components/brand/CircleTransition.tsx`): al abrir un grupo, un círculo del color del fondo crece desde el dedo (240 ms, curva reparto), se cambia de pantalla y se desvanece (240 ms). Solo transform y opacity; con «reducir movimiento» se navega sin animación.
+- **Tarjeta para compartir** (`src/features/stats/ShareCard.tsx`): cuadrada, 1080 × 1080, Tiza con el círculo partido, recuento en Pino y marca. Sin importes, nombres ni conceptos. Captura: `capturas/diseno/tarjeta-compartir.png`.

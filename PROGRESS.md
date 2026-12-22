@@ -48,8 +48,8 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 ### Pendiente del punto 5
 
-- ⬜ Tarjeta en imagen para compartir el resumen (necesita `react-native-view-shot` y compilación EAS).
-- ⬜ Transición del círculo entre pantallas (elemento compartido).
+- ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
+- 🟡 Transición del círculo al abrir un grupo desde la lista (`CircleTransition`): probada solo con pruebas unitarias; falta verla con datos reales y a 60 fps en móvil.
 - ⛔ Passkeys: Supabase Auth no las ofrece de serie. Hay que investigar alternativas o dejarlas para después del lanzamiento.
 
 ### Migraciones escritas y SIN aplicar en Supabase (necesitan OK)
