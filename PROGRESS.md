@@ -52,7 +52,7 @@ Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
 
 **Código.** Todo lo hecho está en `main` y desplegado en https://easycounts-web.vercel.app.
 
-- No queda ningún PR abierto. El 14 (de `main` hacia una rama antigua) y el 15 (su contenido entró con el 16) se han cerrado sin fusionar. El 21 se cerró a favor del 20.
+- Abiertos solo este inventario (PR 26) y el PR 27 (guiones de revisión del plató en `scripts/plato/revision.cjs`, no cambia la app); los dos esperan el OK de Sergio. El 14 (de `main` hacia una rama antigua) y el 15 (su contenido entró con el 16) se han cerrado sin fusionar. El 21 se cerró a favor del 20.
 - Las ramas se conservan. Solo dos tienen commits fuera de `main`, y ninguno hace falta: `entrada-pelicula`, la versión descartada del PR 21, y `vercel-web`, una primera versión de `vercel.json` que ya se sustituyó.
 - Migraciones: las 25 del repositorio están aplicadas en Supabase y no queda ninguna sin aplicar. Las últimas son `pelicula_metricas`, `familia` y `aprobar_entradas`.
 - Pruebas: `npm run check` con 325 pruebas, recorrido de dos personas 10/10 y galería de pantallas 99/99 (`GALERIA=1 scripts/e2e/run.sh`).
