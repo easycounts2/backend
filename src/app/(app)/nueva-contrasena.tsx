@@ -10,7 +10,7 @@ export default function RecoverPassword() {
   const { setPasswordRecovery, signOut } = useAuth();
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.auth.newPassword.title}
       </Text>
       <NewPasswordForm

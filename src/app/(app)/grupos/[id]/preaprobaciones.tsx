@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Amount, Button, Card, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Amount, Button, Section, Notice, Screen, Text, TextField } from '@/components/ui';
 import { parseAmount } from '@/domain';
 import { decidePreapproval, expenseErrorMessage, requestPreapproval } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
@@ -64,15 +64,14 @@ export default function Preapprovals() {
   return (
     <Screen>
       <Stack.Screen options={{ title: p.title }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {p.title}
       </Text>
       <Text tone="muted">{p.intro}</Text>
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 
       {writer ? (
-        <Card style={styles.gap}>
-          <Text variant="bodyStrong">{p.request}</Text>
+        <Section inset label={p.request}>
           <TextField label={p.description} value={description} onChangeText={setDescription} maxLength={120} />
           <TextField
             label={p.maxAmount}
@@ -100,7 +99,7 @@ export default function Preapprovals() {
               }, p.sent)
             }
           />
-        </Card>
+        </Section>
       ) : null}
 
       {data.preapprovals.length === 0 ? <Text tone="muted">{p.empty}</Text> : null}
@@ -108,7 +107,7 @@ export default function Preapprovals() {
         const mine = pre.requested_by_member === me?.id;
         const pending = pre.status === 'pending' && writer;
         return (
-          <Card key={pre.id} style={styles.gap}>
+          <Section inset key={pre.id}>
             <View style={styles.row}>
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{pre.description}</Text>
@@ -162,7 +161,7 @@ export default function Preapprovals() {
                 onPress={() => act(() => decidePreapproval(pre.id, null), p.decided)}
               />
             ) : null}
-          </Card>
+          </Section>
         );
       })}
     </Screen>

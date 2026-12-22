@@ -32,7 +32,7 @@ export default function ForgotPassword() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.auth.forgot.title}
       </Text>
       <Text tone="muted">{t.auth.forgot.body}</Text>

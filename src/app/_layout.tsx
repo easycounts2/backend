@@ -13,7 +13,6 @@ import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/ui';
-import { CircleTransitionProvider } from '@/components/brand';
 import { lang } from '@/i18n';
 import { AppLockProvider } from '@/lib/appLock';
 import { DiscreetProvider } from '@/lib/discreet';
@@ -73,9 +72,7 @@ export default function RootLayout() {
           <AppLockProvider>
             <DiscreetProvider>
               <ToastProvider>
-                <CircleTransitionProvider>
-                  <RootNavigator />
-                </CircleTransitionProvider>
+                <RootNavigator />
               </ToastProvider>
             </DiscreetProvider>
           </AppLockProvider>

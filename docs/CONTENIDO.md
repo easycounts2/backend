@@ -39,7 +39,7 @@ Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
 | Origins | Una forma enorme que se acerca hasta ser el logo; cierre en bucle | F5 Cierre: tarjeta final 3D + «Volver a empezar» devuelve al primer fotograma |
 | Teclado y gafas | Rodaje real | Descartado: no se graba desde la app |
 
-Plantilla nueva grabable: **P6 · Tarjeta final** (demo → pagar todo: la tarjeta entra inclinada en 3D; «Volver a empezar» cierra el bucle).
+> **Cambio del 22/12:** el rediseño retiró la retícula de apertura, la rueda de palabras y la tarjeta final 3D (DISENO.md §8). F2, F3 y F5 se graban ahora con el gesto: las dos mitades se juntan en la demo, el grupo queda al día y «Volver a empezar» cierra el bucle.
 
 ## 30 piezas
 

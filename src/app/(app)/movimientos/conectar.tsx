@@ -1,11 +1,14 @@
 import { router, Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
-import { Button, Card, Checkbox, Notice, Screen, Spinner, Text } from '@/components/ui';
+import { FormHead } from '@/components/FormHead';
+import { Button, Checkbox, Notice, Rule, Screen, Spinner, Text } from '@/components/ui';
 import { getProvider, useBank } from '@/features/bank/hooks';
 import type { BankAccount } from '@/features/bank/types';
 import { t } from '@/i18n';
+import { space } from '@/theme';
 
 /** Consentimiento: cuentas elegidas una a una, solo lectura, sin pedir claves bancarias. */
 export default function ConnectBank() {
@@ -43,24 +46,26 @@ export default function ConnectBank() {
   return (
     <Screen>
       <Stack.Screen options={{ title: s.title }} />
+      <FormHead title={s.title} body={s.body} left={selected.length ? 0 : 1} />
       <DemoBanner />
-      <Text variant="title" accessibilityRole="header">
-        {s.title}
-      </Text>
-      <Text>{s.body}</Text>
       {!accounts ? (
         <Spinner accessibilityLabel={t.common.loading} />
       ) : (
-        <Card>
+        <View>
           {accounts.map((a) => (
-            <Checkbox
-              key={a.id}
-              label={`${a.name} ·· ${a.last4}`}
-              checked={selected.includes(a.id)}
-              onChange={(on) => setPicked(on ? [...selected, a.id] : selected.filter((x) => x !== a.id))}
-            />
+            <Fragment key={a.id}>
+              <Rule />
+              <View style={styles.row}>
+                <Checkbox
+                  label={`${a.name} ·· ${a.last4}`}
+                  checked={selected.includes(a.id)}
+                  onChange={(on) => setPicked(on ? [...selected, a.id] : selected.filter((x) => x !== a.id))}
+                />
+              </View>
+            </Fragment>
           ))}
-        </Card>
+          <Rule />
+        </View>
       )}
       <Text variant="caption" tone="muted">
         {s.noPasswords}
@@ -70,3 +75,5 @@ export default function ConnectBank() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ row: { paddingVertical: space.sm } });

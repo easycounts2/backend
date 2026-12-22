@@ -2,12 +2,25 @@ import * as Crypto from 'expo-crypto';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ApprovalSeal } from '@/components/brand';
-import { CategoryIcon } from '@/components/CategoryIcon';
-import { Amount, Button, Card, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { useCircleSize } from '@/components/brand';
+import {
+  Amount,
+  Avatar,
+  Button,
+  Columns,
+  ListRow,
+  Notice,
+  Rule,
+  Screen,
+  Section,
+  Spinner,
+  Text,
+  TextField,
+  useWide,
+} from '@/components/ui';
 import { type CurrencyCode } from '@/domain';
 import {
   answerInfo,
@@ -27,10 +40,11 @@ import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/feat
 import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
+import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { radius, space, useTheme } from '@/theme';
+import { space } from '@/theme';
 import { useMoney } from '@/lib/discreet';
 
 export default function ExpenseDetail() {
@@ -38,14 +52,13 @@ export default function ExpenseDetail() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const { colors } = useTheme();
+  const size = useCircleSize(500);
+  const wide = useWide();
   const { data: group } = useGroup(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  // Tras aceptar: el sello con tu parte entrando en el saldo (en vez de un aviso de texto).
-  const [sealed, setSealed] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   if (loading && !expense) {
@@ -118,15 +131,15 @@ export default function ExpenseDetail() {
       .catch(() => undefined);
   }
 
-  async function act(fn: () => Promise<unknown>, ok: string, after?: () => void, seal = false) {
+  async function act(fn: () => Promise<unknown>, ok: string | null, after?: () => void) {
     setBusy(true);
     setNotice(null);
     try {
       await fn();
       setMode('idle');
       setReason('');
-      if (seal) setSealed(true);
-      else setNotice({ message: ok, tone: 'info' });
+      // Al aceptar no hay aviso: el círculo se cierra y la línea de estado lo cuenta.
+      if (ok) setNotice({ message: ok, tone: 'info' });
       if (after) after();
       else await reload();
     } catch (e) {
@@ -136,308 +149,312 @@ export default function ExpenseDetail() {
     }
   }
 
+  const share = expense.shares.find((x) => x.member_id === me?.id)?.amount_cents ?? 0;
+  const deciding = mine && mode === 'idle';
+  const payerNames = expense.payers.map((p) => (p.member_id === me?.id ? t.groups.you : name(p.member_id))).join(', ');
+  // Quién paga, cuánto le toca y qué ha dicho: una fila por persona, no tres listas.
+  const people = [...new Set([...expense.shares, ...expense.payers, ...expense.approvals].map((x) => x.member_id))];
+
+  // Una sola línea dice en qué punto está; lo demás son detalles.
+  const state =
+    expense.status === 'rejected'
+      ? d.rejectedNotice
+      : expense.status === 'disputed'
+        ? d.disputedNotice
+        : expense.status === 'pending'
+          ? openQuestion && manage
+            ? d.waitingAnswer
+            : d.notCounting
+          : expense.approval_mode === 'urgent' && expense.doc_due && !expense.receipt_path
+            ? d.docDue(formatDateEs(expense.doc_due))
+            : expense.approval_mode === 'inform' && expense.decide_by && Date.parse(expense.decide_by) > now
+              ? d.disputeBy(localDate(expense.decide_by))
+              : d.counting;
+
+  const said = (a: (typeof expense.approvals)[number]) =>
+    a.decision === 'accepted'
+      ? a.by_silence
+        ? d.approvalSilence
+        : d.approvalAccepted
+      : a.decision === 'rejected'
+        ? d.approvalRejected(a.reason ?? '')
+        : a.decision === 'info'
+          ? d.approvalInfo(a.reason ?? '')
+          : d.approvalPending;
+
+  const decision = deciding ? (
+    <View style={styles.actions}>
+      <Button
+        label={d.reject}
+        variant="secondary"
+        style={styles.flex}
+        disabled={busy}
+        onPress={() => setMode('reject')}
+      />
+      <Button
+        label={d.accept}
+        loading={busy}
+        style={styles.accept}
+        onPress={() => act(() => decideExpense(expense.id, true).then(() => decided('accepted')), null)}
+      />
+    </View>
+  ) : null;
+
+  const writing = mode === 'ask' || mode === 'answer' || mode === 'dispute' || mode === 'reject' ? FORMS[mode] : null;
+
   return (
-    <Screen>
-      <Stack.Screen options={{ title: d.title }} />
-      <View style={styles.header}>
-        <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
-          <CategoryIcon name={expense.category} color={colors.primary} size={26} />
-        </View>
-        <View style={styles.flex}>
-          <Text variant="heading" accessibilityRole="header">
-            {expense.description}
-          </Text>
-          <Text tone="muted">{[categoryLabel(expense.category), formatDateEs(expense.spent_at)].join(' · ')}</Text>
-        </View>
-        <Text variant="title">{money(expense.amount_cents, expense.currency)}</Text>
-        {expense.orig_currency && expense.orig_amount_cents && expense.fx_rate && expense.fx_date ? (
-          <Text variant="caption" tone="muted">
-            {t.expenses.form.fx.shown(
-              money(expense.orig_amount_cents, expense.orig_currency),
-              String(expense.fx_rate).replace('.', ','),
-              formatDateEs(expense.fx_date),
-            )}
-          </Text>
-        ) : null}
-      </View>
-
-      <Text variant="bodyStrong" tone={expense.status === 'rejected' ? 'danger' : 'primary'}>
-        {t.expenses.status[expense.status]}
-        {expense.is_extraordinary ? ` · ${t.expenses.list.extraordinary}` : ''}
-      </Text>
-      {expense.approval_mode ? (
-        <Text variant="caption" tone="muted">
-          {d.modes[expense.approval_mode]}
-        </Text>
-      ) : null}
-      {expense.status === 'pending' ? <Notice tone="info" message={d.notCounting} /> : null}
-      {expense.status === 'pending' && expense.decide_by ? (
-        <Text variant="caption" tone="muted">
-          {d.decideBy(localDate(expense.decide_by))}
-        </Text>
-      ) : null}
-      {expense.status === 'accepted' &&
-      expense.approval_mode === 'inform' &&
-      expense.decide_by &&
-      Date.parse(expense.decide_by) > now ? (
-        <Text variant="caption" tone="muted">
-          {d.disputeBy(localDate(expense.decide_by))}
-        </Text>
-      ) : null}
-      {expense.status === 'accepted' &&
-      expense.approval_mode === 'urgent' &&
-      expense.doc_due &&
-      !expense.receipt_path ? (
-        <Notice tone="info" message={d.docDue(formatDateEs(expense.doc_due))} />
-      ) : null}
-      {expense.status === 'rejected' ? <Notice message={d.rejectedNotice} /> : null}
-      {expense.status === 'disputed' ? <Notice message={d.disputedNotice} /> : null}
-      {openQuestion && manage ? <Notice tone="info" message={d.waitingAnswer} /> : null}
-      {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
-      {sealed && me ? (
-        <ApprovalSeal
-          shareCents={expense.shares.find((x) => x.member_id === me.id)?.amount_cents ?? 0}
-          currency={expense.currency as CurrencyCode}
-          title={d.sealTitle}
-          body={d.accepted}
-        />
-      ) : null}
-
-      {mine && mode === 'idle' ? (
-        <View style={styles.actions}>
-          <Button
-            label={d.accept}
-            loading={busy}
-            style={styles.flex}
-            onPress={() =>
-              act(() => decideExpense(expense.id, true).then(() => decided('accepted')), d.accepted, undefined, true)
-            }
-          />
-          <Button label={d.reject} variant="secondary" style={styles.flex} onPress={() => setMode('reject')} />
-        </View>
-      ) : null}
-      {mine && mode === 'idle' && myApproval?.decision !== 'info' ? (
-        <Button label={d.askInfo} variant="ghost" onPress={() => setMode('ask')} />
-      ) : null}
-      {openQuestion && manage && mode === 'idle' ? (
-        <Button label={d.answer} variant="secondary" onPress={() => setMode('answer')} />
-      ) : null}
-      {disputable && mode === 'idle' ? (
-        <Button label={d.dispute} variant="ghost" onPress={() => setMode('dispute')} />
-      ) : null}
-      {myDispute && mode === 'idle' ? (
-        <Button
-          label={d.withdraw}
-          variant="secondary"
-          loading={busy}
-          onPress={() => act(() => withdrawDispute(expense.id), d.withdrawn)}
-        />
-      ) : null}
-
-      {mode === 'ask' || mode === 'answer' || mode === 'dispute' ? (
-        <Card style={styles.gap}>
-          <TextField
-            label={mode === 'ask' ? d.askInfoLabel : mode === 'answer' ? d.answerLabel : d.disputeLabel}
-            hint={mode === 'ask' ? d.askInfoHint : mode === 'dispute' ? d.disputeHint : undefined}
-            value={reason}
-            onChangeText={setReason}
-            maxLength={500}
-            multiline
-            autoFocus
-          />
-          <CalmWritingHelp mode={mode} value={reason} onChange={setReason} />
-          <View style={styles.actions}>
-            <Button label={d.cancel} variant="ghost" style={styles.flex} onPress={() => setMode('idle')} />
-            <Button
-              label={mode === 'ask' ? d.askInfoConfirm : mode === 'answer' ? d.answerConfirm : d.disputeConfirm}
-              variant={mode === 'dispute' ? 'danger' : 'primary'}
-              style={styles.flex}
-              loading={busy}
-              disabled={reason.trim().length < (mode === 'answer' ? 2 : 3)}
-              onPress={() =>
-                mode === 'ask'
-                  ? act(() => askInfo(expense.id, reason.trim()), d.asked)
-                  : mode === 'answer'
-                    ? act(() => answerInfo(expense.id, reason.trim()), d.answered)
-                    : act(() => disputeExpense(expense.id, reason.trim()), d.disputed)
-              }
-            />
-          </View>
-        </Card>
-      ) : null}
-
-      {mode === 'reject' ? (
-        <Card style={styles.gap}>
-          <TextField
-            label={d.rejectReason}
-            hint={d.rejectReasonHint}
-            value={reason}
-            onChangeText={setReason}
-            maxLength={300}
-            multiline
-            autoFocus
-          />
-          <CalmWritingHelp mode="reject" value={reason} onChange={setReason} />
-          <View style={styles.actions}>
-            <Button label={d.cancel} variant="ghost" style={styles.flex} onPress={() => setMode('idle')} />
-            <Button
-              label={d.rejectConfirm}
-              variant="danger"
-              style={styles.flex}
-              loading={busy}
-              disabled={reason.trim().length < 3}
-              onPress={() =>
-                act(() => decideExpense(expense.id, false, reason.trim()).then(() => decided('rejected')), d.rejected)
-              }
-            />
-          </View>
-        </Card>
-      ) : null}
-
-      <Text variant="label" tone="muted">
-        {d.paidBy}
-      </Text>
-      <Card style={styles.gap}>
-        {expense.payers.map((p) => (
-          <View key={p.member_id} style={styles.row}>
-            <Text style={styles.flex}>{name(p.member_id)}</Text>
-            <Amount cents={p.amount_cents} currency={expense.currency} />
-          </View>
-        ))}
-      </Card>
-
-      <Text variant="label" tone="muted">
-        {d.split} · {t.expenses.splitKinds[expense.split]}
-      </Text>
-      <Card style={styles.gap}>
-        {expense.shares.map((s) => (
-          <View key={s.member_id} style={styles.row}>
-            <Text style={styles.flex}>{name(s.member_id)}</Text>
-            <Amount cents={s.amount_cents} currency={expense.currency} />
-          </View>
-        ))}
-      </Card>
-
-      {expense.approvals.length > 0 ? (
-        <>
-          <Text variant="label" tone="muted">
-            {d.approvals}
-          </Text>
-          <Card style={styles.gap}>
-            {expense.approvals.map((a) => (
-              <View key={a.member_id} style={styles.row}>
-                <Text style={styles.flex}>{name(a.member_id)}</Text>
-                <Text
-                  tone={a.decision === 'rejected' ? 'danger' : a.decision === 'accepted' ? 'primary' : 'muted'}
-                  style={styles.flex}>
-                  {a.decision === 'accepted'
-                    ? a.by_silence
-                      ? d.approvalSilence
-                      : d.approvalAccepted
-                    : a.decision === 'rejected'
-                      ? d.approvalRejected(a.reason ?? '')
-                      : a.decision === 'info'
-                        ? d.approvalInfo(a.reason ?? '')
-                        : d.approvalPending}
-                </Text>
-              </View>
-            ))}
-          </Card>
-        </>
-      ) : null}
-
-      <Text variant="label" tone="muted">
-        {r.title}
-      </Text>
-      <Card style={styles.gap}>
-        {expense.receipt_path ? (
-          <Button label={r.view} variant="secondary" onPress={() => openReceipt(expense.receipt_path!)} />
-        ) : (
-          <Text tone="muted">{r.none}</Text>
-        )}
-        {writer ? (
+    <Screen wide dock={wide ? null : decision}>
+      <Stack.Screen options={{ title: d.title, headerTitle: '' }} />
+      <Columns
+        lead={
           <>
-            <Button
+            <View style={styles.head}>
+              <Text variant="display" accessibilityRole="header">
+                {expense.description}
+              </Text>
+              <Text variant="heading" style={styles.total}>
+                {d.paid(
+                  payerNames,
+                  money(expense.amount_cents, expense.currency),
+                  expense.payers.every((p) => p.member_id === me?.id),
+                )}
+              </Text>
+              <Text tone="muted">
+                {[
+                  formatDateEs(expense.spent_at),
+                  categoryLabel(expense.category),
+                  expense.is_extraordinary ? t.expenses.list.extraordinary : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+
+            {/* Al escribir, la pantalla es solo eso: el círculo deja sitio a tus palabras. */}
+            {writing ? (
+              <View style={styles.gap}>
+                <TextField
+                  label={d[writing.label]}
+                  hint={writing.hint ? d[writing.hint] : undefined}
+                  value={reason}
+                  onChangeText={setReason}
+                  maxLength={mode === 'reject' ? 300 : 500}
+                  multiline
+                  autoFocus
+                />
+                <CalmWritingHelp mode={mode as keyof typeof FORMS} value={reason} onChange={setReason} />
+                <Notice message={notice?.tone === 'danger' ? notice.message : null} />
+                <View style={styles.actions}>
+                  <Button label={d.cancel} variant="secondary" style={styles.flex} onPress={() => setMode('idle')} />
+                  <Button
+                    label={d[writing.confirm]}
+                    variant={mode === 'dispute' || mode === 'reject' ? 'danger' : 'primary'}
+                    style={styles.accept}
+                    loading={busy}
+                    disabled={reason.trim().length < (mode === 'answer' ? 2 : 3)}
+                    onPress={() =>
+                      mode === 'ask'
+                        ? act(() => askInfo(expense.id, reason.trim()), d.asked)
+                        : mode === 'answer'
+                          ? act(() => answerInfo(expense.id, reason.trim()), d.answered)
+                          : mode === 'dispute'
+                            ? act(() => disputeExpense(expense.id, reason.trim()), d.disputed)
+                            : act(
+                                () => decideExpense(expense.id, false, reason.trim()).then(() => decided('rejected')),
+                                d.rejected,
+                              )
+                    }
+                  />
+                </View>
+              </View>
+            ) : (
+              <>
+                <View style={styles.circle}>
+                  <ExpenseCircle
+                    size={size}
+                    mine={share}
+                    total={expense.amount_cents}
+                    others={expense.shares.filter((x) => x.member_id !== me?.id && x.amount_cents > 0).length}
+                    currency={expense.currency as CurrencyCode}
+                    status={expense.status}
+                  />
+                </View>
+                <View style={styles.state} accessibilityLiveRegion="polite">
+                  <Text
+                    variant="bodyStrong"
+                    style={styles.center}
+                    tone={notice?.tone === 'danger' ? 'danger' : 'default'}>
+                    {notice?.message ?? state}
+                  </Text>
+                  {expense.status === 'pending' && expense.decide_by ? (
+                    <Text variant="caption" tone="muted" style={styles.center}>
+                      {d.decideBy(localDate(expense.decide_by))}
+                    </Text>
+                  ) : null}
+                </View>
+                {wide ? decision : null}
+                {deciding && myApproval?.decision !== 'info' ? (
+                  <Button label={d.askInfo} variant="ghost" onPress={() => setMode('ask')} />
+                ) : null}
+                {openQuestion && manage ? <Button label={d.answer} onPress={() => setMode('answer')} /> : null}
+                {disputable ? <Button label={d.dispute} variant="ghost" onPress={() => setMode('dispute')} /> : null}
+                {myDispute ? (
+                  <Button
+                    label={d.withdraw}
+                    loading={busy}
+                    onPress={() => act(() => withdrawDispute(expense.id), d.withdrawn)}
+                  />
+                ) : null}
+              </>
+            )}
+          </>
+        }>
+        <Section label={`${d.split} · ${t.expenses.splitKinds[expense.split]}`}>
+          {people.map((mid) => {
+            const paid = expense.payers.find((p) => p.member_id === mid);
+            const part = expense.shares.find((x) => x.member_id === mid);
+            const answer = expense.approvals.find((a) => a.member_id === mid);
+            const line = [
+              paid ? d.paidShort(money(paid.amount_cents, expense.currency)) : null,
+              answer ? said(answer) : null,
+            ].filter(Boolean);
+            return (
+              <Fragment key={mid}>
+                <View style={styles.person}>
+                  <Avatar name={name(mid)} size={40} />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong">{mid === me?.id ? t.groups.you : name(mid)}</Text>
+                    {line.length ? (
+                      <Text variant="caption" tone="muted">
+                        {line.join(' · ')}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Amount cents={part?.amount_cents ?? 0} currency={expense.currency} />
+                </View>
+                <Rule />
+              </Fragment>
+            );
+          })}
+        </Section>
+
+        {messages.length > 0 ? (
+          <Section label={d.history}>
+            {messages.map((m) => (
+              <Fragment key={m.id}>
+                <View style={styles.message}>
+                  <Text>{m.body}</Text>
+                  <Text variant="caption" tone="muted">
+                    {[
+                      m.member_id ? name(m.member_id) : d.systemAuthor,
+                      d.messageKinds[m.kind],
+                      localDate(m.created_at),
+                    ].join(' · ')}
+                  </Text>
+                </View>
+                <Rule />
+              </Fragment>
+            ))}
+          </Section>
+        ) : null}
+
+        <Section label={r.title}>
+          {expense.note ? <Text style={styles.message}>{expense.note}</Text> : null}
+          {expense.receipt_path ? (
+            <>
+              <ListRow icon="ticket" label={r.view} onPress={() => openReceipt(expense.receipt_path!)} />
+              <Rule />
+            </>
+          ) : !writer ? (
+            <Text tone="muted" style={styles.message}>
+              {r.none}
+            </Text>
+          ) : null}
+          {writer ? (
+            <ListRow
+              icon="ticket"
               label={expense.receipt_path ? r.replace : r.add}
-              variant="ghost"
-              loading={busy}
+              hint={r.hint}
+              disabled={busy}
               onPress={pickReceipt}
             />
-            <Text variant="caption" tone="muted">
-              {r.hint}
-            </Text>
-          </>
-        ) : null}
-      </Card>
+          ) : null}
+        </Section>
 
-      {messages.length > 0 ? (
-        <>
-          <Text variant="label" tone="muted">
-            {d.history}
-          </Text>
-          <Card style={styles.gap}>
-            {messages.map((m) => (
-              <View key={m.id} style={styles.message}>
-                <Text variant="caption" tone="muted">
-                  {[
-                    d.messageKinds[m.kind],
-                    m.member_id ? name(m.member_id) : d.systemAuthor,
-                    localDate(m.created_at),
-                  ].join(' · ')}
-                </Text>
-                <Text>{m.body}</Text>
-              </View>
-            ))}
-          </Card>
-        </>
-      ) : null}
+        <Text variant="caption" tone="muted">
+          {[
+            d.createdBy(creator, formatDateEs(expense.created_at)),
+            expense.approval_mode ? d.modes[expense.approval_mode] : null,
+            expense.orig_currency && expense.orig_amount_cents && expense.fx_rate && expense.fx_date
+              ? t.expenses.form.fx.shown(
+                  money(expense.orig_amount_cents, expense.orig_currency),
+                  String(expense.fx_rate).replace('.', ','),
+                  formatDateEs(expense.fx_date),
+                )
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
 
-      {expense.note ? <Text tone="muted">{expense.note}</Text> : null}
-      <Text variant="caption" tone="muted">
-        {d.createdBy(creator, formatDateEs(expense.created_at))}
-      </Text>
-
-      {manage && mode === 'idle' ? (
-        <View style={styles.actions}>
-          <Button
-            label={d.edit}
-            variant="secondary"
-            style={styles.flex}
-            onPress={() =>
-              router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id, expenseId: expense.id } })
-            }
-          />
-          <Button label={d.delete} variant="danger" style={styles.flex} onPress={() => setMode('delete')} />
-        </View>
-      ) : null}
-
-      {mode === 'delete' ? (
-        <Card style={styles.gap}>
-          <Text variant="bodyStrong">{d.deleteTitle}</Text>
-          <Text tone="muted">{d.deleteBody}</Text>
-          <TextField label={d.deleteReason} value={reason} onChangeText={setReason} maxLength={300} />
+        {manage && mode === 'idle' ? (
           <View style={styles.actions}>
-            <Button label={d.cancel} variant="ghost" style={styles.flex} onPress={() => setMode('idle')} />
             <Button
-              label={d.deleteConfirm}
-              variant="danger"
+              label={d.edit}
+              variant="secondary"
               style={styles.flex}
-              loading={busy}
-              onPress={() => act(() => deleteExpense(expense.id, reason.trim() || undefined), d.deletedOk, router.back)}
+              onPress={() =>
+                router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id, expenseId: expense.id } })
+              }
             />
+            <Button label={d.delete} variant="danger" style={styles.flex} onPress={() => setMode('delete')} />
           </View>
-        </Card>
-      ) : null}
+        ) : null}
+
+        {mode === 'delete' ? (
+          <Section label={d.deleteTitle}>
+            <View style={styles.form}>
+              <Text>{d.deleteBody}</Text>
+              <TextField label={d.deleteReason} value={reason} onChangeText={setReason} maxLength={300} />
+              <View style={styles.actions}>
+                <Button label={d.cancel} variant="secondary" style={styles.flex} onPress={() => setMode('idle')} />
+                <Button
+                  label={d.deleteConfirm}
+                  variant="danger"
+                  style={styles.flex}
+                  loading={busy}
+                  onPress={() =>
+                    act(() => deleteExpense(expense.id, reason.trim() || undefined), d.deletedOk, router.back)
+                  }
+                />
+              </View>
+            </View>
+          </Section>
+        ) : null}
+      </Columns>
     </Screen>
   );
 }
 
+/** Los cuatro momentos en que se escribe algo a otra persona: mismo sitio, mismas piezas. */
+const FORMS = {
+  reject: { label: 'rejectReason', hint: 'rejectReasonHint', confirm: 'rejectConfirm' },
+  ask: { label: 'askInfoLabel', hint: 'askInfoHint', confirm: 'askInfoConfirm' },
+  answer: { label: 'answerLabel', hint: null, confirm: 'answerConfirm' },
+  dispute: { label: 'disputeLabel', hint: 'disputeHint', confirm: 'disputeConfirm' },
+} as const;
+
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  head: { gap: space.xs },
+  total: { fontVariant: ['tabular-nums'], marginTop: space.xs },
+  circle: { marginHorizontal: -space.sm, alignItems: 'center' },
+  state: { gap: space.xs },
+  center: { textAlign: 'center' },
   flex: { flex: 1 },
-  gap: { gap: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  accept: { flex: 1.6 },
+  gap: { gap: space.lg },
+  form: { gap: space.lg, paddingVertical: space.lg },
+  person: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 68, paddingVertical: space.sm },
   actions: { flexDirection: 'row', gap: space.md },
-  message: { gap: space.xs },
+  message: { gap: space.xs, paddingVertical: space.md },
 });

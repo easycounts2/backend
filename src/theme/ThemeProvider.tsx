@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { Palette, palettes } from './tokens';
+import { Field, FieldName, fields, Palette, palettes } from './tokens';
 
 /** Lo que elige la persona en Perfil: seguir al sistema o forzar claro/oscuro. */
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -10,6 +10,7 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 interface ThemeValue {
   scheme: 'light' | 'dark';
   colors: Palette;
+  fields: Record<FieldName, Field>;
   preference: ThemePreference;
   setPreference: (p: ThemePreference) => void;
 }
@@ -19,6 +20,7 @@ const STORAGE_KEY = 'easycounts.theme';
 const ThemeContext = createContext<ThemeValue>({
   scheme: 'light',
   colors: palettes.light,
+  fields: fields.light,
   preference: 'system',
   setPreference: () => {},
 });
@@ -51,7 +53,8 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const scheme = resolveScheme(preference, system);
   return (
-    <ThemeContext.Provider value={{ scheme, colors: palettes[scheme], preference, setPreference }}>
+    <ThemeContext.Provider
+      value={{ scheme, colors: palettes[scheme], fields: fields[scheme], preference, setPreference }}>
       {children}
     </ThemeContext.Provider>
   );

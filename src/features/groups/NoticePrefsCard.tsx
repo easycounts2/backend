@@ -1,10 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet } from 'react-native';
 
-import { Button, Card, ListRow, Notice, Spinner, Text } from '@/components/ui';
+import { Button, Section, ListRow, Notice, Spinner, Text } from '@/components/ui';
 import { t } from '@/i18n';
-import { space } from '@/theme';
 
 import { groupErrorMessage } from './api';
 import { getNoticePrefs, NOTICE_KINDS, type NoticePrefs, saveNoticePrefs, toggleKind } from './notices';
@@ -35,10 +33,9 @@ export function NoticePrefsCard({ groupId, memberId }: { groupId: string; member
   const n = t.groups.notices;
   if (!saved) {
     return (
-      <Card style={styles.card}>
-        <Text variant="bodyStrong">{n.title}</Text>
+      <Section inset label={n.title}>
         {notice ? <Notice tone={notice.tone} message={notice.message} /> : <Spinner />}
-      </Card>
+      </Section>
     );
   }
 
@@ -61,8 +58,7 @@ export function NoticePrefsCard({ groupId, memberId }: { groupId: string; member
   }
 
   return (
-    <Card style={styles.card}>
-      <Text variant="bodyStrong">{n.title}</Text>
+    <Section inset label={n.title}>
       <Text variant="caption" tone="muted">
         {n.hint}
       </Text>
@@ -81,8 +77,6 @@ export function NoticePrefsCard({ groupId, memberId }: { groupId: string; member
         {n.notYet}
       </Text>
       <Button label={n.save} variant="secondary" loading={busy} disabled={!dirty} onPress={() => void save()} />
-    </Card>
+    </Section>
   );
 }
-
-const styles = StyleSheet.create({ card: { gap: space.md } });

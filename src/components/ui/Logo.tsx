@@ -8,8 +8,8 @@ import { brand, useTheme } from '@/theme';
  */
 export function Logo({ size = 56, top, bottom = brand.alba }: { size?: number; top?: string; bottom?: string }) {
   const { colors } = useTheme();
-  // En modo oscuro el pino se pierde sobre fondo oscuro: usamos el tono claro de la paleta.
-  const topColor = top ?? colors.primary;
+  // En modo oscuro, la versión invertida del logo: mitad superior casi blanca.
+  const topColor = top ?? colors.symbolTop;
   return (
     <Svg width={size} height={size * 1.08} viewBox="0 0 48 52" accessibilityLabel="easycounts">
       <Path d="M4 24A20 20 0 0 1 44 24Z" fill={topColor} />

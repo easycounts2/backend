@@ -54,7 +54,7 @@ export default function NewGroup() {
 
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {t.groups.new.title}
       </Text>
       <TextField

@@ -22,7 +22,7 @@ describe('parseAmount', () => {
 
 describe('formatCents', () => {
   it('formatea en euros al estilo español', () => {
-    expect(formatCents(123456)).toMatch(/1\.?234,56\s€/);
+    expect(formatCents(123456)).toMatch(/^1\.234,56\s€$/);
     expect(formatCents(5)).toMatch(/0,05/);
   });
 

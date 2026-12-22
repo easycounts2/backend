@@ -20,6 +20,7 @@ export function Checkbox({ label, checked, onChange, action }: Props) {
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
+        aria-checked={checked}
         accessibilityLabel={label}
         onPress={() => onChange(!checked)}
         hitSlop={8}
@@ -63,7 +64,7 @@ const styles = StyleSheet.create({
   box: {
     width: 24,
     height: 24,
-    borderRadius: radius.sm / 2,
+    borderRadius: radius.field / 2,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

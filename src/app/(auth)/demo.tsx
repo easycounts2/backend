@@ -1,28 +1,26 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { EndCard, SettleMoment, SplitCircle, pendingGap } from '@/components/brand';
-import { Button, Card, Odometer, Screen, Text } from '@/components/ui';
+import { CircleFace, LivingCircle, pendingGap, useCircleSize } from '@/components/brand';
+import { Button, Columns, Rule, Screen, Section, Text } from '@/components/ui';
 import { formatCents, type Transfer } from '@/domain';
 import { acceptDemo, DEMO_EXPENSES, demoSummary } from '@/features/demo/data';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { isBackendConfigured } from '@/lib/env';
-import { radius, space, useTheme } from '@/theme';
+import { space } from '@/theme';
 
 /** Demo sin registro: un piso de ejemplo, siempre marcado como datos inventados. */
 export default function Demo() {
-  const { colors } = useTheme();
+  const size = useCircleSize(420);
   const d = t.demo;
   // Simulación local: aceptar y pagar en la demo cambia los saldos con las mismas reglas de la app.
   const [expenses, setExpenses] = useState(DEMO_EXPENSES);
   const [paid, setPaid] = useState<Transfer[]>([]);
-  const [lastPaid, setLastPaid] = useState<Transfer | null>(null);
   const { balances, transfers, pendingTotal } = useMemo(() => demoSummary(expenses, paid), [expenses, paid]);
   const mine = balances.me;
-  const label = mine > 0 ? d.owedToYou : mine < 0 ? d.youOwe : d.settled;
   const total = expenses.reduce((a, e) => a + e.amount, 0);
   const owed = Object.values(balances).reduce((a, v) => a + (v > 0 ? v : 0), 0);
   const square = owed === 0 && pendingTotal === 0;
@@ -35,10 +33,10 @@ export default function Demo() {
   function restart() {
     setExpenses(DEMO_EXPENSES);
     setPaid([]);
-    setLastPaid(null);
   }
   function pay(tr: Transfer) {
-    setLastPaid(tr);
+    // El último pago lo hace notar el círculo al cerrarse.
+    if (transfers.length > 1) haptic('sello');
     setPaid((list) => [...list, tr]);
   }
 
@@ -46,120 +44,144 @@ export default function Demo() {
     track('demo_opened');
   }, []);
 
+  const next = expenses.find((e) => e.status === 'pending');
+  const transfer = next ? undefined : (transfers.find((x) => x.from === 'me' || x.to === 'me') ?? transfers[0]);
+  const names = d.members;
+  const c = t.circle;
+  const who = (m: string) => names[m as keyof typeof names];
+  const act = next ? () => accept(next.id) : transfer ? () => pay(transfer) : undefined;
+  const low = next
+    ? { label: d.waiting(who(next.waitingFor ?? 'lucia')), word: d.expenses[next.key], line: formatCents(next.amount) }
+    : transfer
+      ? transfer.from === 'me'
+        ? { label: c.iPay, word: who(transfer.to), line: formatCents(transfer.amount) }
+        : transfer.to === 'me'
+          ? { label: c.paysMe, word: who(transfer.from), line: formatCents(transfer.amount) }
+          : { label: c.pays(who(transfer.from)), word: who(transfer.to), line: formatCents(transfer.amount) }
+      : { label: c.squareLabel, word: c.squareTitle, line: null };
+  const action = next
+    ? d.simulateAccept(who(next.waitingFor ?? 'lucia'))
+    : transfer
+      ? d.simulatePay
+      : isBackendConfigured
+        ? d.cta
+        : d.restart;
+
   return (
-    <Screen>
-      <View
-        accessibilityRole="alert"
-        style={[styles.banner, { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}>
-        <Text variant="caption">{d.banner}</Text>
-      </View>
-
-      <Text variant="title" accessibilityRole="header">
-        {d.title}
-      </Text>
-      <Text tone="muted">{d.promise}</Text>
-
-      <Card style={styles.hero}>
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <Text variant="label" tone="muted">
-              {d.yourBalance}
-            </Text>
-            <Text variant="bodyStrong">{label}</Text>
-          </View>
-          {/* Estado del grupo: separado si hay pendientes, desalineado si falta liquidar. */}
-          <SplitCircle
-            size={44}
-            apart={pendingGap(pendingTotal, total)}
-            shift={pendingGap(owed, total - pendingTotal)}
-            settle={square}
-            label={square ? t.design.groupSquare : t.design.groupOpen(pendingTotal > 0 ? 1 : 0)}
-          />
-        </View>
-        <Odometer cents={Math.abs(mine)} variant="display" />
-      </Card>
-
-      <Text variant="label" tone="muted">
-        {d.expensesTitle}
-      </Text>
-      <Card>
-        {expenses.map((e) => (
-          <View key={e.id} style={styles.row}>
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">{d.expenses[e.key]}</Text>
-              <Text variant="caption" tone="muted">
-                {e.paidBy === 'me' ? d.paidByYou : d.paidBy(d.members[e.paidBy])} ·{' '}
-                {e.status === 'accepted' ? d.accepted : d.waiting(d.members[e.waitingFor ?? 'lucia'])}
+    <Screen
+      wide
+      dock={
+        <Button label={action} onPress={act ?? (isBackendConfigured ? () => router.replace('/registro') : restart)} />
+      }>
+      <Columns
+        lead={
+          <>
+            <View>
+              <Text variant="label" tone="muted" accessibilityRole="alert">
+                {d.tag}
+              </Text>
+              <Text variant="display" accessibilityRole="header">
+                {d.title}
               </Text>
             </View>
-            <View style={styles.end}>
-              <Text variant="bodyStrong" tone={e.status === 'pending' ? 'muted' : undefined}>
-                {formatCents(e.amount)}
-              </Text>
-              {e.status === 'pending' ? (
-                <Button
-                  label={d.simulateAccept(d.members[e.waitingFor ?? 'lucia'])}
-                  variant="secondary"
-                  onPress={() => accept(e.id)}
-                />
-              ) : null}
+            {/* La historia sin sonido: abierto, desalineado, entero. Aquí juntar las mitades sí decide: es de mentira. */}
+            <View style={styles.circle}>
+              <LivingCircle
+                size={size}
+                open={square ? 0 : Math.max(0.55, pendingGap(pendingTotal, total))}
+                shift={square ? 0 : pendingGap(owed, total - pendingTotal)}
+                onJoin={act}
+                top={{
+                  label: square ? t.design.square : `${d.yourBalance}: ${formatCents(mine)}`,
+                  children: (
+                    <CircleFace
+                      size={size}
+                      height={size / 2}
+                      side="top"
+                      label={
+                        square ? c.allOfYou : mine > 0 ? t.design.inFavor : mine < 0 ? t.design.toPay : t.design.even
+                      }
+                      word={square ? t.design.square : undefined}
+                      cents={Math.abs(mine)}
+                    />
+                  ),
+                }}
+                bottom={{
+                  label: [low.label, low.word, low.line].filter(Boolean).join('. '),
+                  onPress: act,
+                  children: (
+                    <CircleFace size={size} height={size / 2} side="bottom" {...low} hint={act ? c.joinDemo : null} />
+                  ),
+                }}
+              />
             </View>
-          </View>
-        ))}
-      </Card>
-      <Text variant="caption" tone="muted">
-        {pendingTotal > 0 ? `${d.pendingNote(formatCents(pendingTotal))} ` : ''}
-        {d.splitNote}
-      </Text>
-
-      <Text variant="label" tone="muted">
-        {d.transfersTitle}
-      </Text>
-      {lastPaid ? (
-        <SettleMoment
-          key={paid.length}
-          cleared={transfers.length === 0}
-          title={d.transfer(
-            d.members[lastPaid.from as keyof typeof d.members],
-            d.members[lastPaid.to as keyof typeof d.members],
-            formatCents(lastPaid.amount),
-          )}
-          seal={d.allSquare}
-        />
-      ) : null}
-      <Card>
-        {transfers.map((tr) => (
-          <View key={`${tr.from}-${tr.to}`} style={styles.row}>
-            <Text style={styles.flex}>
-              {d.transfer(
-                d.members[tr.from as keyof typeof d.members],
-                d.members[tr.to as keyof typeof d.members],
-                formatCents(tr.amount),
-              )}
-            </Text>
-            <Button label={d.simulatePay} variant="secondary" onPress={() => pay(tr)} />
-          </View>
-        ))}
+            {square ? (
+              <View style={styles.end}>
+                <Text variant="heading" style={styles.center}>
+                  {d.slogan}
+                </Text>
+                {isBackendConfigured ? <Button label={d.restart} variant="ghost" onPress={restart} /> : null}
+              </View>
+            ) : null}
+          </>
+        }>
+        <Section label={d.expensesTitle}>
+          {expenses.map((e) => (
+            <Fragment key={e.id}>
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong">{d.expenses[e.key]}</Text>
+                  <Text variant="caption" tone="muted">
+                    {e.paidBy === 'me' ? d.paidByYou : d.paidBy(who(e.paidBy))} ·{' '}
+                    {e.status === 'accepted' ? d.accepted : d.waiting(who(e.waitingFor ?? 'lucia'))}
+                  </Text>
+                </View>
+                <Text variant="amount" tone={e.status === 'pending' ? 'muted' : undefined}>
+                  {formatCents(e.amount)}
+                </Text>
+              </View>
+              <Rule />
+            </Fragment>
+          ))}
+        </Section>
+        {transfers.length ? (
+          <Section label={d.transfersTitle}>
+            {transfers.map((tr) => (
+              <Fragment key={`${tr.from}-${tr.to}`}>
+                <View style={styles.row}>
+                  <Text variant="bodyStrong" style={styles.flex}>
+                    {tr.to === 'me'
+                      ? d.paysYou(who(tr.from))
+                      : tr.from === 'me'
+                        ? d.youPay(who(tr.to))
+                        : t.expenses.balances.pays(who(tr.from), who(tr.to))}
+                  </Text>
+                  <Text variant="amount">{formatCents(tr.amount)}</Text>
+                </View>
+                <Rule />
+              </Fragment>
+            ))}
+          </Section>
+        ) : null}
         <Text variant="caption" tone="muted">
-          {d.transferNote}
+          {[d.banner, pendingTotal > 0 ? d.pendingNote(formatCents(pendingTotal)) : null, d.splitNote, d.transferNote]
+            .filter(Boolean)
+            .join(' ')}
         </Text>
-      </Card>
-
-      {square ? <EndCard slogan={d.slogan} restart={d.restart} onRestart={restart} /> : null}
-      {isBackendConfigured ? <Button label={d.cta} onPress={() => router.replace('/registro')} /> : null}
-      <Button
-        label={d.back}
-        variant="ghost"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/bienvenida'))}
-      />
+        <Button
+          label={d.back}
+          variant="ghost"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/bienvenida'))}
+        />
+      </Columns>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  banner: { borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md },
-  hero: { gap: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  circle: { marginHorizontal: -space.sm, alignItems: 'center' },
+  end: { gap: space.xs },
+  center: { textAlign: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 68, paddingVertical: space.sm },
   flex: { flex: 1, gap: 2 },
-  end: { alignItems: 'flex-end', gap: space.xs },
 });

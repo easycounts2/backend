@@ -9,7 +9,17 @@ import { motion } from '@/theme';
  * Es el círculo partido del sistema (SplitCircle) en reposo. Cambia `playKey` para repetir.
  * Con «reducir movimiento» se queda quieto.
  */
-export function AnimatedLogo({ size = 56, playKey = 0 }: { size?: number; playKey?: number | string }) {
+export function AnimatedLogo({
+  size = 56,
+  playKey = 0,
+  top,
+  bottom,
+}: {
+  size?: number;
+  playKey?: number | string;
+  top?: string;
+  bottom?: string;
+}) {
   const ok = useMotionAllowed();
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -22,5 +32,5 @@ export function AnimatedLogo({ size = 56, playKey = 0 }: { size?: number; playKe
       setOpen(false);
     };
   }, [ok, playKey]);
-  return <SplitCircle size={size} apart={open ? 0.35 : 0} label="easycounts" />;
+  return <SplitCircle size={size} apart={open ? 0.35 : 0} top={top} bottom={bottom} label="easycounts" />;
 }

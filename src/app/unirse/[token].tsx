@@ -91,7 +91,7 @@ export default function Join() {
     <Screen>
       <View style={styles.header}>
         <Logo size={44} />
-        <Text variant="title" accessibilityRole="header" style={styles.center}>
+        <Text variant="display" accessibilityRole="header" style={styles.center}>
           {t.join.title}
         </Text>
       </View>

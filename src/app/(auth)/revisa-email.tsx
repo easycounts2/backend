@@ -35,7 +35,7 @@ export default function CheckEmail() {
     <Screen>
       <View style={styles.hero}>
         <Logo size={64} />
-        <Text variant="title" accessibilityRole="header" style={styles.center}>
+        <Text variant="display" accessibilityRole="header" style={styles.center}>
           {t.auth.checkEmail.title}
         </Text>
         <Text tone="muted" style={styles.center}>

@@ -74,6 +74,8 @@ export function formatCents(cents: Cents, currency: CurrencyCode = 'EUR', locale
     currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
+    // En español, Intl no pone el punto en los miles de cuatro cifras («1234,50 €»); la guía de marca sí.
+    useGrouping: 'always',
   }).format(cents / 100);
 }
 

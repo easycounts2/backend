@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
+import { Button, Section, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { formatDateEs } from '@/features/expenses/rules';
 import { sharePdf } from '@/features/expenses/share';
@@ -54,7 +54,7 @@ export default function MediatorView() {
   return (
     <Screen>
       <Logo />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {content.group.name}
       </Text>
       <Text tone="muted">{L.view.title}</Text>
@@ -72,18 +72,16 @@ export default function MediatorView() {
       </Text>
       <Button label={L.view.pdf} variant="secondary" onPress={() => void sharePdf(buildLegalHtml(content, ''))} />
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong">{L.balances}</Text>
+      <Section inset label={L.balances}>
         {Object.entries(content.balances_now).map(([name, cents]) => (
           <View key={name} style={styles.row}>
             <Text style={styles.flex}>{name}</Text>
             <Text variant="amount">{formatCents(Number(cents), cur)}</Text>
           </View>
         ))}
-      </Card>
+      </Section>
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong">{L.expenses}</Text>
+      <Section inset label={L.expenses}>
         {[...content.expenses].reverse().map((e) => (
           <View key={e.id} style={styles.item}>
             <View style={styles.row}>
@@ -111,11 +109,10 @@ export default function MediatorView() {
               ))}
           </View>
         ))}
-      </Card>
+      </Section>
 
       {content.settlements.length > 0 ? (
-        <Card style={styles.gap}>
-          <Text variant="bodyStrong">{L.settlements}</Text>
+        <Section inset label={L.settlements}>
           {content.settlements.map((s, i) => (
             <View key={`${s.settled_on}-${i}`} style={styles.row}>
               <Text style={styles.flex}>
@@ -125,7 +122,7 @@ export default function MediatorView() {
               <Text variant="amount">{formatCents(Number(s.amount_cents), cur)}</Text>
             </View>
           ))}
-        </Card>
+        </Section>
       ) : null}
     </Screen>
   );

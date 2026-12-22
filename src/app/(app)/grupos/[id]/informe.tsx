@@ -3,8 +3,9 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
+import { DuoCircle } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
-import { Button, Card, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { formatDateEs, isoDate } from '@/features/expenses/rules';
 import { sharePdf } from '@/features/expenses/share';
@@ -91,6 +92,9 @@ function LegalScreen() {
   const daysOk = Number.isInteger(daysNum) && daysNum >= 1 && daysNum <= 30;
   const current = grants.find((g) => ['proposed', 'active'].includes(grantState(g)));
 
+  const active = !!current && grantState(current) === 'active';
+  const pending = current && !active ? missingApprovals(group.members, current.approvals) : [];
+
   async function act(key: string, fn: () => Promise<unknown>, done: string, after?: () => void) {
     setBusy(key);
     setNotice(null);
@@ -109,20 +113,31 @@ function LegalScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: L.screenTitle }} />
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="display" accessibilityRole="header">
         {L.screenTitle}
       </Text>
+      {/* Quién ve el historial: el grupo y, solo si todos lo aprueban, alguien de fuera. */}
+      <DuoCircle
+        open={active ? 0 : current ? 1 : 0.4}
+        outline={current ? undefined : L.circle.nobody}
+        top={{ label: L.circle.groupSees, word: L.circle.everything }}
+        bottom={
+          active
+            ? { label: current.label, word: L.circle.readOnly, line: L.mediator.until(day(current.expires_at)) }
+            : {
+                label: L.circle.missing(pending.length),
+                word: pending.length === 1 ? pending[0].display_name : L.circle.people(pending.length),
+              }
+        }
+      />
       <Text tone="muted">{L.intro}</Text>
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {L.reports.title}
-        </Text>
+      <Section inset label={L.reports.title}>
         {me ? (
           <>
             <ChipGroup
-              label={L.reports.title}
+              label={L.reports.range}
               options={(['three', 'year', 'all'] as const).map((r) => ({ value: r, label: L.reports.ranges[r] }))}
               value={range}
               onChange={setRange}
@@ -178,12 +193,9 @@ function LegalScreen() {
             ) : null}
           </View>
         ))}
-      </Card>
+      </Section>
 
-      <Card style={styles.gap}>
-        <Text variant="bodyStrong" accessibilityRole="header">
-          {L.mediator.title}
-        </Text>
+      <Section inset label={L.mediator.title}>
         <Text variant="caption" tone="muted">
           {L.mediator.body}
         </Text>
@@ -302,7 +314,7 @@ function LegalScreen() {
             />
           </View>
         ) : null}
-      </Card>
+      </Section>
     </Screen>
   );
 }
