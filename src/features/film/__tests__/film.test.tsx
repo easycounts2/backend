@@ -38,7 +38,7 @@ it('se puede saltar en el segundo 1 y anota el segundo, sin nombre ni nada perso
   await wait(1200);
   await fireEvent.press(screen.getByLabelText(t.film.skipLabel));
   await wait(1000);
-  expect(onDone).toHaveBeenCalledTimes(1);
+  expect(onDone.mock.calls).toEqual([['skipped']]);
   expect(mockTrack).toHaveBeenLastCalledWith('intro_skipped', { film: 'footage', replay: false, second: '1' });
 });
 
@@ -50,7 +50,7 @@ it('si el metraje no carga, cuenta lo mismo en nativo y llega sola al final', as
     await wait(TIME.scene);
   }
   await wait(TIME.end + 1000);
-  expect(onDone).toHaveBeenCalledTimes(1);
+  expect(onDone.mock.calls).toEqual([['completed']]);
   expect(mockTrack).toHaveBeenLastCalledWith('intro_completed', { film: 'native', replay: false });
 });
 

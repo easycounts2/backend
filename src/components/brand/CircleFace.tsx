@@ -13,7 +13,7 @@ interface Props {
   size: number;
   height: number;
   side: 'top' | 'bottom';
-  label: string;
+  label?: string;
   /** Una palabra o un nombre… */
   word?: string;
   /** …o un importe, que rueda si cambia. */
@@ -50,9 +50,11 @@ export function CircleFace({ size, height: h, side, label, word, cents, currency
 
   return (
     <View style={[styles.face, top ? { paddingBottom: size * 0.06 } : { paddingTop: size * 0.075 }, { width: room }]}>
-      <Text variant="label" style={{ color: soft }} numberOfLines={1}>
-        {label}
-      </Text>
+      {label ? (
+        <Text variant="label" style={{ color: soft }} numberOfLines={1}>
+          {label}
+        </Text>
+      ) : null}
       {word ? (
         <Text
           numberOfLines={wrap ? 2 : 1}

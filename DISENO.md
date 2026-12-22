@@ -355,17 +355,17 @@ Para repetir las capturas: `scripts/plato/` sirve la web exportada con datos inv
 
 ## 9. Película de introducción (22/12)
 
-Código: `src/features/film/`. Metraje: `assets/film/`. Se ve una vez, tras registrarse, encima de `/empezar`; y desde
+Código: `src/features/film/`. Metraje: `assets/film/`. Se ve una vez, tras registrarse, encima de `/primer-grupo`; y desde
 Perfil, «Ver la película de easycounts» (`/pelicula`).
 
 **Tres piezas que se ven como una.** Un solo círculo nativo las recorre.
 
-| Tramo   | Qué es                                                                                               | Duración |
-| ------- | ---------------------------------------------------------------------------------------------------- | -------- |
-| Saludo  | Nativo: plano técnico, logo y «Hola, {nombre}.» en Onest Bold, calcado de los fotogramas 1–60        | 2,5 s    |
-| Metraje | Fotogramas 61–356 de la pieza aprobada, sin nombre y sin pista de audio                              | 12,3 s   |
-| Cierre  | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts.» y el lema                          | 1,9 s    |
-| Vuelo   | El círculo gira 90° (de pie en la película, tumbado en la app) y aterriza en el de «Tu primer grupo» | 0,64 s   |
+| Tramo   | Qué es                                                                                                     | Duración |
+| ------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| Saludo  | Nativo: plano técnico, logo y «Hola, {nombre}.» en Onest Bold, calcado de los fotogramas 1–60              | 2,5 s    |
+| Metraje | Fotogramas 61–356 de la pieza aprobada, sin nombre y sin pista de audio                                    | 12,3 s   |
+| Cierre  | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts.» y el lema                                | 1,9 s    |
+| Vuelo   | El círculo gira 90° (de pie en la película, tumbado en la app) y aterriza en el de «Crear mi primer grupo» | 0,64 s   |
 
 **Por qué el cierre no es el del vídeo.** Los fotogramas 358–384 traen un parche oscuro sobre el logo, «counts.» con el
 borde dentado y un pie falso («EST. 2025»). En nativo queda nítido, y el círculo puede seguir viaje.
@@ -384,8 +384,13 @@ manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento r
 **Excepción a las reglas de la marca.** Es el único sitio con brillos, partículas y movimiento de más de 900 ms. Los tonos
 `film` de `tokens.ts` están medidos en el metraje y no se usan fuera.
 
-**Medición.** `intro_started`, `intro_completed`, `intro_skipped` (con el segundo, de 0 a 20) y `group_created` con `first`.
-Solo de quien da permiso. Regla: si quien la ve crea su primer grupo menos que quien la salta en los 3 primeros segundos,
-o si más de la mitad salta antes del segundo 6, se acorta. Son dos grupos que se eligen solos: es una señal, no una prueba.
+**Llegada: «Crear mi primer grupo»** (`/primer-grupo`, diseño del PR 21). Arriba tú, abajo con quién. Al elegir, las
+mitades se acercan; al crear, encajan y se pasa a invitar. Una decisión en vez de tres: las preguntas siguen en «Prefiero
+ajustarlo paso a paso» (`/empezar`).
+
+**Medición.** `intro_started`, `intro_completed`, `intro_skipped` (con el segundo, de 0 a 20) y, en `group_created`, cómo acabó
+la película (`completed`, `skipped`, `none`). Solo de quien da permiso. Regla: si quien la ve entera crea su primer grupo
+menos que quien la salta, o si más de la mitad salta antes del segundo 6, se acorta. Son dos grupos que se eligen solos: es una
+señal, no una prueba.
 
 **Sin comprobar:** móvil real (iOS y Android), lector de pantalla y Safari.

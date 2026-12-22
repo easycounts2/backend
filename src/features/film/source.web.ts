@@ -36,6 +36,9 @@ async function download(): Promise<FilmSource> {
     res = await fetch(url);
     if (!res.ok || !(res.headers.get('content-type') ?? 'video/').startsWith('video/')) throw new Error('film');
     await cache?.put(url, res.clone()).catch(() => undefined);
+    // Fuera las versiones anteriores: el nombre lleva la huella del archivo.
+    for (const old of (await cache?.keys()) ?? [])
+      if (old.url !== new URL(url, location.href).href) await cache?.delete(old);
   }
   return URL.createObjectURL(await res.blob());
 }

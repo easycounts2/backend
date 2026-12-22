@@ -38,7 +38,7 @@ export const EVENTS = {
   },
   onboarding_completed: { template, skipped_all: 'bool', duration: 'duration' },
   /** Primer grupo e invitación (4.4). */
-  group_created: { template, first: 'bool' },
+  group_created: { template, first: 'bool', film: ['completed', 'skipped', 'none'] },
   invite_shared: { channel: ['link', 'qr', 'system'], role },
   invite_accepted: { role },
   /** Primer gasto (4.5) y gastos en general. */

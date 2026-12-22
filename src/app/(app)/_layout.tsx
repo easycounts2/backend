@@ -65,7 +65,8 @@ function AppNavigator() {
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/crear-cuenta" options={{ headerShown: true }} />
           {/* Fundido, no deslizamiento: la película empieza donde acaba el registro. */}
-          <Stack.Screen name="empezar" options={{ animation: 'fade' }} />
+          <Stack.Screen name="primer-grupo" options={{ animation: 'fade' }} />
+          <Stack.Screen name="empezar" />
           <Stack.Screen name="pelicula" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />

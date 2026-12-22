@@ -1,6 +1,6 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { type Ref, useImperativeHandle } from 'react';
+import { type Ref, useEffect, useImperativeHandle } from 'react';
 import type { ViewStyle } from 'react-native';
 
 import type { FilmSource } from './source';
@@ -31,6 +31,12 @@ export function FilmVideo({ ref, source, style, onReady, onEnd, onFail }: FilmVi
     if (status === 'readyToPlay') onReady();
     if (status === 'error') onFail();
   });
+  // El archivo va dentro de la app: puede estar listo antes de que haya nadie escuchando.
+  useEffect(() => {
+    if (player.status === 'readyToPlay') onReady();
+    if (player.status === 'error') onFail();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [player]);
   useEventListener(player, 'playToEnd', onEnd);
   useImperativeHandle(
     ref,

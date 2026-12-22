@@ -115,7 +115,7 @@ export default function Groups() {
   // Al salir hacia la película queda resuelto: si se vuelve atrás, esta pantalla se ve normal.
   useFocusEffect(useCallback(() => () => setFirst((f) => (f === 'film' ? 'no' : f)), []));
 
-  // Sin grupos y sin onboarding hecho en este dispositivo: las tres preguntas (saltables).
+  // Sin grupos y sin haber pasado por «Crear mi primer grupo» en este dispositivo.
   // Una cuenta de hace un momento no tiene grupos: no hace falta esperar a que el servidor lo confirme.
   const [fresh] = useState(() => isNewAccount(createdAt, 10 * 60 * 1000));
   const empty = !error && groups.length === 0 && (!loading || (fresh && first === 'film'));
@@ -125,7 +125,7 @@ export default function Groups() {
     void onboardingStore.isDone(userId).then((done) => {
       if (!alive || done || redirected.current) return;
       redirected.current = true;
-      router.push(first === 'film' ? '/empezar?pelicula=1' : '/empezar');
+      router.push(first === 'film' ? '/primer-grupo?pelicula=1' : '/primer-grupo');
     });
     return () => {
       alive = false;

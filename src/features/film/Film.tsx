@@ -30,11 +30,12 @@ import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
-import { circle as brandCircle, curves, film, fonts, motion, space, touchTarget, useTheme } from '@/theme';
+import { curves, film, fonts, motion, space, touchTarget, useTheme } from '@/theme';
 
 import { Blueprint, Orbits, Paper } from './Blueprint';
 import { FilmVideo, type FilmVideoHandle } from './FilmVideo';
 import { Line } from './Line';
+import type { FilmOutcome } from './store';
 import { type FilmSource, loadFilm, releaseFilm } from './source';
 import {
   BLEED,
@@ -72,9 +73,12 @@ interface Props {
   /** Nombre ya preparado para saludar; vacío si no lo sabemos. */
   name: string;
   replay?: boolean;
-  /** Círculo de la pantalla que espera debajo: el de la película vuela hasta él. */
-  target?: { current: HostInstance | null };
-  onDone: () => void;
+  /**
+   * Círculo de la pantalla que espera debajo: el de la película vuela hasta él. `d` es su diámetro y
+   * `gap` su abertura en reposo, en proporción al diámetro.
+   */
+  target?: { ref: { current: HostInstance | null }; d: number; gap: number };
+  onDone: (outcome: FilmOutcome) => void;
 }
 
 export function Film({ name, replay = false, target, onDone }: Props) {
@@ -121,7 +125,7 @@ export function Film({ name, replay = false, target, onDone }: Props) {
   const fly = useSharedValue(0);
   const veil = useSharedValue(1);
   const progress = useSharedValue(0);
-  const goal = useSharedValue({ x: 0, y: 0, r: 0 });
+  const goal = useSharedValue({ x: 0, y: 0, r: 0, gap: 0 });
 
   const go = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -165,22 +169,24 @@ export function Film({ name, replay = false, target, onDone }: Props) {
       cancelAnimation(clock);
       cancelAnimation(zoom);
       cancelAnimation(end);
-      const finish = (ms: number) => setTimeout(() => doneRef.current(), ms);
+      const finish = (ms: number) => setTimeout(() => doneRef.current(how), ms);
       const plain = () => {
         veil.set(withTiming(0, { duration: moving ? motion.base : motion.reduced }));
         finish(moving ? motion.base : motion.reduced);
       };
-      if (!moving || !target?.current || !root.current) return plain();
+      if (!moving || !target?.ref.current || !root.current) return plain();
       // A mitad de metraje el círculo nativo no está: aparece en su sitio y sale volando.
       if (before === 'footage') {
         parked.set(1);
         alba.set(withTiming(1, { duration: motion.fast }));
       }
       root.current.measureInWindow((ox, oy) => {
-        if (!target.current) return plain();
-        target.current.measureInWindow((tx, ty, w, h) => {
+        if (!target.ref.current) return plain();
+        target.ref.current.measureInWindow((tx, ty, w, h) => {
           if (!w || !h) return plain();
-          goal.set({ x: tx - ox + w / 2, y: ty - oy + h / 2, r: w / 2 });
+          const { d, gap } = target;
+          // Centro del corte: medio disco más media abertura.
+          goal.set({ x: tx - ox + w / 2, y: ty - oy + (d * (1 + gap)) / 2, r: d / 2, gap });
           footage.set(withTiming(0, { duration: motion.base }));
           inScenes.set(withTiming(0, { duration: motion.fast }));
           hidden.set(withTiming(0, { duration: motion.fast }));
@@ -494,7 +500,7 @@ export function Film({ name, replay = false, target, onDone }: Props) {
           apart={apart}
           hidden={hidden}
           fly={fly}
-          landing={colors.symbolTop}
+          landing={{ color: colors.symbolTop, gap: target?.gap ?? 0 }}
         />
         <Animated.View style={[plate, words]}>
           <Greeting s={s} name={name} clock={clock} still={!moving} />
@@ -575,7 +581,7 @@ function Disc({
 }: {
   pose: SharedValue<{ x: number; y: number; r: number }>;
   base: number;
-  landing: string;
+  landing: { color: string; gap: number };
 } & Record<'clock' | 'alba' | 'inScenes' | 'apart' | 'hidden' | 'fly', SharedValue<number>>) {
   const d = base * 2;
   const place = useAnimatedStyle(() => {
@@ -592,14 +598,14 @@ function Disc({
   });
   const gap = (f: number, a: number) => {
     'worklet';
-    return base * (brandCircle.gap * f + 0.22 * a);
+    return base * (landing.gap * f + 0.22 * a);
   };
   const left = useAnimatedStyle(() => ({
     opacity: unit(clock.get(), 330, 480) * alba.get() * mix(1, 0.16, hidden.get()),
     // Sobre verde, la mitad oscura pasa a crema: la versión invertida del logo.
     backgroundColor:
       fly.get() > 0
-        ? interpolateColor(fly.get(), [0, 1], [film.green, landing])
+        ? interpolateColor(fly.get(), [0, 1], [film.green, landing.color])
         : interpolateColor(inScenes.get(), [0, 1], [film.green, film.cream]),
     transform: [{ translateX: -gap(fly.get(), apart.get()) }],
   }));

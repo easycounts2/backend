@@ -10,6 +10,7 @@
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { Buffer } from 'node:buffer';
 import { extname, join, normalize } from 'node:path';
 
 const root = process.argv[2] ?? '/tmp/plato';
@@ -246,7 +247,38 @@ function use(req) {
   db = dbs.get(key);
 }
 
+/** Registro de mentira: devuelve una sesión sin firmar con el nombre escrito en el formulario. */
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+function signUp(body) {
+  const exp = Math.floor(Date.now() / 1000) + 864000;
+  db.user = {
+    id: ME,
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: body.email,
+    app_metadata: { provider: 'email' },
+    user_metadata: body.data ?? {},
+    identities: [{ provider: 'email' }],
+    created_at: new Date().toISOString(),
+  };
+  Object.assign(db.profiles[0], { display_name: body.data?.display_name ?? '' });
+  return {
+    access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: ME, exp, role: 'authenticated' })}.plato`,
+    refresh_token: 'plato',
+    token_type: 'bearer',
+    expires_in: 864000,
+    expires_at: exp,
+    user: db.user,
+  };
+}
+
 const rpc = {
+  crear_grupo: (b) => {
+    const id = `g${db.groups.length + 1}`;
+    const me = member(id, `${id}-yo`, db.profiles[0].display_name, ME, 'owner');
+    db.groups.push(group(id, b.p_name, b.p_kind, [me], { requires_approval: b.p_requires_approval ?? false }));
+    return id;
+  },
   saldos_grupo: (b) => balances(db, b.p_group),
   generar_recurrentes: () => 0,
   revisar_plazos: () => 0,
@@ -302,8 +334,8 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
-  '.mp4': 'video/mp4',
   '.webm': 'video/webm',
+  '.mp4': 'video/mp4',
 };
 
 createServer(async (req, res) => {
@@ -330,31 +362,12 @@ createServer(async (req, res) => {
     const rows = select(p.slice(9), url.searchParams);
     return json(req.headers.accept?.includes('pgrst.object') ? rows[0] : rows);
   }
-  // Alta sin confirmar el email: devuelve la sesión y se entra directamente.
-  if (p.startsWith('/auth/v1/signup')) {
-    const user = {
-      id: ME,
-      aud: 'authenticated',
-      role: 'authenticated',
-      email: body.email,
-      app_metadata: { provider: 'email' },
-      user_metadata: {},
-      created_at: new Date().toISOString(),
-    };
-    const exp = Math.floor(Date.now() / 1000) + 86400;
-    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-    const access_token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: ME, exp, role: 'authenticated' })}.plato`;
-    if (db.profiles[0]) db.profiles[0].display_name = body.data?.display_name ?? db.profiles[0].display_name;
-    return json({
-      access_token,
-      refresh_token: 'plato',
-      token_type: 'bearer',
-      expires_in: 86400,
-      expires_at: exp,
-      user,
-    });
-  }
   if (p.startsWith('/auth/v1/settings')) return json({ external: { email: true } });
+  if (p === '/auth/v1/signup') return json(signUp(body));
+  if (p === '/auth/v1/user' && db.user) {
+    if (req.method === 'PUT') Object.assign(db.user.user_metadata, body.data);
+    return json(db.user);
+  }
   if (p.startsWith('/auth/v1/') || p.startsWith('/storage/')) return json({});
   let file = normalize(join(root, p));
   if (!file.startsWith(normalize(root))) return json({}, 403);
