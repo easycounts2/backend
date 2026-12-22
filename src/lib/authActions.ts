@@ -25,12 +25,19 @@ function client() {
   return supabase;
 }
 
-export async function signUpWithEmail(input: { name: string; email: string; password: string; marketing: boolean }) {
+export async function signUpWithEmail(input: {
+  name: string;
+  email: string;
+  password: string;
+  marketing: boolean;
+  captchaToken?: string;
+}) {
   const { data, error } = await client().auth.signUp({
     email: normalizeEmail(input.email),
     password: input.password,
     options: {
       emailRedirectTo: authRedirectUrl('confirmar'),
+      captchaToken: input.captchaToken,
       // El trigger handle_new_user guarda nombre y consentimientos con la fecha del servidor.
       data: {
         display_name: input.name.trim(),
@@ -48,23 +55,28 @@ export async function signUpWithEmail(input: { name: string; email: string; pass
   return { needsConfirmation: !data.session };
 }
 
-export async function signInWithEmail(email: string, password: string) {
-  const { error } = await client().auth.signInWithPassword({ email: normalizeEmail(email), password });
-  if (error) throw error;
-}
-
-export async function resendConfirmation(email: string) {
-  const { error } = await client().auth.resend({
-    type: 'signup',
+export async function signInWithEmail(email: string, password: string, captchaToken?: string) {
+  const { error } = await client().auth.signInWithPassword({
     email: normalizeEmail(email),
-    options: { emailRedirectTo: authRedirectUrl('confirmar') },
+    password,
+    options: { captchaToken },
   });
   if (error) throw error;
 }
 
-export async function sendPasswordReset(email: string) {
+export async function resendConfirmation(email: string, captchaToken?: string) {
+  const { error } = await client().auth.resend({
+    type: 'signup',
+    email: normalizeEmail(email),
+    options: { emailRedirectTo: authRedirectUrl('confirmar'), captchaToken },
+  });
+  if (error) throw error;
+}
+
+export async function sendPasswordReset(email: string, captchaToken?: string) {
   const { error } = await client().auth.resetPasswordForEmail(normalizeEmail(email), {
     redirectTo: authRedirectUrl('recuperar'),
+    captchaToken,
   });
   if (error) throw error;
 }

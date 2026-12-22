@@ -11,6 +11,7 @@ import { analytics, track } from '@/lib/analytics';
 import { signUpWithEmail } from '@/lib/authActions';
 import { validateEmail, validateName, validatePassword } from '@/lib/validation';
 import { space } from '@/theme';
+import { useCaptcha } from '@/components/captcha';
 
 export default function SignUp() {
   const [name, setName] = useState('');
@@ -21,6 +22,7 @@ export default function SignUp() {
   const [metrics, setMetrics] = useState(false);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
   const [error, setError] = useState<string | null>(null);
 
   // Mide cuánto tarda el registro (objetivo: menos de 60 s). Solo se guarda si la persona da permiso.
@@ -42,7 +44,13 @@ export default function SignUp() {
     if (!valid) return;
     setBusy(true);
     try {
-      const { needsConfirmation } = await signUpWithEmail({ name, email, password, marketing });
+      const { needsConfirmation } = await signUpWithEmail({
+        name,
+        email,
+        password,
+        marketing,
+        captchaToken: captcha.take(),
+      });
       await analytics.setConsent(metrics).catch(() => undefined);
       track('signup_completed', { method: 'email', duration: analytics.stopTimer('signup') });
       if (needsConfirmation) router.replace({ pathname: '/revisa-email', params: { email, motivo: 'registro' } });
@@ -101,7 +109,8 @@ export default function SignUp() {
         <Checkbox label={t.consent.analytics} checked={metrics} onChange={setMetrics} />
         {touched && errors.terms ? <Notice message={errors.terms} /> : null}
         <Notice message={error} />
-        <Button label={t.auth.signUp.submit} loading={busy} onPress={submit} />
+        {captcha.node}
+        <Button label={t.auth.signUp.submit} loading={busy} disabled={!captcha.ready} onPress={submit} />
         <Button label={t.auth.signUp.haveAccount} variant="ghost" onPress={() => router.replace('/acceso')} />
       </View>
     </Screen>

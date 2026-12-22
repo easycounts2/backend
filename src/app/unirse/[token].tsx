@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { isBackendConfigured } from '@/lib/env';
 import { signInAsGuest } from '@/lib/guest';
 import { space } from '@/theme';
+import { useCaptcha } from '@/components/captcha';
 
 const NEW = '__nuevo__';
 
@@ -23,6 +24,7 @@ const NEW = '__nuevo__';
  * retomarlo al terminar de registrarse o de iniciar sesión.
  */
 export default function Join() {
+  const captcha = useCaptcha();
   const params = useLocalSearchParams<{ token: string }>();
   const token = extractInviteToken(params.token);
   const { session, loading: authLoading } = useAuth();
@@ -71,7 +73,7 @@ export default function Join() {
     setError(null);
     try {
       await pendingInvite.save(token);
-      await signInAsGuest();
+      await signInAsGuest(captcha.take());
     } catch (e) {
       setError(groupErrorMessage(e));
       setJoining(false);
@@ -154,7 +156,13 @@ export default function Join() {
         <>
           {isBackendConfigured ? (
             <>
-              <Button label={t.guest.join} loading={joining} onPress={() => void joinAsGuest()} />
+              {captcha.node}
+              <Button
+                label={t.guest.join}
+                loading={joining}
+                disabled={!captcha.ready}
+                onPress={() => void joinAsGuest()}
+              />
               <Text variant="caption" tone="muted" style={styles.center}>
                 {t.guest.joinHint}
               </Text>

@@ -1,0 +1,10 @@
+﻿Date,Description,Category,Cost,Currency,Ana García,Bruno López,Carla Ruiz
+
+2026-11-02,Mercadona,Groceries,84.20,EUR,56.13,-28.07,-28.06
+2026-11-05,"Cena en ""La Tagliatella""",Dining out,90.00,EUR,-30.00,60.00,-30.00
+2026-11-10,Fibra Digi,Internet,39.99,EUR,-13.33,-13.33,26.66
+2026-11-12,Ana G. paid Bruno L.,Payment,26.75,EUR,26.75,-26.75,0.00
+2026-11-15,Luz Iberdrola,Electricity,1234.56,EUR,823.04,-411.52,-411.52
+2026-11-20,Taxi aeropuerto,Taxi,45.00,EUR,-15.00,-15.00,30.00
+
+,Total balance,, ,EUR,876.84,-434.67,-442.17

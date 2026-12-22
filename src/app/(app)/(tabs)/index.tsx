@@ -14,6 +14,7 @@ import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { radius, space, useTheme } from '@/theme';
+import { OfflineNotice } from '@/components/OfflineNotice';
 
 function GroupRow({ group }: { group: Group }) {
   const { colors } = useTheme();
@@ -53,7 +54,7 @@ function GroupRow({ group }: { group: Group }) {
 
 /** Pestaña Grupos: tus grupos activos primero, después los archivados. */
 export default function Groups() {
-  const { data: groups, loading, error, reload } = useGroups();
+  const { data: groups, loading, error, reload, offlineSince } = useGroups();
 
   const { session, isGuest } = useAuth();
   const userId = isGuest ? undefined : session?.user.id;
@@ -87,6 +88,7 @@ export default function Groups() {
 
   return (
     <Screen>
+      <OfflineNotice since={offlineSince} />
       <View style={styles.header}>
         <Text variant="title" accessibilityRole="header" style={styles.flex}>
           {t.groups.title}

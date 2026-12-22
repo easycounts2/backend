@@ -10,11 +10,13 @@ import { authErrorMessage } from '@/lib/authErrors';
 import { signInWithEmail } from '@/lib/authActions';
 import { validateEmail } from '@/lib/validation';
 import { space } from '@/theme';
+import { useCaptcha } from '@/components/captcha';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
   const [error, setError] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
 
@@ -25,7 +27,7 @@ export default function SignIn() {
     if (emailError || !password) return setError(emailError ?? t.auth.errors.invalidCredentials);
     setBusy(true);
     try {
-      await signInWithEmail(email, password);
+      await signInWithEmail(email, password, captcha.take());
       // La navegación la hace el layout raíz al detectar la sesión.
     } catch (e) {
       setError(authErrorMessage(e));
@@ -70,7 +72,8 @@ export default function SignIn() {
             onPress={() => router.push({ pathname: '/revisa-email', params: { email, motivo: 'registro' } })}
           />
         ) : null}
-        <Button label={t.auth.signIn.submit} loading={busy} onPress={submit} />
+        {captcha.node}
+        <Button label={t.auth.signIn.submit} loading={busy} disabled={!captcha.ready} onPress={submit} />
         <Button
           label={t.auth.signIn.forgot}
           variant="ghost"

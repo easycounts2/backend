@@ -1232,6 +1232,11 @@ export const es = {
     preapprovalToDecide: 'Preaprobación por decidir',
     recent: 'Lo último apuntado',
   },
+  offline: {
+    since: (when: string) => `Sin conexión: ves los datos de ${when}. Lo que apuntes se envía al volver la red.`,
+    today: (time: string) => `hoy a las ${time}`,
+    onDate: (date: string, time: string) => `el ${date} a las ${time}`,
+  },
   profile: {
     title: 'Perfil',
     you: 'Tú',

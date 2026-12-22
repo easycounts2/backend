@@ -1231,6 +1231,12 @@ export const en: Messages = {
     preapprovalToDecide: 'Pre-approval to decide',
     recent: 'Latest added',
   },
+  offline: {
+    since: (when: string) =>
+      `Offline: you're seeing data from ${when}. Anything you add is sent when you're back online.`,
+    today: (time: string) => `today at ${time}`,
+    onDate: (date: string, time: string) => `${date} at ${time}`,
+  },
   profile: {
     title: 'Profile',
     you: 'You',

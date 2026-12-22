@@ -7,19 +7,22 @@ import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { resendConfirmation, sendPasswordReset } from '@/lib/authActions';
 import { space } from '@/theme';
+import { useCaptcha } from '@/components/captcha';
 
 /** Tras registrarse o pedir recuperar la contraseña: "mira tu email". */
 export default function CheckEmail() {
   const { email = '', motivo } = useLocalSearchParams<{ email?: string; motivo?: 'registro' | 'recuperar' }>();
   const isReset = motivo === 'recuperar';
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   async function resend() {
     setBusy(true);
     setNotice(null);
     try {
-      await (isReset ? sendPasswordReset(email) : resendConfirmation(email));
+      const token = captcha.take();
+      await (isReset ? sendPasswordReset(email, token) : resendConfirmation(email, token));
       setNotice({ message: t.auth.checkEmail.resent, tone: 'info' });
     } catch (e) {
       setNotice({ message: authErrorMessage(e), tone: 'danger' });
@@ -40,7 +43,14 @@ export default function CheckEmail() {
         </Text>
       </View>
       <Notice message={notice?.message} tone={notice?.tone} />
-      <Button label={t.auth.checkEmail.resend} variant="secondary" loading={busy} onPress={resend} />
+      {captcha.node}
+      <Button
+        label={t.auth.checkEmail.resend}
+        variant="secondary"
+        loading={busy}
+        disabled={!captcha.ready}
+        onPress={resend}
+      />
       <Button label={t.auth.checkEmail.back} variant="ghost" onPress={() => router.replace('/acceso')} />
     </Screen>
   );

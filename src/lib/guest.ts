@@ -11,9 +11,9 @@ export async function isGuestSession(): Promise<boolean> {
 }
 
 /** Entrar como invitado (sin email ni contraseña). */
-export async function signInAsGuest(): Promise<void> {
+export async function signInAsGuest(captchaToken?: string): Promise<void> {
   if (!supabase) throw new Error('Sin servidor');
-  const { error } = await supabase.auth.signInAnonymously();
+  const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } });
   if (error) throw error;
 }
 
