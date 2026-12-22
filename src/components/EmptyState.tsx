@@ -13,8 +13,8 @@ interface Props {
 export function EmptyState({ title, body, action }: Props) {
   return (
     <View style={styles.wrap}>
-      <AnimatedLogo size={48} />
-      <Text variant="heading" style={styles.center}>
+      <AnimatedLogo size={160} />
+      <Text variant="title" style={styles.center}>
         {title}
       </Text>
       <Text tone="muted" style={styles.center}>
@@ -28,7 +28,7 @@ export function EmptyState({ title, body, action }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingVertical: space.xxxl },
+  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, paddingVertical: space.xl },
   center: { textAlign: 'center', maxWidth: 340 },
   btn: { alignSelf: 'stretch', marginTop: space.sm },
 });

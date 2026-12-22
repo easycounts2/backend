@@ -25,7 +25,7 @@ interface Props {
 }
 
 /** Alto mínimo de una parte para poder leerse dentro. Por debajo, el texto va fuera del círculo. */
-export const FACE_MIN = 104;
+export const FACE_MIN = 84;
 
 /** Lo que se lee dentro de una parte del círculo: etiqueta, protagonista y, como mucho, una línea. */
 export function CircleFace({ size, height: h, side, label, word, cents, currency = 'EUR', line, hint }: Props) {
@@ -40,7 +40,7 @@ export function CircleFace({ size, height: h, side, label, word, cents, currency
   const room = chordAt(size, h - size / 2 - at) - space.xl;
   const text = word ?? (hidden ? VEILED : formatCents(cents ?? 0, currency));
   const max = word ? size * (top ? 0.2 : 0.112) : size * (top ? 0.25 : 0.12);
-  const one = room / (text.length * 0.55);
+  const one = room / (text.length * (word ? 0.62 : 0.55));
   // Un nombre largo pasa a dos líneas antes que hacerse pequeño.
   const wrap = Boolean(word) && one < 24;
   const figure = Math.min(max, h * 0.42, wrap ? 24 : one);

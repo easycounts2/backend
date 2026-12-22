@@ -5,6 +5,12 @@
 export const es = {
   brand: { name: 'easycounts', claim: 'Tus cuentas, claras. Sin discutir.' },
   welcome: {
+    join: 'Junta para seguir',
+    circle: [
+      { topLabel: '', top: '', bottomLabel: '', bottom: '' },
+      { topLabel: 'Lucía propone', top: 'Mercado', bottomLabel: 'Te toca', bottom: 'Decidir' },
+      { topLabel: 'Solo lo ves tú', top: 'Lo tuyo', bottomLabel: '', bottom: 'El grupo no ve nada' },
+    ],
     steps: [
       {
         title: 'Las cuentas claras, sin tener que pedirlas',
@@ -19,9 +25,6 @@ export const es = {
         body: 'Servidores en la UE, cifrado y la app bloqueada con Face ID o huella. Tú decides qué compartes y con quién.',
       },
     ],
-    wheelLead: 'Cuentas claras para',
-    wheel: ['el piso', 'la pareja', 'un viaje', 'la coparentalidad'],
-    wheelLabel: 'Cuentas claras para el piso, la pareja, un viaje o la coparentalidad',
     next: 'Siguiente',
     skip: 'Saltar',
     create: 'Crear cuenta',
@@ -129,6 +132,7 @@ export const es = {
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
   demo: {
+    tag: 'Demo · datos inventados',
     open: 'Ver una demo sin registrarte',
     banner: 'DEMO · Datos de ejemplo inventados. Nada de esto es real ni se guarda.',
     title: 'Piso de ejemplo',
@@ -372,6 +376,8 @@ export const es = {
         invalid: 'Revisa el importe y el tipo de cambio.',
         shown: (original: string, rate: string, date: string) => `Pagado ${original} · tipo ${rate} del ${date}`,
       },
+      more: 'Fecha, categoría y más',
+      split: 'Reparto',
       titleNew: 'Nuevo gasto',
       titleEdit: 'Editar gasto',
       amount: 'Importe',
@@ -852,6 +858,8 @@ export const es = {
     countLine: (n: number) => (n === 1 ? '1 gasto aceptado' : `${n} gastos aceptados`),
     pending: (n: number) =>
       n === 1 ? '1 gasto pendiente no cuenta todavía.' : `${n} gastos pendientes no cuentan todavía.`,
+    main: 'Lo que más pesa',
+    rest: 'Todo lo demás',
     byCategory: 'Por categoría',
     paidBy: 'Quién ha pagado',
     trend: 'Últimos 6 meses',
@@ -1269,6 +1277,11 @@ export const es = {
     environment: (env: string) => `Entorno: ${env}`,
   },
   deleteAccount: {
+    goes: 'Se borra',
+    goesWhat: 'Tu cuenta',
+    stays: 'Se queda',
+    staysWhat: 'Las cuentas',
+    staysHow: 'sin tu nombre',
     title: 'Borrar tu cuenta',
     body: 'Se borrarán tu perfil, tu foto, tus consentimientos y tu acceso. Los gastos que compartiste se quedan en cada grupo, sin tu nombre, para que las cuentas de los demás sigan cuadrando. No se puede deshacer.',
     submit: 'Borrar mi cuenta para siempre',
@@ -1292,6 +1305,7 @@ export const es = {
   },
   /** El círculo como interfaz: lo que dice la mitad de abajo. */
   circle: {
+    joinDemo: 'Junta para simular',
     pays: (name: string) => `Paga ${name}`,
     paid: (name: string) => `Pagó ${name}`,
     gets: 'Cobra',

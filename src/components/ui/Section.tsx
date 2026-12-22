@@ -6,7 +6,18 @@ import { space, useTheme } from '@/theme';
 import { Text } from './Text';
 
 /** Apartado sin caja: etiqueta, línea fina y contenido. Lo que ordena es la línea, no una tarjeta. */
-export function Section({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
+export function Section({
+  label,
+  action,
+  inset = false,
+  children,
+}: {
+  label: string;
+  action?: ReactNode;
+  /** Aire bajo la línea, para contenido que no son filas. */
+  inset?: boolean;
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
   return (
     <View>
@@ -16,7 +27,7 @@ export function Section({ label, action, children }: { label: string; action?: R
         </Text>
         {action}
       </View>
-      {children}
+      {inset ? <View style={styles.inset}>{children}</View> : children}
     </View>
   );
 }
@@ -30,5 +41,6 @@ export function Rule() {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', paddingBottom: space.sm, borderBottomWidth: 1 },
   flex: { flex: 1 },
+  inset: { gap: space.md, paddingTop: space.lg },
   rule: { height: 1 },
 });

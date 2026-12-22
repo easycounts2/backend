@@ -7,6 +7,12 @@ import type { Messages } from './types';
 export const en: Messages = {
   brand: { name: 'easycounts', claim: 'Your shared costs, clear. No arguments.' },
   welcome: {
+    join: 'Join to continue',
+    circle: [
+      { topLabel: '', top: '', bottomLabel: '', bottom: '' },
+      { topLabel: 'Lucía suggests', top: 'Groceries', bottomLabel: 'Up to you', bottom: 'Decide' },
+      { topLabel: 'Only you see it', top: 'Yours', bottomLabel: '', bottom: 'The group sees nothing' },
+    ],
     steps: [
       {
         title: 'Clear accounts, without having to ask',
@@ -21,9 +27,6 @@ export const en: Messages = {
         body: 'Servers in the EU, encryption, and the app locked with Face ID or fingerprint. You decide what you share and with whom.',
       },
     ],
-    wheelLead: 'Clear accounts for',
-    wheel: ['the flat', 'your partner', 'a trip', 'co-parenting'],
-    wheelLabel: 'Clear accounts for the flat, your partner, a trip or co-parenting',
     next: 'Next',
     skip: 'Skip',
     create: 'Create account',
@@ -130,6 +133,7 @@ export const en: Messages = {
   },
   tabs: { groups: 'Groups', movements: 'Transactions', activity: 'Activity', profile: 'Profile' },
   demo: {
+    tag: 'Demo · made-up data',
     open: 'See a demo without signing up',
     banner: 'DEMO · Made-up sample data. None of this is real or saved.',
     title: 'Sample flat',
@@ -373,6 +377,8 @@ export const en: Messages = {
         invalid: 'Check the amount and the exchange rate.',
         shown: (original: string, rate: string, date: string) => `Paid ${original} · rate ${rate} on ${date}`,
       },
+      more: 'Date, category and more',
+      split: 'Split',
       titleNew: 'New expense',
       titleEdit: 'Edit expense',
       amount: 'Amount',
@@ -854,6 +860,8 @@ export const en: Messages = {
     countLine: (n: number) => (n === 1 ? '1 accepted expense' : `${n} accepted expenses`),
     pending: (n: number) =>
       n === 1 ? "1 pending expense doesn't count yet." : `${n} pending expenses don't count yet.`,
+    main: 'The biggest part',
+    rest: 'Everything else',
     byCategory: 'By category',
     paidBy: 'Who paid',
     trend: 'Last 6 months',
@@ -1269,6 +1277,11 @@ export const en: Messages = {
     environment: (env: string) => `Environment: ${env}`,
   },
   deleteAccount: {
+    goes: 'Deleted',
+    goesWhat: 'Your account',
+    stays: 'Stays',
+    staysWhat: 'The balances',
+    staysHow: 'without your name',
     title: 'Delete your account',
     body: "Your profile, photo, consents and access will be deleted. The expenses you shared stay in each group, without your name, so everyone else's accounts still add up. This can't be undone.",
     submit: 'Delete my account forever',
@@ -1291,6 +1304,7 @@ export const en: Messages = {
     copied: 'Copied',
   },
   circle: {
+    joinDemo: 'Join to simulate',
     pays: (name: string) => `${name} pays`,
     paid: (name: string) => `${name} paid`,
     gets: 'Receives',

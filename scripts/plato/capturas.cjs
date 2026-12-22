@@ -47,6 +47,40 @@ const SHOTS = [
     { act: (p) => p.getByRole('button', { name: 'Aceptar', exact: true }).click() },
   ],
   ['gasto-nuevo', '/grupos/piso/gasto/nuevo'],
+  [
+    'gasto-escrito',
+    '/grupos/piso/gasto/nuevo',
+    {
+      act: async (p) => {
+        await p.getByLabel('Importe', { exact: true }).fill('84,20');
+        await p.getByLabel('Concepto', { exact: true }).fill('Cena de vecinos');
+      },
+    },
+  ],
+  ['bienvenida-2', '/bienvenida', { anon: 1, act: (p) => p.getByRole('button', { name: 'Siguiente' }).click() }],
+  ['bienvenida-3', '/bienvenida', { anon: 1, act: (p) => p.getByRole('button', { name: 'Saltar' }).click() }],
+  [
+    'demo-fin',
+    '/demo',
+    {
+      anon: 1,
+      act: async (p) => {
+        await p.getByRole('button', { name: /^Simular que acepta/ }).click();
+        for (let i = 0; i < 2; i++) await p.getByRole('button', { name: 'Simular el pago' }).click();
+      },
+    },
+  ],
+  ['empezar', '/empezar', { scene: 'vacio' }],
+  ['grupo-nuevo', '/grupos/nuevo'],
+  ['ajustes', '/grupos/piso/ajustes'],
+  ['reglas', '/grupos/piso/reglas'],
+  ['recurrentes', '/grupos/piso/recurrentes'],
+  ['presupuesto', '/grupos/piso/presupuesto'],
+  ['estadisticas', '/grupos/piso/estadisticas'],
+  ['informe', '/grupos/piso/informe'],
+  ['editar-perfil', '/perfil/editar'],
+  ['conectar', '/movimientos/conectar'],
+  ['invitar-enlace', '/grupos/piso/invitar', { act: (p) => p.getByRole('button', { name: 'Crear enlace' }).click() }],
   ['liquidar', '/grupos/piso/liquidar', { scene: 'liquidar' }],
   [
     'liquidar-revisar',

@@ -29,7 +29,8 @@ export function ExpenseCircle({ size, mine, total, others, currency, status }: P
   const c = t.circle;
   const rest = total - mine;
   // Con los importes ocultos la proporción también es privada: se dibuja el logo, no el reparto.
-  const shared = mine > 0 && rest > 0;
+  const blank = total === 0;
+  const shared = blank || (mine > 0 && rest > 0);
   const fraction = shared && !hidden ? shareFraction(mine, total) : 0.5;
   const cut = chordHeight(size, fraction);
   const topFits = cut >= FACE_MIN;
@@ -60,7 +61,7 @@ export function ExpenseCircle({ size, mine, total, others, currency, status }: P
                 size={size}
                 height={cut}
                 side="top"
-                label={mine > 0 ? label : c.total}
+                label={mine > 0 || blank ? label : c.total}
                 cents={mine > 0 ? mine : total}
                 currency={currency}
               />

@@ -1,5 +1,5 @@
 import { ComponentRef, Ref, useState } from 'react';
-import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, TextInputProps, type TextStyle, View } from 'react-native';
 
 import { radius, space, type, useTheme } from '@/theme';
 
@@ -38,7 +38,13 @@ export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }
           setFocused(false);
           rest.onBlur?.(e);
         }}
-        style={[styles.input, type.body, { color: colors.text, backgroundColor: colors.surface, borderColor }, style]}
+        style={[
+          styles.input,
+          noOutline,
+          type.body,
+          { color: colors.text, backgroundColor: colors.surface, borderColor },
+          style,
+        ]}
         {...rest}
       />
       {error ? (
@@ -53,6 +59,9 @@ export function TextField({ label, error, hint, hideLabel, style, ref, ...rest }
     </View>
   );
 }
+
+// En web el foco ya lo dice el borde: sin el recuadro negro del navegador por encima.
+const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
 
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },

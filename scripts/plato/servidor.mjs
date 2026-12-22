@@ -191,6 +191,7 @@ const rpc = {
   saldos_grupo: (b) => balances(db, b.p_group),
   generar_recurrentes: () => 0,
   revisar_plazos: () => 0,
+  crear_invitacion: () => [{ invitation_id: 'inv', token: 'enlace-de-ejemplo', expires_at: at(28) }],
   decidir_gasto: (b) => {
     const e = db.expenses.find((x) => x.id === b.p_expense);
     const mine = e.approvals.find((a) => a.decision === null);
