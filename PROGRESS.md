@@ -13,14 +13,14 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 ### Semanas
 
-| Semana       | Objetivo                                                       | Estado                                                                                           |
-| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 22–28 dic    | Fusionar, desplegar la web y EAS                               | 🟡 Web en producción con PR 5–8. EAS preparado (PR 9) a falta de `eas init` de Sergio            |
-| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal      | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales |
-| 5–11 ene     | Monetización, login social, CAPTCHA, pendientes menores        | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados                             |
-| 12–18 ene    | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12)                                        |
-| 19–25 ene    | Fichas de tienda y envío a revisión (**necesita OK**)          | 🟡 Borradores en `docs/TIENDAS.md`                                                               |
-| 26–30 ene    | Solo correcciones                                              | ⬜                                                                                               |
+| Semana       | Objetivo                                                       | Estado                                                                                                           |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 22–28 dic    | Fusionar, desplegar la web y EAS                               | 🟡 Web en producción con todo lo fusionado hasta el PR 24 (22/12). EAS preparado a falta de `eas init` de Sergio |
+| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal      | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales                 |
+| 5–11 ene     | Monetización, login social, CAPTCHA, pendientes menores        | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados                                             |
+| 12–18 ene    | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12)                                                        |
+| 19–25 ene    | Fichas de tienda y envío a revisión (**necesita OK**)          | 🟡 Borradores en `docs/TIENDAS.md`                                                                               |
+| 26–30 ene    | Solo correcciones                                              | ⬜                                                                                                               |
 
 ### Hecho (22/12)
 
@@ -46,6 +46,32 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
   - Lectura sin conexión.
   - Borradores legales y fichas de tienda.
 
+### Inventario del 22/12, 19:15 (Madrid)
+
+Repaso de todos los hilos, ramas y PR antes de abrir otro bloque.
+
+**Código.** Todo lo hecho está en `main` y desplegado en https://easycounts-web.vercel.app.
+
+- No queda ningún PR abierto. El 14 (de `main` hacia una rama antigua) y el 15 (su contenido entró con el 16) se han cerrado sin fusionar. El 21 se cerró a favor del 20.
+- Las ramas se conservan. Solo dos tienen commits fuera de `main`, y ninguno hace falta: `entrada-pelicula`, la versión descartada del PR 21, y `vercel-web`, una primera versión de `vercel.json` que ya se sustituyó.
+- Migraciones: las 25 del repositorio están aplicadas en Supabase y no queda ninguna sin aplicar. Las últimas son `pelicula_metricas`, `familia` y `aprobar_entradas`.
+- Pruebas: `npm run check` con 325 pruebas, recorrido de dos personas 10/10 y galería de pantallas 99/99 (`GALERIA=1 scripts/e2e/run.sh`).
+
+**Pendiente que no es código.**
+
+| Quién          | Qué                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Sergio         | Subir al Drive las portadas de Facebook, X y LinkedIn y la firma con el lema nuevo (Archivos del proyecto › marca/kit-lema) |
+| Sergio         | Borrar el repositorio vacío `easycounts2/backend-easycounts` (GitHub pide un código por email)                              |
+| Sergio         | `eas init` y cuenta de expo.dev; Apple Developer (gasto: decide); Firebase                                                  |
+| Sergio         | Claves de Google, Apple y Cloudflare Turnstile para el inicio de sesión social y el CAPTCHA                                 |
+| Sergio y Jorge | Prueba con dos personas reales en móviles físicos y escritorio                                                              |
+| Jorge          | Revisión legal y validación de precios del pase                                                                             |
+
+**Pendiente de probar en un móvil real** (desde aquí no se puede): 60 fps, vibración, gesto del círculo, lector de pantalla, icono y pantalla de arranque nativos, punto de millar en Hermes, la película en iPhone, Android y Safari, y el defecto de la película hacia el segundo 14,9.
+
+**Pendiente de código** (siguientes bloques): formatos de importes y fechas en inglés, auditoría AA con datos, transición del círculo entre pantallas (versión nativa), tarjeta para compartir en la compilación EAS.
+
 ### Pendiente del punto 5
 
 - ✅ Tarjeta en imagen para compartir el resumen (web con canvas; móvil con `react-native-view-shot`, pendiente de probar en la compilación EAS).
@@ -64,7 +90,7 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 
 | Quién          | Qué                                                                                | Fecha límite | Para qué                              |
 | -------------- | ---------------------------------------------------------------------------------- | ------------ | ------------------------------------- |
-| Sergio         | Revisar y fusionar PR 9–12, o decir qué cambiar                                    | 27 dic       | Cerrar la semana 1                    |
+| ✅ Sergio      | Revisar y fusionar PR 9–12 (fusionados con el PR 16 el 22/12)                      | —            | —                                     |
 | ✅ Sergio      | OK para aplicar las 3 migraciones (dado y aplicadas el 22/12)                      | —            | —                                     |
 | Sergio         | Cuenta de expo.dev, `eas init` y variables en EAS (`docs/MOVIL.md`)                | 28 dic       | Compilaciones internas                |
 | Sergio         | Apple Developer Program (99 $/año, es gasto: decide)                               | 30 dic       | iPhone, push en iOS, Entrar con Apple |
