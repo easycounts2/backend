@@ -543,6 +543,8 @@ export const es = {
     },
     detail: {
       title: 'Gasto',
+      next: (what: string) => `Siguiente: ${what}`,
+      toGroup: 'Volver al grupo',
       paidBy: 'Pagó',
       split: 'Reparto',
       approvals: 'Aceptación',
@@ -767,6 +769,7 @@ export const es = {
     },
     settle: {
       title: 'Registrar pago',
+      close: 'Listo',
       intro:
         'Apunta un pago que ya habéis hecho fuera de la app (Bizum, transferencia, efectivo…). easycounts no mueve dinero.',
       from: 'Quién paga',
@@ -1365,6 +1368,7 @@ export const es = {
   },
   activity: {
     title: 'Actividad',
+    waiting: 'Actividad. Algo espera tu decisión',
     emptyTitle: 'Todo tranquilo',
     emptyBody: 'Aquí aparecerán los gastos nuevos, las aprobaciones pendientes y los pagos entre vosotros.',
     toDecide: (n: number) => (n === 1 ? 'Te toca decidir 1 cosa' : `Te toca decidir ${n} cosas`),
@@ -1500,6 +1504,9 @@ export const es = {
     pairSquare: (a: string, b: string) => `${a} y ${b}`,
     owedSide: 'Se les debe',
     owesSide: 'Deben',
+    dial: 'Tu parte del gasto',
+    dialHint: 'Arrastra la línea para repartir',
+    dialNow: (pct: string, mine: string, rest: string) => `${pct} % para ti · ${mine} y ${rest}`,
     part: 'Tu parte',
     partCounts: 'Tu parte · ya cuenta',
     rest: (n: number) => (n === 1 ? 'La otra persona' : `Los otros ${n}`),

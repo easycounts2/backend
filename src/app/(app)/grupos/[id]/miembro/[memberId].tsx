@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Avatar, Button, Section, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Avatar, Button, Section, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
 import { changeRole, groupErrorMessage, removeMember, renameMember } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
@@ -23,7 +23,12 @@ export default function MemberDetail() {
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   const member = group?.members.find((m) => m.id === memberId) ?? null;
-  if (loading && !member) return <Spinner accessibilityLabel={t.common.loading} />;
+  if (loading && !member)
+    return (
+      <Screen>
+        <ScreenSkeleton />
+      </Screen>
+    );
   if (!group || !member) {
     return (
       <Screen>

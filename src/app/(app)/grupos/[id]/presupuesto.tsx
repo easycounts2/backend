@@ -166,7 +166,7 @@ export default function GroupPlanning() {
   ];
 
   return (
-    <Screen>
+    <Screen title={p.title}>
       <Stack.Screen options={{ title: p.title }} />
       <Text variant="display" accessibilityRole="header">
         {p.title}

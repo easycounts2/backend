@@ -17,13 +17,14 @@ interface Props {
   others: number;
   currency: CurrencyCode;
   status: ExpenseStatus;
+  flight?: { id: string; back?: string };
 }
 
 /**
  * Un gasto es un círculo cortado por tu parte. Abierto mientras alguien tiene que decidir,
  * cerrado cuando cuenta en el saldo, sin color si se rechaza.
  */
-export function ExpenseCircle({ size, mine, total, others, currency, status }: Props) {
+export function ExpenseCircle({ size, mine, total, others, currency, status, flight }: Props) {
   const { hidden } = useDiscreet();
   const money = useMoney();
   const c = t.circle;
@@ -53,6 +54,7 @@ export function ExpenseCircle({ size, mine, total, others, currency, status }: P
         shift={status === 'disputed' ? 1 : 0}
         off={status === 'rejected'}
         closes="sello"
+        flight={flight}
         top={{
           label: mine > 0 ? `${label}: ${money(mine, currency)}` : `${c.total}: ${money(total, currency)}`,
           children:

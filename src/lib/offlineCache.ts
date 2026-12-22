@@ -27,10 +27,34 @@ export function isNetworkError(e: unknown): boolean {
   );
 }
 
+/**
+ * Lo último que se ha visto en esta sesión, solo en memoria: al entrar en una pantalla se enseña
+ * al momento y se refresca por detrás. Va por cuenta y desaparece al cerrar sesión.
+ */
+const memory = new Map<string, unknown>();
+let owner: string | null = null;
+
+export function peek<T>(key: string): T | null {
+  return owner ? ((memory.get(`${owner}.${key}`) as T | undefined) ?? null) : null;
+}
+
+export function remember(key: string, data: unknown): void {
+  if (owner) memory.set(`${owner}.${key}`, data);
+}
+
+/** Un permiso retirado manda sobre lo que se recordaba. */
+export function forget(key: string): void {
+  if (owner) memory.delete(`${owner}.${key}`);
+}
+
 async function userKey(key: string): Promise<string | null> {
   if (!supabase) return null;
   const { data } = await supabase.auth.getSession();
   const uid = data.session?.user.id;
+  if (uid !== owner) {
+    memory.clear();
+    owner = uid ?? null;
+  }
   return uid ? `${PREFIX}${uid}.${key}` : null;
 }
 
@@ -45,10 +69,12 @@ export async function loadWithCache<T>(
   const k = await userKey(key).catch(() => null);
   try {
     const data = await load();
+    if (k) remember(key, data);
     if (k)
       await AsyncStorage.setItem(k, JSON.stringify({ data, savedAt: new Date().toISOString() })).catch(() => undefined);
     return { data, offlineSince: null };
   } catch (e) {
+    if (!isNetworkError(e)) forget(key);
     if (!k || !isNetworkError(e)) throw e;
     const raw = await AsyncStorage.getItem(k).catch(() => null);
     if (!raw) throw e;
@@ -59,6 +85,8 @@ export async function loadWithCache<T>(
 
 /** Borra todas las copias de este dispositivo (al cerrar sesión o borrar la cuenta). */
 export async function clearOfflineCache(): Promise<void> {
+  memory.clear();
+  owner = null;
   const keys = (await AsyncStorage.getAllKeys().catch(() => [] as readonly string[])).filter((k) =>
     k.startsWith(PREFIX),
   );

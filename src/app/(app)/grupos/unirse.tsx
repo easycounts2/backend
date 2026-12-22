@@ -17,7 +17,7 @@ export default function PasteInvite() {
   }
 
   return (
-    <Screen>
+    <Screen title={t.join.pasteTitle}>
       <Text variant="display" accessibilityRole="header">
         {t.join.pasteTitle}
       </Text>

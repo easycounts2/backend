@@ -540,6 +540,8 @@ export const en: Messages = {
     },
     detail: {
       title: 'Expense',
+      next: (what: string) => `Next: ${what}`,
+      toGroup: 'Back to the group',
       paidBy: 'Paid by',
       split: 'Split',
       approvals: 'Acceptance',
@@ -764,6 +766,7 @@ export const en: Messages = {
     },
     settle: {
       title: 'Record payment',
+      close: 'Done',
       intro:
         'Record a payment you already made outside the app (Bizum, bank transfer, cash…). easycounts never moves money.',
       from: 'Who pays',
@@ -1360,6 +1363,7 @@ export const en: Messages = {
   },
   activity: {
     title: 'Activity',
+    waiting: 'Activity. Something needs your decision',
     emptyTitle: 'All quiet',
     emptyBody: 'New expenses, pending approvals and payments between you will show up here.',
     toDecide: (n: number) => (n === 1 ? 'You have 1 thing to decide' : `You have ${n} things to decide`),
@@ -1496,6 +1500,9 @@ export const en: Messages = {
     pairSquare: (a: string, b: string) => `${a} and ${b}`,
     owedSide: 'Owed money',
     owesSide: 'Owe money',
+    dial: 'Your share of the expense',
+    dialHint: 'Drag the line to split',
+    dialNow: (pct: string, mine: string, rest: string) => `${pct}% for you · ${mine} and ${rest}`,
     part: 'Your share',
     partCounts: 'Your share · counted',
     rest: (n: number) => (n === 1 ? 'The other person' : `The other ${n}`),

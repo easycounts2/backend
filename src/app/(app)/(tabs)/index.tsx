@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { SplitCircle } from '@/components/brand';
+import { type Pose, RowCircle, takeOff } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { ConsentCard } from '@/components/ConsentCard';
@@ -13,11 +13,13 @@ import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
+import { totalsByCurrency } from '@/features/ledger/totals';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
 import { useDiscreet, useMoney } from '@/lib/discreet';
 import { filmBridge, filmStore, isNewAccount } from '@/features/film';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
+import { useMotionAllowed } from '@/lib/motion';
 import { useAuth } from '@/lib/auth';
 import { fonts, space } from '@/theme';
 import { OfflineNotice } from '@/components/OfflineNotice';
@@ -39,6 +41,8 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
   const money = useMoney();
   const { hidden } = useDiscreet();
   const n = activeMembers(group).length;
+  const ok = useMotionAllowed();
+  const pose = useRef<(() => Pose | null) | null>(null);
   const archived = Boolean(group.archived_at);
   const about = [t.groups.kinds[group.kind], t.groups.members(n), archived ? t.groups.archivedBadge : null]
     .filter(Boolean)
@@ -50,9 +54,15 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[group.name, now?.line, net && `${side}: ${net}`, about].filter(Boolean).join('. ')}
-      onPress={() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } })}
+      onPress={() => {
+        // El círculo de la fila crece hasta ser el del grupo.
+        if (ok && !hidden && state) takeOff(pose.current?.() ?? null, `group:${group.id}`);
+        router.push({ pathname: '/grupos/[id]', params: { id: group.id } });
+      }}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : archived ? 0.6 : 1 }]}>
-      <SplitCircle
+      <RowCircle
+        id={`row:${group.id}`}
+        poseRef={pose}
         size={76}
         apart={state ? Math.max(state.step.kind === 'decide' ? 0.6 : 0, state.apart) : 0}
         shift={hidden ? 0 : (state?.shift ?? 0)}
@@ -78,6 +88,34 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
         ) : null}
       </View>
     </Pressable>
+  );
+}
+
+/** Todo lo tuyo de un vistazo. Solo cuando se ha leído el último grupo: un total a medias engaña. */
+function Totals({ groups, states }: { groups: Group[]; states: Record<string, GroupState> }) {
+  const money = useMoney();
+  if (groups.length < 2 || groups.some((g) => !states[g.id])) return null;
+  const parts = totalsByCurrency(groups.map((g) => ({ currency: g.currency, net: states[g.id].net }))).flatMap((x) => [
+    x.inFavor ? ([x.inFavor, x.currency, t.design.inFavor] as const) : null,
+    x.toPay ? ([x.toPay, x.currency, t.design.toPay] as const) : null,
+  ]);
+  const shown = parts.filter((x) => x !== null);
+  if (!shown.length) return null;
+  return (
+    <MotionItem>
+      <View style={styles.totals}>
+        {shown.map(([cents, currency, side]) => (
+          <View key={`${currency}-${side}`}>
+            <Text variant="heading" style={styles.net}>
+              {money(cents, currency as CurrencyCode)}
+            </Text>
+            <Text variant="caption" tone="muted">
+              {side}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </MotionItem>
   );
 }
 
@@ -152,6 +190,7 @@ export default function Groups() {
       <Text variant="display" accessibilityRole="header">
         {t.groups.title}
       </Text>
+      <Totals groups={sorted} states={states} />
 
       <GuestBanner />
       <OutboxBanner />
@@ -178,10 +217,10 @@ export default function Groups() {
         </View>
       )}
 
-      {/* Lo opcional, cuando ya hay un grupo: nunca en el registro. */}
-      {groups.length && !isGuest ? <ConsentCard /> : null}
       {groups.length ? <Button label={t.groups.create} onPress={() => router.push('/grupos/nuevo')} /> : null}
       <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />
+      {/* Lo opcional, cuando ya hay un grupo y después de lo importante: nunca en el registro. */}
+      {groups.length && !isGuest ? <ConsentCard /> : null}
 
       {archived.length ? (
         <Section label={t.groups.archived}>
@@ -199,6 +238,7 @@ export default function Groups() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 120, paddingVertical: space.lg },
+  totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
   text: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
   net: { fontFamily: fonts.semibold, fontVariant: ['tabular-nums'] },

@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Section, ChipGroup, ListRow, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, ListRow, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import type { ShareAction, ShareRule } from '@/features/bank/shareRules';
@@ -47,7 +47,7 @@ export default function ShareRulesScreen() {
   if (bank.loading || loadingGroups) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton />
       </Screen>
     );
   }
@@ -93,7 +93,7 @@ export default function ShareRulesScreen() {
   }
 
   return (
-    <Screen>
+    <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
       <Text variant="display" accessibilityRole="header">
         {s.title}

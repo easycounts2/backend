@@ -1,6 +1,6 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
@@ -44,11 +44,19 @@ function AppNavigator() {
       <Stack
         screenOptions={({ navigation, route }) => ({
           // Sin historial (enlace, recarga, web instalada), la flecha sube a la pantalla de la que cuelga.
-          headerLeft: navigation.canGoBack()
-            ? undefined
-            : () => (
-                <UpButton to={upFrom(route.name, route.params as Record<string, unknown>)} color={colors.primary} />
-              ),
+          headerLeft:
+            navigation.canGoBack() && Platform.OS !== 'web'
+              ? undefined
+              : () => (
+                  <UpButton
+                    color={colors.primary}
+                    onPress={() =>
+                      navigation.canGoBack()
+                        ? navigation.goBack()
+                        : router.replace(upFrom(route.name, route.params as Record<string, unknown>) as never)
+                    }
+                  />
+                ),
           headerShown: false,
           headerTitle: '',
           headerBackTitle: t.common.back,

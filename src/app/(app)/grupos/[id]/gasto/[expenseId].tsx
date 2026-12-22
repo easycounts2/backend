@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useCircleSize } from '@/components/brand';
+import { fly, useCircleSize } from '@/components/brand';
 import {
   Amount,
   Avatar,
@@ -16,7 +16,7 @@ import {
   Rule,
   Screen,
   Section,
-  Spinner,
+  ScreenSkeleton,
   Text,
   TextField,
   useWide,
@@ -29,6 +29,7 @@ import {
   deleteExpense,
   disputeExpense,
   expenseErrorMessage,
+  listExpenses,
   receiptUrl,
   uploadReceipt,
   withdrawDispute,
@@ -37,6 +38,7 @@ import { canDispute, hasOpenQuestion } from '@/features/expenses/approvalRules';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
+import type { Expense } from '@/features/expenses/types';
 import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
@@ -45,6 +47,8 @@ import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
+import { remember } from '@/lib/offlineCache';
+import { useMotionAllowed } from '@/lib/motion';
 import { useMoney } from '@/lib/discreet';
 import { goBackOr } from '@/lib/upFrom';
 
@@ -60,12 +64,15 @@ export default function ExpenseDetail() {
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Recién decidido: el siguiente que te toca, o null si ya no queda ninguno. */
+  const [next, setNext] = useState<Expense | null | undefined>(undefined);
+  const ok = useMotionAllowed();
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   if (loading && !expense) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton circle={size} />
       </Screen>
     );
   }
@@ -132,6 +139,18 @@ export default function ExpenseDetail() {
       .catch(() => undefined);
   }
 
+  /** Decidir no termina en un callejón: se ofrece lo siguiente. Si no se puede leer, se vuelve al grupo. */
+  async function lookAhead() {
+    const all = await listExpenses(group!.id).catch(() => []);
+    setNext(all.find((e) => e.id !== expense!.id && e.status === 'pending' && needsMyDecision(e, me?.id)) ?? null);
+  }
+
+  function goNext(to: Expense) {
+    remember(`expense.${to.id}`, to);
+    if (ok) fly(`expense:${expense!.id}`, `expense:${to.id}`);
+    router.replace({ pathname: '/grupos/[id]/gasto/[expenseId]', params: { id: group!.id, expenseId: to.id } });
+  }
+
   async function act(fn: () => Promise<unknown>, ok: string | null, after?: () => void) {
     setBusy(true);
     setNotice(null);
@@ -196,16 +215,28 @@ export default function ExpenseDetail() {
         label={d.accept}
         loading={busy}
         style={styles.accept}
-        onPress={() => act(() => decideExpense(expense.id, true).then(() => decided('accepted')), null)}
+        onPress={() =>
+          act(
+            () =>
+              decideExpense(expense.id, true)
+                .then(() => decided('accepted'))
+                .then(lookAhead),
+            null,
+          )
+        }
       />
     </View>
+  ) : next && mode === 'idle' ? (
+    <Button label={d.next(next.description)} onPress={() => goNext(next)} />
+  ) : next === null && mode === 'idle' ? (
+    <Button label={d.toGroup} variant="secondary" onPress={() => goBackOr(`/grupos/${group.id}`)} />
   ) : null;
 
   const writing = mode === 'ask' || mode === 'answer' || mode === 'dispute' || mode === 'reject' ? FORMS[mode] : null;
 
   return (
-    <Screen wide dock={wide ? null : decision}>
-      <Stack.Screen options={{ title: d.title, headerTitle: '' }} />
+    <Screen wide title={expense.description} dock={wide ? null : decision}>
+      <Stack.Screen options={{ title: d.title }} />
       <Columns
         lead={
           <>
@@ -261,7 +292,10 @@ export default function ExpenseDetail() {
                           : mode === 'dispute'
                             ? act(() => disputeExpense(expense.id, reason.trim()), d.disputed)
                             : act(
-                                () => decideExpense(expense.id, false, reason.trim()).then(() => decided('rejected')),
+                                () =>
+                                  decideExpense(expense.id, false, reason.trim())
+                                    .then(() => decided('rejected'))
+                                    .then(lookAhead),
                                 d.rejected,
                               )
                     }
@@ -278,6 +312,7 @@ export default function ExpenseDetail() {
                     others={expense.shares.filter((x) => x.member_id !== me?.id && x.amount_cents > 0).length}
                     currency={expense.currency as CurrencyCode}
                     status={expense.status}
+                    flight={{ id: `expense:${expense.id}`, back: `group:${group.id}` }}
                   />
                 </View>
                 <View style={styles.state} accessibilityLiveRegion="polite">

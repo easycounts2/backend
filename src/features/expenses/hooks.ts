@@ -12,7 +12,7 @@ import {
 } from './api';
 import type { BalanceRow, Expense, Preapproval, Settlement } from './types';
 import { useFocusLoad } from '@/lib/useFocusLoad';
-import { loadWithCache } from '@/lib/offlineCache';
+import { loadWithCache, peek, remember } from '@/lib/offlineCache';
 
 export interface Ledger {
   expenses: Expense[];
@@ -23,11 +23,28 @@ export interface Ledger {
 
 const empty: Ledger = { expenses: [], balances: [], settlements: [], preapprovals: [] };
 
-/** Todo lo que necesita la pantalla de un grupo, cargado en paralelo al enfocar. */
-export function useLedger(groupId: string | undefined) {
-  const [data, setData] = useState<Ledger>(empty);
+/** Lo que la lista de grupos ya sabe de cada uno: sirve para abrir el grupo y sus gastos sin esperar. */
+export function rememberExpenses(expenses: readonly Expense[]): void {
+  expenses.forEach((e) => remember(`expense.${e.id}`, e));
+}
+
+/** Gastos y saldos recién vistos, sin pagos ni permisos. Quien los use tiene que seguir cargando. */
+export const rememberGlance = (groupId: string, expenses: Expense[], balances: BalanceRow[]) => {
+  remember(`glance.${groupId}`, { ...empty, expenses, balances });
+  rememberExpenses(expenses);
+};
+
+/**
+ * Todo lo que necesita la pantalla de un grupo, cargado en paralelo al enfocar. Con `glance` se
+ * enseña ya lo que se vio en la lista de grupos, mientras `loading` sigue en marcha.
+ */
+export function useLedger(groupId: string | undefined, { glance = false } = {}) {
+  const [seen] = useState(() => (groupId ? peek<Ledger>(`ledger.${groupId}`) : null));
+  const [data, setData] = useState<Ledger>(
+    () => seen ?? (glance && groupId ? peek<Ledger>(`glance.${groupId}`) : null) ?? empty,
+  );
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!seen);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
@@ -49,6 +66,7 @@ export function useLedger(groupId: string | undefined) {
         return { expenses, balances, settlements, preapprovals };
       });
       setData(r.data);
+      rememberExpenses(r.data.expenses);
       setOfflineSince(r.offlineSince);
     } catch (e) {
       setError(expenseErrorMessage(e));
@@ -63,14 +81,17 @@ export function useLedger(groupId: string | undefined) {
 }
 
 export function useExpense(id: string | undefined) {
-  const [data, setData] = useState<Expense | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [seen] = useState(() => (id ? peek<Expense>(`expense.${id}`) : null));
+  const [data, setData] = useState<Expense | null>(seen);
+  const [loading, setLoading] = useState(!seen);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!id) return;
     try {
       setError(null);
-      setData(await getExpense(id));
+      const fresh = await getExpense(id);
+      setData(fresh);
+      remember(`expense.${id}`, fresh);
     } catch (e) {
       setError(expenseErrorMessage(e));
     } finally {

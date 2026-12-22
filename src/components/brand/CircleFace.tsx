@@ -22,6 +22,8 @@ interface Props {
   line?: string | null;
   /** Qué pasa al juntar las mitades. Solo si cabe. */
   hint?: string | null;
+  /** Mientras se arrastra, la cifra va pegada al dedo: sin rodar. */
+  still?: boolean;
 }
 
 /** Alto mínimo de una parte para poder leerse dentro. Por debajo, el texto va fuera del círculo. */
@@ -31,7 +33,7 @@ export const FACE_MIN = 84;
 const HINT_MIN = 240;
 
 /** Lo que se lee dentro de una parte del círculo: etiqueta, protagonista y, como mucho, una línea. */
-export function CircleFace({ size, height: h, side, label, word, cents, currency = 'EUR', line, hint }: Props) {
+export function CircleFace({ size, height: h, side, label, word, cents, currency = 'EUR', line, hint, still }: Props) {
   const { scheme } = useTheme();
   const { hidden } = useDiscreet();
   const top = side === 'top';
@@ -70,7 +72,7 @@ export function CircleFace({ size, height: h, side, label, word, cents, currency
           {word}
         </Text>
       ) : (
-        <Odometer cents={cents ?? 0} currency={currency} color={ink} figure size={figure} />
+        <Odometer cents={cents ?? 0} currency={currency} color={ink} figure size={figure} still={still} />
       )}
       {line ? (
         <Text variant="bodyStrong" style={[styles.line, { color: ink }]} numberOfLines={1}>

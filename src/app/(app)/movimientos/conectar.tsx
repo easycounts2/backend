@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
 import { FormHead } from '@/components/FormHead';
-import { Button, Checkbox, Notice, Rule, Screen, Spinner, Text } from '@/components/ui';
+import { Button, Checkbox, Notice, Rule, Screen, ScreenSkeleton, Text } from '@/components/ui';
 import { getProvider, useBank } from '@/features/bank/hooks';
 import type { BankAccount } from '@/features/bank/types';
 import { t } from '@/i18n';
@@ -45,12 +45,12 @@ export default function ConnectBank() {
   }
 
   return (
-    <Screen>
+    <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
       <FormHead title={s.title} body={s.body} left={selected.length ? 0 : 1} />
       <DemoBanner />
       {!accounts ? (
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton />
       ) : (
         <View>
           {accounts.map((a) => (

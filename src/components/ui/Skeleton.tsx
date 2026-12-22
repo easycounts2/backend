@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTim
 
 import { t } from '@/i18n';
 import { useMotionAllowed } from '@/lib/motion';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 /** Bloque gris que late suavemente mientras carga. Quieto con "reducir movimiento". */
 export function Skeleton({
@@ -29,14 +29,14 @@ export function Skeleton({
   );
 }
 
-/** Lista de carga: filas con la forma de las tarjetas reales, para que nada "salte" al llegar los datos. */
+/** Lista de carga: filas con la forma de las reales, para que nada «salte» al llegar los datos. */
 export function SkeletonList({ rows = 3 }: { rows?: number }) {
   const { colors } = useTheme();
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={t.common.loading} style={styles.list}>
+    <View accessibilityRole="progressbar" accessibilityLabel={t.common.loading}>
       {Array.from({ length: rows }, (_, i) => (
-        <View key={i} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Skeleton width={40} height={40} round={20} />
+        <View key={i} style={[styles.row, { borderBottomColor: colors.border }]}>
+          <Skeleton width={44} height={44} round={22} />
           <View style={styles.lines}>
             <Skeleton width="60%" height={14} />
             <Skeleton width="35%" height={11} />
@@ -48,15 +48,30 @@ export function SkeletonList({ rows = 3 }: { rows?: number }) {
   );
 }
 
+/** Pantalla de carga: titular, el círculo en su sitio exacto (si lo lleva) y las primeras filas. */
+export function ScreenSkeleton({ circle, rows = 3 }: { circle?: number; rows?: number }) {
+  return (
+    <View style={styles.screen}>
+      <Skeleton width="62%" height={34} round={10} />
+      {circle ? (
+        <View style={styles.circle}>
+          <Skeleton width={circle} height={circle} round={circle / 2} />
+        </View>
+      ) : null}
+      <SkeletonList rows={rows} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  list: { gap: space.md },
-  card: {
+  screen: { gap: space.xl },
+  circle: { alignItems: 'center' },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.lg,
-    borderWidth: 1,
-    borderRadius: radius.card,
+    minHeight: 76,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   lines: { flex: 1, gap: space.sm },
 });

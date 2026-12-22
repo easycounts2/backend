@@ -1,19 +1,21 @@
-import { router } from 'expo-router';
 import { Pressable } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { t } from '@/i18n';
-import { touchTarget } from '@/theme';
+import { space, touchTarget } from '@/theme';
 
-/** Flecha de volver para cuando la pila está vacía: sube a la pantalla de la que cuelga esta. */
-export function UpButton({ to, color }: { to: string; color: string }) {
+/**
+ * Flecha de volver. En web es siempre esta, alineada con el contenido; en iOS y Android solo
+ * aparece cuando la pila está vacía, porque ahí manda la del sistema.
+ */
+export function UpButton({ onPress, color }: { onPress: () => void; color: string }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t.common.back}
       hitSlop={8}
-      onPress={() => router.replace(to as never)}
-      style={{ minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center' }}>
+      onPress={onPress}
+      style={{ minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center', paddingLeft: space.lg }}>
       <Svg width={24} height={24} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
         <Path
           d="M19 12H5M11 6l-6 6 6 6"

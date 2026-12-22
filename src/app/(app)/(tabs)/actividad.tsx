@@ -8,11 +8,13 @@ import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
+import { rememberExpenses } from '@/features/expenses/hooks';
 import { formatDateEs } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
 import { listGroups } from '@/features/groups/api';
 import { myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
+import { setAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, useTheme } from '@/theme';
@@ -43,7 +45,16 @@ export default function Activity() {
           .map((g) => ({ id: g.id, name: g.name, currency: g.currency, myMemberId: myMember(g, userId)?.id ?? null })),
       );
       setToDecide(inbox.toDecide);
+      setAttention(
+        'expenses',
+        inbox.toDecide.some((x) => x.kind === 'expense'),
+      );
+      setAttention(
+        'other',
+        inbox.toDecide.some((x) => x.kind !== 'expense'),
+      );
       setRecent(inbox.recent);
+      rememberExpenses(inbox.recent);
     } catch (e) {
       setError(expenseErrorMessage(e));
     } finally {

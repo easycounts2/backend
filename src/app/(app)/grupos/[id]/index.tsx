@@ -16,7 +16,7 @@ import {
   Screen,
   Section,
   SkeletonList,
-  Spinner,
+  ScreenSkeleton,
   Text,
   TextField,
   useWide,
@@ -36,7 +36,9 @@ import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/f
 import type { Member } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { space, touchTarget, useTheme } from '@/theme';
+import { fonts, space, touchTarget, useTheme } from '@/theme';
+import { groupExpenses } from '@/features/expenses/groupExpenses';
+import { monthTitle } from '@/features/planning/format';
 import { OfflineNotice } from '@/components/OfflineNotice';
 import { goBackOr } from '@/lib/upFrom';
 
@@ -54,7 +56,7 @@ export default function GroupDetail() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload, offlineSince } = useGroup(id);
-  const ledger = useLedger(id);
+  const ledger = useLedger(id, { glance: true });
   const discreet = useDiscreet();
   const { colors } = useTheme();
   const size = useCircleSize(300);
@@ -68,7 +70,7 @@ export default function GroupDetail() {
   if (loading && !group) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton circle={size} />
       </Screen>
     );
   }
@@ -91,11 +93,6 @@ export default function GroupDetail() {
   const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
   const step = nextStep(ledger.data.expenses, ledger.data.balances, me?.id);
   const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
-  // Primero lo que te toca revisar; después, por fecha.
-  const sortedExpenses = [...ledger.data.expenses].sort(
-    (a, b) => Number(needsMyDecision(b, me?.id)) - Number(needsMyDecision(a, me?.id)),
-  );
-
   async function add() {
     if (!newName.trim()) return;
     setAdding(true);
@@ -111,7 +108,7 @@ export default function GroupDetail() {
     }
   }
 
-  const shown = all ? sortedExpenses : sortedExpenses.slice(0, PREVIEW);
+  const blocks = groupExpenses(ledger.data.expenses, me?.id, all ? undefined : PREVIEW);
   const go = (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar') => () =>
     router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
@@ -123,11 +120,10 @@ export default function GroupDetail() {
   ) : null;
 
   return (
-    <Screen wide dock={wide ? null : addExpense}>
+    <Screen wide title={group.name} dock={wide ? null : addExpense}>
       <Stack.Screen
         options={{
           title: group.name,
-          headerTitle: '',
           headerRight: () => (
             <Pressable
               accessibilityRole="switch"
@@ -190,25 +186,37 @@ export default function GroupDetail() {
               {t.expenses.list.empty}
             </Text>
           ) : (
-            shown.map((e) => (
-              <MotionItem key={e.id}>
-                <ExpenseRow
-                  expense={e}
-                  payerName={names.get(e.payers[0]?.member_id ?? '') ?? '?'}
-                  paidByMe={!!me && e.payers[0]?.member_id === me.id}
-                  needsMe={needsMyDecision(e, me?.id)}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/grupos/[id]/gasto/[expenseId]',
-                      params: { id: group.id, expenseId: e.id },
-                    })
-                  }
-                />
-                <Rule />
-              </MotionItem>
+            blocks.map((block) => (
+              <View key={block.key}>
+                <Text
+                  variant="caption"
+                  tone={block.key === 'mine' ? 'default' : 'muted'}
+                  accessibilityRole="header"
+                  style={[styles.month, block.key === 'mine' && styles.mine]}>
+                  {block.key === 'mine' ? t.circle.decide : monthTitle(block.key)}
+                </Text>
+                {block.expenses.map((e) => (
+                  <MotionItem key={e.id}>
+                    <ExpenseRow
+                      expense={e}
+                      payerName={names.get(e.payers[0]?.member_id ?? '') ?? '?'}
+                      paidByMe={!!me && e.payers[0]?.member_id === me.id}
+                      needsMe={needsMyDecision(e, me?.id)}
+                      told={block.key === 'mine'}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/grupos/[id]/gasto/[expenseId]',
+                          params: { id: group.id, expenseId: e.id },
+                        })
+                      }
+                    />
+                    <Rule />
+                  </MotionItem>
+                ))}
+              </View>
             ))
           )}
-          {sortedExpenses.length > PREVIEW && !all ? (
+          {ledger.data.expenses.length > PREVIEW && !all ? (
             <Button label={t.expenses.list.seeAll} variant="ghost" onPress={() => setAll(true)} />
           ) : null}
         </Section>
@@ -311,6 +319,8 @@ const styles = StyleSheet.create({
   // El círculo casi toca los bordes del móvil: es la pantalla, no una pieza dentro de ella.
   circle: { marginHorizontal: -space.sm, alignItems: 'center' },
   empty: { paddingVertical: space.lg },
+  month: { paddingTop: space.lg, paddingBottom: space.xs },
+  mine: { fontFamily: fonts.semibold },
   people: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, paddingVertical: space.lg },
   person: { width: 64, alignItems: 'center', gap: space.xs },
   add: { gap: space.md, paddingVertical: space.md },

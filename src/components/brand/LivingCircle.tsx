@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -9,9 +9,12 @@ import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
 import { brand, climaxSpring, livingCircle as lc, motion, useTheme } from '@/theme';
 
+import { FlyBack, isFlyingTo, takeOff, useLanding, visibleRect } from './flight';
 import { chordHeight } from './geometry';
 
 interface Half {
+  /** Círculo de la pantalla que se abre al tocarla: este viaja hasta allí (ver flight.tsx). */
+  to?: string;
   children: ReactNode;
   /** Lo que oye el lector de pantalla y lo que hace al tocarla. */
   label: string;
@@ -41,6 +44,8 @@ interface Props {
    * juntarlas se ABRE el paso siguiente; nunca acepta ni paga nada: eso se confirma en su pantalla.
    */
   onJoin?: () => void;
+  /** Quién es este círculo al viajar entre pantallas, y a cuál vuelve al salir. */
+  flight?: { id: string; back?: string };
 }
 
 /**
@@ -58,6 +63,7 @@ export function LivingCircle({
   closes = 'aldia',
   unveil,
   onJoin,
+  flight,
 }: Props) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
@@ -67,7 +73,8 @@ export function LivingCircle({
   const cut = chordHeight(d, fraction);
   const side = shift * d * lc.shift;
   // 1 = en reposo; 0 = juntas. Por encima de 1, estirado: opone resistencia.
-  const pull = useSharedValue(ok ? lc.arrive : 1);
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const pull = useSharedValue(ok && !isFlyingTo(flight?.id) ? lc.arrive : 1);
   const veil = useSharedValue(veiled ? 1 : 0);
   const wasOpen = useRef(open);
   const wasRest = useRef(rest);
@@ -97,12 +104,31 @@ export function LivingCircle({
     if (closing) haptic(closes);
   }, [open, rest, ok, pull, closes]);
 
+  // Dónde está dibujado ahora mismo, para que el viaje empiece y acabe justo encima.
+  const pose = () => {
+    const at = veiled || off ? null : visibleRect(box.current);
+    const p = pull.get();
+    return at && { x: at.x, y: at.y + (1 - p) * rest, d, fraction, gap: rest * p, side: side * p };
+  };
+  const away = useLanding(flight?.id, pose);
+  const ink = useSharedValue(away ? 0 : 1);
+  useEffect(() => {
+    // El texto aparece cuando el círculo ya se ha posado: viaja la forma, no las palabras.
+    ink.set(away ? 0 : ok ? withTiming(1, { duration: motion.base }) : 1);
+  }, [away, ok, ink]);
+  const inkStyle = useAnimatedStyle(() => ({ opacity: ink.get() }));
+  const leave = (half: Half) => {
+    if (half.to && ok) takeOff(pose(), half.to);
+    half.onPress?.();
+  };
+
   useEffect(() => {
     veil.set(ok ? withTiming(veiled ? 1 : 0, { duration: motion.slow }) : veiled ? 1 : 0);
   }, [veiled, ok, veil]);
 
   function joined() {
     haptic('paso');
+    if (bottom.to && ok) takeOff(pose(), bottom.to);
     onJoin?.();
     // Al volver, las mitades están otra vez en su sitio.
     setTimeout(() => pull.set(1), motion.slow);
@@ -145,7 +171,9 @@ export function LivingCircle({
   }));
 
   return (
-    <GestureHandlerRootView style={{ width: d, height: d + rest, alignSelf: 'center' }}>
+    <GestureHandlerRootView style={{ width: d, height: d + rest, alignSelf: 'center', opacity: away ? 0 : 1 }}>
+      {flight?.back && ok ? <FlyBack to={flight.back} pose={pose} /> : null}
+      <View ref={box} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill} />
       {veiled && unveil ? (
         <Pressable
           accessibilityRole={unveil.onPress ? 'button' : undefined}
@@ -166,7 +194,14 @@ export function LivingCircle({
         </Pressable>
       ) : null}
       <Animated.View style={[styles.half, bottomMove]} aria-hidden={veiled} pointerEvents={veiled ? 'none' : 'auto'}>
-        <Press half={bottom} color={bottomColor} size={d} height={d - cut} flat="top" />
+        <Press
+          half={{ ...bottom, onPress: bottom.onPress && (() => leave(bottom)) }}
+          ink={inkStyle}
+          color={bottomColor}
+          size={d}
+          height={d - cut}
+          flat="top"
+        />
       </Animated.View>
       <GestureDetector gesture={pan} touchAction="pan-down">
         <Animated.View style={[styles.half, topMove]}>
@@ -175,10 +210,11 @@ export function LivingCircle({
               ...top,
               onPress: top.onPress
                 ? () => {
-                    if (!dragged.current) top.onPress?.();
+                    if (!dragged.current) leave(top);
                   }
                 : undefined,
             }}
+            ink={inkStyle}
             color={topColor}
             size={d}
             height={cut}
@@ -192,12 +228,14 @@ export function LivingCircle({
 
 function Press({
   half,
+  ink,
   color,
   size,
   height,
   flat,
 }: {
   half: Half;
+  ink: ReturnType<typeof useAnimatedStyle<{ opacity: number }>>;
   color: string;
   size: number;
   height: number;
@@ -222,7 +260,7 @@ function Press({
           { width: size, height: size, borderRadius: size / 2, backgroundColor: color },
         ]}
       />
-      {half.children}
+      <Animated.View style={[styles.ink, ink]}>{half.children}</Animated.View>
     </Pressable>
   );
 }
@@ -232,4 +270,5 @@ const styles = StyleSheet.create({
   ghost: { position: 'absolute', left: 0, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   face: { alignItems: 'center', overflow: 'hidden' },
   disc: { position: 'absolute', left: 0 },
+  ink: { alignItems: 'center' },
 });

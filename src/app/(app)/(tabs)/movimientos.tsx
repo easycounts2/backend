@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { DemoBanner } from '@/components/DemoBanner';
 import { BrandIcon } from '@/components/BrandIcon';
 import { CircleFace, LivingCircle, SplitCircle, useCircleSize } from '@/components/brand';
-import { Button, Card, ListRow, Notice, Rule, Screen, Section, Spinner, Text, useToast } from '@/components/ui';
+import { Button, Card, ListRow, Notice, Rule, Screen, Section, ScreenSkeleton, Text, useToast } from '@/components/ui';
 import {
   connectionStatus,
   daysLeft,
@@ -51,7 +51,7 @@ export default function Movements() {
   if (bank.loading) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton />
       </Screen>
     );
   }

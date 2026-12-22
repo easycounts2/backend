@@ -238,7 +238,7 @@ export default function RecurringScreen() {
   }
 
   return (
-    <Screen dock={writer && !form ? <Button label={r.add} onPress={() => setForm(blank())} /> : null}>
+    <Screen title={r.title} dock={writer && !form ? <Button label={r.add} onPress={() => setForm(blank())} /> : null}>
       <Stack.Screen options={{ title: r.title }} />
       <Text variant="display" accessibilityRole="header">
         {r.title}

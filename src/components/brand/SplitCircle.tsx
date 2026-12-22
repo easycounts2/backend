@@ -33,6 +33,14 @@ export type SplitCircleProps = {
   label?: string;
 };
 
+/** Dónde quedan las mitades dentro de la caja de `SplitCircle` tumbado (ver `Pose` en flight.tsx). */
+export function splitCircleBox(at: { x: number; y: number }, props: SplitCircleProps) {
+  const { size: d = 56, fraction = 0.5, apart = 0, shift = 0 } = props;
+  const half = d * (circle.gap / 2 + apart * circle.apart);
+  const pad = d * (circle.gap / 2 + circle.apart);
+  return { x: at.x, y: at.y + pad - half, d, fraction, gap: half * 2, side: shift * d * circle.shift * 2 };
+}
+
 const bez = (c: readonly number[]) => Easing.bezier(c[0], c[1], c[2], c[3]);
 
 /**

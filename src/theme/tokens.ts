@@ -231,6 +231,9 @@ export const curves = {
 /** Muelle del clímax (liquidar): firme, sin oscilar más de una vez. */
 export const climaxSpring = { damping: 16, stiffness: 140, mass: 1 } as const;
 
+/** Muelle del viaje entre pantallas: responde ya y se posa sin rebasar. */
+export const flightSpring = { damping: 31, stiffness: 250, mass: 1, energyThreshold: 1e-4 } as const;
+
 /** Distancias del círculo, en proporción a su diámetro. */
 export const circle = {
   /** Grosor de la línea que separa las mitades (como en el logo: 4/40). */

@@ -1,5 +1,13 @@
-import type { ViewProps } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { Platform, type ViewProps } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useMotionAllowed } from '@/lib/motion';
 import { motion } from '@/theme';
@@ -14,9 +22,19 @@ export function MotionItem(props: ViewProps) {
   return (
     <Animated.View
       layout={LinearTransition.duration(motion.base)}
-      entering={FadeIn.duration(motion.base)}
+      entering={Platform.OS === 'web' ? undefined : FadeIn.duration(motion.base)}
       exiting={FadeOut.duration(motion.fast)}
-      {...props}
-    />
+      {...props}>
+      {Platform.OS === 'web' ? <Once>{props.children}</Once> : props.children}
+    </Animated.View>
   );
+}
+
+/** En web, `entering` es una animación CSS que se repetía cada vez que se volvía a la pantalla. */
+function Once({ children }: Pick<ViewProps, 'children'>) {
+  const o = useSharedValue(0);
+  useEffect(() => {
+    o.set(withTiming(1, { duration: motion.base }));
+  }, [o]);
+  return <Animated.View style={useAnimatedStyle(() => ({ opacity: o.get() }))}>{children}</Animated.View>;
 }

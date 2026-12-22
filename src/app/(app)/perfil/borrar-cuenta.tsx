@@ -36,7 +36,7 @@ export default function DeleteAccount() {
   }
 
   return (
-    <Screen>
+    <Screen title={d.title}>
       <Text variant="display" accessibilityRole="header">
         {d.title}
       </Text>

@@ -14,20 +14,22 @@ interface Props {
   /** Si lo pagó quien mira: «Pagaste tú», como en el detalle. */
   paidByMe?: boolean;
   needsMe: boolean;
+  /** El bloque ya dice que te toca: la fila cuenta quién pagó. */
+  told?: boolean;
   /** Grupo al que pertenece, si la lista mezcla varios. */
   place?: string;
   onPress: () => void;
 }
 
 /** Fila del índice de gastos: el día manda, como en una agenda. Lo que espera algo de ti va en negrita: el melocotón es del círculo. */
-export function ExpenseRow({ expense, payerName, paidByMe, needsMe, place, onPress }: Props) {
+export function ExpenseRow({ expense, payerName, paidByMe, needsMe, told, place, onPress }: Props) {
   const money = useMoney();
   const { colors } = useTheme();
   const status =
     expense.status === 'accepted' ? null : needsMe ? t.expenses.list.needsYou : t.expenses.status[expense.status];
   const amount = money(expense.amount_cents, expense.currency);
   const who = paidByMe ? t.expenses.list.paidByYou : t.expenses.list.paidBy(payerName);
-  const meta = [place, status ?? who].filter(Boolean).join(' · ');
+  const meta = [place, (told ? null : status) ?? who].filter(Boolean).join(' · ');
   return (
     <Pressable
       accessibilityRole="button"
@@ -45,9 +47,9 @@ export function ExpenseRow({ expense, payerName, paidByMe, needsMe, place, onPre
         </Text>
         <Text
           variant="caption"
-          tone={needsMe ? 'default' : 'muted'}
+          tone={needsMe && !told ? 'default' : 'muted'}
           numberOfLines={1}
-          style={needsMe ? styles.mine : undefined}>
+          style={needsMe && !told ? styles.mine : undefined}>
           {meta}
         </Text>
       </View>

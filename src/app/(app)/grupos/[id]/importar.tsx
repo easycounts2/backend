@@ -116,7 +116,7 @@ export default function ImportExpenses() {
   }
 
   return (
-    <Screen>
+    <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
       <Text variant="display" accessibilityRole="header">
         {s.title}

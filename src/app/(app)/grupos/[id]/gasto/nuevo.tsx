@@ -14,7 +14,7 @@ import {
   Rule,
   Screen,
   Section,
-  Spinner,
+  ScreenSkeleton,
   Text,
   TextField,
   useToast,
@@ -53,8 +53,11 @@ import { assignChild, listChildren, listPresetRows } from '@/features/planning/a
 import { groupPresets, presetFor } from '@/features/planning/rules';
 import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
+import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { SplitDial } from '@/features/ledger/SplitDial';
 import { t } from '@/i18n';
+import { useDiscreet } from '@/lib/discreet';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
@@ -69,6 +72,7 @@ export default function ExpenseForm() {
   const { colors } = useTheme();
   const catSuggest = useCategorySuggest();
   const toast = useToast();
+  const { hidden } = useDiscreet();
   const { data: group, loading } = useGroup(id);
   const editing = Boolean(expenseId);
 
@@ -88,6 +92,7 @@ export default function ExpenseForm() {
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [details, setDetails] = useState(false);
+  const [live, setLive] = useState<number | null>(null);
   const size = Math.min(useCircleSize(470), 288);
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
@@ -210,7 +215,7 @@ export default function ExpenseForm() {
   if ((loading && !group) || (group && !draft && !notice)) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton circle={size} />
       </Screen>
     );
   }
@@ -443,7 +448,10 @@ export default function ExpenseForm() {
     }
   }
 
-  const effect = myBalanceEffect(result, me?.id);
+  // Con el dedo en la línea, todo lo que se lee va con él; se guarda al soltar.
+  const at = (bp: number) =>
+    result.split && me ? computeDraft({ ...draft, ...dragSplit(draft, result.split, me.id, bp) }, currency) : result;
+  const effect = myBalanceEffect(live === null ? result : at(live), me?.id);
   const label = (mid: string) =>
     mid === me?.id ? t.groups.you : (members.find((m) => m.id === mid)?.display_name ?? '?');
   const mode = result.total
@@ -457,11 +465,20 @@ export default function ExpenseForm() {
     : null;
   // Lo que falta por corregir no puede quedar escondido.
   const more = details || editing || Boolean(fx) || Boolean(group.requires_approval) || (tried && !spentAt);
+  const others = draft.participants.filter((x) => x !== me?.id);
+  // Se reparte con el dedo si hay con quién. Con los importes ocultos, el corte también lo está.
+  const dial = !hidden && others.length > 0 && Boolean(me && draft.participants.includes(me.id));
+  const agreedMine = hasAgreed ? (me?.default_basis_points ?? 0) : 0;
+  const marks = [...new Set([evenShare(draft.participants.length), 5000, agreedMine])].filter(
+    (x) => x > 0 && x < 10000,
+  );
   const myShare = me ? (result.split?.[me.id] ?? 0) : 0;
 
   return (
     <Screen
       wide
+      pinned
+      title={editing ? f.titleEdit : f.titleNew}
       dock={
         <View style={styles.dock}>
           {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
@@ -482,13 +499,10 @@ export default function ExpenseForm() {
           />
         </View>
       }>
-      <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew, headerTitle: '' }} />
+      <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew }} />
       <Columns
         lead={
           <>
-            <Text variant="label" tone="muted" accessibilityRole="header">
-              {editing ? f.titleEdit : f.titleNew}
-            </Text>
             <View>
               <TextField
                 label={f.amount}
@@ -503,6 +517,11 @@ export default function ExpenseForm() {
                 // Con otra divisa el importe del grupo se calcula: no se escribe a mano.
                 editable={fx === null}
                 autoFocus={!editing}
+                accessory={
+                  <Text style={styles.symbol} tone="muted" aria-hidden>
+                    {formatCents(0, currency).replace(/[\d.,\s]/g, '')}
+                  </Text>
+                }
               />
               <TextField
                 label={f.description}
@@ -517,14 +536,30 @@ export default function ExpenseForm() {
             </View>
             {/* Reparto vivo: el corte se mueve con cada cifra, con el área exacta de tu parte. */}
             <View style={styles.circle}>
-              <ExpenseCircle
-                size={size}
-                mine={result.error ? 0 : myShare}
-                total={result.error ? 0 : (result.total ?? 0)}
-                others={draft.participants.filter((x) => x !== me?.id).length}
-                currency={currency as CurrencyCode}
-                status="pending"
-              />
+              {dial && me ? (
+                <SplitDial
+                  size={size}
+                  mine={result.error ? 0 : myShare}
+                  total={result.error ? 0 : (result.total ?? 0)}
+                  restLabel={others.length === 1 ? label(others[0]) : t.circle.rest(others.length)}
+                  currency={currency as CurrencyCode}
+                  enabled={!result.error && Boolean(result.total)}
+                  marks={marks}
+                  preview={(bp) => at(bp).split?.[me.id] ?? 0}
+                  live={live}
+                  onLive={setLive}
+                  onSplit={(bp) => update(dragSplit(draft, result.split!, me.id, bp))}
+                />
+              ) : (
+                <ExpenseCircle
+                  size={size}
+                  mine={result.error ? 0 : myShare}
+                  total={result.error ? 0 : (result.total ?? 0)}
+                  others={others.length}
+                  currency={currency as CurrencyCode}
+                  status="pending"
+                />
+              )}
             </View>
             {result.total && result.error ? (
               <Text variant="bodyStrong" tone="danger" style={styles.center} accessibilityLiveRegion="polite">
@@ -834,6 +869,7 @@ const styles = StyleSheet.create({
     letterSpacing: -2.6,
     fontVariant: ['tabular-nums'],
   },
+  symbol: { fontFamily: fonts.semibold, fontSize: 36, lineHeight: 44 },
   concept: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, minHeight: 44 },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   category: {

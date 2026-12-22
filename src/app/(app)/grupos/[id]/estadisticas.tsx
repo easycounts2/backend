@@ -77,7 +77,7 @@ function GroupStats() {
   const topHeight = chordHeight(size, hidden ? 0.5 : shareFraction(rest, stats.totalCents));
 
   return (
-    <Screen>
+    <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
       <View style={styles.monthRow}>
         <Button
@@ -104,7 +104,7 @@ function GroupStats() {
         <Text variant="label" tone="muted">
           {s.total}
         </Text>
-        <AnimatedAmount cents={stats.totalCents} currency={currency} variant="hero" />
+        <AnimatedAmount cents={stats.totalCents} currency={currency} variant="hero" figure />
         <Text tone="muted">
           {[s.countLine(stats.count), stats.pendingCount > 0 ? s.pending(stats.pendingCount) : null]
             .filter(Boolean)

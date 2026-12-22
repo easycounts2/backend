@@ -203,6 +203,7 @@ export default function Settle() {
     <View style={styles.circle}>
       <PayCircle
         size={size}
+        flight={{ id: `pay:${params.id}`, back: `group:${params.id}` }}
         from={name(from)}
         to={name(to)}
         cents={error ? 0 : (cents ?? 0)}
@@ -217,7 +218,7 @@ export default function Settle() {
     step === 'done' ? (
       <View style={styles.row}>
         <Button label={s.undo} variant="secondary" style={styles.flex} loading={busy} onPress={undo} />
-        <Button label={t.common.back} style={styles.main} onPress={() => goBackOr(`/grupos/${params.id}`)} />
+        <Button label={s.close} style={styles.main} onPress={() => goBackOr(`/grupos/${params.id}`)} />
       </View>
     ) : step === 'confirm' ? (
       <View style={styles.row}>
@@ -237,8 +238,8 @@ export default function Settle() {
     );
 
   return (
-    <Screen dock={actions}>
-      <Stack.Screen options={{ title: s.title, headerTitle: '' }} />
+    <Screen title={s.title} dock={actions}>
+      <Stack.Screen options={{ title: s.title }} />
       <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
         {step === 'done' ? s.done : step === 'confirm' ? s.confirmTitle : s.title}
       </Text>

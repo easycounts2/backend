@@ -111,7 +111,7 @@ function LegalScreen() {
   }
 
   return (
-    <Screen>
+    <Screen title={L.screenTitle}>
       <Stack.Screen options={{ title: L.screenTitle }} />
       <Text variant="display" accessibilityRole="header">
         {L.screenTitle}

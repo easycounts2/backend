@@ -6,7 +6,7 @@
  *     npx expo export -p web --output-dir /tmp/plato
  *   node scripts/plato/servidor.mjs /tmp/plato
  *
- * La cookie `plato=<clave>.<pendiente|liquidar|aldia|vacio|invitado|peticion>` elige los datos.
+ * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion>` elige los datos.
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -134,11 +134,11 @@ function scene(name) {
     member('leo', 'c-alex', 'Alex', ME, 'owner'),
     member('leo', 'c-irene', 'Irene', 'u-irene'),
   ]);
-  const waiting = name === 'pendiente' ? 'p-alex' : null;
+  const waiting = name === 'pendiente' || name === 'cadena' ? 'p-alex' : null;
   const expenses = [
     expense(piso, 'mercado', 'Mercado', 'supermercado', 8460, 'p-lucia', 21, waiting),
     expense(piso, 'luz', 'Luz de diciembre', 'casa', 9630, 'p-alex', 19),
-    expense(piso, 'cena', 'Cena de vecinos', 'restaurantes', 7200, 'p-marcos', 17),
+    expense(piso, 'cena', 'Cena de vecinos', 'restaurantes', 7200, 'p-marcos', 17, name === 'cadena' ? 'p-alex' : null),
     expense(piso, 'internet', 'Internet', 'casa', 4500, 'p-alex', 12),
     expense(piso, 'limpieza', 'Limpieza', 'casa', 3600, 'p-lucia', 8),
     expense(piso, 'alquiler', 'Alquiler', 'alquiler', 129000, 'p-alex', 1),
