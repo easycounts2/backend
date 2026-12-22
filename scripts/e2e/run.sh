@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/../.."
 export PGPASSWORD=postgres DIST=/tmp/e2e/dist SHOTS=/tmp/e2e/shots
 U="postgresql://postgres:postgres@localhost:5432"
-pkill -f "postgrest" || true; pkill -f "scripts/e2e/gateway.cjs" || true; pkill -f "scripts/e2e/srv.cjs" || true
+pkill -x postgrest || true; pkill -f "scripts/e2e/gateway.cjs" || true; pkill -f "scripts/e2e/srv.cjs" || true
 psql "$U/postgres" -qc "drop database if exists rest" -c "create database rest" >/dev/null
 psql "$U/rest" -q -f supabase/tests/supabase_stub.sql >/dev/null
 for f in supabase/migrations/*.sql; do psql "$U/rest" -q -v ON_ERROR_STOP=1 -1 -f "$f" >/dev/null 2>&1; done

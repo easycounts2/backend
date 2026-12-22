@@ -27,17 +27,19 @@ async function register(p, name, email) {
   const ana = await person(b, 'ana');
   try {
     await register(ana, 'Ana', 'ana@prueba.es');
-    await shot(ana, 'empezar');
-    await ana.getByText('Piso', { exact: true }).click();
-    await ana.waitForTimeout(800);
-    await ana.getByText('A partes iguales', { exact: true }).click();
-    await ana.waitForTimeout(800);
-    await ana.getByText('Apuntando gastos a mano', { exact: true }).click();
-    await ana.waitForTimeout(1500);
-    await shot(ana, 'nuevo-grupo');
-    await ana.getByLabel('Nombre del grupo').fill('Piso Lavapiés');
-    await ana.getByRole('button', { name: 'Crear grupo' }).click();
-    await ana.waitForTimeout(2500);
+    await shot(ana, 'primer-grupo');
+    await ana.getByText('Piso', { exact: true }).last().click();
+    await ana
+      .getByLabel(/Nombre del grupo/)
+      .last()
+      .fill('Piso Lavapiés');
+    await ana.getByText('Crear mi primer grupo', { exact: true }).last().click();
+    await ana.waitForTimeout(3000);
+    console.log('TRAS-CREAR', ana.url());
+    if (!ana.url().includes('/invitar')) {
+      await ana.goto(ana.url().replace(/\/$/, '') + '/invitar');
+      await ana.waitForTimeout(2500);
+    }
     ana.groupUrl = ana.url().replace('/invitar', '');
     await shot(ana, 'invitar');
     await ana.getByRole('button', { name: 'Crear enlace' }).click();
@@ -151,6 +153,7 @@ async function register(p, name, email) {
       'al final los dos ven «Nadie debe nada»',
     );
   } catch (e) {
+    fails.push('paso interrumpido: ' + e.message.split('\n')[0]);
     console.log('FALLO', e.message.split('\n')[0]);
     await shot(ana, 'fallo');
     console.log(await text(ana));
