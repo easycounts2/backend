@@ -14,7 +14,7 @@ import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
 import { useDiscreet, useMoney } from '@/lib/discreet';
-import { filmStore } from '@/features/film';
+import { filmStore, isNewAccount } from '@/features/film';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -89,6 +89,7 @@ export default function Groups() {
   const redirected = useRef(false);
 
   // Recién registrada, la persona va de la cuenta a la película sin ver pasar esta pantalla.
+  const createdAt = session?.user.created_at;
   const [first, setFirst] = useState<'checking' | 'film' | 'no'>('checking');
 
   // Si llegó con un enlace de invitación antes de tener sesión, se retoma aquí.
@@ -99,19 +100,24 @@ export default function Groups() {
         redirected.current = true;
         router.push({ pathname: '/unirse/[token]', params: { token } });
       }
-      const known = !userId || token || (await filmStore.isSeen(userId)) || (await onboardingStore.isDone(userId));
+      const known =
+        !userId ||
+        token ||
+        !isNewAccount(createdAt) ||
+        (await filmStore.isSeen(userId)) ||
+        (await onboardingStore.isDone(userId));
       if (alive) setFirst(known ? 'no' : 'film');
     });
     return () => {
       alive = false;
     };
-  }, [userId]);
+  }, [userId, createdAt]);
   // Al salir hacia la película queda resuelto: si se vuelve atrás, esta pantalla se ve normal.
   useFocusEffect(useCallback(() => () => setFirst((f) => (f === 'film' ? 'no' : f)), []));
 
   // Sin grupos y sin onboarding hecho en este dispositivo: las tres preguntas (saltables).
   // Una cuenta de hace un momento no tiene grupos: no hace falta esperar a que el servidor lo confirme.
-  const [fresh] = useState(() => Date.now() - Date.parse(session?.user.created_at ?? '') < 10 * 60 * 1000);
+  const [fresh] = useState(() => isNewAccount(createdAt, 10 * 60 * 1000));
   const empty = !error && groups.length === 0 && (!loading || (fresh && first === 'film'));
   useEffect(() => {
     if (!empty || !userId || redirected.current || first === 'checking') return;

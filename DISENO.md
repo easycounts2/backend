@@ -7,28 +7,28 @@ tokens en `src/theme/tokens.ts`, círculo en `src/components/brand/`, vibración
 
 Capturas «antes»: `capturas/diseno/antes/` (móvil 390 px y escritorio 1280 px, 8 pantallas cada una).
 
-| Qué se vio | Juicio |
-| --- | --- |
-| Identidad correcta: fondo tiza, pino, alba, Onest, títulos grandes y etiquetas en mayúscula con tracking | Se mantiene tal cual |
-| El logo era un dibujo fijo (`Logo`, `AnimatedLogo`) y solo aparecía en vacíos y al liquidar | El símbolo no trabajaba: era decoración |
-| Movimiento con tres duraciones sin nombre ni curvas propias | Correcto pero genérico |
-| Al liquidar: el logo se separaba y volvía, igual que en un estado vacío | El momento más importante no se distinguía de los demás |
-| Aceptar un gasto terminaba en un aviso de texto | Sin cierre visible |
-| El saldo del grupo no decía nada del estado del grupo (pendientes, falta liquidar) | Información escondida en otra pantalla |
-| Sin forma de ocultar importes delante de otros | Privacidad solo en el servidor, no en la pantalla |
-| Demo estática: se lee, no se prueba | No enseña lo que hace distinta a la app |
+| Qué se vio                                                                                               | Juicio                                                  |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Identidad correcta: fondo tiza, pino, alba, Onest, títulos grandes y etiquetas en mayúscula con tracking | Se mantiene tal cual                                    |
+| El logo era un dibujo fijo (`Logo`, `AnimatedLogo`) y solo aparecía en vacíos y al liquidar              | El símbolo no trabajaba: era decoración                 |
+| Movimiento con tres duraciones sin nombre ni curvas propias                                              | Correcto pero genérico                                  |
+| Al liquidar: el logo se separaba y volvía, igual que en un estado vacío                                  | El momento más importante no se distinguía de los demás |
+| Aceptar un gasto terminaba en un aviso de texto                                                          | Sin cierre visible                                      |
+| El saldo del grupo no decía nada del estado del grupo (pendientes, falta liquidar)                       | Información escondida en otra pantalla                  |
+| Sin forma de ocultar importes delante de otros                                                           | Privacidad solo en el servidor, no en la pantalla       |
+| Demo estática: se lee, no se prueba                                                                      | No enseña lo que hace distinta a la app                 |
 
 ## 2. Proceso creativo
 
 ### Cinco rutas (diverger)
 
-| Ruta | Idea | Claridad | Marca | Coste | Riesgo de confianza | Nota |
-| --- | --- | --- | --- | --- | --- | --- |
-| A. Círculo vivo | El logo es un instrumento: su corte, separación y desalineado dibujan datos reales | 5 | 5 | 3 | Bajo (dibuja lo que ya es cierto) | **23** |
-| B. Papel y tinta | Tickets que se rompen en partes, sellos de tinta al aceptar | 3 | 3 | 2 | Medio (metáfora de «romper») | 13 |
-| C. Balanza | Una balanza que se equilibra al liquidar | 3 | 1 | 3 | Alto (parece juicio entre personas) | 10 |
-| D. Tipografía cinética | Cifras enormes que ruedan; todo lo demás quieto | 4 | 3 | 4 | Bajo | 18 |
-| E. Órbitas | Avatares orbitando el círculo según lo que aportan | 2 | 4 | 2 | Alto (ranking de quién paga más) | 10 |
+| Ruta                   | Idea                                                                               | Claridad | Marca | Coste | Riesgo de confianza                 | Nota   |
+| ---------------------- | ---------------------------------------------------------------------------------- | -------- | ----- | ----- | ----------------------------------- | ------ |
+| A. Círculo vivo        | El logo es un instrumento: su corte, separación y desalineado dibujan datos reales | 5        | 5     | 3     | Bajo (dibuja lo que ya es cierto)   | **23** |
+| B. Papel y tinta       | Tickets que se rompen en partes, sellos de tinta al aceptar                        | 3        | 3     | 2     | Medio (metáfora de «romper»)        | 13     |
+| C. Balanza             | Una balanza que se equilibra al liquidar                                           | 3        | 1     | 3     | Alto (parece juicio entre personas) | 10     |
+| D. Tipografía cinética | Cifras enormes que ruedan; todo lo demás quieto                                    | 4        | 3     | 4     | Bajo                                | 18     |
+| E. Órbitas             | Avatares orbitando el círculo según lo que aportan                                 | 2        | 4     | 2     | Alto (ranking de quién paga más)    | 10     |
 
 Combinación elegida: **A + D**, con el sello de B traducido a A (sin papel ni tinta). C y E se descartan (ver §6).
 
@@ -44,21 +44,21 @@ Reparto del esfuerzo: 80 % excelencia sobria en todas las pantallas, 20 % en un 
 
 ### Movimiento (`motion`, `curves`, `climaxSpring`, `circle`)
 
-| Token | Valor | Para qué |
-| --- | --- | --- |
-| `motion.fast` | 150 ms | Pulsar, cambiar color |
-| `motion.base` | 240 ms | Aparecer, desaparecer, cifras del cuentakilómetros |
-| `motion.slow` | 420 ms | Corte del círculo al cambiar el reparto, contadores |
-| `motion.climax` | 900 ms | Solo liquidar. Único caso por encima de 450 ms |
-| `motion.reduced` | 150 ms | Fundido que sustituye a todo con «reducir movimiento» |
-| `curves.reparto` | (0.2, 0.8, 0.2, 1) | Cambios de importe: responde ya, se posa |
-| `curves.encaje` | (0.34, 1.36, 0.64, 1) | Algo queda decidido: un rebase pequeño y quieto |
-| `curves.velo` | (0.65, 0, 0.35, 1) | Ocultar y desvelar |
-| `curves.salida` | (0.4, 0, 1, 1) | Lo que se va |
-| `climaxSpring` | damping 16, stiffness 140 | Las mitades encajan al liquidar sin oscilar más de una vez |
-| `circle.gap` | 0,10 del diámetro | La línea del logo (4/40) |
-| `circle.apart` | 0,18 | Separación máxima con pendientes |
-| `circle.shift` | 0,12 | Desalineado máximo si falta liquidar |
+| Token            | Valor                     | Para qué                                                   |
+| ---------------- | ------------------------- | ---------------------------------------------------------- |
+| `motion.fast`    | 150 ms                    | Pulsar, cambiar color                                      |
+| `motion.base`    | 240 ms                    | Aparecer, desaparecer, cifras del cuentakilómetros         |
+| `motion.slow`    | 420 ms                    | Corte del círculo al cambiar el reparto, contadores        |
+| `motion.climax`  | 900 ms                    | Solo liquidar. Único caso por encima de 450 ms             |
+| `motion.reduced` | 150 ms                    | Fundido que sustituye a todo con «reducir movimiento»      |
+| `curves.reparto` | (0.2, 0.8, 0.2, 1)        | Cambios de importe: responde ya, se posa                   |
+| `curves.encaje`  | (0.34, 1.36, 0.64, 1)     | Algo queda decidido: un rebase pequeño y quieto            |
+| `curves.velo`    | (0.65, 0, 0.35, 1)        | Ocultar y desvelar                                         |
+| `curves.salida`  | (0.4, 0, 1, 1)            | Lo que se va                                               |
+| `climaxSpring`   | damping 16, stiffness 140 | Las mitades encajan al liquidar sin oscilar más de una vez |
+| `circle.gap`     | 0,10 del diámetro         | La línea del logo (4/40)                                   |
+| `circle.apart`   | 0,18                      | Separación máxima con pendientes                           |
+| `circle.shift`   | 0,12                      | Desalineado máximo si falta liquidar                       |
 
 ### Vibración (`haptic`)
 
@@ -68,14 +68,14 @@ Reparto del esfuerzo: 80 % excelencia sobria en todas las pantallas, 20 % en un 
 
 Fuente: Drive compartido, Marketing > Kit de marca EasyCounts (`easycounts-tokens.json` y la guía). Los valores de `tokens.ts` son los del kit, claro y oscuro.
 
-| Token | Qué es |
-| --- | --- |
-| `fields` | Campos de color enteros, como las piezas de campaña: `tiza`, `menta`, `pino`, `alba` y `velo` (neutro) |
-| `type.hero` / `display` / `title` | Onest SemiBold 56 / 40 / 32 con interletraje −4 % / −4 % / −2,5 % |
-| `type.label` | 12 px, SemiBold, mayúsculas, +16 % |
-| `radius` | 10 campos, 20 tarjetas, 28 paneles de color, píldora en botones |
-| `touchShadow` | La única sombra; solo en lo que se toca |
-| `BrandIcon` | Los diez iconos del kit, trazo de 1,6 px |
+| Token                             | Qué es                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `fields`                          | Campos de color enteros, como las piezas de campaña: `tiza`, `menta`, `pino`, `alba` y `velo` (neutro) |
+| `type.hero` / `display` / `title` | Onest SemiBold 56 / 40 / 32 con interletraje −4 % / −4 % / −2,5 %                                      |
+| `type.label`                      | 12 px, SemiBold, mayúsculas, +16 %                                                                     |
+| `radius`                          | 10 campos, 20 tarjetas, 28 paneles de color, píldora en botones                                        |
+| `touchShadow`                     | La única sombra; solo en lo que se toca                                                                |
+| `BrandIcon`                       | Los diez iconos del kit, trazo de 1,6 px                                                               |
 
 **El color cuenta el estado**: desde el rediseño (§8.3) ya no lo hace un panel de color sino el propio círculo. Con importes ocultos la mitad de abajo se guarda, para no delatar el estado. Sin gastos no se celebra nada.
 
@@ -89,13 +89,13 @@ Diferencias a propósito con el kit: titulares de pantalla a 32 px en vez de 34 
 
 Puntos de 1 a 5 en originalidad, claridad en 5 s, emoción, memorabilidad, simplicidad y potencial de compartirse.
 
-| Ruta | O | C | E | M | S | P | Total |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A. El saldo es un cartel y su color es el estado | 5 | 5 | 4 | 5 | 4 | 5 | **28** |
-| B. Bienvenida como tres historias a pantalla completa | 3 | 5 | 4 | 4 | 5 | 5 | **26** |
-| C. El color sale del círculo y llena la superficie | 5 | 4 | 5 | 5 | 4 | 4 | **27** |
-| D. Solo ajustar valores (colores, letra, radios) | 1 | 3 | 1 | 1 | 5 | 1 | 12 |
-| E. Medias lunas gigantes de fondo en cada pantalla | 3 | 2 | 3 | 3 | 2 | 4 | 17 |
+| Ruta                                                  | O   | C   | E   | M   | S   | P   | Total  |
+| ----------------------------------------------------- | --- | --- | --- | --- | --- | --- | ------ |
+| A. El saldo es un cartel y su color es el estado      | 5   | 5   | 4   | 5   | 4   | 5   | **28** |
+| B. Bienvenida como tres historias a pantalla completa | 3   | 5   | 4   | 4   | 5   | 5   | **26** |
+| C. El color sale del círculo y llena la superficie    | 5   | 4   | 5   | 5   | 4   | 4   | **27** |
+| D. Solo ajustar valores (colores, letra, radios)      | 1   | 3   | 1   | 1   | 5   | 1   | 12     |
+| E. Medias lunas gigantes de fondo en cada pantalla    | 3   | 2   | 3   | 3   | 2   | 4   | 17     |
 
 Se combinan A, B y C sobre la base de D. E se descarta: decora sin contar nada. En la ronda de simplificar se quitaron la segunda animación de la demo al pagar, la etiqueta que repetía «al día» y el texto de bienvenida que repetía la rueda.
 
@@ -110,68 +110,69 @@ Se combinan A, B y C sobre la base de D. E se descarta: decora sin contar nada. 
 - Solo `transform`. Con «reducir movimiento» salta al estado final.
 - Sin `label` es decorativo y se oculta a lectores de pantalla.
 
-| Uso | Dónde | Qué dibuja |
-| --- | --- | --- |
-| Indicador de reparto | Nuevo gasto, junto a «Cuadra al céntimo» | Tu parte frente al total. Si el reparto no cuadra, las mitades se separan |
-| Estado del grupo | Tarjeta «Tú» del grupo, demo | Separado = gastos pendientes de aceptar; desalineado = falta liquidar; logo = al día |
-| Sello de aprobación | Detalle del gasto al aceptar | Encaje + tu parte entrando en el saldo con cuentakilómetros |
-| Clímax de liquidar | Liquidar, demo | Llegan separadas y desalineadas y encajan. «Al día» solo si se saldó todo |
-| Velo de privacidad | Modo discreto | El círculo se cierra para no delatar el estado del grupo |
-| Resumen del mes | Estadísticas | Cerrado si el grupo está al día |
-| Apertura | Bienvenida, paso 1 | Las mitades llegan de lejos y forman el logo |
-| Vacíos | `EmptyState` | Respira una vez |
+| Uso                  | Dónde                                    | Qué dibuja                                                                           |
+| -------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| Indicador de reparto | Nuevo gasto, junto a «Cuadra al céntimo» | Tu parte frente al total. Si el reparto no cuadra, las mitades se separan            |
+| Estado del grupo     | Tarjeta «Tú» del grupo, demo             | Separado = gastos pendientes de aceptar; desalineado = falta liquidar; logo = al día |
+| Sello de aprobación  | Detalle del gasto al aceptar             | Encaje + tu parte entrando en el saldo con cuentakilómetros                          |
+| Clímax de liquidar   | Liquidar, demo                           | Llegan separadas y desalineadas y encajan. «Al día» solo si se saldó todo            |
+| Velo de privacidad   | Modo discreto                            | El círculo se cierra para no delatar el estado del grupo                             |
+| Resumen del mes      | Estadísticas                             | Cerrado si el grupo está al día                                                      |
+| Apertura             | Bienvenida, paso 1                       | Las mitades llegan de lejos y forman el logo                                         |
+| Vacíos               | `EmptyState`                             | Respira una vez                                                                      |
 
 `groupCircleState` (probado) calcula `apart` y `shift` desde saldos y gastos reales. Nunca compara personas.
 
 ## 5. Catálogo de transiciones
 
-| Nombre | Qué cuenta | Implementación | Duración | Interrupción | Reducir movimiento |
-| --- | --- | --- | --- | --- | --- |
-| Reparto vivo | El corte se mueve al cambiar importes o personas | `SplitCircle` `fraction`, `curves.reparto` | 420 ms | Retoma desde donde esté (shared value) | Salta |
-| Separación por pendiente | Hay algo por aceptar | `apart`, `curves.encaje` | 240 ms | Igual | Salta |
-| Sello | Aceptado | `LivingCircle` se cierra con `closes="sello"` + `haptic('sello')` | 240 ms | Retoma | Cerrado sin recorrido |
-| Cuentakilómetros | Un importe cambia | `Odometer`: cada cifra es una columna 0–9 que se desplaza; de derecha a izquierda, 30 ms entre cifras | ≤ 420 ms | Retoma | Cambia sin rodar |
-| Clímax «al día» | Deuda saldada | `LivingCircle` `open={0}`: muelle `climaxSpring` + `haptic('aldia')` | ≤ 900 ms | El muelle retoma | Estado final y vibración |
-| Pago parcial | Se acercan, no cierran | `PayCircle stage="partial"` | 240 ms | Retoma | Salta |
-| Velo | Ocultar importes | `useDiscreet` + `useMoney`: importes a «•••,•• €» y el círculo se cierra | 240 ms | Inmediata | Igual |
-| Respiro | Vacío o carga | `AnimatedLogo` sobre `SplitCircle` | 240 ms | Se cancela al desmontar | Quieto |
-| Interruptor | Física suave | `BrandSwitch`: muelle corto + `haptic('paso')` | ~250 ms | Retoma | Salta |
-| Pulsar | Respuesta táctil | `pressScale` 0,97 (ya existente) | 150 ms | — | Sin escala |
-| Entrada de listas | Orden de lectura | `MotionItem` (ya existente) | 240 ms | — | Sin desplazamiento |
+| Nombre                   | Qué cuenta                                       | Implementación                                                                                        | Duración | Interrupción                           | Reducir movimiento       |
+| ------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------- | -------------------------------------- | ------------------------ |
+| Reparto vivo             | El corte se mueve al cambiar importes o personas | `SplitCircle` `fraction`, `curves.reparto`                                                            | 420 ms   | Retoma desde donde esté (shared value) | Salta                    |
+| Separación por pendiente | Hay algo por aceptar                             | `apart`, `curves.encaje`                                                                              | 240 ms   | Igual                                  | Salta                    |
+| Sello                    | Aceptado                                         | `LivingCircle` se cierra con `closes="sello"` + `haptic('sello')`                                     | 240 ms   | Retoma                                 | Cerrado sin recorrido    |
+| Cuentakilómetros         | Un importe cambia                                | `Odometer`: cada cifra es una columna 0–9 que se desplaza; de derecha a izquierda, 30 ms entre cifras | ≤ 420 ms | Retoma                                 | Cambia sin rodar         |
+| Clímax «al día»          | Deuda saldada                                    | `LivingCircle` `open={0}`: muelle `climaxSpring` + `haptic('aldia')`                                  | ≤ 900 ms | El muelle retoma                       | Estado final y vibración |
+| Pago parcial             | Se acercan, no cierran                           | `PayCircle stage="partial"`                                                                           | 240 ms   | Retoma                                 | Salta                    |
+| Velo                     | Ocultar importes                                 | `useDiscreet` + `useMoney`: importes a «•••,•• €» y el círculo se cierra                              | 240 ms   | Inmediata                              | Igual                    |
+| Respiro                  | Vacío o carga                                    | `AnimatedLogo` sobre `SplitCircle`                                                                    | 240 ms   | Se cancela al desmontar                | Quieto                   |
+| Interruptor              | Física suave                                     | `BrandSwitch`: muelle corto + `haptic('paso')`                                                        | ~250 ms  | Retoma                                 | Salta                    |
+| Pulsar                   | Respuesta táctil                                 | `pressScale` 0,97 (ya existente)                                                                      | 150 ms   | —                                      | Sin escala               |
+| Entrada de listas        | Orden de lectura                                 | `MotionItem` (ya existente)                                                                           | 240 ms   | —                                      | Sin desplazamiento       |
 
 Retirados en el rediseño del 22/12 porque competían con el círculo: apertura con retícula, rueda de palabras, campo de
 color, pliegue y tarjeta final 3D.
 
 Pendientes del catálogo pedido, con motivo:
+
 - **Elemento compartido entre pantallas** (el círculo viajando de la lista al detalle): Expo Router y Reanimated 4 no traen transiciones de elemento compartido estables en web; hacerlo a mano rompe la navegación con teclado. Queda para cuando lo soporte la versión nativa.
 - **Tarjetas que se parten** y **gráficos que se transforman**: se probaron en papel y se descartaron por ahora (ver §6); las estadísticas ya animan sus barras con `BarFill`.
 
 ## 6. Descartado y por qué
 
-| Idea | Motivo |
-| --- | --- |
-| Balanza que se equilibra | Convierte un reparto en un juicio entre personas |
-| Cubo 3D, semitono, fondos rojo o azul (referencias) | Fuera de la paleta; el 3D se usa solo sobre el círculo y la tarjeta final |
-| Halo iridiscente (referencia) | Es un degradado: prohibido por la marca |
-| Avatares en órbita según lo que aportan | Es un ranking: humilla a quien aporta menos (coparentalidad, pisos) |
-| Confeti o fuegos al liquidar | Gamifica una deuda; el clímax es el encaje y la palabra «al día» |
-| Rachas, puntos, insignias por aceptar rápido | Patrón de enganche sin valor; presiona en temas sensibles |
-| Celebrar cualquier pago | Mentiría en pagos parciales |
-| Deslizar para aceptar | Riesgo de aceptar sin querer; aceptar sigue siendo un botón y rechazar exige motivo |
-| Cifras que cuentan desde 0 al abrir | Enseña importes falsos de paso; el cuentakilómetros solo rueda cuando el valor cambia de verdad |
-| Tarjetas que se rompen en trozos | Bonito, pero lee como «romper» la relación; y cuesta 60 fps en web |
+| Idea                                                | Motivo                                                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Balanza que se equilibra                            | Convierte un reparto en un juicio entre personas                                                |
+| Cubo 3D, semitono, fondos rojo o azul (referencias) | Fuera de la paleta; el 3D se usa solo sobre el círculo y la tarjeta final                       |
+| Halo iridiscente (referencia)                       | Es un degradado: prohibido por la marca                                                         |
+| Avatares en órbita según lo que aportan             | Es un ranking: humilla a quien aporta menos (coparentalidad, pisos)                             |
+| Confeti o fuegos al liquidar                        | Gamifica una deuda; el clímax es el encaje y la palabra «al día»                                |
+| Rachas, puntos, insignias por aceptar rápido        | Patrón de enganche sin valor; presiona en temas sensibles                                       |
+| Celebrar cualquier pago                             | Mentiría en pagos parciales                                                                     |
+| Deslizar para aceptar                               | Riesgo de aceptar sin querer; aceptar sigue siendo un botón y rechazar exige motivo             |
+| Cifras que cuentan desde 0 al abrir                 | Enseña importes falsos de paso; el cuentakilómetros solo rueda cuando el valor cambia de verdad |
+| Tarjetas que se rompen en trozos                    | Bonito, pero lee como «romper» la relación; y cuesta 60 fps en web                              |
 
 ## 7. Pruebas del criterio de salida
 
-| Prueba | Resultado | Cómo se comprobó |
-| --- | --- | --- |
-| 5 segundos: se entiende qué es y el estado | Sí en demo: saldo, círculo de estado y «para quedar en paz» en la primera pantalla | Capturas `despues/movil-02-demo.png` |
-| Captura: una pantalla se puede compartir sin explicación | Sí: el clímax «Todo el piso, al día» | `despues/movil-05-al-dia.png` |
-| Bucle: hay un motivo sano para volver | Aceptar gastos y quedar al día; sin rachas ni avisos de culpa | Revisión de copia |
-| Memoria: un gesto que se recuerda | El círculo que encaja | Igual en apertura, sello y clímax |
-| Contención: un foco alba por pantalla | Sí; el alba solo en la mitad del círculo y el aviso de demo | Capturas |
-| Confianza: dinero exacto, nada falso | Corte por área exacta; «al día» solo si es cierto; demo siempre marcada; importes nunca intermedios inventados | `geometry.test.ts`, `groupState.test.ts`, `data.test.ts` |
-| Copia: castellano claro, sin culpa | Sí, revisada en `es.ts` y `en.ts` | Revisión |
+| Prueba                                                   | Resultado                                                                                                      | Cómo se comprobó                                         |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 5 segundos: se entiende qué es y el estado               | Sí en demo: saldo, círculo de estado y «para quedar en paz» en la primera pantalla                             | Capturas `despues/movil-02-demo.png`                     |
+| Captura: una pantalla se puede compartir sin explicación | Sí: el clímax «Todo el piso, al día»                                                                           | `despues/movil-05-al-dia.png`                            |
+| Bucle: hay un motivo sano para volver                    | Aceptar gastos y quedar al día; sin rachas ni avisos de culpa                                                  | Revisión de copia                                        |
+| Memoria: un gesto que se recuerda                        | El círculo que encaja                                                                                          | Igual en apertura, sello y clímax                        |
+| Contención: un foco alba por pantalla                    | Sí; el alba solo en la mitad del círculo y el aviso de demo                                                    | Capturas                                                 |
+| Confianza: dinero exacto, nada falso                     | Corte por área exacta; «al día» solo si es cierto; demo siempre marcada; importes nunca intermedios inventados | `geometry.test.ts`, `groupState.test.ts`, `data.test.ts` |
+| Copia: castellano claro, sin culpa                       | Sí, revisada en `es.ts` y `en.ts`                                                                              | Revisión                                                 |
 
 Accesibilidad: axe WCAG 2.1 AA sin incidencias en 11 pantallas (claro y oscuro, 390 px). Con «reducir movimiento» la demo completa funciona sin animaciones (`despues/reducido-*.png`).
 
@@ -191,20 +192,20 @@ Base: rama `diseno-kit-marca` (PR 13), que ya incluye el kit de marca. 21 pantal
 
 De 0 a 10. El movimiento se juzga por el código y por la demo, no en un móvil real.
 
-| Pantalla | Jerarquía | Tipografía | Color | Espaciado | Originalidad | Movimiento | Claridad | Deseo | Media |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bienvenida | 7 | 7 | 8 | 6 | 7 | 7 | 7 | 6 | 6,9 |
-| Acceso y registro | 5 | 5 | 6 | 5 | 2 | 2 | 7 | 2 | 4,3 |
-| Grupos | 4 | 5 | 6 | 5 | 2 | 3 | 4 | 2 | 3,9 |
-| Grupos vacío | 6 | 5 | 6 | 4 | 4 | 4 | 7 | 3 | 4,9 |
-| Detalle de grupo | 7 | 7 | 8 | 6 | 6 | 7 | 7 | 6 | 6,8 |
-| Aprobar | 4 | 4 | 6 | 4 | 2 | 5 | 6 | 2 | 4,1 |
-| Nuevo gasto | 4 | 4 | 6 | 5 | 2 | 4 | 6 | 2 | 4,1 |
-| Registrar pago | 3 | 4 | 6 | 5 | 2 | 5 | 5 | 2 | 4,0 |
-| Movimientos (sin banco) | 4 | 4 | 6 | 5 | 2 | 2 | 6 | 2 | 3,9 |
-| Actividad | 5 | 5 | 6 | 5 | 2 | 4 | 6 | 2 | 4,4 |
-| Privacidad y ajustes | 4 | 4 | 6 | 5 | 2 | 4 | 6 | 2 | 4,1 |
-| Baja de cuenta | 5 | 5 | 5 | 4 | 2 | 2 | 7 | 2 | 4,0 |
+| Pantalla                | Jerarquía | Tipografía | Color | Espaciado | Originalidad | Movimiento | Claridad | Deseo | Media |
+| ----------------------- | --------- | ---------- | ----- | --------- | ------------ | ---------- | -------- | ----- | ----- |
+| Bienvenida              | 7         | 7          | 8     | 6         | 7            | 7          | 7        | 6     | 6,9   |
+| Acceso y registro       | 5         | 5          | 6     | 5         | 2            | 2          | 7        | 2     | 4,3   |
+| Grupos                  | 4         | 5          | 6     | 5         | 2            | 3          | 4        | 2     | 3,9   |
+| Grupos vacío            | 6         | 5          | 6     | 4         | 4            | 4          | 7        | 3     | 4,9   |
+| Detalle de grupo        | 7         | 7          | 8     | 6         | 6            | 7          | 7        | 6     | 6,8   |
+| Aprobar                 | 4         | 4          | 6     | 4         | 2            | 5          | 6        | 2     | 4,1   |
+| Nuevo gasto             | 4         | 4          | 6     | 5         | 2            | 4          | 6        | 2     | 4,1   |
+| Registrar pago          | 3         | 4          | 6     | 5         | 2            | 5          | 5        | 2     | 4,0   |
+| Movimientos (sin banco) | 4         | 4          | 6     | 5         | 2            | 2          | 6        | 2     | 3,9   |
+| Actividad               | 5         | 5          | 6     | 5         | 2            | 4          | 6        | 2     | 4,4   |
+| Privacidad y ajustes    | 4         | 4          | 6     | 5         | 2            | 4          | 6        | 2     | 4,1   |
+| Baja de cuenta          | 5         | 5          | 5     | 4         | 2            | 2          | 7        | 2     | 4,0   |
 
 **Por qué parece una plantilla**
 
@@ -232,20 +233,20 @@ liquidación. Las tres leen los mismos datos con los mismos hooks.
 ![Direcciones en móvil](diseno/direcciones-movil.jpg)
 ![Direcciones en escritorio](diseno/direcciones-escritorio.jpg)
 
-| | A. Editorial cálida | B. Objeto vivo | C. Calma premium |
-| --- | --- | --- | --- |
-| Composición | Portada de revista, círculo a sangre, índice por días | El círculo es la interfaz: arriba tu saldo, abajo lo que toca | Una cifra, una frase, un punto |
-| Tipografía | SemiBold gigante, céntimos volados | SemiBold ajustada al ancho del círculo | Regular grande, sin titulares |
-| Movimiento | Las filas entran en orden | Bajas tu mitad con el dedo hasta juntarlas | Un fundido |
-| Deseo | 9 | 9 | 6 |
-| Firma | 8 | 10 | 3 |
-| Jerarquía | 7 | 9 | 9 |
-| Tipografía y espaciado | 9 | 8 | 8 |
-| Color | 8 | 9 | 9 |
-| Movimiento | 6 | 9 | 6 |
-| Claridad | 7 | 9 | 9 |
-| Contención | 7 | 8 | 10 |
-| **Media** | **7,6** | **8,9** | **7,5** |
+|                        | A. Editorial cálida                                   | B. Objeto vivo                                                | C. Calma premium               |
+| ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------- | ------------------------------ |
+| Composición            | Portada de revista, círculo a sangre, índice por días | El círculo es la interfaz: arriba tu saldo, abajo lo que toca | Una cifra, una frase, un punto |
+| Tipografía             | SemiBold gigante, céntimos volados                    | SemiBold ajustada al ancho del círculo                        | Regular grande, sin titulares  |
+| Movimiento             | Las filas entran en orden                             | Bajas tu mitad con el dedo hasta juntarlas                    | Un fundido                     |
+| Deseo                  | 9                                                     | 9                                                             | 6                              |
+| Firma                  | 8                                                     | 10                                                            | 3                              |
+| Jerarquía              | 7                                                     | 9                                                             | 9                              |
+| Tipografía y espaciado | 9                                                     | 8                                                             | 8                              |
+| Color                  | 8                                                     | 9                                                             | 9                              |
+| Movimiento             | 6                                                     | 9                                                             | 6                              |
+| Claridad               | 7                                                     | 9                                                             | 9                              |
+| Contención             | 7                                                     | 8                                                             | 10                             |
+| **Media**              | **7,6**                                               | **8,9**                                                       | **7,5**                        |
 
 **Elegida: B** (Sergio, 22/12), con dos préstamos: el índice por días con líneas finas de A en lugar de tarjetas, y la norma de C
 de un solo foco. A es la mejor lámina, pero el círculo es ilustración y no dice qué tocar. C es la más clara, pero sin
@@ -259,29 +260,29 @@ mantiene así el descarte de «deslizar para aceptar» (§6). Tocar la mitad de 
 **La regla.** Arriba, en pino, lo tuyo o lo hecho. Abajo, en melocotón, la otra parte o lo único que queda por hacer. El
 corte tiene siempre el área exacta de los importes, y las mitades cuentan el estado con su posición:
 
-| Posición | Significa |
-| --- | --- |
-| Abierto (`open`) | Hay algo pendiente |
-| Desalineado (`shift`) | Falta liquidar |
-| Cerrado | Cuenta, o el grupo está al día |
-| Gris (`off`) | Rechazado: no cuenta |
-| Solo el contorno abajo (`veiled`) | Oculto, o el grupo no lo ve |
+| Posición                          | Significa                      |
+| --------------------------------- | ------------------------------ |
+| Abierto (`open`)                  | Hay algo pendiente             |
+| Desalineado (`shift`)             | Falta liquidar                 |
+| Cerrado                           | Cuenta, o el grupo está al día |
+| Gris (`off`)                      | Rechazado: no cuenta           |
+| Solo el contorno abajo (`veiled`) | Oculto, o el grupo no lo ve    |
 
 **El gesto.** Bajar la mitad de arriba hasta tocar la otra **abre** el paso siguiente. Nunca acepta, paga ni comparte.
 Tocar la mitad de abajo hace lo mismo, y el botón de la barra inferior sigue ahí. Solo la demo, con datos inventados,
 simula el resultado.
 
-| Pieza | Para qué |
-| --- | --- |
-| `LivingCircle` | El círculo como interfaz: dos mitades pulsables y el gesto |
-| `CircleFace` | Texto dentro de una mitad: etiqueta, cifra o palabra ajustada a la cuerda, línea. Por debajo de 84 px no se escribe dentro |
-| `GroupCircle`, `ExpenseCircle`, `PayCircle`, `BudgetCircle` | El círculo de cada pantalla, alimentado por las funciones puras de saldos |
-| `DuoCircle` | Círculo que solo cuenta algo: dos lados, sin gesto ni acción |
-| `nextStep` | Qué toca ahora en un grupo: decidir, pagar, cobrar o nada (con pruebas) |
-| `BalanceHorizon` | Saldos: cúpulas (se les debe) y cuencos (deben), con área proporcional |
-| `Section`, `Rule` | Apartado sin caja: etiqueta en mayúsculas y línea fina. Sustituye a la tarjeta |
-| `FormHead` | Titular con un círculo que se cierra a medida que el formulario queda completo |
-| `Screen dock` | Barra inferior fija con la acción principal |
+| Pieza                                                       | Para qué                                                                                                                   |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `LivingCircle`                                              | El círculo como interfaz: dos mitades pulsables y el gesto                                                                 |
+| `CircleFace`                                                | Texto dentro de una mitad: etiqueta, cifra o palabra ajustada a la cuerda, línea. Por debajo de 84 px no se escribe dentro |
+| `GroupCircle`, `ExpenseCircle`, `PayCircle`, `BudgetCircle` | El círculo de cada pantalla, alimentado por las funciones puras de saldos                                                  |
+| `DuoCircle`                                                 | Círculo que solo cuenta algo: dos lados, sin gesto ni acción                                                               |
+| `nextStep`                                                  | Qué toca ahora en un grupo: decidir, pagar, cobrar o nada (con pruebas)                                                    |
+| `BalanceHorizon`                                            | Saldos: cúpulas (se les debe) y cuencos (deben), con área proporcional                                                     |
+| `Section`, `Rule`                                           | Apartado sin caja: etiqueta en mayúsculas y línea fina. Sustituye a la tarjeta                                             |
+| `FormHead`                                                  | Titular con un círculo que se cierra a medida que el formulario queda completo                                             |
+| `Screen dock`                                               | Barra inferior fija con la acción principal                                                                                |
 
 **Composición.** Un titular `display` (40/44), un círculo, una lista. El círculo ocupa casi todo el ancho en móvil; en
 escritorio va a la izquierda y la lista a la derecha. Las tarjetas blancas quedan para avisos pasajeros y recibos. Un
@@ -304,33 +305,33 @@ estado final, con la misma composición y los mismos avisos.
 marcha. No las ha puesto un usuario. «Movimiento» se juzga en navegador: **no se ha probado en un móvil real**, así que
 los 60 fps, la vibración y el tacto del gesto están por confirmar.
 
-| Pantalla | Antes | Deseo | Firma | Jerarquía | Tipografía y espaciado | Color | Movimiento (web) | Claridad | Contención |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bienvenida y demo | 6,9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Acceso y registro | 4,3 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Grupos | 3,9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Detalle de grupo | 6,8 | 10 | 10 | 10 | 9 | 10 | 9 | 9 | 9 |
-| Aprobar | 4,1 | 9 | 10 | 10 | 9 | 9 | 9 | 10 | 9 |
-| Nuevo gasto | 4,1 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Registrar pago | 4,0 | 9 | 10 | 9 | 9 | 9 | 9 | 10 | 9 |
-| Saldos | – | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Movimientos | 3,9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Actividad | 4,4 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 |
-| Privacidad y perfil | 4,1 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Baja de cuenta | 4,0 | 9 | 10 | 9 | 9 | 9 | 9 | 10 | 9 |
-| Presupuesto y estadísticas | – | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Reglas, recurrentes e informe | – | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 |
-| Ajustes del grupo | – | 8 | 8 | 9 | 9 | 9 | 9 | 9 | 9 |
+| Pantalla                      | Antes | Deseo | Firma | Jerarquía | Tipografía y espaciado | Color | Movimiento (web) | Claridad | Contención |
+| ----------------------------- | ----- | ----- | ----- | --------- | ---------------------- | ----- | ---------------- | -------- | ---------- |
+| Bienvenida y demo             | 6,9   | 9     | 10    | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Acceso y registro             | 4,3   | 9     | 9     | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Grupos                        | 3,9   | 9     | 10    | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Detalle de grupo              | 6,8   | 10    | 10    | 10        | 9                      | 10    | 9                | 9        | 9          |
+| Aprobar                       | 4,1   | 9     | 10    | 10        | 9                      | 9     | 9                | 10       | 9          |
+| Nuevo gasto                   | 4,1   | 9     | 10    | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Registrar pago                | 4,0   | 9     | 10    | 9         | 9                      | 9     | 9                | 10       | 9          |
+| Saldos                        | –     | 9     | 10    | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Movimientos                   | 3,9   | 9     | 9     | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Actividad                     | 4,4   | 9     | 9     | 9         | 9                      | 9     | 9                | 10       | 9          |
+| Privacidad y perfil           | 4,1   | 9     | 10    | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Baja de cuenta                | 4,0   | 9     | 10    | 9         | 9                      | 9     | 9                | 10       | 9          |
+| Presupuesto y estadísticas    | –     | 9     | 10    | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Reglas, recurrentes e informe | –     | 9     | 9     | 9         | 9                      | 9     | 9                | 9        | 9          |
+| Ajustes del grupo             | –     | 8     | 8     | 9         | 9                      | 9     | 9                | 9        | 9          |
 
 **Segunda vuelta.** Ajustes, reglas, recurrentes e informe se quedaron en 8 de deseo y 7 de firma porque eran formularios
 sin nada que contar. No se les puso un círculo de adorno: cada uno contesta la pregunta con la que se entra.
 
-| Pantalla | Arriba | Abajo |
-| --- | --- | --- |
-| Reglas | Lo que cuenta sin preguntar («Hasta 20,00 €») | Lo que necesita permiso |
-| Recurrentes | Tu parte fija al mes, al céntimo | La de los demás |
-| Informe | El grupo ve el historial | Contorno si nadie de fuera lo ve; cuántos faltan por aprobar; o quién lo ve y hasta cuándo |
-| Ajustes | El círculo se abre con cambios sin guardar | Se cierra al guardar; el botón solo aparece entonces |
+| Pantalla    | Arriba                                        | Abajo                                                                                      |
+| ----------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Reglas      | Lo que cuenta sin preguntar («Hasta 20,00 €») | Lo que necesita permiso                                                                    |
+| Recurrentes | Tu parte fija al mes, al céntimo              | La de los demás                                                                            |
+| Informe     | El grupo ve el historial                      | Contorno si nadie de fuera lo ve; cuántos faltan por aprobar; o quién lo ve y hasta cuándo |
+| Ajustes     | El círculo se abre con cambios sin guardar    | Se cierra al guardar; el botón solo aparece entonces                                       |
 
 Si las reglas generales no caben en una frase (`mixed`), no hay círculo: mejor nada que una simplificación falsa.
 
@@ -359,12 +360,12 @@ Perfil, «Ver la película de easycounts» (`/pelicula`).
 
 **Tres piezas que se ven como una.** Un solo círculo nativo las recorre.
 
-| Tramo | Qué es | Duración |
-| --- | --- | --- |
-| Saludo | Nativo: plano técnico, logo y «Hola, {nombre}.» en Onest Bold, calcado de los fotogramas 1–60 | 2,5 s |
-| Metraje | Fotogramas 61–356 de la pieza aprobada, sin nombre y sin pista de audio | 12,3 s |
-| Cierre | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts.» y el lema | 1,9 s |
-| Vuelo | El círculo gira 90° (de pie en la película, tumbado en la app) y aterriza en el de «Tu primer grupo» | 0,64 s |
+| Tramo   | Qué es                                                                                               | Duración |
+| ------- | ---------------------------------------------------------------------------------------------------- | -------- |
+| Saludo  | Nativo: plano técnico, logo y «Hola, {nombre}.» en Onest Bold, calcado de los fotogramas 1–60        | 2,5 s    |
+| Metraje | Fotogramas 61–356 de la pieza aprobada, sin nombre y sin pista de audio                              | 12,3 s   |
+| Cierre  | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts.» y el lema                          | 1,9 s    |
+| Vuelo   | El círculo gira 90° (de pie en la película, tumbado en la app) y aterriza en el de «Tu primer grupo» | 0,64 s   |
 
 **Por qué el cierre no es el del vídeo.** Los fotogramas 358–384 traen un parche oscuro sobre el logo, «counts.» con el
 borde dentado y un pie falso («EST. 2025»). En nativo queda nítido, y el círculo puede seguir viaje.
@@ -373,9 +374,9 @@ borde dentado y un pie falso («EST. 2025»). En nativo queda nítido, y el cír
 160 px más arriba y abajo (borde reflejado que se funde al verde) para llenar móviles de hasta 9:20. En pantallas anchas
 es una lámina con marcas de corte sobre la retícula, y al margen se encienden las tres ideas.
 
-**Archivos.** `pelicula.webm` (VP9, 6,3 MB), `pelicula.mp4` (H.264, 7,1 MB) y `pelicula-ligera.mp4` (480 px, 1,4 MB, solo con
+**Archivos.** `pelicula.webm` (VP9, 3,1 MB), `pelicula.mp4` (H.264, 4,0 MB) y `pelicula-ligera.mp4` (480 px, 1,4 MB, solo con
 ahorro de datos o 3G). Se descarga uno, entero, durante el registro. En iOS y Android el MP4 va dentro de la app. PSNR frente
-al original: 39 dB. No volver a comprimirlos: partir siempre del original.
+al original: unos 38 dB, sin diferencia visible. No volver a comprimirlos: partir siempre del original.
 
 **Versión nativa** (movimiento reducido, inglés, o si el metraje falla o el navegador no deja reproducir): mismo saludo,
 manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento reducido no avanza sola.

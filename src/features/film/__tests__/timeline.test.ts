@@ -1,4 +1,4 @@
-import { BLEED, coverRadius, FRAME, greetingName, NAME, nameSize, skipSecond, stage } from '../timeline';
+import { BLEED, coverRadius, FRAME, greetingName, isNewAccount, NAME, nameSize, skipSecond, stage } from '../timeline';
 
 describe('el fotograma nunca se recorta ni se deforma', () => {
   it.each([
@@ -60,4 +60,11 @@ it('el segundo del salto queda en la lista cerrada', () => {
   expect(skipSecond(1400)).toBe('1');
   expect(skipSecond(-5)).toBe('0');
   expect(skipSecond(99000)).toBe('20');
+});
+
+it('solo sale sola a cuentas recientes', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  expect(isNewAccount('2026-12-22T11:59:00Z', undefined, now)).toBe(true);
+  expect(isNewAccount('2026-12-01T12:00:00Z', undefined, now)).toBe(false);
+  expect(isNewAccount(undefined, undefined, now)).toBe(false);
 });

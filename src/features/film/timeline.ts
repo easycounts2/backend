@@ -78,3 +78,9 @@ export function nameSize(widthAtFull: number): number {
 export function skipSecond(ms: number): string {
   return String(Math.max(0, Math.min(20, Math.floor(ms / 1000))));
 }
+
+/** La película sale sola solo a cuentas recientes. Quien ya usaba easycounts la tiene en Perfil. */
+export function isNewAccount(createdAt: string | undefined, within = 7 * 24 * 3600 * 1000, now = Date.now()): boolean {
+  const born = Date.parse(createdAt ?? '');
+  return Number.isFinite(born) && now - born < within;
+}
