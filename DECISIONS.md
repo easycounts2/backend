@@ -30,3 +30,10 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - No se afirma nada que no se haya ejecutado. Lo verificado queda en QA.md.
 - PROGRESS.md, DECISIONS.md, DISENO.md y QA.md viven en la raíz del repositorio.
 - Sustituye al OK por adelantado del 22/12 para fusionar y desplegar.
+
+## Película de introducción (22/12/2026)
+
+- **Una sola versión: la del PR 20 con la pantalla de llegada del PR 21** (Sergio, 22/12 13:38). El PR 21 se cierra sin fusionar.
+- **«Crear mi primer grupo» sustituye a las tres preguntas como primer destino.** Revertir: `router.push` de `(tabs)/index.tsx`.
+- **El cierre se rehace en nativo:** los últimos fotogramas del original traen defectos (DISENO.md §9).
+- **Quién la ve:** cuentas de menos de 7 días, una vez por dispositivo. No la ven solas las personas invitadas ni quien llega por una invitación.

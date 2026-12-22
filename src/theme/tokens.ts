@@ -23,6 +23,16 @@ export const brand = {
   simboloClaro: '#F4F8F5',
 } as const;
 
+/**
+ * Tonos de la película de introducción, medidos en el metraje: el saludo, el cierre y el fondo nativos
+ * tienen que casar con él sin que se note la costura. Solo para `src/features/film`.
+ */
+export const film = {
+  green: '#153F36',
+  cream: '#F6F6F1',
+  alba: '#F2A862',
+} as const;
+
 type PaletteKey =
   | 'background'
   | 'surface'

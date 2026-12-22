@@ -166,6 +166,40 @@ export const es = {
     allSquare: 'Todo el piso, al día',
     back: 'Volver',
   },
+  /** Película de introducción. Los rótulos del metraje están en castellano; en otro idioma, versión nativa. */
+  film: {
+    hello: 'Hola',
+    skip: 'Saltar',
+    skipLabel: 'Saltar la película',
+    next: 'Siguiente',
+    start: 'Crear mi primer grupo',
+    close: 'Cerrar',
+    /** Rótulos de la versión nativa. `strong` va en melocotón. */
+    scenes: [
+      { lines: ['Hemos venido', 'a revolucionar', 'cómo compartes', 'tu dinero.'], strong: [1] },
+      { lines: ['Comparte solo', 'lo que', 'elijas.'], strong: [2] },
+      { lines: ['Aprueba', 'antes de que', 'cuente.'], strong: [2] },
+      { lines: ['Estáis', 'al día.'], strong: [1] },
+    ],
+    slogan: ['Tus cuentas, claras.', 'Sin discutir.'],
+    description:
+      'Película de easycounts, sin sonido. Hemos venido a revolucionar cómo compartes tu dinero. Comparte solo lo que elijas. Aprueba antes de que cuente. Estáis al día. easycounts: tus cuentas, claras. Sin discutir.',
+    watch: 'Ver la película de easycounts',
+    watchHint: 'Diecisiete segundos, sin sonido.',
+  },
+  firstGroup: {
+    label: 'Tu primer grupo',
+    title: '¿Con quién compartes?',
+    you: 'Tú',
+    and: 'y…',
+    choose: '¿Quién?',
+    name: 'Nombre del grupo (opcional)',
+    submit: 'Crear mi primer grupo',
+    missing: 'Elige con quién compartes y lo creamos.',
+    done: 'Creado',
+    custom: 'Prefiero ajustarlo paso a paso',
+    later: 'Ahora no',
+  },
   onboarding: {
     stepLabel: (n: number, total: number) => `Pregunta ${n} de ${total}`,
     skip: 'Saltar',

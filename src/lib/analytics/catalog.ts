@@ -13,6 +13,10 @@ type Spec = readonly string[] | 'bool' | 'duration';
 
 const template = ['coparenting', 'couple', 'flat', 'family', 'trip', 'friends', 'other'] as const;
 const method = ['email', 'google', 'apple', 'passkey'] as const;
+/** Película de introducción: metraje o versión nativa (movimiento reducido, otro idioma, fallo). */
+const film = ['footage', 'native'] as const;
+/** Segundo en que se salta, de 0 a 20. */
+const second = Array.from({ length: 21 }, (_, i) => String(i));
 const role = ['admin', 'member', 'observer'] as const;
 
 export const EVENTS = {
@@ -22,6 +26,10 @@ export const EVENTS = {
   /** Registro (4.2). */
   signup_started: { method },
   signup_completed: { method, duration: 'duration' },
+  /** Película de introducción. `replay`: vista otra vez desde Perfil. */
+  intro_started: { film, replay: 'bool' },
+  intro_completed: { film, replay: 'bool' },
+  intro_skipped: { film, replay: 'bool', second },
   /** Onboarding (4.3): tres preguntas, todas saltables. */
   onboarding_answered: {
     step: ['who', 'split', 'start'],
@@ -30,7 +38,7 @@ export const EVENTS = {
   },
   onboarding_completed: { template, skipped_all: 'bool', duration: 'duration' },
   /** Primer grupo e invitación (4.4). */
-  group_created: { template, first: 'bool' },
+  group_created: { template, first: 'bool', film: ['completed', 'skipped', 'none'] },
   invite_shared: { channel: ['link', 'qr', 'system'], role },
   invite_accepted: { role },
   /** Primer gasto (4.5) y gastos en general. */

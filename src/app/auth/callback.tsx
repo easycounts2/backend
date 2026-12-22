@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Screen, Spinner, Text } from '@/components/ui';
+import { preloadFilm } from '@/features/film/source';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { completeAuthFromUrl } from '@/lib/authActions';
@@ -30,6 +31,8 @@ export default function AuthCallback() {
           setPasswordRecovery(true);
           router.replace('/nueva-contrasena');
         } else if (signedIn) {
+          // El enlace del email puede abrirse en otra pestaña o navegador, sin la descarga del registro.
+          if (tipo === 'confirmar') preloadFilm();
           router.replace('/');
         } else {
           setMessage(t.auth.callback.verifiedElsewhere);

@@ -70,6 +70,7 @@ const SHOTS = [
       },
     },
   ],
+  ['primer-grupo', '/primer-grupo', { scene: 'vacio' }],
   ['empezar', '/empezar', { scene: 'vacio' }],
   ['grupo-nuevo', '/grupos/nuevo'],
   ['ajustes', '/grupos/piso/ajustes'],

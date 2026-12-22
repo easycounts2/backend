@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { SplitCircle } from '@/components/brand';
@@ -14,6 +14,7 @@ import { activeMembers } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
 import { useDiscreet, useMoney } from '@/lib/discreet';
+import { filmStore, isNewAccount } from '@/features/film';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -87,29 +88,49 @@ export default function Groups() {
   const userId = isGuest ? undefined : session?.user.id;
   const redirected = useRef(false);
 
+  // Recién registrada, la persona va de la cuenta a la película sin ver pasar esta pantalla.
+  const createdAt = session?.user.created_at;
+  const [first, setFirst] = useState<'checking' | 'film' | 'no'>('checking');
+
   // Si llegó con un enlace de invitación antes de tener sesión, se retoma aquí.
   useEffect(() => {
-    pendingInvite.take().then((token) => {
-      if (!token) return;
-      redirected.current = true;
-      router.push({ pathname: '/unirse/[token]', params: { token } });
-    });
-  }, []);
-
-  // Sin grupos y sin onboarding hecho en este dispositivo: las tres preguntas (saltables).
-  const empty = !loading && !error && groups.length === 0;
-  useEffect(() => {
-    if (!empty || !userId || redirected.current) return;
     let alive = true;
-    void onboardingStore.isDone(userId).then((done) => {
-      if (!alive || done || redirected.current) return;
-      redirected.current = true;
-      router.push('/empezar');
+    void pendingInvite.take().then(async (token) => {
+      if (token) {
+        redirected.current = true;
+        router.push({ pathname: '/unirse/[token]', params: { token } });
+      }
+      const known =
+        !userId ||
+        token ||
+        !isNewAccount(createdAt) ||
+        (await filmStore.isSeen(userId)) ||
+        (await onboardingStore.isDone(userId));
+      if (alive) setFirst(known ? 'no' : 'film');
     });
     return () => {
       alive = false;
     };
-  }, [empty, userId]);
+  }, [userId, createdAt]);
+  // Al salir hacia la película queda resuelto: si se vuelve atrás, esta pantalla se ve normal.
+  useFocusEffect(useCallback(() => () => setFirst((f) => (f === 'film' ? 'no' : f)), []));
+
+  // Sin grupos y sin haber pasado por «Crear mi primer grupo» en este dispositivo.
+  // Una cuenta de hace un momento no tiene grupos: no hace falta esperar a que el servidor lo confirme.
+  const [fresh] = useState(() => isNewAccount(createdAt, 10 * 60 * 1000));
+  const empty = !error && groups.length === 0 && (!loading || (fresh && first === 'film'));
+  useEffect(() => {
+    if (!empty || !userId || redirected.current || first === 'checking') return;
+    let alive = true;
+    void onboardingStore.isDone(userId).then((done) => {
+      if (!alive || done || redirected.current) return;
+      redirected.current = true;
+      router.push(first === 'film' ? '/primer-grupo?pelicula=1' : '/primer-grupo');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [empty, userId, first]);
   const active = groups.filter((g) => !g.archived_at);
   const archived = groups.filter((g) => g.archived_at);
   const states = useGroupStates(groups, session?.user.id);
@@ -118,6 +139,10 @@ export default function Groups() {
     (a, b) =>
       Number(states[b.id] ? stateLine(states[b.id]).mine : 0) - Number(states[a.id] ? stateLine(states[a.id]).mine : 0),
   );
+
+  // Un instante de papel en blanco, que es también el primer fotograma de la película.
+  const curtain = first === 'checking' || (first === 'film' && (loading || empty) && !error);
+  if (curtain) return <Screen scroll={false}>{null}</Screen>;
 
   return (
     <Screen>
