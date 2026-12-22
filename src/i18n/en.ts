@@ -860,6 +860,15 @@ export const en: Messages = {
     empty: 'No accepted expenses this month.',
     share: 'Share summary',
     shareHint: 'No amounts, names or descriptions: just how many expenses and in which categories.',
+    card: {
+      title: 'Card to share',
+      count: (n: number) => (n === 1 ? '1 accepted expense' : `${n} accepted expenses`),
+      settled: 'All square, no arguments.',
+      clear: 'Clear accounts, everyone knows their part.',
+      shareImage: 'Share image',
+      shareText: 'Share as text',
+      failed: 'The image could not be created. Try sharing as text.',
+    },
     summary: (month: string, count: number, top: string, settled: boolean) =>
       `${month} on easycounts: ${count === 1 ? '1 expense' : `${count} expenses`} added and accepted${top ? ` (${top})` : ''}. ${settled ? 'All square, no arguing.' : 'Clear accounts, everyone knows their part.'}`,
   },

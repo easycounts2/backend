@@ -1,10 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
-import { AnimatedAmount, BarFill, Button, Card, Notice, Screen, Text, Odometer } from '@/components/ui';
+import { AnimatedAmount, BarFill, Button, Card, Notice, Screen, Text, Odometer, useToast } from '@/components/ui';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useLedger } from '@/features/expenses/hooks';
 import { isoDate } from '@/features/expenses/rules';
@@ -12,6 +12,10 @@ import { useGroup } from '@/features/groups/hooks';
 import { monthLabel } from '@/features/planning/format';
 import { monthOf, previousMonth } from '@/features/planning/rules';
 import { monthlyTrend, monthStats, shareableSummary } from '@/features/stats/stats';
+import { ShareCard, type ShareCardRef } from '@/features/stats/ShareCard';
+import { shareCardText } from '@/features/stats/shareCard';
+import { shareCardImage } from '@/features/stats/shareImage';
+
 import { t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { useMoney } from '@/lib/discreet';
@@ -33,6 +37,8 @@ export default function GroupStats() {
   const ledger = useLedger(id);
   const current = monthOf(isoDate(new Date()));
   const [month, setMonth] = useState(current);
+  const cardRef = useRef<ShareCardRef>(null);
+  const toast = useToast();
 
   if (!group) {
     return <LoadState loading={loading} error={error} onRetry={() => void reload()} />;
@@ -45,6 +51,16 @@ export default function GroupStats() {
   const settled = ledger.data.balances.every((b) => b.net_cents === 0);
   const nameOf = (memberId: string) => group.members.find((m) => m.id === memberId)?.display_name ?? '—';
   const payers = Object.entries(stats.paidBy).sort((a, b) => b[1] - a[1]);
+
+  const card = shareCardText(shareableSummary(stats, settled));
+
+  async function shareImage() {
+    try {
+      if (!(await shareCardImage(cardRef, card))) toast({ message: s.card.failed });
+    } catch {
+      toast({ message: s.card.failed });
+    }
+  }
 
   async function share() {
     const sum = shareableSummary(stats, settled);
@@ -158,7 +174,14 @@ export default function GroupStats() {
         ))}
       </Card>
 
-      <Button label={s.share} variant="secondary" disabled={stats.count === 0} onPress={() => void share()} />
+      {stats.count > 0 ? (
+        <View style={styles.cardWrap}>
+          <Text variant="label">{s.card.title}</Text>
+          <ShareCard ref={cardRef} text={card} />
+        </View>
+      ) : null}
+      <Button label={s.card.shareImage} disabled={stats.count === 0} onPress={() => void shareImage()} />
+      <Button label={s.card.shareText} variant="secondary" disabled={stats.count === 0} onPress={() => void share()} />
       <Text variant="caption" tone="muted">
         {s.shareHint}
       </Text>
@@ -167,6 +190,7 @@ export default function GroupStats() {
 }
 
 const styles = StyleSheet.create({
+  cardWrap: { alignItems: 'center', gap: space.sm, marginTop: space.lg },
   monthRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   monthLabel: { flex: 1, textAlign: 'center' },
   gap: { gap: space.md },

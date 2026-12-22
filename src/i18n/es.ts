@@ -858,6 +858,15 @@ export const es = {
     empty: 'Este mes no hay gastos aceptados.',
     share: 'Compartir resumen',
     shareHint: 'Sin importes, nombres ni conceptos: solo cuántos gastos y en qué categorías.',
+    card: {
+      title: 'Tarjeta para compartir',
+      count: (n: number) => (n === 1 ? '1 gasto aceptado' : `${n} gastos aceptados`),
+      settled: 'Cuentas cuadradas, sin discutir.',
+      clear: 'Cuentas claras, cada uno sabe lo suyo.',
+      shareImage: 'Compartir imagen',
+      shareText: 'Compartir como texto',
+      failed: 'No se pudo crear la imagen. Prueba a compartir como texto.',
+    },
     summary: (month: string, count: number, top: string, settled: boolean) =>
       `${month} en easycounts: ${count === 1 ? '1 gasto' : `${count} gastos`} apuntados y aceptados${top ? ` (${top})` : ''}. ${settled ? 'Cuentas cuadradas, sin discutir.' : 'Cuentas claras, cada uno sabe lo suyo.'}`,
   },
