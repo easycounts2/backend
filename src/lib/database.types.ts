@@ -991,6 +991,8 @@ export type Database = {
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
       borrar_recurrente: { Args: { p_id: string }; Returns: undefined };
+      guardar_token_push: { Args: { p_token: string; p_platform: string }; Returns: undefined };
+      borrar_token_push: { Args: { p_token: string }; Returns: undefined };
       guardar_avisos: {
         Args: { p_group: string; p_muted: boolean; p_muted_kinds: Database['public']['Enums']['notice_kind'][] };
         Returns: undefined;

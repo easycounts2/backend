@@ -9,6 +9,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { CONSENT_VERSION } from './legal';
+import { disablePush } from './push';
 import { supabase } from './supabase';
 import { normalizeEmail } from './validation';
 import { parseAuthCallback } from './deepLinks';
@@ -146,5 +147,7 @@ export async function signInWithApple() {
 }
 
 export async function signOut() {
+  // Este dispositivo deja de recibir avisos de la cuenta que sale.
+  await disablePush();
   await supabase?.auth.signOut();
 }
