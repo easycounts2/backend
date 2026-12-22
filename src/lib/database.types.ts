@@ -48,6 +48,10 @@ export type Database = {
       };
       referral_redemptions: {
         Row: { activated_at: string | null; created_at: string; group_id: string; referrer: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       bank_waitlist: {
         Row: { bank_name: string | null; created_at: string; user_id: string };
         Insert: never;
