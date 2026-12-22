@@ -25,6 +25,8 @@ export default function Welcome() {
   const [step, setStep] = useState(0);
   const last = step === w.steps.length - 1;
   const current = w.steps[step];
+  // En pantallas pequeñas, letra un paso menor.
+  const small = height < 700;
   const size = Math.max(200, Math.min(width - space.xl * 2, height - 570, 380));
   const next = () => setStep((s) => Math.min(s + 1, w.steps.length - 1));
 
@@ -37,8 +39,43 @@ export default function Welcome() {
   const face = { size, height: cut };
   const low = { size, height: size - cut };
 
+  // Fijas abajo: con cualquier alto de pantalla, lo que hay que tocar está a la vista.
+  const actions = (
+    <View style={styles.actions}>
+      <View
+        style={styles.dots}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={w.stepLabel(step + 1, w.steps.length)}>
+        {w.steps.map((_, i) => (
+          <View
+            key={i}
+            style={[
+              styles.dot,
+              { backgroundColor: colors.text, opacity: i === step ? 1 : 0.2 },
+              i === step && styles.on,
+            ]}
+          />
+        ))}
+      </View>
+      {!last ? (
+        <>
+          <Button label={w.next} onPress={next} />
+          <Button label={t.demo.open} variant="ghost" onPress={() => router.push('/demo')} />
+        </>
+      ) : isBackendConfigured ? (
+        <>
+          <Button label={w.create} onPress={() => router.push('/registro')} />
+          <Button label={w.login} variant="ghost" onPress={() => router.push('/acceso')} />
+        </>
+      ) : (
+        <Button label={w.localPreview} onPress={enterLocalPreview} />
+      )}
+    </View>
+  );
+
   return (
-    <Screen>
+    <Screen dock={actions}>
       <View style={styles.top}>
         <Wordmark size={24} />
         {!last ? (
@@ -46,8 +83,8 @@ export default function Welcome() {
         ) : null}
       </View>
 
-      <View style={styles.hero} accessibilityLiveRegion="polite">
-        <Text variant="display" accessibilityRole="header" style={styles.title}>
+      <View style={[styles.hero, small && styles.tight]} accessibilityLiveRegion="polite">
+        <Text variant={small ? 'title' : 'display'} accessibilityRole="header" style={small ? null : styles.title}>
           {current.title}
         </Text>
         <LivingCircle
@@ -88,44 +125,14 @@ export default function Welcome() {
                 />
               ),
           }}
-          unveil={{ label: w.circle[2].bottom, onPress: () => undefined }}
+          unveil={{ label: w.circle[2].bottom }}
         />
         <Text tone="muted">{current.body}</Text>
-      </View>
-
-      <View style={styles.actions}>
-        <View
-          style={styles.dots}
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={w.stepLabel(step + 1, w.steps.length)}>
-          {w.steps.map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.dot,
-                { backgroundColor: colors.text, opacity: i === step ? 1 : 0.2 },
-                i === step && styles.on,
-              ]}
-            />
-          ))}
-        </View>
-        {!last ? (
-          <>
-            <Button label={w.next} onPress={next} />
-            <Button label={t.demo.open} variant="ghost" onPress={() => router.push('/demo')} />
-          </>
-        ) : isBackendConfigured ? (
-          <>
-            <Button label={w.create} onPress={() => router.push('/registro')} />
-            <Button label={w.login} variant="ghost" onPress={() => router.push('/acceso')} />
-            <Text variant="caption" tone="muted" style={styles.center}>
-              {w.legal}
-            </Text>
-          </>
-        ) : (
-          <Button label={w.localPreview} onPress={enterLocalPreview} />
-        )}
+        {last && isBackendConfigured ? (
+          <Text variant="caption" tone="muted" style={styles.center}>
+            {w.legal}
+          </Text>
+        ) : null}
       </View>
     </Screen>
   );
@@ -135,6 +142,7 @@ const styles = StyleSheet.create({
   top: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   skip: { paddingHorizontal: space.sm, marginRight: -space.sm },
   hero: { flex: 1, justifyContent: 'center', gap: space.xl },
+  tight: { gap: space.md },
   // Tres líneas siempre: el círculo no salta al pasar de paso.
   title: { minHeight: 132, textAlignVertical: 'bottom' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginBottom: space.sm },

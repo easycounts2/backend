@@ -27,6 +27,9 @@ interface Props {
 /** Alto mínimo de una parte para poder leerse dentro. Por debajo, el texto va fuera del círculo. */
 export const FACE_MIN = 84;
 
+/** Con menos diámetro, la pista se saldría del círculo; queda el botón de abajo. */
+const HINT_MIN = 240;
+
 /** Lo que se lee dentro de una parte del círculo: etiqueta, protagonista y, como mucho, una línea. */
 export function CircleFace({ size, height: h, side, label, word, cents, currency = 'EUR', line, hint }: Props) {
   const { scheme } = useTheme();
@@ -72,7 +75,7 @@ export function CircleFace({ size, height: h, side, label, word, cents, currency
           {line}
         </Text>
       ) : null}
-      {hint && h > size * 0.45 ? (
+      {hint && size >= HINT_MIN && h > size * 0.45 ? (
         <Text variant="caption" style={[styles.hint, { top: size * 0.39, color: ink }]}>
           {hint}
         </Text>
