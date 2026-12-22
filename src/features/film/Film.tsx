@@ -33,6 +33,7 @@ import { useMotionAllowed } from '@/lib/motion';
 import { curves, film, fonts, motion, space, touchTarget, useTheme } from '@/theme';
 
 import { Blueprint, Orbits, Paper } from './Blueprint';
+import { filmBridge } from './bridge';
 import { FilmVideo, type FilmVideoHandle } from './FilmVideo';
 import { Line } from './Line';
 import type { FilmOutcome } from './store';
@@ -138,9 +139,16 @@ export function Film({ name, replay = false, target, onDone }: Props) {
   useEffect(() => {
     born.current = Date.now();
     track('intro_started', { film: modeRef.current, replay });
-    if (moving) clock.set(withTiming(60000, linear(60000)));
-    progress.set(withTiming((TIME.greeting + TIME.zoom) / total, linear(TIME.greeting + TIME.zoom)));
-    const id = setTimeout(() => setGreeted(true), TIME.greeting);
+    // Si el círculo viene volando desde el registro, se espera a que llegue y no se vuelve a dibujar.
+    const wait = moving ? filmBridge.handoff() : null;
+    const from = wait === null ? 0 : TIME.drawn;
+    const hold = wait ?? 0;
+    clock.set(moving ? from : TIME.greeting);
+    if (moving) clock.set(withDelay(hold, withTiming(60000, linear(60000 - from))));
+    const lead = hold + TIME.greeting - from;
+    progress.set(withTiming((TIME.greeting + TIME.zoom) / total, linear(lead + TIME.zoom)));
+    const id = setTimeout(() => setGreeted(true), lead);
+    const relay = setTimeout(filmBridge.clear, hold + 60);
     let alive = true;
     if (modeRef.current === 'footage')
       loadFilm().then(
@@ -150,6 +158,8 @@ export function Film({ name, replay = false, target, onDone }: Props) {
     return () => {
       alive = false;
       clearTimeout(id);
+      clearTimeout(relay);
+      filmBridge.clear();
       releaseFilm();
     };
     // Solo al montar: la película no se reinicia por un cambio de tamaño o de tema.
@@ -757,7 +767,7 @@ function EndCard({ s, end, fly }: { s: number; end: SharedValue<number>; fly: Sh
       <Animated.View style={[styles.window, { left: 40 * s, width: w, top: 540 * s, height: 180 * s }, windowed]}>
         <Animated.View style={[StyleSheet.absoluteFill, inner]}>
           <Line s={s} x={4} y={132} size={120} color={film.green}>
-            easycounts.
+            easycounts
           </Line>
         </Animated.View>
       </Animated.View>

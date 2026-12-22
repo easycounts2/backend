@@ -698,6 +698,23 @@ export type Database = {
         Update: { agreed_at?: string; group_id?: string; kind?: string; member_id?: string };
         Relationships: [];
       };
+      group_join_requests: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          display_name: string;
+          group_id: string;
+          id: string;
+          invitation_id: string;
+          role: Database['public']['Enums']['member_role'];
+          status: string;
+          user_id: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       group_invitations: {
         Row: {
           created_at: string;
@@ -706,6 +723,7 @@ export type Database = {
           group_id: string;
           id: string;
           max_uses: number;
+          needs_approval: boolean;
           revoked_at: string | null;
           role: Database['public']['Enums']['member_role'];
           token_hash: string;
@@ -718,6 +736,7 @@ export type Database = {
           group_id: string;
           id?: string;
           max_uses?: number;
+          needs_approval?: boolean;
           revoked_at?: string | null;
           role?: Database['public']['Enums']['member_role'];
           token_hash: string;
@@ -730,6 +749,7 @@ export type Database = {
           group_id?: string;
           id?: string;
           max_uses?: number;
+          needs_approval?: boolean;
           revoked_at?: string | null;
           role?: Database['public']['Enums']['member_role'];
           token_hash?: string;
@@ -1098,10 +1118,13 @@ export type Database = {
           p_days?: number;
           p_group: string;
           p_max_uses?: number;
+          p_needs_approval?: boolean;
           p_role?: Database['public']['Enums']['member_role'];
         };
-        Returns: { expires_at: string; invitation_id: string; token: string }[];
+        Returns: { expires_at: string; invitation_id: string; needs_approval: boolean; token: string }[];
       };
+      decidir_entrada: { Args: { p_accept: boolean; p_member?: string; p_request: string }; Returns: undefined };
+      pedir_entrada: { Args: { p_name?: string; p_token: string }; Returns: string };
       decidir_gasto: {
         Args: { p_accept: boolean; p_expense: string; p_reason?: string };
         Returns: Database['public']['Enums']['expense_status'];
@@ -1186,6 +1209,8 @@ export type Database = {
           group_name: string;
           invited_by: string;
           members: number;
+          needs_approval: boolean;
+          request_status: string | null;
           role: Database['public']['Enums']['member_role'];
           status: string;
           unclaimed: Json;
@@ -1198,7 +1223,7 @@ export type Database = {
       approval_mode: 'preapproved' | 'ask' | 'inform' | 'urgent';
       expense_message_kind: 'question' | 'answer' | 'dispute' | 'withdrawn' | 'system';
       expense_status: 'pending' | 'accepted' | 'rejected' | 'disputed';
-      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'amigos' | 'otro';
+      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
       notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder';
       preapproval_status: 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
@@ -1224,7 +1249,7 @@ export const Constants = {
       approval_mode: ['preapproved', 'ask', 'inform', 'urgent'],
       expense_message_kind: ['question', 'answer', 'dispute', 'withdrawn', 'system'],
       expense_status: ['pending', 'accepted', 'rejected', 'disputed'],
-      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'amigos', 'otro'],
+      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'familia', 'amigos', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
       notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder'],
       preapproval_status: ['pending', 'approved', 'rejected', 'used', 'cancelled'],

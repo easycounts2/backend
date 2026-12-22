@@ -9,13 +9,15 @@ export const FRAME = { w: 720, h: 1280 } as const;
 /** El metraje lleva 160 unidades más arriba y abajo: en móviles altos se llena sin recortar texto. */
 export const BLEED = 160;
 
-/** Milisegundos. Saludo y salida duran lo mismo que en la pieza original (el metraje entra en 2,5 s). */
+/** Milisegundos. En total, menos de 14 s: 1,95 + 0,33 + 9,5 + 1,5 + el vuelo final. */
 export const TIME = {
-  greeting: 2167,
+  greeting: 1950,
   zoom: 333,
-  footage: 12333,
-  end: 1900,
+  footage: 9500,
+  end: 1500,
   fly: 640,
+  /** Si el círculo ya llega dibujado desde el registro, el saludo empieza aquí. */
+  drawn: 600,
   /** Lo que el saludo espera al metraje, como mucho, antes de pasar a la versión nativa. */
   patience: 1500,
   /** Cada escena de la versión nativa. */
@@ -32,7 +34,7 @@ export const CIRCLE = {
 } as const;
 
 /** Segundo del metraje en que empieza cada una de las tres ideas (escritorio). */
-export const IDEAS_AT = [7.6, 9.1, 11] as const;
+export const IDEAS_AT = [4.75, 6.4, 8.8] as const;
 
 export interface Stage {
   /** Escala de las unidades del fotograma a puntos de pantalla. */

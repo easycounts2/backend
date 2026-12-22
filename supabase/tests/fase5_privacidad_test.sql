@@ -124,6 +124,9 @@ reset role;
 -- Datos que la API crea en otros momentos: métricas y recibos (se preparan como administrador).
 insert into public.product_events (name, install, occurred_at)
 select 'group_created', gen_random_uuid(), now() from generate_series(1, 2);
+-- La persona sin grupo ha pedido entrar en los dos: solo lo ven ella y quienes administran cada uno.
+insert into public.group_join_requests (group_id, invitation_id, user_id, display_name, role)
+select i.group_id, i.id, '00000000-0000-0000-0005-0000000000ff', 'Nadie', 'member' from public.group_invitations i;
 insert into storage.buckets (id, name) values ('receipts', 'receipts') on conflict do nothing;
 insert into storage.objects (bucket_id, name, owner)
 select 'receipts', g.id || '/' || e.id || '/foto.jpg', null
@@ -145,7 +148,7 @@ declare t text;
 begin
   foreach t in array array['expenses', 'expense_payers', 'expense_shares', 'expense_approvals', 'settlements',
     'approval_rules', 'group_budgets', 'group_children', 'notification_prefs', 'consent_events',
-    'group_invitations', 'legal_reports', 'mediator_grants', 'group_agreements', 'recurring_expenses', 'audit_log'] loop
+    'group_invitations', 'group_join_requests', 'legal_reports', 'mediator_grants', 'group_agreements', 'recurring_expenses', 'audit_log'] loop
     assert pg_temp.filas(t) > 0, format('La prueba no ha preparado datos en %s', t);
   end loop;
 end $$;
@@ -158,6 +161,7 @@ reset role;
 -- 'mio'        → solo mis filas (por user_id)
 -- 'nadie'      → nadie las lee por la API
 -- 'admin'      → solo quien administra ese grupo
+-- 'admin_o_mia' → quien administra ese grupo y quien hizo la petición
 -- 'grupos'     → la tabla groups (por id)
 -- 'perfiles'   → yo y quienes comparten grupo conmigo
 -- 'publica'    → todo el mundo (precios)
@@ -168,7 +172,7 @@ insert into reglas values
   ('expense_approvals', 'grupo'), ('expense_messages', 'grupo'), ('expense_payers', 'gasto'),
   ('expense_preapprovals', 'grupo'), ('expense_shares', 'gasto'), ('expenses', 'grupo'),
   ('group_agreements', 'grupo'), ('group_budgets', 'grupo'), ('group_children', 'grupo'),
-  ('group_invitations', 'admin'), ('group_members', 'grupo'), ('groups', 'grupos'),
+  ('group_invitations', 'admin'), ('group_join_requests', 'admin_o_mia'), ('group_members', 'grupo'), ('groups', 'grupos'),
   ('legal_reports', 'grupo'), ('mediator_access_log', 'grupo'), ('mediator_approvals', 'grupo'),
   ('mediator_grants', 'grupo'), ('month_closings', 'grupo'), ('notification_prefs', 'mio'),
   ('product_events', 'nadie'), ('profiles', 'perfiles'), ('push_tokens', 'nadie'), ('recurring_expenses', 'grupo'),
@@ -220,6 +224,9 @@ begin
       end;
     when 'admin' then
       execute format('select count(*) from public.%I x where x.group_id not in
+        (select group_id from pertenencia where uid = $1 and role in (''owner'', ''admin''))', t) using yo into c;
+    when 'admin_o_mia' then
+      execute format('select count(*) from public.%I x where x.user_id is distinct from $1 and x.group_id not in
         (select group_id from pertenencia where uid = $1 and role in (''owner'', ''admin''))', t) using yo into c;
     when 'grupos' then
       execute 'select count(*) from public.groups x where x.id not in

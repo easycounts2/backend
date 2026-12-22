@@ -97,3 +97,5 @@ jobs:
           REST_URL=http://localhost:3300 node scripts/consultas-rest.cjs
       - name: Métricas de la película de introducción
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/pelicula_metricas_test.sql
+      - name: Pruebas de entrada con aprobación
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/aprobar_entradas_test.sql

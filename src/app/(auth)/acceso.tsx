@@ -45,7 +45,6 @@ export default function SignIn() {
       <View style={styles.form}>
         <TextField
           label={t.auth.email}
-          placeholder={t.auth.emailPlaceholder}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"

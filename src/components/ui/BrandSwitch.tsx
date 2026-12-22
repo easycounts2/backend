@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
-import { useTheme } from '@/theme';
+import { touchTarget, useTheme } from '@/theme';
 
 const W = 52;
 const H = 32;
@@ -43,21 +43,25 @@ export function BrandSwitch({
       accessibilityState={{ checked: value, disabled }}
       aria-checked={value}
       disabled={disabled}
-      hitSlop={8}
       onPress={() => {
         haptic('paso');
         onValueChange?.(!value);
       }}
-      style={[
-        styles.track,
-        { backgroundColor: value ? colors.primary : colors.textMuted, opacity: disabled ? 0.5 : 1 },
-      ]}>
-      <Animated.View style={[styles.knob, { backgroundColor: colors.thumb }, knob]} />
+      style={styles.touch}>
+      <View
+        style={[
+          styles.track,
+          { backgroundColor: value ? colors.primary : colors.textMuted, opacity: disabled ? 0.5 : 1 },
+        ]}>
+        <Animated.View style={[styles.knob, { backgroundColor: colors.thumb }, knob]} />
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // La zona que se toca es más alta que el dibujo, también en web (donde no hay hitSlop).
+  touch: { minHeight: touchTarget, justifyContent: 'center' },
   track: { width: W, height: H, borderRadius: H / 2, padding: 3, justifyContent: 'center' },
   knob: { width: KNOB, height: KNOB, borderRadius: KNOB / 2 },
 });

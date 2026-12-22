@@ -1,12 +1,12 @@
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 
-import { Button, Card, ChipGroup, Logo, Notice, Screen, Spinner, Text } from '@/components/ui';
-import { groupErrorMessage, joinWithInvitation, previewInvitation } from '@/features/groups/api';
+import { Button, ChipGroup, Logo, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
+import { InvitationCard } from '@/features/groups/InvitationCard';
+import { groupErrorMessage, joinWithInvitation, previewInvitation, requestToJoin } from '@/features/groups/api';
 import { buildAppInviteUrl, extractInviteToken, pendingInvite } from '@/features/groups/invites';
-import { roleLabel } from '@/features/groups/kinds';
 import type { InvitationPreview } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -27,13 +27,16 @@ export default function Join() {
   const captcha = useCaptcha();
   const params = useLocalSearchParams<{ token: string }>();
   const token = extractInviteToken(params.token);
-  const { session, loading: authLoading } = useAuth();
+  const { session, isGuest, loading: authLoading } = useAuth();
   const signedIn = Boolean(session);
   const [preview, setPreview] = useState<InvitationPreview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(token ? null : t.join.invalid);
   const [claim, setClaim] = useState<string>(NEW);
   const [joining, setJoining] = useState(false);
+  const [guestName, setGuestName] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [visit, setVisit] = useState(0);
 
   useEffect(() => {
     if (!token || authLoading) return;
@@ -49,7 +52,15 @@ export default function Join() {
     return () => {
       active = false;
     };
-  }, [token, signedIn, authLoading]);
+  }, [token, signedIn, authLoading, visit]);
+
+  // Mientras espera la aprobación, al volver a la app se comprueba solo.
+  const waiting = preview?.request_status === 'pending' && !preview.already_member;
+  useEffect(() => {
+    if (!waiting) return;
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && setVisit((n) => n + 1));
+    return () => sub.remove();
+  }, [waiting]);
 
   async function join() {
     if (!token) return;
@@ -62,6 +73,25 @@ export default function Join() {
       router.replace({ pathname: '/grupos/[id]', params: { id: groupId } });
     } catch (e) {
       setError(groupErrorMessage(e));
+      setJoining(false);
+    }
+  }
+
+  // Con aprobación no se entra: se pide y decide quien administra.
+  async function ask() {
+    if (!token || !preview) return;
+    if (isGuest && !guestName.trim()) return setNameError(t.join.askNameRequired);
+    setNameError(null);
+    setJoining(true);
+    setError(null);
+    try {
+      const status = await requestToJoin(token, isGuest ? guestName.trim() : undefined);
+      await pendingInvite.clear();
+      setPreview({ ...preview, request_status: status });
+      if (status === 'accepted') setVisit((n) => n + 1);
+    } catch (e) {
+      setError(groupErrorMessage(e));
+    } finally {
       setJoining(false);
     }
   }
@@ -103,25 +133,15 @@ export default function Join() {
         </View>
       ) : null}
 
-      {preview ? (
-        <Card style={styles.card}>
-          <Text tone="muted" style={styles.center}>
-            {t.join.by(preview.invited_by)}
-          </Text>
-          <Text variant="display" style={styles.center}>
-            {preview.group_name}
-          </Text>
-          <Text tone="muted" style={styles.center}>
-            {[t.groups.kinds[preview.group_kind], preview.currency, t.join.members(preview.members)].join(' · ')}
-          </Text>
-          <Text variant="caption" tone="muted" style={styles.center}>
-            {t.join.as(roleLabel(preview.role))}
-          </Text>
-        </Card>
-      ) : null}
+      {preview ? <InvitationCard invitation={preview} /> : null}
 
       <Notice
-        message={error ?? (preview && !valid && !preview.already_member ? t.join.status[preview.status] : null)}
+        message={
+          error ??
+          (preview && !valid && !preview.already_member && !preview.request_status
+            ? t.join.status[preview.status]
+            : null)
+        }
       />
 
       {preview?.already_member ? (
@@ -131,6 +151,28 @@ export default function Join() {
             label={t.join.open}
             onPress={() => router.replace({ pathname: '/grupos/[id]', params: { id: preview.group_id } })}
           />
+        </>
+      ) : preview && waiting ? (
+        <>
+          <Notice tone="info" message={t.join.pending(preview.invited_by)} />
+          <Button label={t.join.check} variant="secondary" onPress={() => setVisit((n) => n + 1)} />
+        </>
+      ) : preview?.request_status === 'rejected' ? (
+        <Notice message={t.join.rejected} />
+      ) : preview && valid && signedIn && preview.needs_approval ? (
+        <>
+          {isGuest ? (
+            <TextField
+              label={t.join.askName}
+              hint={t.join.askNameHint}
+              value={guestName}
+              onChangeText={setGuestName}
+              maxLength={60}
+              autoComplete="name"
+              error={nameError}
+            />
+          ) : null}
+          <Button label={t.join.ask} loading={joining} onPress={() => void ask()} />
         </>
       ) : preview && valid && signedIn ? (
         <>
@@ -188,5 +230,4 @@ export default function Join() {
 const styles = StyleSheet.create({
   header: { alignItems: 'center', gap: space.md },
   center: { textAlign: 'center' },
-  card: { gap: space.sm, alignItems: 'center' },
 });

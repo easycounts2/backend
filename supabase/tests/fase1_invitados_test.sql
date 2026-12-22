@@ -18,7 +18,7 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a7';
 set local request.jwt.claims = '{"is_anonymous": false}';
 select set_config('t.g', public.crear_grupo('Coparentalidad', 'coparentalidad')::text, true);
 select set_config('t.bruno', public.anadir_miembro_sin_cuenta(current_setting('t.g')::uuid, 'Bruno')::text, true);
-select set_config('t.tok', token, true) from public.crear_invitacion(current_setting('t.g')::uuid);
+select set_config('t.tok', token, true) from public.crear_invitacion(current_setting('t.g')::uuid, p_needs_approval => false);
 reset role;
 select set_config('t.ana', (select id from public.group_members where group_id = current_setting('t.g')::uuid and display_name = 'Ana')::text, true);
 

@@ -38,7 +38,6 @@ export default function ForgotPassword() {
       <Text tone="muted">{t.auth.forgot.body}</Text>
       <TextField
         label={t.auth.email}
-        placeholder={t.auth.emailPlaceholder}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"

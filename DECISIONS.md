@@ -37,3 +37,12 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **«Crear mi primer grupo» sustituye a las tres preguntas como primer destino.** Revertir: `router.push` de `(tabs)/index.tsx`.
 - **El cierre se rehace en nativo:** los últimos fotogramas del original traen defectos (DISENO.md §9).
 - **Quién la ve:** cuentas de menos de 7 días, una vez por dispositivo. No la ven solas las personas invitadas ni quien llega por una invitación.
+
+## Auditoría del alta y la invitación (22/12/2026)
+
+- **«Estáis al día.» se queda al final de la película.** Allí es una promesa: cierra la historia que acaban de contar los planos anteriores (compartir, aprobar, encajar). Tras crear el grupo sería falso: aún no hay cuentas.
+- **Métricas antes de preguntar:** los eventos de la sesión esperan en memoria. Si la persona acepta, entran en la cola; si dice que no o cierra, desaparecen. Nada se guarda ni se envía antes. El texto de privacidad lo dice. No se ha subido `CONSENT_VERSION` (obligaría a todo el mundo a aceptar otra vez): si se considera un cambio de fondo, es una línea en `src/lib/legal.ts`.
+- **Aprobar entradas:** activado por defecto en coparentalidad, opcional en el resto. Pedir entrar gasta un uso del enlace aunque se rechace. Con aprobación no se enseñan los nombres de los miembros sin cuenta: quién es cada cual lo dice quien administra. Los enlaces ya creados siguen igual.
+- **Sin acceso a la agenda:** el menú de compartir del sistema ya ofrece los contactos sin pedir ese permiso.
+- **Passkeys, aplazadas:** la librería de Supabase ya las tiene, pero hay que activarlas en el proyecto y fijar el dominio definitivo. No se enseña un botón que no funciona.
+- **Al revés que la auditoría:** no se cambia el verde del kit (Pino) por #173B33, ni el símbolo tumbado del icono. Son decisiones de marca de Sergio.

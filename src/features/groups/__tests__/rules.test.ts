@@ -66,7 +66,15 @@ describe('reglas de grupos', () => {
 
   it('invitación activa: ni anulada, ni caducada, ni agotada', () => {
     const now = new Date('2026-12-21T10:00:00Z');
-    const base = { id: 'i', role: 'member' as const, created_at: '', max_uses: 2, uses: 0, revoked_at: null };
+    const base = {
+      id: 'i',
+      role: 'member' as const,
+      created_at: '',
+      max_uses: 2,
+      uses: 0,
+      revoked_at: null,
+      needs_approval: false,
+    };
     expect(isInvitationActive({ ...base, expires_at: '2026-12-28T00:00:00Z' }, now)).toBe(true);
     expect(isInvitationActive({ ...base, expires_at: '2026-12-20T00:00:00Z' }, now)).toBe(false);
     expect(isInvitationActive({ ...base, expires_at: '2026-12-28T00:00:00Z', uses: 2 }, now)).toBe(false);

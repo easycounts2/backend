@@ -6,6 +6,7 @@ import { CategoryIcon } from './CategoryIcon';
 const BRAND: Partial<Record<GroupKind, BrandIconName>> = {
   pareja: 'reparto',
   coparentalidad: 'hijos',
+  familia: 'grupo',
   amigos: 'grupo',
   otro: 'acuerdo',
 };

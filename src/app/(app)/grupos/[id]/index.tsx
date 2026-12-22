@@ -30,6 +30,7 @@ import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/ap
 import { useGroup } from '@/features/groups/hooks';
 import { GroupCircle } from '@/features/ledger/GroupCircle';
 import { nextStep } from '@/features/ledger/nextStep';
+import { JoinRequests } from '@/features/groups/JoinRequests';
 import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
 import type { Member } from '@/features/groups/types';
@@ -178,6 +179,7 @@ export default function GroupDetail() {
           </>
         }>
         <Notice message={ledger.error} />
+        {admin ? <JoinRequests group={group} onChange={reload} /> : null}
         <OutboxBanner groupId={group.id} />
         <Section label={`${t.expenses.list.title} · ${ledger.data.expenses.length}`}>
           {ledger.loading && ledger.data.expenses.length === 0 ? (

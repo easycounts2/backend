@@ -6,7 +6,7 @@
  *     npx expo export -p web --output-dir /tmp/plato
  *   node scripts/plato/servidor.mjs /tmp/plato
  *
- * La cookie `plato=<clave>.<pendiente|liquidar|aldia|vacio>` elige los datos.
+ * La cookie `plato=<clave>.<pendiente|liquidar|aldia|vacio|invitado|peticion>` elige los datos.
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -119,7 +119,8 @@ function scene(name) {
       marketing_opt_in: false,
     },
   ];
-  if (name === 'vacio') return { groups: [], expenses: [], settlements: [], profiles };
+  if (name === 'vacio')
+    return { groups: [], expenses: [], settlements: [], profiles, group_invitations: [], group_join_requests: [] };
   const piso = group('piso', 'Piso Lavapiés', 'piso', [
     member('piso', 'p-alex', 'Alex', ME, 'owner'),
     member('piso', 'p-lucia', 'Lucía', 'u-lucia'),
@@ -183,7 +184,29 @@ function scene(name) {
     anchor_on: at(1).slice(0, 10),
     created_at: at(1),
   }));
+  // «invitado»: Alex aún no está en «Los peques» y tiene un enlace que necesita aprobación.
+  const peques = group('peques', 'Los peques', 'coparentalidad', [
+    member('peques', 'q-irene', 'Irene', 'u-irene', 'owner'),
+    member('peques', 'q-leo', 'Leo', null),
+  ]);
   const db = {
+    invited: name === 'invitado' ? peques : null,
+    group_invitations: [],
+    // «peticion»: alguien ha pedido entrar en Cosas de Leo.
+    group_join_requests:
+      name === 'peticion'
+        ? [
+            {
+              id: 'pet',
+              group_id: 'leo',
+              user_id: 'u-abuela',
+              display_name: 'Carmen',
+              role: 'member',
+              status: 'pending',
+              created_at: at(21),
+            },
+          ]
+        : [],
     groups: [piso, viaje, leo],
     expenses,
     settlements,
@@ -282,7 +305,69 @@ const rpc = {
   saldos_grupo: (b) => balances(db, b.p_group),
   generar_recurrentes: () => 0,
   revisar_plazos: () => 0,
-  crear_invitacion: () => [{ invitation_id: 'inv', token: 'enlace-de-ejemplo', expires_at: at(28) }],
+  crear_invitacion: (b) => {
+    const g = db.groups.find((x) => x.id === b.p_group);
+    const inv = {
+      id: `inv${db.group_invitations.length}`,
+      group_id: b.p_group,
+      role: b.p_role,
+      expires_at: new Date(Date.now() + b.p_days * 864e5).toISOString(),
+      max_uses: b.p_max_uses,
+      uses: 0,
+      revoked_at: null,
+      created_at: new Date().toISOString(),
+      needs_approval: b.p_needs_approval ?? g.kind === 'coparentalidad',
+    };
+    db.group_invitations.push(inv);
+    return [{ invitation_id: inv.id, token: 'enlace-de-ejemplo-del-plato-0001', ...inv }];
+  },
+  revocar_invitacion: (b) => {
+    db.group_invitations.find((i) => i.id === b.p_invitation).revoked_at = at(22);
+    return null;
+  },
+  ver_invitacion: () => {
+    const g = db.invited;
+    if (!g) return [];
+    return [
+      {
+        group_id: g.id,
+        group_name: g.name,
+        group_kind: g.kind,
+        currency: g.currency,
+        role: 'member',
+        invited_by: 'Irene',
+        members: g.members.length,
+        status: 'valida',
+        already_member: db.groups.includes(g),
+        unclaimed: [],
+        needs_approval: true,
+        request_status: db.group_join_requests.find((r) => r.user_id === ME)?.status ?? null,
+      },
+    ];
+  },
+  pedir_entrada: () => {
+    db.group_join_requests.push({
+      id: 'mia',
+      group_id: db.invited.id,
+      user_id: ME,
+      display_name: db.profiles[0].display_name,
+      role: 'member',
+      status: 'pending',
+      created_at: at(22),
+    });
+    return 'pending';
+  },
+  decidir_entrada: (b) => {
+    const r = db.group_join_requests.find((x) => x.id === b.p_request);
+    r.status = b.p_accept ? 'accepted' : 'rejected';
+    if (!b.p_accept) return null;
+    const g = db.groups.find((x) => x.id === r.group_id) ?? db.invited;
+    if (!db.groups.includes(g)) db.groups.push(g);
+    const known = g.members.find((m) => m.id === b.p_member);
+    if (known) Object.assign(known, { user_id: r.user_id, display_name: r.display_name });
+    else g.members.push(member(g.id, `${g.id}-${r.id}`, r.display_name, r.user_id));
+    return null;
+  },
   decidir_gasto: (b) => {
     const e = db.expenses.find((x) => x.id === b.p_expense);
     const mine = e.approvals.find((a) => a.decision === null);

@@ -358,14 +358,49 @@ Para repetir las capturas: `scripts/plato/` sirve la web exportada con datos inv
 Código: `src/features/film/`. Metraje: `assets/film/`. Se ve una vez, tras registrarse, encima de `/primer-grupo`; y desde
 Perfil, «Ver la película de easycounts» (`/pelicula`).
 
-**Tres piezas que se ven como una.** Un solo círculo nativo las recorre.
+### 9.1 El círculo: una regla y ninguna excepción sin nombre
 
-| Tramo   | Qué es                                                                                                     | Duración |
-| ------- | ---------------------------------------------------------------------------------------------------------- | -------- |
-| Saludo  | Nativo: plano técnico, logo y «Hola, {nombre}.» en Onest Bold, calcado de los fotogramas 1–60              | 2,5 s    |
-| Metraje | Fotogramas 61–356 de la pieza aprobada, sin nombre y sin pista de audio                                    | 12,3 s   |
-| Cierre  | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts.» y el lema                                | 1,9 s    |
-| Vuelo   | El círculo gira 90° (de pie en la película, tumbado en la app) y aterriza en el de «Crear mi primer grupo» | 0,64 s   |
+| Corte        | Significa                                                                            | Dónde                                                                        |
+| ------------ | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **Vertical** | La marca, o un avance. No habla de nadie                                             | Cabeceras de formulario (`FormHead`), viaje a la película y toda la película |
+| **Tumbado**  | Tú arriba, los demás abajo; o el estado de un grupo. Siempre cuenta algo de personas | Primer grupo, grupo, gasto, pago, lista de grupos                            |
+
+El giro de 90° al aterrizar en «Tu primer grupo» es justo ese cambio de sentido: la marca pasa a ser vosotros dos. En la
+mitad de abajo va una persona o varias («Tu pareja», «Tus compis»), **nunca el nombre del grupo**.
+
+Excepción con nombre: el símbolo del kit (icono de la app, `Logo`, pantalla 404, carga) está tumbado. Cambiarlo es rehacer
+la identidad y lo decide Sergio.
+
+**Punto final.** El nombre va sin punto en todas partes, también en el cierre de la película, como en el kit. «easycounts»
+no tiene ninguna «i», así que no hay punto que pintar de melocotón.
+
+**Paleta, medida en píxeles** (Chrome, 390 × 844; ΔE CIE76 frente al objetivo de la auditoría):
+
+| Pantalla     | Crema            | Verde            | Melocotón        |
+| ------------ | ---------------- | ---------------- | ---------------- |
+| Saludo       | #F6F6F1 · ΔE 0,7 | #153F36 · ΔE 2,4 | #F2A862 · ΔE 3,4 |
+| Metraje      | #F6F6F2 · ΔE 1,1 | #164037 · ΔE 2,7 | #EFA964 · ΔE 3,3 |
+| Registro/app | #FAFAF7 · ΔE 2,0 | #1F5442 · ΔE 5,9 | #F2A25C · ΔE 3,2 |
+
+El metraje no tira a negro ni a naranja. La única distancia apreciable es el verde de la interfaz, que es el Pino del kit:
+no se toca. Contraste sobre el verde de la película: crema 10,6:1, melocotón 5,8:1.
+
+### 9.2 La película
+
+**Cinco tramos que se ven como uno: 13,4 s medidos** (antes 17,4). Un solo círculo los recorre.
+
+| Tramo   | Qué es                                                                                                      | Duración  |
+| ------- | ----------------------------------------------------------------------------------------------------------- | --------- |
+| Viaje   | El círculo de «Crea tu cuenta» se despega y crece hasta el primer fotograma (`bridge.tsx`), sobre las rutas | 0,48 s    |
+| Saludo  | Nativo: plano técnico y «Hola, {nombre}.». Si el círculo llega dibujado, no se vuelve a dibujar             | 1,7–2,3 s |
+| Metraje | Montaje nuevo de 228 fotogramas, sin nombre y sin pista de audio                                            | 9,5 s     |
+| Cierre  | Nativo: el círculo de «Estáis al día.» encoge, sale «easycounts» y el lema                                  | 1,5 s     |
+| Vuelo   | El círculo gira 90° y aterriza en el de «Tu primer grupo»                                                   | 0,64 s    |
+
+**Qué cambia en el montaje.** Fuera piedra, cristal y metal: no decían nada del producto. «a revolucionar» va junto, sin la
+«a» colgando. En el 50/50 pone de quién es cada mitad. «Comparte solo lo que elijas» es ahora una escena: cuatro gastos, uno
+viaja al grupo y los demás se apagan. El 100 % suelto pasa a ser ese mismo gasto, «pendiente» hasta que se cierra el anillo y
+«aceptado» después. Se conservan «Esto no es una app.», la explosión, la revolución, la colisión y el final.
 
 **Por qué el cierre no es el del vídeo.** Los fotogramas 358–384 traen un parche oscuro sobre el logo, «counts.» con el
 borde dentado y un pie falso («EST. 2025»). En nativo queda nítido, y el círculo puede seguir viaje.
@@ -374,9 +409,9 @@ borde dentado y un pie falso («EST. 2025»). En nativo queda nítido, y el cír
 160 px más arriba y abajo (borde reflejado que se funde al verde) para llenar móviles de hasta 9:20. En pantallas anchas
 es una lámina con marcas de corte sobre la retícula, y al margen se encienden las tres ideas.
 
-**Archivos.** `pelicula.webm` (VP9, 3,1 MB), `pelicula.mp4` (H.264, 4,0 MB) y `pelicula-ligera.mp4` (480 px, 1,4 MB, solo con
-ahorro de datos o 3G). Se descarga uno, entero, durante el registro. En iOS y Android el MP4 va dentro de la app. PSNR frente
-al original: unos 38 dB, sin diferencia visible. No volver a comprimirlos: partir siempre del original.
+**Archivos.** `pelicula.webm` (VP9, 2,0 MB), `pelicula.mp4` (H.264, 2,6 MB) y `pelicula-ligera.mp4` (480 px, 0,9 MB, solo con
+ahorro de datos o 3G). Se descarga uno, entero, durante el registro. En iOS y Android el MP4 va dentro de la app. No
+volver a comprimirlos: partir siempre del original.
 
 **Versión nativa** (movimiento reducido, inglés, o si el metraje falla o el navegador no deja reproducir): mismo saludo,
 manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento reducido no avanza sola.
@@ -384,9 +419,17 @@ manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento r
 **Excepción a las reglas de la marca.** Es el único sitio con brillos, partículas y movimiento de más de 900 ms. Los tonos
 `film` de `tokens.ts` están medidos en el metraje y no se usan fuera.
 
-**Llegada: «Crear mi primer grupo»** (`/primer-grupo`, diseño del PR 21). Arriba tú, abajo con quién. Al elegir, las
-mitades se acercan; al crear, encajan y se pasa a invitar. Una decisión en vez de tres: las preguntas siguen en «Prefiero
-ajustarlo paso a paso» (`/empezar`).
+**Llegada: el primer grupo** (`/primer-grupo`). Una decisión por pantalla: con quién → cómo se llama (sugerencia ya escrita)
+→ listo, con «Invitar ahora» y «Apuntar el primer gasto». El círculo no se mueve de sitio en los tres pasos y nada se pinta
+encima de nada. Los botones secundarios dicen adónde van: «Saltar e ir a Grupos», «Elegir también reparto y divisa».
+
+### 9.3 Registro e invitación
+
+- **Registro:** Apple y Google arriba en cuanto estén activos; tres campos, sin datos de ejemplo; cada campo avisa al salir de
+  él y el aviso ocupa un sitio reservado, así que el botón no se mueve. Una línea legal con dos enlaces. Novedades y métricas
+  se preguntan después, en Grupos, cuando ya hay uno (`ConsentCard`).
+- **Invitar:** arriba, la misma tarjeta que verá la otra persona. Los valores por defecto se leen en una línea; rol (con su
+  explicación entera), caducidad y aprobación se abren si se quieren cambiar. En coparentalidad, tener el enlace no basta.
 
 **Medición.** `intro_started`, `intro_completed`, `intro_skipped` (con el segundo, de 0 a 20) y, en `group_created`, cómo acabó
 la película (`completed`, `skipped`, `none`). Solo de quien da permiso. Regla: si quien la ve entera crea su primer grupo
