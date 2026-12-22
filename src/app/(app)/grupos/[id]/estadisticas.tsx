@@ -17,6 +17,7 @@ import { radius, space, useTheme } from '@/theme';
 import { useMoney } from '@/lib/discreet';
 import { SplitCircle } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
+import { PremiumGate } from '@/features/billing/PremiumGate';
 
 function nextMonth(month: string): string {
   const [y, m] = month.split('-').map(Number);
@@ -24,7 +25,7 @@ function nextMonth(month: string): string {
 }
 
 /** Estadísticas del grupo: solo gastos aceptados, como los saldos. */
-export default function GroupStats() {
+function GroupStats() {
   const money = useMoney();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
@@ -177,3 +178,12 @@ const styles = StyleSheet.create({
   trendLabel: { width: 92 },
   trendAmount: { width: 84, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });
+
+export default function GatedGroupStats() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <PremiumGate groupId={id} feature="stats">
+      <GroupStats />
+    </PremiumGate>
+  );
+}

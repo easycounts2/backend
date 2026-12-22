@@ -49,6 +49,11 @@ export async function getGroup(id: string): Promise<Group | null> {
   return (row as Group | null) ?? null;
 }
 
+/** Quien crea el grupo dice con qué código llegó (premia a quien invitó cuando el grupo arranca). */
+export async function redeemReferral(groupId: string, code: string): Promise<void> {
+  await run(db().rpc('canjear_referido', { p_group: groupId, p_code: code }));
+}
+
 export async function createGroup(input: {
   name: string;
   kind: GroupKind;

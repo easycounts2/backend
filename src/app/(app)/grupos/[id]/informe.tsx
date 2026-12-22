@@ -26,6 +26,7 @@ import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
+import { PremiumGate } from '@/features/billing/PremiumGate';
 
 type Range = 'three' | 'year' | 'all';
 
@@ -39,7 +40,7 @@ function rangeStart(range: Range, today: string): string {
 const day = (iso: string | null) => (iso ? formatDateEs(iso.slice(0, 10)) : '');
 
 /** Informe legal con huella y acceso temporal de solo lectura para mediador o abogado. */
-export default function LegalScreen() {
+function LegalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const { data: group, loading, error: groupError, reload: reloadGroup } = useGroup(id);
@@ -312,3 +313,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   item: { gap: space.xs, paddingTop: space.sm },
 });
+
+export default function GatedLegalScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <PremiumGate groupId={id} feature="reports">
+      <LegalScreen />
+    </PremiumGate>
+  );
+}
