@@ -109,6 +109,7 @@ const SHOTS = [
     { act: (p) => p.getByRole('button', { name: 'Rechazar', exact: true }).click() },
   ],
   ['invitar', '/grupos/piso/invitar'],
+  ['unirse', '/unirse/ejemploPlatoIQgudkid6XdHlZTlNhmv1p0001', { anon: 1, scene: 'invitado' }],
   ['movimientos-vacio', '/movimientos'],
   [
     'movimientos',

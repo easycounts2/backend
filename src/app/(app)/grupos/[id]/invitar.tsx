@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { QrCode } from '@/components/QrCode';
@@ -25,6 +25,7 @@ import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
+import { usePoll } from '@/lib/usePoll';
 
 /** Caducidades que se ofrecen, en días. El servidor admite de 1 a 30. */
 const DAYS = [1, 7, 30] as const;
@@ -47,17 +48,33 @@ export default function Invite() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
+  /** Quien acaba de entrar mientras esta pantalla estaba abierta. */
+  const [arrived, setArrived] = useState<string | null>(null);
+  const known = useRef<Set<string> | null>(null);
+
+  const receive = useCallback((g: Group | null) => {
+    setGroup(g);
+    if (!g) return;
+    const inside = activeMembers(g).filter((m) => m.user_id);
+    const before = known.current;
+    known.current = new Set(inside.map((m) => m.user_id!));
+    const fresh = before && inside.find((m) => !before.has(m.user_id!));
+    if (fresh) setArrived(fresh.display_name);
+  }, []);
+
   const load = useCallback(async () => {
     try {
       const [g, inv] = await Promise.all([getGroup(id), listInvitations(id)]);
-      setGroup(g);
+      receive(g);
       setInvitations(inv.filter((i) => isInvitationActive(i)));
     } catch (e) {
       setNotice({ message: groupErrorMessage(e), tone: 'danger' });
     }
-  }, [id]);
+  }, [id, receive]);
 
   useFocusLoad(load);
+  // Con el código delante, la otra persona entra sola y aquí se ve al momento.
+  usePoll(Boolean(link) && !arrived, async () => receive(await getGroup(id)));
 
   const me = group ? myMember(group, session?.user.id) : null;
   const mine = me?.role;
@@ -106,6 +123,35 @@ export default function Invite() {
     }
   }
 
+  if (group && arrived) {
+    return (
+      <Screen
+        dock={
+          <Button
+            label={v.openGroup}
+            onPress={() => router.dismissTo({ pathname: '/grupos/[id]', params: { id: group.id } })}
+          />
+        }>
+        <InvitationCard
+          invitation={{ ...seen(group), role, invited_by: me?.display_name ?? '', needs_approval: false }}
+          top={t.groups.you}
+          guest={arrived}
+          open={0}
+          title={v.arrived(arrived)}
+          body={v.arrivedBody(group.name)}
+        />
+        <Button
+          label={v.inviteMore}
+          variant="ghost"
+          onPress={() => {
+            setArrived(null);
+            setLink(null);
+          }}
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen
       title={v.title}
@@ -129,15 +175,8 @@ export default function Invite() {
             {v.preview}
           </Text>
           <InvitationCard
-            invitation={{
-              group_name: group.name,
-              group_kind: group.kind,
-              currency: group.currency,
-              role,
-              invited_by: me?.display_name ?? '',
-              members: activeMembers(group).length,
-              needs_approval: approve,
-            }}
+            preview
+            invitation={{ ...seen(group), role, invited_by: me?.display_name ?? '', needs_approval: approve }}
           />
         </View>
       ) : null}
@@ -147,7 +186,7 @@ export default function Invite() {
           <Text style={styles.center}>{v.ready(shortDate(link.until))}</Text>
           <QrCode value={link.url} size={272} label={v.qrLabel} />
           <Text variant="caption" tone="muted" style={styles.center}>
-            {v.qrHint}
+            {v.qrHint} {v.waiting}
           </Text>
           {/* Una línea: el enlace real no tiene por dónde partirse y se salía de la pantalla. */}
           <Text selectable numberOfLines={1} ellipsizeMode="middle" style={styles.url}>
@@ -213,6 +252,9 @@ export default function Invite() {
     </Screen>
   );
 }
+
+/** Lo que se ve de un grupo desde fuera. */
+const seen = (g: Group) => ({ group_name: g.name, group_kind: g.kind, members: activeMembers(g).length });
 
 const styles = StyleSheet.create({
   preview: { gap: space.sm },

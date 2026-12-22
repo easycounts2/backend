@@ -440,7 +440,8 @@ export const deleteRecurring = (id: string) => run(db().rpc('borrar_recurrente',
  * Si falla (sin conexión, o la función aún no existe) no bloquea la pantalla: se reintenta al volver.
  */
 export async function generateRecurring(groupId: string): Promise<number> {
-  if (!supabase) return 0;
+  // Un invitado sin cuenta no apunta nada: lo hará quien sí puede al abrir el grupo.
+  if (!supabase || (await isGuestSession())) return 0;
   const { data, error } = await supabase.rpc('generar_recurrentes', { p_group: groupId });
   return error ? 0 : (data ?? 0);
 }
@@ -511,7 +512,7 @@ export const withdrawDispute = (expenseId: string) => run(db().rpc('retirar_disp
  * Si falla no bloquea la pantalla: se reintenta al volver.
  */
 export async function reviewDeadlines(groupId: string): Promise<number> {
-  if (!supabase) return 0;
+  if (!supabase || (await isGuestSession())) return 0;
   const { data, error } = await supabase.rpc('revisar_plazos', { p_group: groupId });
   return error ? 0 : (data ?? 0);
 }

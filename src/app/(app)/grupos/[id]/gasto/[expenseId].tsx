@@ -55,7 +55,7 @@ import { goBackOr } from '@/lib/upFrom';
 export default function ExpenseDetail() {
   const money = useMoney();
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const size = useCircleSize(500);
   const wide = useWide();
@@ -97,7 +97,7 @@ export default function ExpenseDetail() {
     !group.archived_at;
   const localDate = (ts: string) => formatDateEs(isoDate(new Date(ts)));
   const now = Date.now();
-  const writer = canWrite(me?.role) && !group.archived_at;
+  const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const r = t.expenses.receipt;
 
   async function pickReceipt() {

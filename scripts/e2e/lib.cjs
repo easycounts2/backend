@@ -62,4 +62,4 @@ async function audit(p) {
   if (overflow > 0) v.push({ id: 'reflujo-horizontal', n: overflow, ex: [] });
   return v;
 }
-module.exports = { chromium, BASE, SCREENS, TABS, audit, person, shot, text };
+module.exports = { chromium, devices, BASE, SCREENS, TABS, audit, person, shot, text };

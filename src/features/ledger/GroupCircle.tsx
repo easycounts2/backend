@@ -43,7 +43,8 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
             ? () => router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id } })
             : undefined;
   const go = writer || step.kind === 'decide' || step.kind === 'waiting' ? act : undefined;
-  const mine = writer && (step.kind === 'decide' || step.kind === 'settle');
+  // Decidir puede quien tiene un gasto que le toca, también sin cuenta; pagar, solo quien escribe.
+  const mine = step.kind === 'decide' || (writer && step.kind === 'settle');
   const hint = !mine || hidden ? null : step.kind === 'decide' ? c.joinDecide : c.joinSettle;
 
   const low =
@@ -68,7 +69,7 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
           : step.kind === 'others'
             ? { label: c.others, title: c.othersTitle, line: null }
             : step.kind === 'empty'
-              ? { label: c.emptyLabel, title: c.emptyTitle, line: null }
+              ? { label: writer ? c.emptyLabel : c.quietLabel, title: writer ? c.emptyTitle : c.quietTitle, line: null }
               : { label: c.squareLabel, title: c.squareTitle, line: null };
 
   return (
