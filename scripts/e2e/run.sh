@@ -21,4 +21,5 @@ PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/rest PGRST_DB_SCHEMAS=
 node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
 node scripts/e2e/srv.cjs > /dev/null 2>&1 &
 sleep 2; mkdir -p "$SHOTS"; rm -f "$SHOTS"/*.png
-node scripts/e2e/flow.cjs
+node scripts/e2e/flow.cjs || exit 1
+[ "$GALERIA" = 1 ] && mkdir -p "$SHOTS/galeria" && rm -f "$SHOTS"/galeria/*.png && SHOTS="$SHOTS/galeria" node scripts/e2e/galeria.cjs

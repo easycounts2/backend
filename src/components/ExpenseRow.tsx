@@ -11,6 +11,8 @@ import { Text } from './ui';
 interface Props {
   expense: Expense;
   payerName: string;
+  /** Si lo pagó quien mira: «Pagaste tú», como en el detalle. */
+  paidByMe?: boolean;
   needsMe: boolean;
   /** Grupo al que pertenece, si la lista mezcla varios. */
   place?: string;
@@ -18,13 +20,13 @@ interface Props {
 }
 
 /** Fila del índice de gastos: el día manda, como en una agenda. Lo que espera algo de ti va en negrita: el melocotón es del círculo. */
-export function ExpenseRow({ expense, payerName, needsMe, place, onPress }: Props) {
+export function ExpenseRow({ expense, payerName, paidByMe, needsMe, place, onPress }: Props) {
   const money = useMoney();
   const { colors } = useTheme();
   const status =
     expense.status === 'accepted' ? null : needsMe ? t.expenses.list.needsYou : t.expenses.status[expense.status];
   const amount = money(expense.amount_cents, expense.currency);
-  const who = t.expenses.list.paidBy(payerName);
+  const who = paidByMe ? t.expenses.list.paidByYou : t.expenses.list.paidBy(payerName);
   const meta = [place, status ?? who].filter(Boolean).join(' · ');
   return (
     <Pressable

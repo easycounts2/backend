@@ -1,8 +1,7 @@
-import { router } from 'expo-router';
-
 import { NewPasswordForm } from '@/components/NewPasswordForm';
 import { Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
+import { goBackOr } from '@/lib/upFrom';
 
 export default function ChangePassword() {
   return (
@@ -10,7 +9,7 @@ export default function ChangePassword() {
       <Text variant="display" accessibilityRole="header">
         {t.auth.newPassword.changeTitle}
       </Text>
-      <NewPasswordForm onDone={() => router.back()} />
+      <NewPasswordForm onDone={() => goBackOr('/perfil')} />
     </Screen>
   );
 }
