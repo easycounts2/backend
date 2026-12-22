@@ -30,8 +30,10 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 | 22/12 11:28 | «Tus grupos» falla en el iPhone de Sergio | Registros de Supabase                                     | PostgREST responde 300 (PGRST201): `group_agreements` crea un segundo camino entre `groups` y `group_members`             |
 | 22/12 11:38 | Arreglo (PR 17)                           | Prueba de Jest + reproducción local con PostgREST 12.2.3  | La consulta antigua da 300 y la nueva 200. Desplegado; falta ver en los registros que el móvil de Sergio carga sus grupos |
 | 22/12 11:50 | Todas las consultas de la app             | PostgREST 12.2.3 local sobre todas las migraciones        | 37 consultas y 58 llamadas a funciones sin errores. El script detecta el fallo anterior si se deshace el arreglo          |
+| 22/12 12:30 | Recorrido con dos personas (Ana y Bruno) | `scripts/e2e/run.sh`: web exportada + Postgres con todas las migraciones + PostgREST 12.2.3 + inicio de sesión de prueba, Playwright con iPhone 13 | Registro, onboarding, grupo, invitación, unirse, gasto de 90 €, aceptar, pagos de 26,75 € y 18,25 €, confirmar cobros, «Nadie debe nada». 10/10 comprobaciones, sin errores de consola. Capturas en Archivos del proyecto › capturas/dos-personas |
+| 22/12 12:30 | Fallos encontrados en ese recorrido | Mismo recorrido | 1) Quien cobra no se enteraba de que tenía un pago por confirmar: solo aparecía en Saldos. Ahora sale en Actividad como «Pago de Ana · Cobro por confirmar». 2) En Saldos, «Deben» estaba alineado a la izquierda debajo del círculo y parecía el título del apartado siguiente. Ahora está centrado con el círculo. Repetido: 10/10 |
 
 ## Pendiente de probar
 
-- Recorrido completo con dos personas reales en el móvil.
+- Recorrido con dos personas reales en móviles físicos y en escritorio (el automático ya pasa).
 - Fluidez del círculo (60 fps), gesto y lector de pantalla en un móvil real.

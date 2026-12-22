@@ -85,11 +85,16 @@ export function BalanceHorizon({ people, currency }: { people: Person[]; currenc
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.wrap}>
       {width ? (
         <>
-          <Text variant="label">{t.circle.owedSide}</Text>
+          <Text variant="label" style={styles.sideLabel}>
+            {t.circle.owedSide}
+          </Text>
           {side(up, true)}
           <View style={styles.gap} />
           {side(down, false)}
-          <Text variant="label">{t.circle.owesSide}</Text>
+          {/* Centradas con el círculo: alineadas a la izquierda, «Deben» se leía como el título del apartado siguiente. */}
+          <Text variant="label" style={styles.sideLabel}>
+            {t.circle.owesSide}
+          </Text>
         </>
       ) : null}
     </View>
@@ -102,4 +107,5 @@ const styles = StyleSheet.create({
   person: { alignItems: 'center', gap: space.sm },
   text: { alignItems: 'center' },
   gap: { height: space.xs },
+  sideLabel: { textAlign: 'center' },
 });

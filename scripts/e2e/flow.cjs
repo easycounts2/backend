@@ -1,0 +1,165 @@
+// Recorrido completo con dos personas: registro, grupo, invitación, gasto, aceptación y liquidación.
+// Falla (exit 1) si alguna comprobación no se cumple. Se lanza con scripts/e2e/run.sh.
+const { chromium, BASE, person, shot, text } = require('./lib.cjs');
+const { execSync } = require('child_process');
+const fails = [];
+function check(ok, what) {
+  console.log((ok ? 'OK   ' : 'FALLA') + ' ' + what);
+  if (!ok) fails.push(what);
+}
+const q = (sql) => execSync(`PGPASSWORD=postgres psql -h localhost -U postgres rest -Atc "${sql}"`).toString().trim();
+async function register(p, name, email) {
+  await p.goto(BASE + '/registro');
+  await p.waitForTimeout(1500);
+  await p.getByLabel('Nombre').first().fill(name);
+  await p.getByLabel(/email/i).first().fill(email);
+  await p
+    .getByLabel(/contraseña/i)
+    .first()
+    .fill('Contrasena-segura-1');
+  await p.getByText('Acepto las Condiciones').click();
+  await shot(p, 'registro');
+  await p.getByRole('button', { name: 'Crear cuenta' }).click();
+  await p.waitForTimeout(2500);
+}
+(async () => {
+  const b = await chromium.launch();
+  const ana = await person(b, 'ana');
+  try {
+    await register(ana, 'Ana', 'ana@prueba.es');
+    await shot(ana, 'empezar');
+    await ana.getByText('Piso', { exact: true }).click();
+    await ana.waitForTimeout(800);
+    await ana.getByText('A partes iguales', { exact: true }).click();
+    await ana.waitForTimeout(800);
+    await ana.getByText('Apuntando gastos a mano', { exact: true }).click();
+    await ana.waitForTimeout(1500);
+    await shot(ana, 'nuevo-grupo');
+    await ana.getByLabel('Nombre del grupo').fill('Piso Lavapiés');
+    await ana.getByRole('button', { name: 'Crear grupo' }).click();
+    await ana.waitForTimeout(2500);
+    ana.groupUrl = ana.url().replace('/invitar', '');
+    await shot(ana, 'invitar');
+    await ana.getByRole('button', { name: 'Crear enlace' }).click();
+    await ana.waitForTimeout(2000);
+    const html = await ana.content();
+    const m = html.match(/https?:[^"'<\s]*unirse[^"'<\s]*/);
+    const token = m[0].split('/unirse/')[1];
+    const bruno = await person(b, 'bruno');
+    global.bruno = bruno;
+    await bruno.goto(BASE + '/unirse/' + token);
+    await bruno.waitForTimeout(2500);
+    await shot(bruno, 'unirse');
+    await bruno.getByText('Crear cuenta para unirme', { exact: true }).click();
+    await bruno.waitForTimeout(1500);
+    await bruno.getByLabel('Nombre').first().fill('Bruno');
+    await bruno.getByLabel(/email/i).first().fill('bruno@prueba.es');
+    await bruno
+      .getByLabel(/contraseña/i)
+      .first()
+      .fill('Contrasena-segura-1');
+    await bruno.getByText('Acepto las Condiciones').click();
+    await bruno.getByRole('button', { name: 'Crear cuenta' }).click();
+    await bruno.waitForTimeout(3000);
+    await shot(bruno, 'invitacion-con-cuenta');
+    await bruno.getByText('Unirme al grupo', { exact: true }).click();
+    await bruno.waitForTimeout(3000);
+    await ana.goto(ana.groupUrl);
+    await ana.waitForTimeout(3000);
+    await shot(ana, 'grupo-con-bruno');
+    await bruno.getByText('Añadir gasto', { exact: true }).last().click();
+    await bruno.waitForTimeout(2000);
+    await shot(bruno, 'form-gasto');
+    await bruno.locator('input[aria-label="Importe"]').last().fill('90');
+    await bruno.locator('input[aria-label="Concepto"]').last().fill('Compra del mes');
+    await bruno
+      .getByRole('radio', { name: 'Tú' })
+      .last()
+      .click()
+      .catch(() => {});
+    await shot(bruno, 'gasto-relleno');
+    await bruno.getByRole('button', { name: 'Guardar gasto' }).last().click();
+    await bruno.waitForTimeout(3000);
+    await shot(bruno, 'gasto-guardado-pendiente');
+    check(
+      (await text(bruno)).includes('ESTÁS AL DÍA'),
+      'el gasto de 90 € no cuenta en el saldo hasta que Ana lo acepte',
+    );
+    await ana.goto(BASE + '/actividad');
+    await ana.waitForTimeout(3000);
+    await shot(ana, 'actividad');
+    await ana.getByText('Compra del mes').first().click();
+    await ana.waitForTimeout(2500);
+    await shot(ana, 'detalle-gasto');
+    await ana.getByRole('button', { name: 'Aceptar', exact: true }).last().click();
+    await ana.waitForTimeout(3000);
+    await ana.goto(ana.groupUrl);
+    await ana.waitForTimeout(3500);
+    await shot(ana, 'grupo-debe-45');
+    check(/TE TOCA PAGAR A \| Bruno \| 45,00.€/.test(await text(ana)), 'tras aceptar, Ana debe 45,00 € a Bruno');
+    await ana.goto(ana.groupUrl + '/liquidar');
+    await ana.waitForTimeout(3000);
+    await ana.locator('input[aria-label="Importe"]').last().fill('26,75');
+    await ana.getByText('Bizum', { exact: true }).last().click();
+    await shot(ana, 'liquidar-2675');
+    await ana.getByRole('button', { name: 'Revisar' }).last().click();
+    await ana.waitForTimeout(1500);
+    await shot(ana, 'revisar-pago');
+    const btn = ana.getByRole('button', { name: 'Sí, registrar' }).last();
+    await Promise.all([btn.click(), btn.click({ force: true }).catch(() => {})]);
+    await ana.waitForTimeout(3000);
+    await bruno.goto(BASE + '/actividad');
+    await bruno.waitForTimeout(3000);
+    await shot(bruno, 'actividad-pago');
+    check(q('select count(*) from settlements') === '1', 'doble toque en «Sí, registrar» deja un solo pago');
+    check(q('select amount_cents from settlements') === '2675', 'el pago guardado es de 26,75 € exactos');
+    check(
+      /Cobro por confirmar/.test(await text(bruno)) && /Pago de Ana/.test(await text(bruno)),
+      'Bruno ve en Actividad el cobro que tiene que confirmar',
+    );
+    await bruno.goto(ana.groupUrl);
+    await bruno.waitForTimeout(3000);
+    await bruno.goto(ana.groupUrl + '/saldos');
+    await bruno.waitForTimeout(3000);
+    await shot(bruno, 'saldos');
+    check(/Ana paga a Bruno \| 18,25.€/.test(await text(bruno)), 'Saldos: queda que Ana pague 18,25 € a Bruno');
+    await bruno.getByText('Lo he recibido', { exact: true }).last().click();
+    await bruno.waitForTimeout(2500);
+    // Ana paga lo que queda
+    await ana.goto(ana.groupUrl + '/liquidar');
+    await ana.waitForTimeout(3000);
+    check(
+      (await ana.locator('input[aria-label="Importe"]').last().inputValue()) === '18,25',
+      'lo que queda por pagar se propone al céntimo: 18,25 €',
+    );
+    await ana.getByText('Bizum', { exact: true }).last().click();
+    await ana.getByRole('button', { name: 'Revisar' }).last().click();
+    await ana.waitForTimeout(1200);
+    await ana.getByRole('button', { name: 'Sí, registrar' }).last().click();
+    await ana.waitForTimeout(2500);
+    await bruno.goto(ana.groupUrl + '/saldos');
+    await bruno.waitForTimeout(3000);
+    await bruno.getByText('Lo he recibido', { exact: true }).last().click();
+    await bruno.waitForTimeout(2500);
+    await bruno.goto(ana.groupUrl);
+    await bruno.waitForTimeout(3000);
+    await ana.goto(ana.groupUrl);
+    await ana.waitForTimeout(3000);
+    await shot(ana, 'al-dia');
+    check(
+      (await text(ana)).includes('Nadie debe nada') && (await text(bruno)).includes('Nadie debe nada'),
+      'al final los dos ven «Nadie debe nada»',
+    );
+  } catch (e) {
+    console.log('FALLO', e.message.split('\n')[0]);
+    await shot(ana, 'fallo');
+    console.log(await text(ana));
+  }
+  check(ana.errors.length === 0, 'sin errores en la consola de Ana');
+  if (global.bruno) check(global.bruno.errors.length === 0, 'sin errores en la consola de Bruno');
+  console.log(fails.length ? `\n${fails.length} FALLAN` : '\nTODO OK');
+  process.exitCode = fails.length ? 1 : 0;
+  console.log('errores ana:', ana.errors.slice(0, 5));
+  if (global.bruno) console.log('errores bruno:', global.bruno.errors.slice(0, 5));
+  await b.close();
+})();

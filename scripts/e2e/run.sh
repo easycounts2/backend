@@ -1,0 +1,24 @@
+#!/bin/bash
+# Recorrido completo con dos personas (Ana y Bruno) sobre la web exportada, sin tocar Supabase.
+# Necesita Postgres 16 local, el binario de PostgREST 12 en $POSTGREST y Playwright.
+# Uso: POSTGREST=/ruta/postgrest scripts/e2e/run.sh
+set -e
+cd "$(dirname "$0")/../.."
+export PGPASSWORD=postgres DIST=/tmp/e2e/dist SHOTS=/tmp/e2e/shots
+U="postgresql://postgres:postgres@localhost:5432"
+pkill -f "postgrest" || true; pkill -f "scripts/e2e/gateway.cjs" || true; pkill -f "scripts/e2e/srv.cjs" || true
+psql "$U/postgres" -qc "drop database if exists rest" -c "create database rest" >/dev/null
+psql "$U/rest" -q -f supabase/tests/supabase_stub.sql >/dev/null
+for f in supabase/migrations/*.sql; do psql "$U/rest" -q -v ON_ERROR_STOP=1 -1 -f "$f" >/dev/null 2>&1; done
+psql "$U/rest" -q -v ON_ERROR_STOP=1 -f supabase/tests/supabase_grants.sql
+# PostgREST 12 pasa el usuario en request.jwt.claims (el stub de CI lee request.jwt.claim.sub).
+psql "$U/rest" -qc "create or replace function auth.uid() returns uuid language sql stable as \$\$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), current_setting('request.jwt.claims', true)::jsonb->>'sub')::uuid \$\$;"
+psql "$U/rest" -qc "do \$\$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator login password 'auth' noinherit; end if; end\$\$" -c "grant anon, authenticated, service_role to authenticator" 2>/dev/null
+PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/rest PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon \
+  PGRST_JWT_SECRET='una-clave-local-de-pruebas-de-32-caracteres!!' PGRST_SERVER_PORT=3300 "$POSTGREST" > /tmp/e2e-postgrest.log 2>&1 &
+[ -d "$DIST" ] || EXPO_PUBLIC_SUPABASE_URL=http://localhost:9000 EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_clave_local_de_pruebas \
+  EXPO_PUBLIC_APP_ENV=preview npx expo export -p web --output-dir "$DIST" >/dev/null
+node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
+node scripts/e2e/srv.cjs > /dev/null 2>&1 &
+sleep 2; mkdir -p "$SHOTS"; rm -f "$SHOTS"/*.png
+node scripts/e2e/flow.cjs

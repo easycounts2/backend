@@ -16,7 +16,7 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 | Semana | Objetivo | Estado |
 | --- | --- | --- |
 | 22–28 dic | Fusionar, desplegar la web y EAS | 🟡 Web en producción con PR 5–8. EAS preparado (PR 9) a falta de `eas init` de Sergio |
-| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal | ⬜ |
+| 29 dic–4 ene | Prueba con dos personas, cuentas de Apple y Google, legal | 🟡 Prueba automática con dos personas en verde (22/12, `scripts/e2e`); falta con personas reales |
 | 5–11 ene | Monetización, login social, CAPTCHA, pendientes menores | 🟡 Monetización (PR 10) y CAPTCHA (PR 12) hechos en código, apagados |
 | 12–18 ene | Beta con 20–50 personas, importaciones, 60 fps y accesibilidad | 🟡 Importaciones probadas con archivos de ejemplo (PR 12) |
 | 19–25 ene | Fichas de tienda y envío a revisión (**necesita OK**) | 🟡 Borradores en `docs/TIENDAS.md` |

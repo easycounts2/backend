@@ -1279,6 +1279,8 @@ export const en: Messages = {
     toDecide: (n: number) => (n === 1 ? 'You have 1 thing to decide' : `You have ${n} things to decide`),
     expenseToAccept: 'Expense to accept',
     preapprovalToDecide: 'Pre-approval to decide',
+    paymentToConfirm: 'Payment to confirm',
+    paymentFrom: (name: string) => `Payment from ${name}`,
     recent: 'Latest added',
   },
   premium: {

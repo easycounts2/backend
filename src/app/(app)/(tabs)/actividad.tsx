@@ -57,6 +57,8 @@ export default function Activity() {
   const a = t.activity;
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
   const memberName = new Map(groups.flatMap((g) => g.members.map((m) => [m.id, m.display_name] as const)));
+  const titleOf = (item: InboxItem) =>
+    item.kind === 'payment' ? a.paymentFrom(memberName.get(item.fromMember ?? '') ?? '') : item.description;
   const empty = !loading && toDecide.length === 0 && recent.length === 0;
 
   return (
@@ -91,23 +93,27 @@ export default function Activity() {
                 <Rule />
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${item.description}, ${money(item.amountCents, item.currency)}, ${item.groupName}`}
+                  accessibilityLabel={`${titleOf(item)}, ${money(item.amountCents, item.currency)}, ${item.groupName}`}
                   onPress={() =>
                     item.kind === 'expense'
                       ? router.push({
                           pathname: '/grupos/[id]/gasto/[expenseId]',
                           params: { id: item.groupId, expenseId: item.id },
                         })
-                      : router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: item.groupId } })
+                      : item.kind === 'payment'
+                        ? router.push({ pathname: '/grupos/[id]/saldos', params: { id: item.groupId } })
+                        : router.push({ pathname: '/grupos/[id]/preaprobaciones', params: { id: item.groupId } })
                   }
                   style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
                   <View style={styles.flex}>
                     <Text style={styles.big} numberOfLines={1}>
-                      {item.description}
+                      {titleOf(item)}
                     </Text>
                     <Text tone="muted" numberOfLines={1}>
                       {[
-                        item.kind === 'expense' ? item.groupName : `${a.preapprovalToDecide} · ${item.groupName}`,
+                        item.kind === 'expense'
+                          ? item.groupName
+                          : `${item.kind === 'payment' ? a.paymentToConfirm : a.preapprovalToDecide} · ${item.groupName}`,
                         formatDateEs(item.date),
                       ].join(' · ')}
                     </Text>
