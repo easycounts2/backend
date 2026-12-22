@@ -48,7 +48,29 @@ const SHOTS = [
   ],
   ['gasto-nuevo', '/grupos/piso/gasto/nuevo'],
   ['liquidar', '/grupos/piso/liquidar', { scene: 'liquidar' }],
+  [
+    'liquidar-revisar',
+    '/grupos/piso/liquidar',
+    { scene: 'liquidar', act: (p) => p.getByRole('button', { name: 'Revisar' }).click() },
+  ],
+  [
+    'liquidar-hecho',
+    '/grupos/piso/liquidar',
+    {
+      scene: 'liquidar',
+      act: async (p) => {
+        await p.getByRole('button', { name: 'Revisar' }).click();
+        await p.getByRole('button', { name: 'Sí, registrar' }).click();
+      },
+    },
+  ],
   ['saldos', '/grupos/piso/saldos', { scene: 'liquidar' }],
+  ['saldos-al-dia', '/grupos/piso/saldos', { scene: 'aldia' }],
+  [
+    'rechazar',
+    '/grupos/piso/gasto/mercado',
+    { act: (p) => p.getByRole('button', { name: 'Rechazar', exact: true }).click() },
+  ],
   ['invitar', '/grupos/piso/invitar'],
   ['movimientos-vacio', '/movimientos'],
   [

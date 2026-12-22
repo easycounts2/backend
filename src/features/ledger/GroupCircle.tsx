@@ -1,12 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
-import { chordAt, LivingCircle } from '@/components/brand';
-import { Odometer, Text } from '@/components/ui';
+import { CircleFace, LivingCircle } from '@/components/brand';
 import { type CurrencyCode, formatCents } from '@/domain';
 import { useDiscreet, useMoney, VEILED } from '@/lib/discreet';
 import { t } from '@/i18n';
-import { brand, space, useTheme } from '@/theme';
 
 import type { NextStep } from './nextStep';
 
@@ -26,18 +23,13 @@ interface Props {
 
 /** El grupo entero en un círculo: arriba tu saldo, abajo lo único que toca hacer. */
 export function GroupCircle({ groupId: id, size, net, currency, step, apart, shift, name, writer = true }: Props) {
-  const { scheme } = useTheme();
   const { hidden, toggle } = useDiscreet();
   const money = useMoney();
   const c = t.circle;
-  const ink = scheme === 'dark' ? brand.tinta : brand.tiza;
-  const soft = scheme === 'dark' ? brand.pino : brand.menta;
   const square = step.kind === 'square';
   const settled = square || step.kind === 'empty';
 
   const amount = hidden ? VEILED : formatCents(Math.abs(net), currency);
-  // La cifra ocupa el ancho del círculo a su altura: ni un punto menos, ni se sale.
-  const figure = Math.min(size * 0.25, (chordAt(size, size * 0.27) - space.md) / (amount.length * 0.545));
   const caption = net > 0 ? t.design.inFavor : net < 0 ? t.design.toPay : t.design.even;
 
   const act =
@@ -91,60 +83,32 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
         label: hidden ? t.design.hiddenAmount : square ? t.design.square : `${caption}: ${amount}`,
         onPress: () => router.push({ pathname: '/grupos/[id]/saldos', params: { id } }),
         children: (
-          <View style={[styles.top, { paddingBottom: size * 0.07 }]}>
-            <Text variant="label" style={{ color: soft }}>
-              {hidden ? t.design.veiled : square ? c.allOfYou : caption}
-            </Text>
-            {square && !hidden ? (
-              <Text style={[styles.word, { color: ink, fontSize: size * 0.215, lineHeight: size * 0.25 }]}>
-                {t.design.square}
-              </Text>
-            ) : (
-              <Odometer cents={Math.abs(net)} currency={currency} color={ink} figure size={figure} />
-            )}
-          </View>
+          <CircleFace
+            size={size}
+            height={size / 2}
+            side="top"
+            label={hidden ? t.design.veiled : square ? c.allOfYou : caption}
+            word={square && !hidden ? t.design.square : undefined}
+            cents={Math.abs(net)}
+            currency={currency}
+          />
         ),
       }}
       bottom={{
         label: [low.label, low.title, low.line].filter(Boolean).join('. '),
         onPress: go,
         children: (
-          <View style={[styles.bottom, { paddingTop: size * 0.085, width: chordAt(size, size * 0.24) }]}>
-            <Text variant="label" style={styles.tinta} numberOfLines={1}>
-              {low.label}
-            </Text>
-            <Text variant="title" style={[styles.tinta, styles.center, title(size, low.title)]} numberOfLines={2}>
-              {low.title}
-            </Text>
-            {low.line ? (
-              <Text variant="bodyStrong" style={[styles.tinta, styles.tabular]}>
-                {low.line}
-              </Text>
-            ) : null}
-            {hint ? (
-              <Text variant="caption" style={[styles.tinta, styles.hint, { top: size * 0.39 }]}>
-                {hint}
-              </Text>
-            ) : null}
-          </View>
+          <CircleFace
+            size={size}
+            height={size / 2}
+            side="bottom"
+            label={low.label}
+            word={low.title}
+            line={low.line}
+            hint={hint}
+          />
         ),
       }}
     />
   );
 }
-
-/** El titular de la mitad de abajo: grande si es corto, dos líneas si no cabe. */
-function title(size: number, text: string) {
-  const fontSize = text.length <= 10 ? size * 0.112 : text.length <= 16 ? size * 0.09 : size * 0.066;
-  return { fontSize, lineHeight: fontSize * 1.12, letterSpacing: fontSize * -0.03 };
-}
-
-const styles = StyleSheet.create({
-  top: { alignItems: 'center', gap: space.xs },
-  bottom: { alignItems: 'center', gap: space.xs },
-  word: { fontFamily: 'Onest_600SemiBold', letterSpacing: -3 },
-  tinta: { color: brand.tinta },
-  hint: { position: 'absolute' },
-  center: { textAlign: 'center' },
-  tabular: { fontVariant: ['tabular-nums'] },
-});

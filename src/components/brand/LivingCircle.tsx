@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -8,6 +8,8 @@ import { Text } from '@/components/ui/Text';
 import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
 import { brand, climaxSpring, livingCircle as lc, motion, useTheme } from '@/theme';
+
+import { chordHeight } from './geometry';
 
 interface Half {
   children: ReactNode;
@@ -18,6 +20,8 @@ interface Half {
 
 interface Props {
   size: number;
+  /** Parte de arriba sobre el total, con el área exacta. 0,5 = el logo. */
+  fraction?: number;
   /** 0 = las mitades se tocan (al día). 1 = abierto del todo. */
   open: number;
   /** Desalineado horizontal, 0..1 (falta liquidar). */
@@ -26,6 +30,10 @@ interface Props {
   bottom: Half;
   /** Modo discreto: la mitad de abajo se guarda detrás de la de arriba. */
   veiled?: boolean;
+  /** Sin color: lo que muestra ya no cuenta (p. ej. un gasto rechazado). */
+  off?: boolean;
+  /** Qué se nota al cerrarse: el grupo queda al día o un gasto queda aceptado. */
+  closes?: 'aldia' | 'sello';
   /** Con el velo puesto queda el contorno de la mitad guardada; tocarlo la devuelve. */
   unveil?: { label: string; onPress: () => void };
   /**
@@ -38,15 +46,31 @@ interface Props {
 /**
  * El círculo partido como interfaz: arriba, cómo estás; abajo, qué toca. Solo transform y opacity.
  */
-export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = false, unveil, onJoin }: Props) {
+export function LivingCircle({
+  size: d,
+  fraction = 0.5,
+  open,
+  shift = 0,
+  top,
+  bottom,
+  veiled = false,
+  off = false,
+  closes = 'aldia',
+  unveil,
+  onJoin,
+}: Props) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
+  const topColor = off ? colors.textMuted : colors.symbolTop;
+  const bottomColor = off ? colors.border : brand.alba;
   const rest = d * lc.closed + open * d * lc.open;
+  const cut = chordHeight(d, fraction);
   const side = shift * d * lc.shift;
   // 1 = en reposo; 0 = juntas. Por encima de 1, estirado: opone resistencia.
   const pull = useSharedValue(ok ? lc.arrive : 1);
   const veil = useSharedValue(veiled ? 1 : 0);
   const wasOpen = useRef(open);
+  const wasRest = useRef(rest);
   // Arrastrar no es tocar: sin esto, al soltar se abriría también lo que abre la mitad de arriba.
   const dragged = useRef(false);
   const grab = () => {
@@ -60,15 +84,18 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
 
   useEffect(() => {
     const closing = wasOpen.current > 0 && open === 0;
+    const from = wasRest.current / rest;
     wasOpen.current = open;
+    wasRest.current = rest;
     if (!ok) pull.set(1);
     else {
       // Cierre de verdad (el grupo queda al día): muelle del clímax. Si no, se posa.
-      if (closing) pull.set(lc.arrive);
+      // Sale justo de donde estaba, sin salto.
+      if (closing) pull.set(from);
       pull.set(withSpring(1, climaxSpring));
     }
-    if (closing) haptic('aldia');
-  }, [open, ok, pull]);
+    if (closing) haptic(closes);
+  }, [open, rest, ok, pull, closes]);
 
   useEffect(() => {
     veil.set(ok ? withTiming(veiled ? 1 : 0, { duration: motion.slow }) : veiled ? 1 : 0);
@@ -111,7 +138,7 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
   const bottomMove = useAnimatedStyle(() => ({
     opacity: 1 - veil.get(),
     transform: [
-      { translateY: d / 2 + rest - veil.get() * (d / 2 + rest) },
+      { translateY: cut + rest - veil.get() * (cut + rest) },
       { translateX: (side / 2) * pull.get() },
       { scale: 1 - veil.get() * 0.04 },
     ],
@@ -126,9 +153,9 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
           style={[
             styles.ghost,
             {
-              top: d / 2 + rest,
+              top: cut + rest,
               width: d,
-              height: d / 2,
+              height: d - cut,
               borderColor: colors.border,
               borderBottomLeftRadius: d / 2,
               borderBottomRightRadius: d / 2,
@@ -138,7 +165,7 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
         </Pressable>
       ) : null}
       <Animated.View style={[styles.half, bottomMove]} aria-hidden={veiled} pointerEvents={veiled ? 'none' : 'auto'}>
-        <Press half={bottom} color={brand.alba} size={d} flat="top" />
+        <Press half={bottom} color={bottomColor} size={d} height={d - cut} flat="top" />
       </Animated.View>
       <GestureDetector gesture={pan} touchAction="pan-down">
         <Animated.View style={[styles.half, topMove]}>
@@ -151,8 +178,9 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
                   }
                 : undefined,
             }}
-            color={colors.symbolTop}
+            color={topColor}
             size={d}
+            height={cut}
             flat="bottom"
           />
         </Animated.View>
@@ -161,12 +189,19 @@ export function LivingCircle({ size: d, open, shift = 0, top, bottom, veiled = f
   );
 }
 
-function Press({ half, color, size, flat }: { half: Half; color: string; size: number; flat: 'top' | 'bottom' }) {
-  const r = size / 2;
-  const shape =
-    flat === 'bottom'
-      ? { borderTopLeftRadius: r, borderTopRightRadius: r, justifyContent: 'flex-end' as const }
-      : { borderBottomLeftRadius: r, borderBottomRightRadius: r };
+function Press({
+  half,
+  color,
+  size,
+  height,
+  flat,
+}: {
+  half: Half;
+  color: string;
+  size: number;
+  height: number;
+  flat: 'top' | 'bottom';
+}) {
   return (
     <Pressable
       accessibilityRole={half.onPress ? 'button' : undefined}
@@ -175,22 +210,25 @@ function Press({ half, color, size, flat }: { half: Half; color: string; size: n
       onPress={half.onPress}
       style={({ pressed }) => [
         styles.face,
-        shape,
-        { width: size, height: r, backgroundColor: color, opacity: pressed ? 0.92 : 1 },
+        { width: size, height, justifyContent: flat === 'bottom' ? 'flex-end' : 'flex-start' },
+        { opacity: pressed ? 0.92 : 1 },
       ]}>
+      {/* El disco entero dentro de una ventana: así el corte es exacto con cualquier reparto. */}
+      <View
+        style={[
+          styles.disc,
+          flat === 'bottom' ? { top: 0 } : { bottom: 0 },
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: color },
+        ]}
+      />
       {half.children}
     </Pressable>
   );
-}
-
-/** Ancho útil dentro de una mitad a `y` puntos de la línea del corte. */
-export function chordAt(size: number, y: number): number {
-  const r = size / 2;
-  return 2 * Math.sqrt(Math.max(0, r * r - y * y));
 }
 
 const styles = StyleSheet.create({
   half: { position: 'absolute', left: 0, top: 0 },
   ghost: { position: 'absolute', left: 0, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   face: { alignItems: 'center', overflow: 'hidden' },
+  disc: { position: 'absolute', left: 0 },
 });

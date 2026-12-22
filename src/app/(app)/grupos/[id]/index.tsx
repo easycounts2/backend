@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BrandIcon } from '@/components/BrandIcon';
 import { ExpenseRow } from '@/components/ExpenseRow';
@@ -22,7 +22,7 @@ import {
   useWide,
 } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
-import { groupCircleState } from '@/components/brand';
+import { groupCircleState, useCircleSize } from '@/components/brand';
 import { useDiscreet } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
@@ -54,7 +54,7 @@ export default function GroupDetail() {
   const ledger = useLedger(id);
   const discreet = useDiscreet();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const size = useCircleSize(300);
   const wide = useWide();
   const [all, setAll] = useState(false);
   const [guest, setGuest] = useState(false);
@@ -108,7 +108,6 @@ export default function GroupDetail() {
     }
   }
 
-  const size = wide ? 440 : Math.min(width - space.lg * 2, 420);
   const shown = all ? sortedExpenses : sortedExpenses.slice(0, PREVIEW);
   const go = (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar') => () =>
     router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });

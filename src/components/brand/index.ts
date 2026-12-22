@@ -10,3 +10,5 @@ export * from './OpeningMark';
 export * from './WordWheel';
 export * from './EndCard';
 export * from './LivingCircle';
+export * from './CircleFace';
+export * from './useCircleSize';
