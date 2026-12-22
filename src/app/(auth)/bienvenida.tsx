@@ -1,138 +1,141 @@
 import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { ColorField, OpeningMark, SplitCircle, useSettled, WordWheel } from '@/components/brand';
+import { chordHeight, CircleFace, LivingCircle } from '@/components/brand';
 import { Button, Screen, Text, Wordmark } from '@/components/ui';
 import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { isBackendConfigured } from '@/lib/env';
-import { type FieldName, motion, radius, space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
-/** Un campo de color por paso, como las tres plantillas de historia del kit. */
-const STEP_FIELD: FieldName[] = ['tiza', 'menta', 'pino'];
-const MARK = 112;
+/** Ejemplo del primer paso: 84,20 € entre tres. Tu parte son 28,07 € y el corte está ahí. */
+const EXAMPLE = { mine: 2807, total: 8420 };
 
-/** Bienvenida en 3 pasos: qué es, tu visto bueno y privacidad. Cada paso, un cartel de marca. */
+/**
+ * Bienvenida: el mismo círculo cuenta las tres ideas. Se corta por tu parte, espera tu visto
+ * bueno y oculta la mitad privada. Se avanza con el botón o juntando las mitades.
+ */
 export default function Welcome() {
   const { enterLocalPreview } = useAuth();
-  const { fields, scheme } = useTheme();
-  const insets = useSafeAreaInsets();
-  const steps = t.welcome.steps;
+  const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const w = t.welcome;
   const [step, setStep] = useState(0);
-  const last = step === steps.length - 1;
-  const current = steps[step];
-  const field = fields[STEP_FIELD[step] ?? 'pino'];
-  // El texto cambia de color cuando el campo nuevo ya lo cubre.
-  const ink = useSettled(field, motion.fast);
-  const solid = { bg: ink.pill, fg: ink.onPill };
-  const outline = { bg: 'transparent', fg: ink.text, border: ink.muted };
-  const plain = { bg: 'transparent', fg: ink.text };
-  const [markY, setMarkY] = useState(200);
+  const last = step === w.steps.length - 1;
+  const current = w.steps[step];
+  const size = Math.max(200, Math.min(width - space.xl * 2, height - 570, 380));
+  const next = () => setStep((s) => Math.min(s + 1, w.steps.length - 1));
 
   useEffect(() => {
     track('welcome_viewed', { lang });
   }, []);
 
+  const fraction = step === 0 ? EXAMPLE.mine / EXAMPLE.total : 0.5;
+  const cut = chordHeight(size, fraction);
+  const face = { size, height: cut };
+  const low = { size, height: size - cut };
+
   return (
-    <Screen backdrop={<ColorField color={field.bg} origin={{ left: space.xl + MARK / 2, y: insets.top + markY }} />}>
-      <StatusBar style={last || scheme === 'dark' ? 'light' : 'dark'} />
+    <Screen>
       <View style={styles.top}>
-        <Wordmark size={24} color={ink.text} top={ink.top} bottom={ink.bottom} />
+        <Wordmark size={24} />
         {!last ? (
-          <Button
-            label={t.welcome.skip}
-            variant="ghost"
-            tint={plain}
-            onPress={() => setStep(steps.length - 1)}
-            style={styles.skip}
-          />
+          <Button label={w.skip} variant="ghost" onPress={() => setStep(w.steps.length - 1)} style={styles.skip} />
         ) : null}
       </View>
 
       <View style={styles.hero} accessibilityLiveRegion="polite">
-        <View onLayout={(e) => setMarkY(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
-          {step === 0 ? (
-            <OpeningMark size={MARK} label="easycounts" />
-          ) : (
-            <StepMark key={step} size={MARK} top={ink.top} bottom={ink.bottom} />
-          )}
-        </View>
-        <Text variant="label" style={{ color: ink.muted }}>
-          {t.welcome.stepLabel(step + 1, steps.length)}
-        </Text>
-        <Text variant="display" accessibilityRole="header" style={{ color: ink.text }}>
+        <Text variant="display" accessibilityRole="header" style={styles.title}>
           {current.title}
         </Text>
-        <Text style={{ color: ink.muted }}>{current.body}</Text>
-        {step === 0 ? (
-          <WordWheel lead={t.welcome.wheelLead} words={t.welcome.wheel} label={t.welcome.wheelLabel} />
-        ) : null}
+        <LivingCircle
+          key={step}
+          size={size}
+          fraction={fraction}
+          open={step === 0 ? 0.3 : step === 1 ? 1 : 0.4}
+          veiled={last}
+          onJoin={last ? undefined : next}
+          top={{
+            label: w.circle[step].top,
+            children:
+              step === 0 ? (
+                <CircleFace {...face} side="top" label={t.circle.part} cents={EXAMPLE.mine} />
+              ) : (
+                <CircleFace {...face} side="top" label={w.circle[step].topLabel} word={w.circle[step].top} />
+              ),
+          }}
+          bottom={{
+            label: w.circle[step].bottom,
+            onPress: last ? undefined : next,
+            children:
+              step === 0 ? (
+                <CircleFace
+                  {...low}
+                  side="bottom"
+                  label={t.circle.rest(2)}
+                  cents={EXAMPLE.total - EXAMPLE.mine}
+                  hint={w.join}
+                />
+              ) : (
+                <CircleFace
+                  {...low}
+                  side="bottom"
+                  label={w.circle[step].bottomLabel}
+                  word={w.circle[step].bottom}
+                  hint={w.join}
+                />
+              ),
+          }}
+          unveil={{ label: w.circle[2].bottom, onPress: () => undefined }}
+        />
+        <Text tone="muted">{current.body}</Text>
       </View>
 
       <View style={styles.actions}>
-        <View style={styles.dots} importantForAccessibility="no-hide-descendants">
-          {steps.map((_, i) => (
+        <View style={styles.dots} accessible accessibilityLabel={w.stepLabel(step + 1, w.steps.length)}>
+          {w.steps.map((_, i) => (
             <View
               key={i}
               style={[
                 styles.dot,
-                { backgroundColor: ink.text, opacity: i === step ? 1 : 0.25 },
+                { backgroundColor: colors.text, opacity: i === step ? 1 : 0.2 },
                 i === step && styles.on,
               ]}
             />
           ))}
         </View>
-        {last ? (
-          isBackendConfigured ? (
-            <>
-              <Button label={t.welcome.create} variant="accent" onPress={() => router.push('/registro')} />
-              <Button label={t.welcome.login} tint={outline} onPress={() => router.push('/acceso')} />
-            </>
-          ) : (
-            <Button label={t.welcome.localPreview} variant="accent" onPress={enterLocalPreview} />
-          )
+        {!last ? (
+          <>
+            <Button label={w.next} onPress={next} />
+            <Button label={t.demo.open} variant="ghost" onPress={() => router.push('/demo')} />
+          </>
+        ) : isBackendConfigured ? (
+          <>
+            <Button label={w.create} onPress={() => router.push('/registro')} />
+            <Button label={w.login} variant="ghost" onPress={() => router.push('/acceso')} />
+            <Text variant="caption" tone="muted" style={styles.center}>
+              {w.legal}
+            </Text>
+          </>
         ) : (
-          <Button label={t.welcome.next} tint={solid} onPress={() => setStep((s) => s + 1)} />
+          <Button label={w.localPreview} onPress={enterLocalPreview} />
         )}
-        <Button label={t.demo.open} variant="ghost" tint={plain} onPress={() => router.push('/demo')} />
-        <Text variant="caption" style={{ color: ink.muted }}>
-          {t.welcome.legal}
-        </Text>
       </View>
     </Screen>
   );
 }
 
-/** En cada paso las mitades llegan abiertas y encajan: algo queda decidido o guardado. */
-function StepMark({ size, top, bottom }: { size: number; top: string; bottom: string }) {
-  const [joined, setJoined] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setJoined(true), motion.slow);
-    return () => clearTimeout(id);
-  }, []);
-  return (
-    <SplitCircle
-      size={size}
-      apart={joined ? 0 : 1}
-      shift={joined ? 0 : 0.6}
-      settle={joined}
-      top={top}
-      bottom={bottom}
-      label="easycounts"
-    />
-  );
-}
-
 const styles = StyleSheet.create({
   top: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  skip: { paddingHorizontal: space.md },
-  hero: { flex: 1, justifyContent: 'center', gap: space.md },
-  dots: { flexDirection: 'row', gap: space.sm, marginBottom: space.xs },
+  skip: { paddingHorizontal: space.sm, marginRight: -space.sm },
+  hero: { flex: 1, justifyContent: 'center', gap: space.xl },
+  // Tres líneas siempre: el círculo no salta al pasar de paso.
+  title: { minHeight: 132, textAlignVertical: 'bottom' },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginBottom: space.sm },
   dot: { height: 8, width: 8, borderRadius: radius.pill },
   on: { width: 24 },
-  actions: { gap: space.sm, paddingBottom: space.sm },
+  actions: { gap: space.sm },
+  center: { textAlign: 'center' },
 });

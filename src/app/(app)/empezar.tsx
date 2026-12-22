@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Fragment, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Card, ListRow, Logo, Screen, Text } from '@/components/ui';
+import { FormHead } from '@/components/FormHead';
+import { Button, Rule, Screen, Text } from '@/components/ui';
 import { GROUP_KINDS } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { emptyAnswers, groupPreset, presetParams, STEPS, type Answers, type Step } from '@/features/onboarding/plan';
@@ -70,23 +71,31 @@ export default function Onboarding() {
     <Screen>
       <View style={styles.top}>
         {index > 0 ? <Button label={o.back} variant="ghost" onPress={() => setIndex(index - 1)} /> : <View />}
-        <Button label={o.skipAll} variant="ghost" onPress={() => void finish(answers, true)} />
+        <Button label={o.skipAll} variant="ghost" style={styles.skip} onPress={() => void finish(answers, true)} />
       </View>
-      <View style={styles.hero} accessibilityLiveRegion="polite">
-        <Logo size={48} />
+      <View accessibilityLiveRegion="polite" style={styles.hero}>
         <Text variant="label" tone="muted">
           {o.stepLabel(index + 1, STEPS.length)}
         </Text>
-        <Text variant="title" accessibilityRole="header">
-          {copy.title}
-        </Text>
-        <Text tone="muted">{copy.body}</Text>
+        {/* Con cada respuesta las mitades se acercan. */}
+        <FormHead title={copy.title} body={copy.body} left={1 - index / STEPS.length} />
       </View>
-      <Card>
+      <View>
         {options.map((opt) => (
-          <ListRow key={opt.value} label={opt.label} hint={opt.hint} onPress={() => answer(opt.value)} />
+          <Fragment key={opt.value}>
+            <Rule />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${opt.label}. ${opt.hint}`}
+              onPress={() => answer(opt.value)}
+              style={({ pressed }) => [styles.option, { opacity: pressed ? 0.6 : 1 }]}>
+              <Text variant="heading">{opt.label}</Text>
+              <Text tone="muted">{opt.hint}</Text>
+            </Pressable>
+          </Fragment>
         ))}
-      </Card>
+        <Rule />
+      </View>
       <Button label={o.skip} variant="ghost" onPress={() => answer(null)} />
     </Screen>
   );
@@ -94,5 +103,7 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
-  hero: { gap: space.sm, paddingVertical: space.md },
+  skip: { marginRight: -space.xl },
+  hero: { gap: space.sm },
+  option: { gap: 2, paddingVertical: space.lg },
 });

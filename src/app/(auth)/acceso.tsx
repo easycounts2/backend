@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FormHead } from '@/components/FormHead';
 import { PasswordField } from '@/components/PasswordField';
 import { SocialSignIn } from '@/components/SocialSignIn';
-import { Button, Notice, Screen, Text, TextField, Wordmark } from '@/components/ui';
+import { Button, Notice, Screen, TextField } from '@/components/ui';
 import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { signInWithEmail } from '@/lib/authActions';
@@ -37,10 +38,7 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Wordmark size={24} />
-      <Text variant="title" accessibilityRole="header">
-        {t.auth.signIn.title}
-      </Text>
+      <FormHead title={t.auth.signIn.title} left={((validateEmail(email) ? 1 : 0) + (password ? 0 : 1)) / 2} />
       <SocialSignIn onError={setError} />
       <View style={styles.form}>
         <TextField
