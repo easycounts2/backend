@@ -126,6 +126,11 @@ export default function GroupSettings() {
           hint={t.legalReport.openHint}
           onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}
         />
+        <ListRow
+          label={t.premium.title}
+          hint={t.premium.perGroup}
+          onPress={() => router.push({ pathname: '/grupos/[id]/premium', params: { id: group.id } })}
+        />
       </Card>
 
       {admin ? (

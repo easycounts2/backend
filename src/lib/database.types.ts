@@ -9,6 +9,49 @@ export type Database = {
   };
   public: {
     Tables: {
+      billing_config: {
+        Row: {
+          beta_days: number;
+          beta_open: boolean;
+          currency: string;
+          enabled: boolean;
+          id: boolean;
+          monthly_cents: number;
+          referral_days: number;
+          trial_days: number;
+          updated_at: string;
+          yearly_cents: number;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      group_entitlements: {
+        Row: {
+          group_id: string;
+          paid_by: string | null;
+          premium_until: string;
+          product: string | null;
+          source: Database['public']['Enums']['premium_source'];
+          trial_used: boolean;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      referral_codes: {
+        Row: { code: string; created_at: string; credit_days: number; user_id: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      referral_redemptions: {
+        Row: { activated_at: string | null; created_at: string; group_id: string; referrer: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       approval_rules: {
         Row: {
           category: string | null;
@@ -993,6 +1036,10 @@ export type Database = {
       borrar_recurrente: { Args: { p_id: string }; Returns: undefined };
       guardar_token_push: { Args: { p_token: string; p_platform: string }; Returns: undefined };
       borrar_token_push: { Args: { p_token: string }; Returns: undefined };
+      es_premium: { Args: { p_group: string }; Returns: boolean };
+      mi_codigo_referido: { Args: Record<PropertyKey, never>; Returns: string };
+      canjear_referido: { Args: { p_group: string; p_code: string }; Returns: undefined };
+      usar_dias_referido: { Args: { p_group: string }; Returns: string };
       guardar_avisos: {
         Args: { p_group: string; p_muted: boolean; p_muted_kinds: Database['public']['Enums']['notice_kind'][] };
         Returns: undefined;
@@ -1138,6 +1185,7 @@ export type Database = {
       };
     };
     Enums: {
+      premium_source: 'trial' | 'beta' | 'referral' | 'store' | 'stripe' | 'gift';
       approval_decision: 'accepted' | 'rejected' | 'info';
       approval_mode: 'preapproved' | 'ask' | 'inform' | 'urgent';
       expense_message_kind: 'question' | 'answer' | 'dispute' | 'withdrawn' | 'system';

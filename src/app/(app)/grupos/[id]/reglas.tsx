@@ -24,6 +24,7 @@ import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
+import { PremiumGate } from '@/features/billing/PremiumGate';
 
 const MODES: readonly ApprovalMode[] = ['preapproved', 'ask', 'inform', 'urgent'];
 const ANY = 'any';
@@ -39,7 +40,7 @@ interface Form {
 const newForm: Form = { ruleId: null, category: ANY, amount: '', mode: 'preapproved', docDays: '7' };
 
 /** Reglas de aprobación del grupo: modos por categoría e importe, plazo de decisión y silencio pactado. */
-export default function GroupRules() {
+function GroupRules() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
@@ -368,3 +369,12 @@ const styles = StyleSheet.create({
   ruleActions: { flexDirection: 'row' },
   actions: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
 });
+
+export default function GatedGroupRules() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <PremiumGate groupId={id} feature="advancedApproval">
+      <GroupRules />
+    </PremiumGate>
+  );
+}
