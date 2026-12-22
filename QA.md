@@ -30,8 +30,15 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 | 22/12 11:28 | «Tus grupos» falla en el iPhone de Sergio | Registros de Supabase                                     | PostgREST responde 300 (PGRST201): `group_agreements` crea un segundo camino entre `groups` y `group_members`             |
 | 22/12 11:38 | Arreglo (PR 17)                           | Prueba de Jest + reproducción local con PostgREST 12.2.3  | La consulta antigua da 300 y la nueva 200. Desplegado; falta ver en los registros que el móvil de Sergio carga sus grupos |
 | 22/12 11:50 | Todas las consultas de la app             | PostgREST 12.2.3 local sobre todas las migraciones        | 37 consultas y 58 llamadas a funciones sin errores. El script detecta el fallo anterior si se deshace el arreglo          |
+| 22/12 12:15 | Entrada: registro, portada, película, cierre y primer grupo | Plató local (datos inventados), Chromium a 390 × 844 y 1280 × 800, `scripts/plato/entrada.cjs` | De «Crear cuenta» a la portada, menos de 0,2 s. Mediana 16,7 ms por fotograma; con la CPU a un cuarto, 2 de 974 pasan de 34 ms. Un solo formato descargado. Reabre desde Perfil y no se repite al recargar |
+| 22/12 12:15 | Entrada: casos límite | Mismo plató | Bien: saltar en el segundo 1, vídeo que no carga, vídeo que se atasca a mitad, movimiento reducido, nombre muy largo, sin nombre, 320 × 568, apaisado, oscuro e inglés |
+| 22/12 12:15 | Entrada: accesibilidad | axe (WCAG 2.1 A y AA) y teclado | Sin incidencias en portada y primer grupo. El primer tabulador llega a «Saltar»; Escape la cierra |
+| 22/12 12:15 | Entrada: fallo encontrado y corregido | Grabación fotograma a fotograma | El círculo no salía del último de la película, sino de otro sitio. Ahora sale de su lugar exacto |
+| 22/12 12:15 | Migración de métricas de la entrada | Postgres 16 local, todas las migraciones y 4 pruebas SQL | Bien. Sin aplicar en Supabase |
 
 ## Pendiente de probar
 
 - Recorrido completo con dos personas reales en el móvil.
 - Fluidez del círculo (60 fps), gesto y lector de pantalla en un móvil real.
+- Entrada en un iPhone y un Android reales, con Safari: autoplay, WebM o MP4, muesca y ahorro de batería. El MP4 no se ha visto reproducido en Safari.
+- Registro con confirmación por email: el enlace abre otra pestaña y la película depende de la caché del navegador.

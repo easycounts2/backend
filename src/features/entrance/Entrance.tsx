@@ -69,6 +69,7 @@ const LANDING_WAIT = 900;
 /** Portada completa y quieta, justo antes de que el círculo se lance; y lo máximo que espera ahí. */
 const HOLD_AT = 2000;
 const HOLD_MAX = 6000;
+const SLOGAN_HOLD = 320;
 const NEVER = { reduceMotion: ReduceMotion.Never };
 const fly = Easing.bezier(0.5, 0, 0.08, 1);
 
@@ -208,7 +209,8 @@ export function Entrance({ ready }: Props) {
         const l = (await landing.current?.()) ?? null;
         if (!l && Date.now() - t0 < LANDING_WAIT) return void setTimeout(() => void land(), 32);
         if (!l || still) return reveal();
-        from.set(pose.get());
+        // Si acaba la película, el círculo sale justo de donde estaba el suyo.
+        from.set(to.get() ?? pose.get());
         to.set({ cx: l.cx, cy: l.cy, k: l.d / d, gap: l.gap, shift: 0, rot: 0 });
         filming.set(withTiming(0, { duration: 200, ...NEVER }));
         exit.set(withTiming(1, { duration: FLY, easing: fly, ...NEVER }));
@@ -277,7 +279,8 @@ export function Entrance({ ready }: Props) {
     };
     from.set(last);
     to.set(last);
-    end();
+    // Un respiro sobre el lema: en la película termina de escribirse en el último instante.
+    setTimeout(end, SLOGAN_HOLD);
   }, [d, end, from, stage, to, wide]);
 
   useAnimatedReaction(

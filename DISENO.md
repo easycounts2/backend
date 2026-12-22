@@ -351,3 +351,28 @@ Para repetir las capturas: `scripts/plato/` sirve la web exportada con datos inv
 
 - **Transición del círculo (retirada al integrar el rediseño, 22/12):** el fundido en círculo desde el dedo competía con el círculo vivo de la fila y del grupo. Queda el elemento compartido de arriba como pendiente.
 - **Tarjeta para compartir** (`src/features/stats/ShareCard.tsx`): cuadrada, 1080 × 1080, Tiza con el círculo partido, recuento en Pino y marca. Sin importes, nombres ni conceptos. Captura: `capturas/diseno/tarjeta-compartir.png`.
+
+## 9. La entrada: del nombre a la acción
+
+Un solo círculo de principio a fin. Se construye sobre la retícula, se lanza y llena la pantalla con sus dos mitades, que
+son el primer fotograma de la película. Al acabar, el círculo pequeño de la película crece, gira 90° y aterriza en «Crear
+mi primer grupo», donde la mitad de arriba eres tú y la de abajo está por decidir.
+
+- Código en `src/features/entrance`. `timeline.ts` es la única línea de tiempo; `poseAt(t)` da la posición del círculo.
+- Solo transform y opacity. Vuelo de 720 ms; la pantalla aparece mientras el círculo se asienta.
+- **Versión nativa** (vídeo que falla, sin datos, iOS y Android): mismas frases y ritmo. El círculo hace lo que dice cada idea: se parte 70/30, se cierra al aprobar, se alinea al pagar.
+- **Movimiento reducido:** mismas escenas con fundidos, sin desplazamiento.
+- «Saltar» desde el primer instante, 48 px de alto, con el progreso como un hilo debajo.
+
+| Criterio | Película | Nativa | Primer grupo |
+| --- | --- | --- | --- |
+| Deseo | 9,5 | 9 | 9 |
+| Firma | 9,5 | 9,5 | 9,5 |
+| Jerarquía | 9 | 9,5 | 9 |
+| Tipografía | 9 | 9 | 9 |
+| Paleta | 9,5 | 9,5 | 9 |
+| Ritmo | 9 | 9 | 9 |
+| Claridad | 9 | 9,5 | 9,5 |
+| Contención | 9 | 9 | 9 |
+
+Autoevaluación sobre capturas y grabación en navegador, no sobre un móvil real.

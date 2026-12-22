@@ -50,3 +50,9 @@ El perfil `submit` está vacío a propósito: **no se envía nada a revisión si
 - [ ] Leer 10 tickets reales: importe correcto en al menos 8.
 - [ ] Activar avisos, recibir uno de prueba, desactivar y comprobar que no llegan.
 - [ ] Face ID / huella al volver tras 30 s.
+
+## Película de la entrada
+
+En la web se reproduce. En iOS y Android se ve la versión dibujada, porque falta `expo-video` y una compilación con que
+probarlo. Para añadirlo: instalar `expo-video` (la versión de `bundledNativeModules.json`), incluir
+`public/pelicula/entrada.mp4` como recurso y crear `FilmPlayer.native.tsx` con la misma interfaz que `FilmPlayer.web.tsx`.

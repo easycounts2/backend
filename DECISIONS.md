@@ -30,3 +30,14 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - No se afirma nada que no se haya ejecutado. Lo verificado queda en QA.md.
 - PROGRESS.md, DECISIONS.md, DISENO.md y QA.md viven en la raíz del repositorio.
 - Sustituye al OK por adelantado del 22/12 para fusionar y desplegar.
+
+## Entrada con la película (22/12/2026)
+
+- **La película no se toca, solo se recorta.** El original lleva «Hola, Sergio.» quemado hasta el segundo 2,3. `scripts/pelicula/preparar.sh` corta desde el fotograma 59, el primero sin nombre, y quita el audio. La portada la dibuja la app con el nombre de cada persona. Revertir: cambiar el fotograma en el script.
+- **Entera, nunca recortada por los lados.** Alrededor sigue el color de fondo de cada fotograma y los bordes se funden. En escritorio continúa la retícula.
+- **Si la película no está lista, no se espera:** sigue la versión nativa. Solo desde Ajustes la portada espera hasta 6 s, porque ahí no hubo registro durante el que descargarla.
+- **Quién la ve:** cuentas de menos de 7 días, una vez (`user_metadata.entrada_vista`). No la ven sola los invitados ni quien llega por una invitación: vienen a un grupo que ya existe.
+- **«Crear mi primer grupo» sustituye a las tres preguntas como primer destino.** Una decisión en vez de tres. Las preguntas siguen en «Prefiero ajustarlo paso a paso». Revertir: `router.push` de `(tabs)/index.tsx` y de `Entrance.tsx`.
+- **Colores:** la entrada usa la paleta exacta de las instrucciones (`film` en `tokens.ts`); la app sigue con la del kit (Pino #1F5442). El círculo cambia de una a otra durante el vuelo. Unificarlas es decisión de Sergio.
+- **Métricas:** `film_started`, `film_completed`, `film_skipped` (segundo) y `film` en `group_created`. Solo con permiso. Migración `20261222120000_entrada_metricas.sql` **sin aplicar**: hasta entonces el servidor descarta esos eventos.
+- **iOS y Android nativos ven la versión dibujada** hasta añadir `expo-video` y tener una compilación de EAS con que probarlo.

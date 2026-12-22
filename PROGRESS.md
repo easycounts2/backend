@@ -22,6 +22,11 @@ Nada va a revisión de tiendas ni se gasta dinero sin OK expreso de Sergio.
 | 19–25 ene | Fichas de tienda y envío a revisión (**necesita OK**) | 🟡 Borradores en `docs/TIENDAS.md` |
 | 26–30 ene | Solo correcciones | ⬜ |
 
+### Entrada con la película (22/12, PR en borrador)
+
+- 🟡 Hecha y probada en navegador: portada con el nombre, película, cierre y «Crear mi primer grupo». Pruebas en QA.md.
+- Falta: grabarla en un móvil real (Sergio), aplicar la migración de métricas (**OK de Sergio**), fusionar y desplegar (**OK de Sergio**) y el vídeo en iOS y Android nativos (EAS).
+
 ### Hecho (22/12)
 
 - Punto 1:
