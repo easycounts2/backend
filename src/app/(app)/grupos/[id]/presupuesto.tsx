@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
 import { BarFill, Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
-import { formatCents, parseAmount } from '@/domain';
+import { centsToInput, formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
 import { useLedger } from '@/features/expenses/hooks';
@@ -36,7 +36,7 @@ import { BudgetCircle } from '@/features/planning/BudgetCircle';
 import { monthLabel } from '@/features/planning/format';
 import type { Budget, Child, MonthClosing, SplitPreset } from '@/features/planning/types';
 import { formatBasisPoints } from '@/features/expenses/draft';
-import { t } from '@/i18n';
+import { percentText, t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useDiscreet, useMoney } from '@/lib/discreet';
 import { radius, space, useTheme } from '@/theme';
@@ -144,7 +144,7 @@ export default function GroupPlanning() {
 
   const parts = (values: Record<string, number>) =>
     Object.entries(values)
-      .map(([mid, bp]) => `${nameOf(mid)} ${formatBasisPoints(bp)} %`)
+      .map(([mid, bp]) => `${nameOf(mid)} ${percentText(formatBasisPoints(bp))}`)
       .join(' · ');
   const target = (preset: { category: string | null; child_id: string | null }) =>
     [preset.category ? categoryLabel(preset.category) : null, preset.child_id ? childName_(preset.child_id) : null]
@@ -229,7 +229,7 @@ export default function GroupPlanning() {
                       onPress={() =>
                         setBudgetForm({
                           category: row.budget.category ?? TOTAL,
-                          amount: (row.budget.amount_cents / 100).toFixed(2).replace('.', ','),
+                          amount: centsToInput(row.budget.amount_cents),
                         })
                       }
                     />
@@ -274,7 +274,7 @@ export default function GroupPlanning() {
               value={budgetForm.amount}
               onChangeText={(v) => setBudgetForm({ ...budgetForm, amount: v })}
               keyboardType="decimal-pad"
-              placeholder="0,00"
+              placeholder={centsToInput(0)}
               error={budgetForm.amount.trim() && !(budgetCents && budgetCents > 0) ? p.budgets.invalid : null}
             />
             <View style={styles.row}>

@@ -25,11 +25,37 @@ export function assertCents(value: number, label = 'importe'): asserts value is 
   }
 }
 
+/** Formatos admitidos. El inglés es el británico: comparte con el español el orden día/mes/año. */
+export type MoneyLocale = 'es-ES' | 'en-GB';
+
+let currentLocale: MoneyLocale = 'es-ES';
+
+/** Lo fija src/i18n al arrancar, según el idioma. El dominio no sabe de idiomas. */
+export function setMoneyLocale(locale: MoneyLocale): void {
+  currentLocale = locale;
+}
+
+const decimalOf = (locale: MoneyLocale) => (locale === 'en-GB' ? '.' : ',');
+
+/** Un número ya en texto con punto ("1.0842") con el decimal de quien lo lee. */
+export function localizeDecimal(text: string, locale: MoneyLocale = currentLocale): string {
+  return text.replace('.', decimalOf(locale));
+}
+
+/** Céntimos como se escriben en un campo: "1234,50" o "1234.50". Sin símbolo ni miles. */
+export function centsToInput(cents: Cents, locale: MoneyLocale = currentLocale): string {
+  assertCents(cents);
+  return localizeDecimal((cents / 100).toFixed(2), locale);
+}
+
 /**
  * Convierte lo que escribe una persona ("12,50", "12.5", "1.234,56 €") a céntimos.
  * Devuelve null si el texto no es un importe válido.
+ *
+ * Tres cifras tras un único separador: en español «1.234» son mil doscientos y «12,345» se rechaza;
+ * en inglés es al revés. Nunca se adivina.
  */
-export function parseAmount(input: string): Cents | null {
+export function parseAmount(input: string, locale: MoneyLocale = currentLocale): Cents | null {
   const cleaned = input.replace(/[\s€$£]/g, '').trim();
   if (cleaned === '' || !/^-?[\d.,]+$/.test(cleaned)) return null;
 
@@ -43,8 +69,8 @@ export function parseAmount(input: string): Cents | null {
   if (decimalIndex !== -1 && cleaned.length - decimalIndex - 1 <= 2) {
     integerPart = cleaned.slice(0, decimalIndex);
     decimalPart = cleaned.slice(decimalIndex + 1);
-  } else if (decimalIndex !== -1 && decimalSep === ',') {
-    return null; // "12,345" es ambiguo: rechazamos
+  } else if (decimalIndex !== -1 && decimalSep === decimalOf(locale)) {
+    return null; // "12,345" (o "12.345" en inglés) es ambiguo: rechazamos
   }
 
   const negative = integerPart.startsWith('-');
@@ -66,8 +92,8 @@ export function parseAmount(input: string): Cents | null {
   return negative ? -cents : cents;
 }
 
-/** Formatea céntimos para España: 1234,5 € → "1.234,50 €". */
-export function formatCents(cents: Cents, currency: CurrencyCode = 'EUR', locale = 'es-ES'): string {
+/** Formatea céntimos: "1.234,50 €" en español, "€1,234.50" en inglés. */
+export function formatCents(cents: Cents, currency: CurrencyCode = 'EUR', locale: string = currentLocale): string {
   assertCents(cents);
   return new Intl.NumberFormat(locale, {
     style: 'currency',

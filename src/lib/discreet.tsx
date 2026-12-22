@@ -1,5 +1,6 @@
 import { createContext, type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { type CurrencyCode, formatCents } from '@/domain';
+import { lang } from '@/i18n';
 
 import { secureStorage } from './secureStorage';
 
@@ -40,7 +41,7 @@ export function DiscreetProvider({ children }: PropsWithChildren) {
 export const useDiscreet = () => useContext(Ctx);
 
 /** Lo que se ve en lugar de un importe con el velo puesto. Misma anchura aproximada. */
-export const VEILED = '•••,•• €';
+export const VEILED = lang === 'en' ? '€•••.••' : '•••,•• €';
 
 /** Formateador de importes que respeta el modo discreto. Para pantallas de consulta, no formularios. */
 export function useMoney(): (cents: number, currency?: string) => string {

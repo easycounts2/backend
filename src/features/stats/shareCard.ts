@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/features/expenses/categories';
 import { monthLabel } from '@/features/planning/format';
-import { t } from '@/i18n';
+import { percentText, t } from '@/i18n';
 
 import type { ShareableSummary } from './stats';
 
@@ -18,7 +18,7 @@ export function shareCardText(sum: ShareableSummary): ShareCardText {
   return {
     month: monthLabel(sum.month),
     count: c.count(sum.count),
-    top: sum.top.map((x) => `${categoryLabel(x.category)} · ${x.percent}\u00a0%`),
+    top: sum.top.map((x) => `${categoryLabel(x.category)} · ${percentText(x.percent)}`),
     closing: sum.settled ? c.settled : c.clear,
     brand: 'easycounts',
   };

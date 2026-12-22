@@ -1,8 +1,10 @@
 /**
  * Idioma de la app: castellano de España por defecto; inglés si el móvil o el navegador están en inglés.
- * Se decide al arrancar. Importes y fechas siguen en formato español por ahora.
+ * Se decide al arrancar. Los importes y las fechas siguen el mismo idioma (`locale`).
  */
 import { getLocales } from 'expo-localization';
+
+import { setMoneyLocale, type MoneyLocale } from '@/domain';
 
 import { en } from './en';
 import { es } from './es';
@@ -28,4 +30,12 @@ function deviceLang(): Lang {
 }
 
 export const lang: Lang = process.env.NODE_ENV === 'test' ? 'es' : deviceLang();
+/** Inglés británico: mismo orden día/mes/año que piden los campos de fecha. */
+export const localeFor = (l: Lang): MoneyLocale => (l === 'en' ? 'en-GB' : 'es-ES');
+export const locale = localeFor(lang);
+setMoneyLocale(locale);
+
+/** «42 %» en español (con espacio fijo), «42%» en inglés. */
+export const percentText = (v: number | string, l: Lang = lang) => (l === 'en' ? `${v}%` : `${v}\u00a0%`);
+
 export const t: Messages = lang === 'en' ? en : es;
