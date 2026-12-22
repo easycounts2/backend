@@ -44,7 +44,7 @@ Costes: RevenueCat gratis hasta 2.500 $ de ingresos al mes; tiendas 15 % (progra
 
 ## Pendiente
 
-- Aplicar la migración `20261222030000_monetizacion` en Supabase (OK de Sergio).
+- Aplicar la migración `20261222073942_monetizacion` en Supabase (OK de Sergio).
 - Integrar RevenueCat en la app y Stripe Checkout en la web cuando existan las cuentas.
 - Recibos y resumen para compartir aún no tienen la tarjeta Premium (sí Estadísticas, Informe y Reglas).
 - Que Jorge valide precios y condiciones.
