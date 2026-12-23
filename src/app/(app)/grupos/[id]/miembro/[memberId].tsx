@@ -15,7 +15,7 @@ import { goBackOr } from '@/lib/upFrom';
 
 export default function MemberDetail() {
   const { id, memberId } = useLocalSearchParams<{ id: string; memberId: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, reload } = useGroup(id);
   const [name, setName] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export default function MemberDetail() {
   const archived = Boolean(group.archived_at);
   const roles = archived ? [] : assignableRoles(mine, member, userId);
   const removable = !archived && canRemove(mine, member, userId);
-  const renamable = !archived && !member.user_id && canWrite(mine);
+  const renamable = !archived && !member.user_id && canWrite(mine, isGuest);
 
   async function act(key: string, fn: () => Promise<unknown>, done: string, back = false) {
     setBusy(key);

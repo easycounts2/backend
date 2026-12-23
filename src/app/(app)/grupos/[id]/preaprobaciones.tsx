@@ -16,7 +16,7 @@ import { space } from '@/theme';
 
 export default function Preapprovals() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { data, loading, error, reload } = useLedger(id);
   const [description, setDescription] = useState('');
@@ -41,7 +41,7 @@ export default function Preapprovals() {
 
   const p = t.expenses.preapprovals;
   const me = myMember(group, session?.user.id ?? null);
-  const writer = canWrite(me?.role) && !group.archived_at;
+  const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const cents = parseAmount(max);
 

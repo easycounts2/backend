@@ -8,6 +8,7 @@
  *
  * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion>` elige los datos.
  */
+import { createGzip } from 'node:zlib';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { Buffer } from 'node:buffer';
@@ -457,6 +458,10 @@ createServer(async (req, res) => {
   let file = normalize(join(root, p));
   if (!file.startsWith(normalize(root))) return json({}, 403);
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(root, 'index.html');
-  res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
+  const type = MIME[extname(file)] ?? 'application/octet-stream';
+  // Comprimido, como lo sirve el alojamiento de verdad: si no, medir el arranque engaña.
+  const zip = /html|javascript|css|json/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '');
+  res.writeHead(200, { 'content-type': type, ...(zip ? { 'content-encoding': 'gzip' } : {}) });
+  if (zip) createReadStream(file).pipe(createGzip()).pipe(res);
+  else createReadStream(file).pipe(res);
 }).listen(port, () => console.log(`Plató en http://localhost:${port}`));

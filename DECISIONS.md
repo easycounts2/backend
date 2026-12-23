@@ -64,3 +64,13 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **Lo ambiguo se rechaza, no se adivina.** «1,234» es mil doscientos treinta y cuatro en inglés y se rechaza en español; «12.345», al revés. «12.50» y «12,50» valen en los dos.
 - **CSV según el idioma:** «;» y coma decimal en español, «,» y punto en inglés. El importador lee los dos.
 - **El importe para pegar en el banco sigue con coma**, porque Bizum y los bancos españoles lo esperan así.
+
+## La segunda persona (22/12/2026)
+
+- **Entrar sin cuenta es el camino principal del enlace.** Producción exige confirmar el correo al registrarse, y eso saca a la persona de la invitación. «Ya tengo cuenta» sigue a un toque, y desde ahí se puede crear una. Se quitó «Crear cuenta para unirme».
+- **Se quitó «Abrir en la app».** No hay app publicada y el enlace propio (`easycounts://`) daba error. Vuelve con los enlaces universales, que necesitan el Team ID de Apple y la huella SHA-256 de Android.
+- **Aceptación legal de quien entra sin cuenta:** va en el alta con la misma línea y versión que el registro. Sin migración: el servidor ya la guardaba.
+- **«¿Eres Bruno?» se propone, no se da por hecho,** aunque el nombre coincida: quedarse con los gastos de otra persona es cosa seria.
+- **Las pantallas de espera preguntan cada 3 segundos** (cada 10 pasados dos minutos) y se callan en segundo plano. Más simple que un canal en directo y sin tocar el servidor. Se cambia en `src/lib/usePoll.ts`.
+- **La vista previa del enlace en WhatsApp es igual para todos:** no dice ni el grupo ni quién invita.
+- **`canWrite` tiene en cuenta al invitado:** no se ofrece nada que el servidor vaya a rechazar.

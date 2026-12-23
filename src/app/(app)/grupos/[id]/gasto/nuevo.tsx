@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { GuestBanner } from '@/components/GuestBanner';
 import { useCircleSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import {
@@ -67,7 +68,7 @@ const KINDS: SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
 
 export default function ExpenseForm() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId?: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const { colors } = useTheme();
   const catSuggest = useCategorySuggest();
@@ -217,10 +218,10 @@ export default function ExpenseForm() {
       </Screen>
     );
   }
-  if (!group || !draft || !canWrite(me?.role) || group.archived_at) {
+  if (!group || !draft || !canWrite(me?.role, isGuest) || group.archived_at) {
     return (
       <Screen>
-        <Notice message={notice ?? t.groups.detail.readOnly} />
+        {isGuest ? <GuestBanner /> : <Notice message={notice ?? t.groups.detail.readOnly} />}
         <Button label={t.common.back} variant="secondary" onPress={() => goBackOr(`/grupos/${id}`)} />
       </Screen>
     );

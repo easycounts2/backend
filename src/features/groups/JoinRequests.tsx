@@ -1,9 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, ChipGroup, Notice, Section, Text } from '@/components/ui';
 import { t } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 import { useFocusLoad } from '@/lib/useFocusLoad';
+import { usePoll } from '@/lib/usePoll';
 import { space } from '@/theme';
 
 import { decideJoin, groupErrorMessage, listJoinRequests } from './api';
@@ -29,6 +31,13 @@ export function JoinRequests({ group, onChange }: { group: Group; onChange: () =
     }
   }, [id]);
   useFocusLoad(load);
+  // Quien pide entrar suele estar al lado, esperando: la petición aparece sola.
+  usePoll(true, async () => setRequests(await listJoinRequests(id)));
+  const seen = useRef(0);
+  useEffect(() => {
+    if (requests.length > seen.current) haptic('paso');
+    seen.current = requests.length;
+  }, [requests.length]);
 
   async function decide(req: JoinRequest, accept: boolean, member?: string) {
     setBusy(req.id);
@@ -47,7 +56,7 @@ export function JoinRequests({ group, onChange }: { group: Group; onChange: () =
   if (!requests.length) return notice ? <Notice message={notice.message} tone={notice.tone} /> : null;
   return (
     <Section label={`${r.title} · ${requests.length}`}>
-      <View style={styles.list}>
+      <View style={styles.list} accessibilityLiveRegion="polite">
         <Notice message={notice?.message} tone={notice?.tone} />
         {requests.map((req) => (
           <Request key={req.id} request={req} group={group} busy={busy === req.id} onDecide={decide} />

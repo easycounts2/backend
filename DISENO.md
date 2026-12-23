@@ -490,3 +490,42 @@ pruebe en un móvil real, así que ninguna pantalla se da por 10 en todo.
 | Invitar        | 9       | 9 → 10| 9 → 10    | 9                      | 9     | 9                | 9        | 9          |
 
 Lo que impide el 10: en Nuevo gasto conviven tres maneras de repartir (dial, chips y «Pagaron varios»); y en un procesador cuatro veces más lento el viaje espera unos 350 ms antes de salir.
+
+## 11. La segunda persona (22/12/2026) · SIN CERRAR
+
+Objetivo: invitación aceptada y grupo activo en menos de 2 minutos, sin ayuda. Falta la prueba con personas reales
+([docs/PRUEBA_DOS_PERSONAS.md](docs/PRUEBA_DOS_PERSONAS.md)); hasta entonces no hay puntuación definitiva.
+
+**La idea:** la mitad de arriba es quien invita y la de abajo eres tú. Al escribir tu nombre aparece en tu mitad y se
+acerca; al entrar, el círculo se cierra. Quien invita ve cerrarse el mismo círculo en su móvil, a la vez.
+
+| Paso                       | Antes                                                              | Ahora                                             |
+| -------------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
+| Entrar sin cuenta          | Dos pantallas; el segundo botón se quedaba bloqueado hasta recargar | Una pantalla, un campo y un botón                 |
+| Nombre en el grupo         | «Invitado»                                                         | El suyo                                           |
+| Permisos                   | Otra pantalla después de entrar                                    | Una línea junto al botón, como en el registro     |
+| Con aprobación             | «Comprobar ahora» y «Abrir el grupo»                               | Entra sola en unos 3 segundos                     |
+| Quien invita               | Salir de la pantalla del código para ver la petición               | La petición y «Marta ya está dentro» salen allí   |
+| Dentro, sin cuenta         | «Añadir gasto», que el servidor rechazaba al guardar               | «Crear cuenta para apuntar gastos»                |
+| Mientras carga la app      | Pantalla en blanco (8,7 s con 4G lenta)                            | El círculo, en 0,2–0,3 s                          |
+
+Tiempos con pausas de persona **simuladas** (3,5 s por pantalla, 1,2 s por toque, 0,28 s por letra). Son una estimación:
+
+| Caso            | Antes                                    | Ahora                       |
+| --------------- | ---------------------------------------- | --------------------------- |
+| Enlace directo  | 16,6 s, 3 toques, 3 pantallas y recargar | 9,2 s, 2 toques, 1 pantalla |
+| Con aprobación  | 34,9 s, 6 toques, 5 pantallas y recargar | 17,9 s, 2 toques, 1 pantalla |
+
+**Medido en píxeles** (`scripts/plato/medidas.cjs`, Chrome a 390 × 844 y densidad 3):
+
+- Círculo: el área de cada mitad se separa como mucho 0,13 puntos del reparto que se lee (33,46 % frente a 33,33 %).
+  Centrado, 0,00 px de error en las cuatro pantallas medidas.
+- Paleta: entre el 98,5 % y el 99,1 % de los píxeles de diez pantallas son exactamente un color de los tokens. El resto
+  son bordes suavizados; ningún color de fuera llega al 0,1 % de una pantalla.
+- Verde, **sin decidir**: la app usa el del kit (#1F5442); las instrucciones piden #173B33 y #1D4A3E. Los tres pasan AA.
+
+| Verde               | Sobre el fondo | Blanco encima | Frente al melocotón |
+| ------------------- | -------------- | ------------- | ------------------- |
+| #1F5442 (en la app) | 8,3:1          | 8,7:1         | 4,2:1               |
+| #1D4A3E             | 9,3:1          | 10,0:1        | 5,5:1               |
+| #173B33             | 11,4:1         | 12,3:1        | 6,1:1               |

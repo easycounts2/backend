@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
+import { GuestBanner } from '@/components/GuestBanner';
 import { useCircleSize } from '@/components/brand';
 import { Button, ChipGroup, ListRow, Notice, Rule, Screen, Section, Text, TextField, useToast } from '@/components/ui';
 import { centsToInput, type CurrencyCode, formatCents, parseAmount } from '@/domain';
@@ -37,7 +38,7 @@ const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarj
 export default function Settle() {
   const size = Math.min(useCircleSize(420), 340);
   const params = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(params.id);
   const { data, loading, error: ledgerError, reload } = useLedger(params.id);
   const [pickedFrom, setFrom] = useState<string | null>(params.from ?? null);
@@ -106,12 +107,8 @@ export default function Settle() {
 
   const s = t.expenses.settle;
   const me = myMember(group, session?.user.id ?? null);
-  if (!canWrite(me?.role) || group.archived_at) {
-    return (
-      <Screen>
-        <Notice message={t.groups.detail.readOnly} />
-      </Screen>
-    );
+  if (!canWrite(me?.role, isGuest) || group.archived_at) {
+    return <Screen>{isGuest ? <GuestBanner /> : <Notice message={t.groups.detail.readOnly} />}</Screen>;
   }
 
   const currency = group.currency;

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import Join from '@/app/unirse/[token]';
 import { t } from '@/i18n';
@@ -10,13 +10,16 @@ const mockPush = jest.fn();
 const mockJoin = jest.fn();
 const mockPreview = jest.fn();
 const mockAsk = jest.fn();
+const mockGuestIn = jest.fn();
 let mockGuest = false;
 let mockSession: object | null = null;
 
 jest.mock('expo-router', () => ({
   router: { replace: (...a: unknown[]) => mockReplace(...a), push: (...a: unknown[]) => mockPush(...a) },
   useLocalSearchParams: () => ({ token: TOKEN }),
+  useFocusEffect: (f: () => void) => jest.requireActual('react').useEffect(f, [f]),
 }));
+jest.mock('@/lib/guest', () => ({ signInAsGuest: (...a: unknown[]) => mockGuestIn(...a) }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ session: mockSession, isGuest: mockGuest, loading: false }) }));
 jest.mock('@/features/groups/api', () => ({
   previewInvitation: (...a: unknown[]) => mockPreview(...a),
@@ -55,14 +58,62 @@ describe('unirse con un enlace', () => {
     mockJoin.mockResolvedValue('g1');
   });
 
-  it('sin sesión enseña el grupo y manda a registrarse guardando el enlace', async () => {
+  const typeName = async (n: string) => fireEvent.changeText(await screen.findByLabelText(t.join.askName), n);
+  const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
+
+  it('sin cuenta entra con su nombre y un solo toque', async () => {
+    mockSession = null;
+    mockPreview.mockResolvedValue({ ...preview, unclaimed: [] });
+    await renderScreen();
+    expect(await screen.findByText(t.join.invite('Piso Malasaña'))).toBeTruthy();
+    await typeName(' Bruno ');
+    await press(t.join.submit);
+    expect(mockGuestIn).toHaveBeenCalledWith('Bruno', undefined);
+    expect(mockJoin).toHaveBeenCalledWith(TOKEN, null, 'Bruno');
+    expect(await screen.findByText(t.join.inside)).toBeTruthy();
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/grupos/[id]', params: { id: 'g1' } }));
+  });
+
+  it('sin nombre no crea nada y dice qué falta', async () => {
     mockSession = null;
     await renderScreen();
-    expect(await screen.findByText('Piso Malasaña')).toBeTruthy();
-    expect(screen.getByText(t.join.by('Ana'))).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t.join.signUp }));
-    expect(mockPush).toHaveBeenCalledWith('/registro');
+    await press(t.join.submit);
+    expect(screen.getByText(t.join.askNameRequired)).toBeTruthy();
+    expect(mockGuestIn).not.toHaveBeenCalled();
+  });
+
+  it('si ya le habían apuntado, se lo propone pero no lo da por hecho', async () => {
+    mockSession = null;
+    mockPreview.mockResolvedValueOnce({ ...preview, unclaimed: [] });
+    await renderScreen();
+    await typeName('bruno');
+    await press(t.join.submit);
+    expect((await screen.findByRole('radio', { name: 'Bruno' })).props.accessibilityState).toMatchObject({
+      checked: true,
+    });
     expect(mockJoin).not.toHaveBeenCalled();
+    await press(t.join.submit);
+    expect(mockJoin).toHaveBeenCalledWith(TOKEN, 'm-bruno', 'bruno');
+  });
+
+  it('si algo falla a medias lo dice y deja repetir', async () => {
+    mockSession = null;
+    mockPreview.mockResolvedValue({ ...preview, unclaimed: [] });
+    mockJoin.mockRejectedValueOnce(new Error('Sin red'));
+    await renderScreen();
+    await typeName('Bruno');
+    await press(t.join.submit);
+    expect(await screen.findByText('Sin red')).toBeTruthy();
+    await press(t.join.submit);
+    expect(mockJoin).toHaveBeenCalledTimes(2);
+  });
+
+  it('quien ya tiene cuenta puede entrar con ella', async () => {
+    mockSession = null;
+    await renderScreen();
+    await press(t.join.signIn);
+    expect(mockPush).toHaveBeenCalledWith('/acceso');
+    expect(mockGuestIn).not.toHaveBeenCalled();
   });
 
   it('con sesión, reclama a "Bruno" y entra en el grupo', async () => {
@@ -70,8 +121,8 @@ describe('unirse con un enlace', () => {
     await renderScreen();
     await fireEvent.press(await screen.findByRole('radio', { name: 'Bruno' }));
     await fireEvent.press(screen.getByRole('button', { name: t.join.submit }));
-    expect(mockJoin).toHaveBeenCalledWith(TOKEN, 'm-bruno');
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/grupos/[id]', params: { id: 'g1' } });
+    expect(mockJoin).toHaveBeenCalledWith(TOKEN, 'm-bruno', undefined);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/grupos/[id]', params: { id: 'g1' } }));
   });
 
   it('un enlace caducado lo explica y no deja unirse', async () => {
@@ -92,6 +143,25 @@ describe('unirse con un enlace', () => {
     expect(mockAsk).toHaveBeenCalledWith(TOKEN, undefined);
     expect(await screen.findByText(t.join.pending('Ana'))).toBeTruthy();
     expect(mockJoin).not.toHaveBeenCalled();
+  });
+
+  it('esperando el sí, entra solo en cuanto le aceptan', async () => {
+    jest.useFakeTimers();
+    try {
+      mockSession = { user: { id: 'u-bruno' } };
+      mockPreview.mockResolvedValue({ ...preview, needs_approval: true, unclaimed: [], request_status: 'pending' });
+      await renderScreen();
+      await act(() => jest.advanceTimersByTimeAsync(3100));
+      expect(screen.getByText(t.join.asked)).toBeTruthy();
+      expect(mockReplace).not.toHaveBeenCalled();
+      mockPreview.mockResolvedValue({ ...preview, already_member: true, request_status: 'accepted' });
+      await act(() => jest.advanceTimersByTimeAsync(3100));
+      expect(screen.getByText(t.join.inside)).toBeTruthy();
+      await act(() => jest.advanceTimersByTimeAsync(1000));
+      expect(mockReplace).toHaveBeenCalledWith({ pathname: '/grupos/[id]', params: { id: 'g1' } });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('un invitado sin cuenta tiene que decir quién es antes de pedir entrar', async () => {
