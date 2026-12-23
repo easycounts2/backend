@@ -58,23 +58,37 @@ Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
 | 11 | «¿Esto era de los dos?» | Gasto con duda | Pedir información | Respuesta | «Preguntar no es discutir» |
 | 12 | «Coparentalidad sin mensajes tensos» | Gasto del colegio | Aceptado | Historial | «Lo de los niños, claro y guardado» |
 | 13 | «Viaje de 5 amigos, 3 divisas» | Gasto en USD | Cambio del BCE | Importe en EUR | «Cada uno lo suyo, en euros» |
-| 14 | «El ticket se lee solo» | Foto del ticket | Líneas leídas | Reparto por líneas | «En tu móvil, sin enviar la foto» |
+| 14 | «Haz una foto al ticket» | Foto del ticket | Líneas leídas | Reparto por líneas | «Se lee en tu móvil. Tú lo revisas» |
 | 15 | «Lo que nadie hace: borrar sin rastro» | Editar gasto | Historial del cambio | Visible para todos | «Todo queda escrito» |
 | 16 | «Pareja: 60/40 de verdad» | Reparto por porcentaje | Círculo 60/40 exacto | Cuadra | «Lo que acordasteis, al céntimo» |
-| 17 | «Tu banco, si quieres» | Banco desactivado | Compartir solo lo elegido | Nada más sale | «Tú eliges qué se comparte» |
+| 17 | «No te pedimos el banco» | Gasto apuntado a mano | Pendiente de aceptar | Aceptado | «Sin conectar nada» |
 | 18 | «Gastos que vuelven cada mes» | Alquiler recurrente | Aparece solo | Pendiente de aceptar | «Recurrentes, pero con permiso» |
 | 19 | «¿Cuánto llevamos en súper?» | Estadísticas | Categoría súper | Tendencia 6 meses | «Sin hojas de cálculo» |
-| 20 | «Prueba sin registrarte» | Bienvenida | Demo | P4 | «30 segundos y lo entiendes» |
+| 20 | «Prueba sin registrarte» | Bienvenida | Demo | P4 | «Sin cuenta y con datos inventados» |
 | 21 | «La deuda no es un juego» | Confeti tachado | Encaje sobrio | «Al día» | «Sin rachas, sin puntos» |
 | 22 | «Pago parcial» | Pago de la mitad | Se acercan, no cierran | Queda lo justo | «No celebramos lo que no está hecho» |
-| 23 | «Invitar sin crear cuenta» | Enlace de invitación | Invitado entra | Acepta un gasto | «Entra en 10 segundos» |
+| 23 | «Invitar sin crear cuenta» | Enlace de invitación | Invitado entra | Acepta un gasto | «Un enlace y dentro» |
 | 24 | «Exporta y vete cuando quieras» | Perfil | Descargar mis datos | JSON | «Tus datos son tuyos» |
-| 25 | «Mediador en un divorcio» | Enlace de mediador | Vista de solo lectura | Informe | «Un tercero ve lo justo» |
+| 25 | «Mediador en un divorcio» | Enlace de mediador | Vista de solo lectura | Informe | «Lo lee, no lo cambia, y caduca» |
 | 26 | «Presupuesto de casa» | Presupuesto mensual | Gastos dentro | Aviso suave | «Sin sustos a fin de mes» |
 | 27 | «Todo evolucionó. Repartir, no.» (F1) | Tickets y calculadora como piezas de museo | Apertura con retícula | P4 + P6 | «Hasta ahora» |
 | 28 | «Accesible de verdad» | Texto grande | Lector de pantalla | Sin animaciones | «Para todos» |
 | 29 | «Sin conexión en el pueblo» | Modo avión | Gasto guardado | Se envía al volver | «Se apunta igual» |
 | 30 | «Tus cuentas, claras» | P1 apertura | P3 sello | P4 al día | «Sin discutir.» |
+
+### Qué falta probar antes de grabarlas
+
+Revisión del 23/12: cada frase, contra lo que hace la app. Se cambiaron las piezas 14, 17, 20, 23 y 25, que prometían algo sin medir o fuera del lanzamiento.
+
+| # | No se graba hasta |
+| --- | --- |
+| 14 | Leer 10 tickets reales con al menos 8 importes correctos (`docs/MOVIL.md`) |
+| 23 | Cerrar la prueba de la segunda persona (`docs/PRUEBA_DOS_PERSONAS.md`). Solo entonces se puede decir un tiempo, y será el medido |
+| 28 | Probar el lector de pantalla en un móvil real |
+
+- El banco no aparece en ninguna pieza: está fuera del lanzamiento.
+- La pieza 25 no dice «ve lo justo»: el mediador ve todo el historial del periodo, también lo borrado y lo rechazado.
+- Antes de publicar cualquier pieza, cada afirmación necesita su prueba en el código o en `QA.md`.
 
 ## Medición
 
