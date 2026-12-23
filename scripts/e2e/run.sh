@@ -1,9 +1,9 @@
 #!/bin/bash
 # Recorrido completo con dos personas (Ana y Bruno) sobre la web exportada, sin tocar Supabase.
-# Necesita Postgres 16 local, el binario de PostgREST 12 en $POSTGREST y Playwright.
-# Uso: POSTGREST=/ruta/postgrest scripts/e2e/run.sh
+# Uso: scripts/e2e/run.sh   (preparar.sh busca o descarga Postgres, PostgREST y Playwright)
 set -e
 cd "$(dirname "$0")/../.."
+source scripts/e2e/preparar.sh || exit $?
 export PGPASSWORD=postgres DIST=/tmp/e2e/dist SHOTS=/tmp/e2e/shots
 U="postgresql://postgres:postgres@localhost:5432"
 pkill -x postgrest || true; pkill -f "scripts/e2e/gateway.cjs" || true; pkill -f "scripts/e2e/srv.cjs" || true
@@ -16,8 +16,13 @@ psql "$U/rest" -qc "create or replace function auth.uid() returns uuid language 
 psql "$U/rest" -qc "do \$\$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator login password 'auth' noinherit; end if; end\$\$" -c "grant anon, authenticated, service_role to authenticator" 2>/dev/null
 PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/rest PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon \
   PGRST_JWT_SECRET='una-clave-local-de-pruebas-de-32-caracteres!!' PGRST_SERVER_PORT=3300 "$POSTGREST" > /tmp/e2e-postgrest.log 2>&1 &
+# La exportación se rehace si el código ha cambiado, y sin la caché de Metro (-c), que el 23/12 sirvió un módulo
+# viejo: cualquiera de las dos cosas daría por bueno lo que no se ha probado.
+SELLO=$( (git rev-parse HEAD; git diff HEAD -- src assets public app.json package-lock.json; git ls-files -o --exclude-standard -- src | xargs -r cat) | sha256sum | cut -d' ' -f1)
+[ "$(cat "$DIST/.sello" 2>/dev/null)" = "$SELLO" ] || rm -rf "$DIST"
 [ -d "$DIST" ] || EXPO_PUBLIC_SUPABASE_URL=http://localhost:9000 EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_clave_local_de_pruebas \
-  EXPO_PUBLIC_APP_ENV=preview npx expo export -p web --output-dir "$DIST" >/dev/null
+  EXPO_PUBLIC_APP_ENV=preview npx expo export -p web -c --output-dir "$DIST" >/dev/null
+echo "$SELLO" > "$DIST/.sello"
 node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
 node scripts/e2e/srv.cjs > /dev/null 2>&1 &
 sleep 2; mkdir -p "$SHOTS"; rm -f "$SHOTS"/*.png

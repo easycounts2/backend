@@ -1,71 +1,93 @@
-# Auditoría de EasyCounts · 21 de diciembre de 2026
+# Auditoría del sistema de trabajo · 23/12/2026
 
-Revisión del código (repo `easycounts2/backend`, `main` en `5e2c4d5`), de la base de datos en Supabase
-(proyecto `gwxtdtyazpecindvdmvs`, avisos de seguridad y rendimiento del propio Supabase) y del plan por fases.
+Punto de partida: `main` en `967dbed`. Durante el trabajo se fusionó el PR 31 (registro encadenado); ya está integrado, y las cifras de la tabla son las de antes. Producción se miró solo en lectura. La auditoría del código del 21/12 está en `git show 967dbed:docs/AUDITORIA.md`; sus hallazgos están corregidos.
 
-## Veredicto
+## Tabla
 
-La base es buena y va por delante del calendario: fases 0 y 1 terminadas y la web publicada en Vercel
-una semana antes de lo previsto (la fase 2 estaba planificada del 28 de diciembre al 3 de enero).
-El enfoque coincide con lo que recomendaría: Expo para iOS/Android/web con un solo código, Supabase en la UE
-con seguridad por fila, dinero en céntimos y lógica de cálculo separada y probada.
+| Área | Existe | Falta | Sobra | Riesgo | Acción |
+| --- | --- | --- | --- | --- | --- |
+| Herramienta | Claude Code 2.1.357, Opus 5.6 | Esfuerzo por tipo de tarea | — | Bajo | `docs/TRABAJO.md`: plan primero en dinero, privacidad y flujos |
+| Instrucciones | `AGENTS.md` (53 líneas) | Producto, usuarios, porqués, límites | Manual genérico de Expo, reglas sin motivo | Medio | `CLAUDE.md` de 43 líneas; `AGENTS.md` apunta a él |
+| Memoria | `PROGRESS` (367 líneas), `DECISIONS`, `DISENO`, `QA` | Gusto, criterio de revisión | Historial y listas cerradas en `PROGRESS`; `PLAN.md` con fechas caducadas | Medio | Estado en una página; `TASTE.md` y `REVIEW.md` |
+| Skills, agentes | Ninguno del repo | Los cinco procedimientos repetidos | — | Medio | Cinco skills y un revisor |
+| Permisos | Solo un plugin activado | Todo: deny, ask, hooks | — | **Alto** | 111 deny, 5 ask, 9 allow exactos y hook que lee la orden entera |
+| Pruebas | 354 de Jest, 21 archivos SQL, dos personas en navegador | Dos conexiones a la vez | — | **Alto** | `aceptacion_concurrencia_test.sh` |
+| `db:test` | 18 archivos | 3 que el CI sí pasaba | Lista escrita a mano en dos sitios | Medio | `scripts/db.sh` los descubre solos |
+| Dos personas | Guion bueno | No estaba en CI; reutilizaba una web exportada vieja | — | **Alto** | Trabajo propio en CI y sello del código |
+| CI | Tipos, lint, Jest, SQL, PostgREST | Formato, claves, dos personas, Postgres 17 como producción | — | Medio | Mismo `check.sh` más lentos |
+| Rama principal | — | Protección, CODEOWNERS, revisión: 30 PR y 0 revisiones en el último | — | **Alto** | CODEOWNERS hecho; la protección, Sergio |
+| Repositorio | **Público**, sin claves en todo el historial | — | `backend-easycounts`, vacío | Medio | Buscador de claves; Sergio decide si lo hace privado |
+| MCP | Supabase, Vercel, Drive y una docena más en la cuenta | — | Casi todos para este repo | Medio | Solo Supabase y Vercel, en lectura; escrituras bloqueadas o con pregunta |
+| Supabase | 25 de 25 migraciones aplicadas (27 de 27 tras el PR 31); sin funciones desplegadas | Contraseñas filtradas desactivado; aviso de errores | — | Medio | Sergio |
+| EAS y tiendas | `eas.json`, borradores de ficha | `eas init`, cuentas, compilación, personas de prueba | — | **Alto** | Ruta en `PROGRESS.md` |
 
-La auditoría encontró **2 fallos reales** que habrían aparecido en cuanto alguien usara grupos, y varios
-puntos de endurecimiento. Todos están corregidos en el PR de la fase 2. Los riesgos más serios para el
-30 de enero **no son de código**: banco (agregador PSD2), cuenta de Apple Developer, revisión de tiendas y marca.
+## Los tres huecos más peligrosos
 
-## Hallazgos y estado
+1. **Se podía aceptar un gasto que no era el que se vio, y gastar dos veces una preaprobación.** Reproducido con datos inventados; el mismo código está en producción. 354 pruebas en verde no lo veían porque todas usan una sola conexión. Arreglo en la rama `arreglo-aprobacion`, pendiente de aplicar la migración.
+2. **Nada impedía publicar sin que nadie lo decidiera.** `main` despliega a producción, no está protegida, y la cuenta que abre los PR es la misma que los fusiona, con permiso de administración. Hooks y reglas reducen el riesgo; solo la protección de la rama lo cierra.
+3. **El 30 de enero depende de cosas que aún no han empezado.** Sin `eas init` no hay compilación el 28, y la prueba de Google deja unos 4 días de margen. Además, Google exige cuenta de **organización** a quien ofrece servicios financieros. easycounts no mueve dinero, pero va en Finanzas: confirmarlo con Google **antes** de crear la cuenta personal.
 
-| #   | Gravedad | Hallazgo                                                                                                                                                            | Estado                                                                                                                     |
-| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| A1  | Alta     | Crear un grupo desde la app fallaba: `insert … returning` choca con RLS porque el owner se añade en un trigger posterior. Comprobado en Postgres.                   | Corregido: `crear_grupo()` en el servidor.                                                                                 |
-| A2  | Alta     | Un admin podía meter en su grupo **cualquier cuenta** sin su permiso (insert directo en `group_members`) y, con ello, ver su nombre y foto. Comprobado en Postgres. | Corregido: los miembros solo cambian con funciones que lo comprueban todo; insert/update directos cerrados.                |
-| A3  | Media    | Borrar la cuenta del owner dejaba el grupo sin nadie que lo administrara, y su miembro "Cuenta borrada" se podía reclamar.                                          | Corregido: el grupo pasa a otra persona (admins primero) o se archiva; el miembro queda dado de baja.                      |
-| A4  | Media    | Pagadores, repartos y liquidaciones podían apuntar a miembros de **otro** grupo.                                                                                    | Corregido: trigger de integridad.                                                                                          |
-| A5  | Media    | Un grupo archivado seguía admitiendo gastos.                                                                                                                        | Corregido: archivado = solo lectura y enlaces anulados.                                                                    |
-| A6  | Media    | Un admin podía ascenderse o echar al owner (política "for all").                                                                                                    | Corregido: jerarquía owner > admin > miembro > observador en `cambiar_rol` y `quitar_miembro`.                             |
-| A7  | Baja     | La divisa de un grupo se podía cambiar con gastos ya apuntados (descuadra saldos).                                                                                  | Corregido: bloqueado en la base de datos.                                                                                  |
-| A8  | Baja     | 11 claves ajenas sin índice y 20 avisos de políticas duplicadas (Supabase, rendimiento).                                                                            | Corregido: índices y una política por acción.                                                                              |
-| A9  | Info     | Supabase avisa de que hay funciones `security definer` que una persona con sesión puede llamar.                                                                     | Aceptado: es intencionado (son la API: crear grupo, unirse, consentimientos…). Cada una comprueba permisos y está probada. |
+También: la web está en el plan Hobby de Vercel, pensado para uso no comercial. Revisar sus condiciones antes de encender el cobro.
 
-## Pendiente (no bloquea la fase 2)
+## Dónde vive cada cosa
 
-| #   | Qué                                                                                                                                                                                              | Cuándo                         |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| B1  | Tipos de la base de datos (`database.types.ts`) siguen genéricos. Se regeneran desde Supabase al subir la migración.                                                                             | Al aplicar la fase 2           |
-| B2  | Enlaces universales: que `https://…/unirse/…` abra **la app** directamente. Necesita el Team ID de Apple y la huella SHA-256 del certificado de Android. Hoy abre la web, que ya permite unirse. | Con la cuenta de Apple         |
-| B3  | Caché de datos y modo sin conexión (TanStack Query). Importa cuando haya gastos: apuntar un gasto sin cobertura.                                                                                 | Fase 3                         |
-| B4  | Configurar EAS (`eas.json` + `expo-dev-client`) para builds de desarrollo. Sin esto no se prueban Face ID, Apple ni la foto en un móvil real.                                                    | Ya, en cuanto haya cuenta Expo |
-| B5  | Avisos de errores en producción (Sentry u otro).                                                                                                                                                 | Antes de la beta (fase 5)      |
-| B6  | Pruebas de extremo a extremo en móvil (Maestro).                                                                                                                                                 | Fase 6                         |
-| B7  | Pendientes de la fase 1 fuera del código: Google/Apple en Supabase, emails en castellano, SMTP propio, contraseña mínima de 10.                                                                  | Antes de la beta               |
+| Qué | Dónde | Quién lo hace cumplir |
+| --- | --- | --- |
+| Invariantes y límites | `CLAUDE.md` | Pruebas SQL, hooks, permisos |
+| Estado y siguiente paso | `PROGRESS.md` | Cierre de tarea |
+| Decisiones y quién | `DECISIONS.md` | Revisión |
+| Qué es fallar | `REVIEW.md` | Agente `revisor` |
+| Gusto | `TASTE.md`; sistema en `DISENO.md` | `design-audit`, `medidas.cjs` |
+| Evidencia | `QA.md` | Cierre de tarea |
+| Procedimientos | `.claude/skills/` | Evals en `docs/EVALS.md` |
+| Brief, sesiones, cierre | `docs/TRABAJO.md` | — |
+| Qué no puede cambiar quien escribe | `scripts/protegidos.txt` | deny, hook, guardia del CI, CODEOWNERS |
+| Todo verde | `scripts/check.sh` | Hook de fin de turno y CI |
 
-## Riesgos para el 30 de enero
+## Qué está activo y qué no
 
-1. **Banco (alto).** El agregador PSD2 tiene que verificar la empresa (KYB) y eso suele tardar semanas.
-   Recomendación: decidir agregador el 7 de enero como está previsto, construir sobre su sandbox y lanzar
-   con importación manual si la verificación no llega. El banco no debe bloquear el lanzamiento.
-2. **Apple Developer (alto).** Sin cuenta no hay Sign in with Apple, ni TestFlight, ni envío a revisión.
-   Si se da de alta como empresa necesita número D-U-N-S, que puede tardar días. Conviene darla de alta ya.
-3. **Revisión de tiendas (medio).** Hay que enviar antes del 24 de enero; Apple puede rechazar a la primera.
-4. **Marca (medio).** EasyCounts sigue sin comprobar en OEPM/EUIPO y existen apps "EasyCount".
-5. **Alcance (medio).** Fases 3 a 6 en 4 semanas es ajustado. Si aprieta, el informe PDF firmado y las
-   reglas automáticas del banco pueden salir justo después del lanzamiento sin afectar a lo esencial.
+| Pieza | Estado comprobado |
+| --- | --- |
+| Reglas deny y hook de órdenes | Cargados por Claude Code 2.1.357 en una copia, con un modelo simulado: 8 de 8 acciones prohibidas bloqueadas, 4 de 4 normales permitidas |
+| Fin de turno | En rojo devolvió al trabajo 3 veces y a la cuarta soltó avisando |
+| `CLAUDE.md`, 5 skills y `revisor` | Aparecen cargados en esa misma prueba |
+| Reglas allow | Claude Code las ignora hasta que aceptes la confianza en la carpeta |
+| Sandbox | **No activo.** Pedido en la configuración, pero faltan `bubblewrap` y `socat`; en Windows necesita WSL2 |
+| Sesión que hizo este trabajo | No cargó la configuración: el repo se añadió con la sesión abierta. Rige en sesiones nuevas |
+| CODEOWNERS y guardia | Avisan; solo **obligan** con la rama protegida. La guardia empieza a correr cuando este PR esté en `main` |
 
-## Cómo recomiendo continuar
+Una revisión independiente encontró 5 formas de burlar la primera versión (entre ellas, vaciar la guardia desde la propia rama y colar un `git push` tras cambiar a `main`). Corregidas y añadidas a `scripts/probar-hooks.mjs`: 117 casos.
 
-1. Revisar y fusionar la fase 2 y subir su migración a Supabase.
-2. **Fase 3 (gastos y saldos)** a continuación: es el corazón del producto y el criterio de "hecho"
-   (cuadrar céntimo a céntimo con Tricount) es el mejor test de que la app sirve.
-3. Fase 4 (banco) en paralelo solo en sandbox, sin depender del KYB.
-4. Fase 5 recortada a lo imprescindible para la beta: avisos push, exportar CSV, textos legales.
-5. Fase 6 con margen: beta cerrada desde el 19 de enero y envío a tiendas antes del 24.
+Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un programa por dentro. No son una frontera de seguridad.
 
-## Plan de auditoría continua
+## Consejos
 
-- **En cada PR:** `npm run check`, pruebas de base de datos (`npm run db:test`) y CI en verde.
-- **Tras cada migración en Supabase:** revisar los avisos de seguridad y rendimiento del proyecto.
-- **Antes de la beta:** prueba manual de permisos con dos cuentas reales (que nadie vea grupos ajenos),
-  accesibilidad con VoiceOver y TalkBack, y rendimiento con un grupo de 500 gastos.
-- **Antes del lanzamiento:** textos legales definitivos, contrato de encargado de tratamiento (DPA) con
-  Supabase y registro de actividades de tratamiento (RGPD).
+| Consejo | Qué | Motivo |
+| --- | --- | --- |
+| Contexto corto, memoria en archivos (Remy, Ras Mic) | Adoptado | De 53 líneas genéricas y 367 de estado a 43 y una página |
+| Skill desde una ejecución real (Ras Mic) | Adoptado en parte | `verify` y `money-privacy-review` salen de esta sesión; `design-audit` y `release-stores`, de trabajo ya documentado; `pilot-feedback` nace sin ejecución real: no ha habido familias |
+| Lo inquebrantable, fuera del prompt (Hallie) | Adoptado | Permisos, hooks, pruebas, CI |
+| Fin de turno con salida 2 y límite (Hallie) | Adoptado, con huella | Sin ella repetiría 45 s tras cada respuesta |
+| Proteger las pruebas (Hallie) | Adoptado con matiz | Todas las SQL y las de `src/domain` ya fusionadas; las nuevas se pueden escribir. Las de pantallas no: cambian con el diseño |
+| Revisor independiente (Hallie) | Adoptado | Un agente nuevo por rama |
+| Sandbox (Hallie) | Aplazado | Depende del equipo de Sergio |
+| `/goal`, plan, sesiones (freeCodeCamp) | Adoptado como guía | No se puede automatizar desde el repo |
+| MCP mínimo (freeCodeCamp) | Adoptado | CLI para todo lo local |
+| Plan en casi todo, esfuerzo alto donde sale caro (Cherny) | Adoptado | — |
+| Medir resultados y no líneas (Cherny) | Adoptado; números, aplazados | Sin usuarios no hay nada que medir |
+| Andamiaje mínimo (Cherny) | Adoptado | Tres tareas a la vez como mucho; sin carpetas nuevas |
+| Varios agentes desde el principio | Aplazado | Primero, uno fiable y la segunda persona |
+| Skills de terceros | Rechazado | Ninguna instalada |
+| «Programar está resuelto», cifras de productividad | Rechazado | No son hechos de este proyecto |
+| Modo sin permisos | Rechazado y desactivado | Dinero y datos de familias |
+
+## Solo Sergio
+
+1. **OK a la migración** `20261223120000_aceptar_lo_visto` y, después, fusionar los dos PR.
+2. **Después de fusionar, proteger `main`** (GitHub › Settings › Rules › Rulesets › New branch ruleset, `main`, Active, sin nadie en «Bypass»): Restrict deletions; Block force pushes; Require a pull request, con 0 aprobaciones por ahora; Require status checks: «Comprobación rápida (check.sh)», «Dos personas en el navegador y consultas» y «Pruebas y controles protegidos». No pidas revisión de propietarios todavía: los PR salen de `easycounts2` y GitHub no deja aprobar los propios, así que te bloquearías. Si añades otra cuenta, ponla en CODEOWNERS y actívalo con 1 aprobación.
+3. **Etiqueta `control-aprobado`** (Issues › Labels): la pones tú cuando un cambio en una prueba protegida es legítimo.
+4. **Sandbox en tu Windows:** `wsl --install`; dentro, `sudo apt-get install bubblewrap socat`; abre Claude Code en WSL y comprueba con `/sandbox`. O usa sesiones en la nube.
+5. **`eas init`** y las variables de EAS (`docs/MOVIL.md`), antes del 28/12.
+6. **Google Play:** resolver el tipo de cuenta y juntar 15 personas para el 05/01.
+7. **Supabase:** activar contraseñas filtradas y mínimo de 10 (`docs/ACTIVAR.md`).
+8. Decidir si el repositorio sigue siendo público, borrar `backend-easycounts` y elegir el verde.

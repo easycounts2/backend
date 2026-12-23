@@ -1,0 +1,15 @@
+# Archivos que deciden si algo pasa. Una línea por ruta; «*» vale dentro de un nombre.
+# Los usan: el hook .claude/hooks/proteger.mjs, scripts/guardia.sh (CI) y .github/CODEOWNERS.
+# Cambiar uno exige que Sergio lo apruebe en la petición de cambios. Añadir pruebas nuevas es libre.
+.claude/settings.json
+.claude/hooks/*
+.github/CODEOWNERS
+.github/workflows/*
+scripts/check.sh
+scripts/db.sh
+scripts/guardia.sh
+scripts/secretos.sh
+scripts/protegidos.txt
+scripts/probar-hooks.mjs
+supabase/tests/*
+src/domain/__tests__/*

@@ -1,0 +1,24 @@
+# Métricas instrumentadas
+
+
+Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/lib/analytics/catalog.ts` (lo que no está ahí no se guarda); cada propiedad es de lista cerrada, sí/no o tramo de duración. Prueba que descarta importes, conceptos, emails e ids.
+
+- **Permiso:** desactivadas por defecto. Casilla opcional al registrarse (email, Apple/Google) e interruptor en Perfil. Retirarlo borra la cola y el identificador.
+- **Identificador:** aleatorio por instalación, sin relación con la cuenta.
+- **Destino:** función `registrar_eventos` (lotes de 50) y tabla `product_events` sin usuario ni grupo, que nadie lee desde la app; se borran a los 13 meses (`private.purgar_eventos`). Migración `20261221220000_fase1_metricas.sql` con prueba SQL; **aplicada el 21/12 (OK de Sergio)** y registrada en el historial: RLS activa, anon solo puede llamar a la función, nadie lee ni inserta en la tabla. Si no hay red, los eventos esperan en el dispositivo (máx. 200).
+- **Limitación honesta:** como el permiso se pide en el registro, no se puede medir el abandono del registro ni la visita a la landing desde la app. Para eso harán falta cifras agregadas del servidor (altas iniciadas frente a confirmadas) o la analítica de la web pública.
+
+| Etapa                  | Evento                                                                                                              | Dónde                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 4.1 Descubrimiento     | `welcome_viewed` (idioma)                                                                                           | Bienvenida                   |
+| 4.2 Registro           | `signup_completed` (método, tramo de tiempo)                                                                        | Registro con email           |
+| 4.4 Grupo e invitación | `group_created` (plantilla, primero), `invite_shared` (canal, rol), `invite_accepted`                               | Nuevo grupo, Invitar, Unirse |
+| 4.5 Primer gasto       | `expense_created` (primero, reparto, uno o varios pagadores, origen, tramo de tiempo)                               | Nuevo gasto                  |
+| 4.9 Aprobación         | `expense_decided` (aceptado/rechazado, primero)                                                                     | Detalle del gasto            |
+| 4.11 Liquidación       | `settlement_recorded` (método, tramo de tiempo), `settlement_confirmed`                                             | Liquidar, Saldos             |
+| 4.12 Retención         | `app_opened` (como mucho uno al día)                                                                                | Al entrar                    |
+| 4.14 Exportación       | `export_done` (formato, tramo de tiempo)                                                                            | Saldos                       |
+| 4.15 Baja              | `account_deleted`                                                                                                   | Borrar cuenta                |
+| 4.3 Película           | `intro_started`, `intro_completed`, `intro_skipped` (metraje o nativa, repetida, segundo del salto)                 | Empezar, Perfil              |
+| 4.3 Onboarding         | `onboarding_answered` (paso, respuesta, saltada), `onboarding_completed` (plantilla, todo saltado, tramo de tiempo) | Empezar                      |
+

@@ -1,0 +1,29 @@
+name: Guardia
+
+# pull_request_target ejecuta SIEMPRE la versión de main de este archivo y de scripts/guardia.sh: quien abre la
+# petición de cambios no puede apagarla en la misma rama. Por eso no ejecuta nada de la rama: solo compara nombres.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  guardia:
+    name: Pruebas y controles protegidos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      # Si el cambio es legítimo, Sergio pone la etiqueta «control-aprobado» en la petición de cambios.
+      - if: ${{ !contains(github.event.pull_request.labels.*.name, 'control-aprobado') }}
+        env:
+          BASE: ${{ github.base_ref }}
+          NUM: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch -q origin "pull/$NUM/head:propuesta"
+          bash scripts/guardia.sh "origin/$BASE" propuesta
