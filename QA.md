@@ -20,7 +20,7 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 
 - **Rápidas:** `scripts/check.sh` (claves, hooks, formato, tipos, lint, Jest, migraciones y pruebas SQL, cada una en su propia base).
 - **Lentas:** `scripts/check.sh --lentos` añade el recorrido de dos personas y las consultas contra PostgREST.
-- **Guardia:** avisa si el cambio toca una prueba o un control protegido (`scripts/protegidos.txt`).
+- **Guardia:** avisa si el cambio toca una prueba o un control protegido (`scripts/protegidos.txt`). Sin la política de Actions de `docs/AUDITORIA.md` («Solo Sergio», punto 2) no arranca: sale «startup failure» y no comprueba nada.
 - **Consultas contra PostgREST:** `scripts/consultas-rest.cjs` prueba cada consulta y cada llamada a función de la app contra el mismo motor que usa Supabase.
 
 ## Registro
@@ -53,6 +53,7 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 | 23/12 11:57 | Migración `20261223105616_aceptar_lo_visto` en producción | Huella md5 de las tres funciones y permisos, en solo lectura; llamada sin sesión a la API pública | Idénticas a las probadas en local. Una sola versión de cada función. Sin sesión: 401. Sin probar: aceptar un gasto con sesión iniciada en producción |
 | 23/12 14:40 | Compartir desde Estadísticas y flecha de volver (capturas de Sergio, iPhone) | `scripts/plato/revision.cjs volver` (nueva), `borde`, `extremos`, `viaje` y `axe`; Chrome a 390 y 320 px en claro y oscuro, con el menú de compartir simulado: funciona, se cancela, falla y no existe; `scripts/check.sh --lentos` | Versión publicada: 12 de 36 pantallas sin flecha al abrirlas directamente; después, 36 de 36, fija al final de la página, y 3 idas y vueltas. Fallos corregidos: 1) los botones desactivados se veían activos en toda la app (la opacidad animada pisaba el 50 %); 2) «Compartir como texto» fallaba en silencio sin menú de compartir; ahora copia y avisa; 3) la imagen salía con otra letra y el recuento fuera del margen; 4) sin sesión, «volver» no llevaba a ningún sitio. **No probado en un iPhone real** ni en las apps nativas. |
 | 23/12 15:45 | PR 33 con `main` integrado (PR 32 y 35) | `scripts/check.sh`, `scripts/e2e/run.sh` y `scripts/consultas-rest.cjs` en local; las mismas pruebas SQL sin la migración; huella md5 de las tres funciones en Supabase (solo lectura) | Todo en verde: Jest, 25 archivos SQL, recorrido de dos personas y 40 consultas con 64 llamadas. Sin la migración fallan las dos pruebas nuevas (Bruno debería 100 € en vez de 50 €). Las tres funciones de producción son idénticas a las del repo. Captura del aviso, mirada. Sin probar: móvil real y aceptar con sesión en producción |
+| 23/12 18:30 | Guardia: por qué no arranca | Error de la ejecución 51358875853 en GitHub y ensayo local de los mismos pasos del archivo con los PR 33 y 35 | GitHub: «GitHub restricts `pull_request_target` on public repositories by default». El guion está bien: PR 33 (toca una prueba protegida) sale con 1 y PR 35 con 0. Falta verlo en GitHub con la política puesta |
 
 ## Pendiente de probar
 
