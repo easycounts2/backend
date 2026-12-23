@@ -5,6 +5,7 @@ import Settings from '@/app/(app)/grupos/[id]/ajustes';
 import ExpenseDetail from '@/app/(app)/grupos/[id]/gasto/[expenseId]';
 import ExpenseForm from '@/app/(app)/grupos/[id]/gasto/nuevo';
 import Group from '@/app/(app)/grupos/[id]/index';
+import Invite from '@/app/(app)/grupos/[id]/invitar';
 import MemberDetail from '@/app/(app)/grupos/[id]/miembro/[memberId]';
 import { t } from '@/i18n';
 import { ThemeProvider } from '@/theme';
@@ -18,6 +19,7 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ id: 'g1', memberId: 'm1', expenseId: mockExpenseId }),
   usePathname: () => '/grupos/g1',
+  usePreventRemove: () => () => undefined,
   useFocusEffect: (f: () => void) => jest.requireActual('react').useEffect(f, [f]),
 }));
 jest.mock('@/lib/auth', () => ({
@@ -30,6 +32,7 @@ jest.mock('@/lib/offlineCache', () => ({
 }));
 jest.mock('@/features/groups/api', () => ({
   getGroup: (...a: unknown[]) => mockGetGroup(...a),
+  listInvitations: async () => [],
   groupErrorMessage: (e: Error) => e.message,
 }));
 jest.mock('@/features/expenses/api', () => ({
@@ -41,6 +44,7 @@ jest.mock('@/features/expenses/api', () => ({
 const screens: [string, ComponentType, string?][] = [
   ['el grupo', Group],
   ['los ajustes', Settings],
+  ['invitar', Invite],
   ['una persona', MemberDetail],
   ['un gasto nuevo', ExpenseForm],
   ['un gasto', ExpenseDetail, 'e1'],

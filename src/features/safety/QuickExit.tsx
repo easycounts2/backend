@@ -5,6 +5,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area
 
 import { Text } from '@/components/ui';
 import { t } from '@/i18n';
+import { dropGuards } from '@/lib/leaving';
 import { secureStorage } from '@/lib/secureStorage';
 import { useTopEdge } from '@/lib/topEdge';
 import { space, touchTarget, useTheme } from '@/theme';
@@ -15,8 +16,11 @@ const AWAY = 'https://www.google.com/';
 
 /** Sale de la app ya. En la web sustituye la página, así que «Atrás» no vuelve a la última pantalla vista. */
 export function leaveNow() {
-  if (Platform.OS === 'web') globalThis.location.replace(AWAY);
-  else void Linking.openURL(AWAY);
+  if (Platform.OS === 'web') {
+    // Con un formulario a medias el navegador preguntaría «¿Salir?»: aquí no puede haber nada en medio.
+    dropGuards();
+    globalThis.location.replace(AWAY);
+  } else void Linking.openURL(AWAY);
 }
 
 type Exit = { enabled: boolean; setEnabled: (v: boolean) => void };

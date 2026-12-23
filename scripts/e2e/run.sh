@@ -18,10 +18,11 @@ PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/rest PGRST_DB_SCHEMAS=
   PGRST_JWT_SECRET='una-clave-local-de-pruebas-de-32-caracteres!!' PGRST_SERVER_PORT=3300 "$POSTGREST" > /tmp/e2e-postgrest.log 2>&1 &
 # La exportación se rehace si el código ha cambiado, y sin la caché de Metro (-c), que el 23/12 sirvió un módulo
 # viejo: cualquiera de las dos cosas daría por bueno lo que no se ha probado.
-SELLO=$( (git rev-parse HEAD; git diff HEAD -- src assets public app.json package-lock.json; git ls-files -o --exclude-standard -- src | xargs -r cat) | sha256sum | cut -d' ' -f1)
+SELLO=$( (git rev-parse HEAD; git diff HEAD -- src assets public app.json package-lock.json scripts/tras-exportar.mjs; git ls-files -o --exclude-standard -- src | xargs -r cat) | sha256sum | cut -d' ' -f1)
 [ "$(cat "$DIST/.sello" 2>/dev/null)" = "$SELLO" ] || rm -rf "$DIST"
 [ -d "$DIST" ] || EXPO_PUBLIC_SUPABASE_URL=http://localhost:9000 EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_clave_local_de_pruebas \
   EXPO_PUBLIC_APP_ENV=preview npx expo export -p web -c --output-dir "$DIST" >/dev/null
+[ -d "$DIST/ocr" ] || EXPO_PUBLIC_SUPABASE_URL=http://localhost:9000 node scripts/tras-exportar.mjs "$DIST" || exit 1
 echo "$SELLO" > "$DIST/.sello"
 node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
 node scripts/e2e/srv.cjs > /dev/null 2>&1 &
@@ -30,6 +31,8 @@ node scripts/e2e/flow.cjs || exit 1
 node scripts/e2e/segunda-persona.cjs || exit 1
 node scripts/e2e/registro.cjs || exit 1
 node scripts/e2e/dinero.cjs || exit 1
+node scripts/e2e/callejones.cjs || exit 1
+node scripts/e2e/seguridad.cjs || exit 1
 if [ "$GALERIA" = 1 ]; then
   mkdir -p "$SHOTS/galeria" "$SHOTS/ingles"; rm -f "$SHOTS"/galeria/*.png "$SHOTS"/ingles/*.png
   SHOTS="$SHOTS/galeria" node scripts/e2e/galeria.cjs || exit 1

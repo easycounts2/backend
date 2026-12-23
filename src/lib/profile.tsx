@@ -6,6 +6,7 @@ import { createContext, PropsWithChildren, useCallback, useContext, useEffect, u
 
 import { useAuth } from './auth';
 import { CONSENT_VERSION } from './legal';
+import { preparePhoto } from './preparePhoto';
 import { supabase } from './supabase';
 
 export interface Profile {
@@ -106,11 +107,13 @@ export function ProfileProvider({ children }: PropsWithChildren) {
     },
     async uploadAvatar(file) {
       if (!userId) return;
-      const contentType = file.mimeType ?? 'image/jpeg';
+      const photo = await preparePhoto(await (await fetch(file.uri)).arrayBuffer(), file.mimeType ?? 'image/jpeg');
+      const contentType = photo.mime;
       const ext = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
       const path = `${userId}/avatar-${Date.now()}.${ext}`;
-      const body = await (await fetch(file.uri)).arrayBuffer();
-      const { error: up } = await db().storage.from(AVATAR_BUCKET).upload(path, body, { contentType, upsert: false });
+      const { error: up } = await db()
+        .storage.from(AVATAR_BUCKET)
+        .upload(path, photo.body, { contentType, upsert: false });
       if (up) throw up;
       const previous = profile?.avatar_url;
       const { error: e } = await db().from('profiles').update({ avatar_url: path }).eq('id', userId);

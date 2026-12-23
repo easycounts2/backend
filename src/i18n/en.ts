@@ -130,7 +130,7 @@ export const en: Messages = {
     termsBody:
       'easycounts helps you record and split expenses with other people. You are responsible for what you record in your groups. easycounts is not a bank, does not move money and today does not connect to any bank account: payments between you happen outside the app and are only recorded here. Expenses only count in balances once the people involved accept them, unless the group turns on automatic acceptance. easycounts does not give legal or financial advice. You can delete your account at any time from Profile.',
     privacyBody:
-      "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. If you read a receipt with the camera, the text is recognised on your device (on the web, the browser downloads the reading engine once from jsDelivr); the photo is only uploaded if you attach it to the expense. Usage metrics: only if you turn them on (we ask after you create your first group, and it is always in Profile). Until you answer, that session’s events wait in the device’s memory and are discarded if you say no; they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data, download all your data in one file (“Download my data”) and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right (access, rectification, erasure, objection, restriction or portability), write to us and we will answer within one month at most. You can also complain to the Spanish Data Protection Agency (aepd.es). If you delete your account, expenses stay with the group without your personal data. For children we only store the name or nickname you choose: we never ask for date of birth, documents or health data. We recommend not writing diagnoses or medical details in descriptions or notes; the “Health” category is enough.",
+      "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. If you read a receipt with the camera, the text is recognised on your device (on the web, the browser downloads the reading engine once from easycounts); the photo is only uploaded if you attach it to the expense, after removing its location and phone details. Usage metrics: only if you turn them on (we ask after you create your first group, and it is always in Profile). Until you answer, that session’s events wait in the device’s memory and are discarded if you say no; they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data, download all your data in one file (“Download my data”) and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right (access, rectification, erasure, objection, restriction or portability), write to us and we will answer within one month at most. You can also complain to the Spanish Data Protection Agency (aepd.es). If you delete your account, expenses stay with the group without your personal data. For children we only store the name or nickname you choose: we never ask for date of birth, documents or health data. We recommend not writing diagnoses or medical details in descriptions or notes; the “Health” category is enough.",
   },
   tabs: { groups: 'Groups', movements: 'Transactions', activity: 'Activity', profile: 'Profile' },
   demo: {
@@ -306,7 +306,7 @@ export const en: Messages = {
       invite: 'Invite',
       addWithoutAccount: 'Add without account',
       addWithoutAccountHint:
-        "For children or for someone who doesn't have the app yet. They can claim it when they join.",
+        "For children or for someone who doesn't have the app yet. Their expenses don't wait for their approval until they join with their link.",
       addPlaceholder: 'Name',
       add: 'Add',
       settings: 'Group settings',
@@ -366,6 +366,8 @@ export const en: Messages = {
       role: 'Role',
       changeRole: 'Change role',
       makeOwner: 'Make owner',
+      confirmOwner: (name: string) =>
+        `${name} will own the group and you will become an admin. Only ${name} can give it back. Press again to hand it over.`,
       makeOwnerHint: "You'll become an admin of the group, no longer the owner.",
       rename: 'Rename',
       remove: 'Remove from group',
@@ -757,6 +759,10 @@ export const en: Messages = {
       added: 'Receipt attached. People in the group can see it.',
       hint: 'Photo or PDF up to 10 MB. Only people in this group can see it, and it stays in the history.',
       badType: "That format won't work. Use a photo (JPG, PNG, WebP, HEIC) or a PDF.",
+      heic: "This browser can't open HEIC photos. Save it as JPG and choose it again.",
+      broken: "The photo is damaged and wasn't uploaded. Try another one.",
+      camera: 'Take a photo',
+      cameraDenied: "easycounts can't use the camera. You can allow it in your phone's settings or choose a photo.",
       tooBig: 'The receipt is larger than 10 MB.',
     },
     balances: {
@@ -1221,7 +1227,8 @@ export const en: Messages = {
     sees: {
       section: 'What people in your group see',
       items: [
-        'Your name and photo, the group’s expenses, their dates and their receipts.',
+        'Your name, the group’s expenses, their dates and their receipts.',
+        'Your profile photo is not on their screen, but do not treat it as secret: if that worries you, leave it out.',
         'A receipt can show the shop, the street and the time. Cover it before uploading if that worries you.',
         'They do not see your email, your location or your other groups.',
       ],
@@ -1432,6 +1439,9 @@ export const en: Messages = {
       archivado: "This group is archived and doesn't accept new people.",
     },
     invalid: "The link isn't valid. Check that it's complete.",
+    askAgain: 'Whoever invited you can create another one in their group, under “Invite”.',
+    goHome: 'Go to the start',
+    goGroups: 'Go to my groups',
     pasteTitle: 'Join with a link',
     pasteLabel: 'Paste the link or the code',
     pasteSubmit: 'Continue',
@@ -1643,6 +1653,67 @@ export const en: Messages = {
     today: (time: string) => `today at ${time}`,
     onDate: (date: string, time: string) => `${date} at ${time}`,
   },
+  help: {
+    title: 'Help',
+    open: 'Help',
+    openHint: 'Common questions and how to write to us',
+    intro: 'What people ask most. Tap a question to see the answer.',
+    items: [
+      {
+        q: 'When does an expense count towards the balance?',
+        a: 'When the people with an account who are part of it accept it. Until then it shows as pending and does not move the balance. A group can set rules so that some expenses count without asking: see “Approval rules”.',
+      },
+      {
+        q: 'I added someone without an account. Do they have to accept?',
+        a: 'They can’t: they have no way to do it. Their expenses count without their approval. If you want them to decide, send them an invitation and have them pick their name from the list when they join.',
+      },
+      {
+        q: 'An expense doesn’t add up',
+        a: 'If it is pending, reject it with a reason or ask for information. If it already counts, open it and dispute it: it stops counting until it is cleared up.',
+      },
+      {
+        q: 'Does easycounts move money?',
+        a: 'No. When you settle up, you record a payment you have already made by bank transfer, by phone or in cash, and the person who receives it confirms it. We do not connect to your bank.',
+      },
+      {
+        q: 'The invitation link doesn’t work',
+        a: 'Links expire, have a limited number of uses and can be revoked. A group admin can create another one under “Invite”.',
+      },
+      {
+        q: 'Who can see my expenses?',
+        a: 'Only the people in that group, including those who join as observers. Nobody sees your other groups or your email.',
+      },
+      {
+        q: 'I have no connection',
+        a: 'You can add a new expense: it is kept on this device and sent when the connection is back. Accepting, editing and settling need a connection.',
+      },
+      {
+        q: 'I forgot my password',
+        a: 'Where you sign in, press the link to recover it and we will email you. If you joined as a guest, without an account, you can only come back from the same device.',
+      },
+    ],
+    delete: 'Delete my account',
+    deleteHint: 'What is deleted, what stays and how to do it',
+    contact: 'Write to us',
+    noContact: 'We don’t have a support email yet. It will be here before launch.',
+  },
+  deleteHelp: {
+    title: 'Delete your easycounts account',
+    how: 'How to delete it',
+    steps: [
+      'Sign in to easycounts with your account.',
+      'Open Profile and scroll down to “Delete my account”.',
+      'Confirm. It is deleted straight away and can’t be undone.',
+    ],
+    goes: 'Deleted',
+    goesBody: 'Your profile, your photo, your consents and your access.',
+    stays: 'Kept',
+    staysBody:
+      'The expenses and payments you shared, in each group, so everyone else’s accounts still add up. The change history may keep your name.',
+    signIn: 'Sign in to delete it',
+    now: 'Go to delete my account',
+    cannot: 'Can’t sign in? Write to us from the account’s email address.',
+  },
   notFound: {
     title: 'This page does not exist',
     body: 'The link may be mistyped or no longer available.',
@@ -1657,6 +1728,7 @@ export const en: Messages = {
     saved: 'Changes saved.',
     photo: 'Profile photo',
     changePhoto: 'Change photo',
+    photoHeic: "This browser can't open HEIC photos. Save it as JPG and choose it again.",
     removePhoto: 'Remove photo',
     currency: 'Default currency',
     sections: { account: 'Account', appearance: 'Appearance', security: 'Security', privacy: 'Privacy' },
@@ -1664,6 +1736,12 @@ export const en: Messages = {
     themes: { system: 'Like my phone', light: 'Light', dark: 'Dark' },
     changePassword: 'Change password',
     signOut: 'Sign out',
+    signOutAll: 'Sign out on all devices',
+    signOutAllHint: 'If you lost your phone or think someone else is using it. Other devices can take up to an hour.',
+    signOutPending: (n: number) =>
+      n === 1
+        ? 'You have 1 unsent expense on this device. If you sign out, it is lost. Press again to sign out.'
+        : `You have ${n} unsent expenses on this device. If you sign out, they are lost. Press again to sign out.`,
     appLock: 'Lock with Face ID or fingerprint',
     appLockHint: "You'll be asked when opening the app or coming back after 30 seconds away.",
     push: 'Notifications on this phone',
@@ -1684,7 +1762,7 @@ export const en: Messages = {
     myDataDone: 'Done: your data is in the file.',
     myDataFailed: "Your data couldn't be prepared. Please try again.",
     deleteAccount: 'Delete my account',
-    environment: (env: string) => `Environment: ${env}`,
+    version: (v: string) => `Version ${v}`,
   },
   deleteAccount: {
     goes: 'Deleted',
@@ -1712,6 +1790,16 @@ export const en: Messages = {
     close: 'Close',
     undo: 'Undo',
     copied: 'Copied',
+    leave: {
+      question: 'There are unsaved changes. If you leave, they are lost.',
+      stay: 'Stay here',
+      go: 'Leave without saving',
+    },
+    crash: {
+      title: 'Something broke in the app',
+      body: 'Your accounts are safe: the fault is in this screen. Try again or go back to the start.',
+      restart: 'Back to the start',
+    },
   },
   circle: {
     joinDemo: 'Join to simulate',

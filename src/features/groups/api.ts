@@ -4,6 +4,7 @@
  */
 import { isNetworkError } from '@/features/expenses/outbox';
 import { t } from '@/i18n';
+import { serverMessage } from '@/i18n/serverMessages';
 import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 
@@ -25,7 +26,7 @@ export function groupErrorMessage(e: unknown): string {
   if (e instanceof GroupError) return e.message;
   if (!err) return t.auth.errors.unknown;
   if (isNetworkError(e)) return t.auth.errors.network;
-  if (['42501', '22023', 'P0002'].includes(err.code ?? '') && err.message) return err.message;
+  if (['42501', '22023', 'P0002'].includes(err.code ?? '') && err.message) return serverMessage(err.message);
   return t.auth.errors.unknown;
 }
 

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { QrCode } from '@/components/QrCode';
 import { RadioList } from '@/components/RadioList';
 import { Button, ChipGroup, ListRow, Notice, Screen, Section, Text } from '@/components/ui';
@@ -48,6 +49,8 @@ export default function Invite() {
   const [options, setOptions] = useState(false);
   const [link, setLink] = useState<{ url: string; until: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   /** Quien acaba de entrar mientras esta pantalla estaba abierta. */
@@ -69,8 +72,11 @@ export default function Invite() {
       const [g, inv] = await Promise.all([getGroup(id), listInvitations(id)]);
       receive(g);
       setInvitations(inv.filter((i) => isInvitationActive(i)));
+      setFailed(null);
     } catch (e) {
-      setNotice({ message: groupErrorMessage(e), tone: 'danger' });
+      setFailed(groupErrorMessage(e));
+    } finally {
+      setLoading(false);
     }
   }, [id, receive]);
 
@@ -128,7 +134,15 @@ export default function Invite() {
     }
   }
 
-  if (group && arrived) {
+  if (!group) {
+    const retry = () => {
+      setLoading(true);
+      void load();
+    };
+    return <LoadState loading={loading} error={failed} onRetry={retry} backTo={`/grupos/${id}`} />;
+  }
+
+  if (arrived) {
     return (
       <Screen
         dock={
@@ -170,7 +184,7 @@ export default function Invite() {
       <Text variant="display" accessibilityRole="header">
         {v.title}
       </Text>
-      <Notice message={notice?.message} tone={notice?.tone} />
+      <Notice message={notice?.message ?? failed} tone={notice?.tone ?? 'danger'} />
       {group && isAdminRole(mine) ? <JoinRequests group={group} onChange={load} /> : null}
 
       {first && !link ? <SafetyAsk /> : null}

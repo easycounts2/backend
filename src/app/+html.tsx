@@ -47,12 +47,16 @@ export default function Root({ children }: PropsWithChildren) {
           name="description"
           content="Gastos compartidos para familias, parejas y pisos. Tus cuentas, claras. Sin discutir."
         />
-        {/* Vista previa al compartir un enlace (WhatsApp, Mensajes…). Es la misma para todos: el nombre del
-            grupo y quién invita no salen del enlace hasta que alguien lo abre. */}
+        {/* Vista previa al compartir un enlace (WhatsApp, Mensajes…). La de las invitaciones la cambia
+            scripts/tras-exportar.mjs, igual para todas: el nombre del grupo y quién invita no salen del enlace
+            hasta que alguien lo abre. */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="easycounts" />
         <meta property="og:title" content="easycounts · Tus cuentas, claras. Sin discutir." />
-        <meta property="og:description" content="Ábrelo para ver el grupo. Entras con tu nombre, sin crear cuenta." />
+        <meta
+          property="og:description"
+          content="Gastos compartidos para familias, parejas y pisos. Nada cuenta hasta que se acepta."
+        />
         <meta property="og:image" content={`${env.EXPO_PUBLIC_WEB_URL}/og.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />

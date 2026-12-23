@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/onest';
 import { loadAsync } from 'expo-font';
-import { Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -14,6 +14,7 @@ import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useBar } from '@/components/bar';
+import { Crash } from '@/components/Crash';
 import { FlightLayer } from '@/components/brand';
 import { ToastProvider } from '@/components/ui';
 import { QuickExitProvider } from '@/features/safety/QuickExit';
@@ -26,6 +27,24 @@ import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Quita lo que tapa la app al arrancar: en web, el círculo de +html.tsx; en el móvil, la portada. */
+function showApp() {
+  SplashScreen.hideAsync();
+  if (Platform.OS === 'web') document.getElementById('arranque')?.remove();
+}
+
+/** Un fallo al pintar cualquier pantalla. Sin esto, la persona se queda con el círculo o en blanco. */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  useEffect(showApp, []);
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <Crash {...props} />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
 function RootNavigator() {
   const { session, loading, localPreview } = useAuth();
   const { scheme } = useTheme();
@@ -34,9 +53,7 @@ function RootNavigator() {
 
   useEffect(() => {
     if (loading) return;
-    SplashScreen.hideAsync();
-    // En web, el círculo que se ve mientras llega la app (+html.tsx).
-    if (Platform.OS === 'web') document.getElementById('arranque')?.remove();
+    showApp();
   }, [loading]);
 
   // Web: el lector de pantalla pronuncia según el idioma del documento (WCAG 3.1.1).
@@ -72,6 +89,9 @@ function RootNavigator() {
         {/* Comprobar un informe y ayuda de seguridad: para cualquiera, con o sin cuenta */}
         <Stack.Screen name="verificar" options={{ headerShown: true }} />
         <Stack.Screen name="seguridad" options={{ headerShown: true }} />
+        {/* Ayuda, y cómo borrar la cuenta (Google Play pide una dirección pública) */}
+        <Stack.Screen name="ayuda" options={{ headerShown: true }} />
+        <Stack.Screen name="borrar-cuenta" options={{ headerShown: true }} />
       </Stack>
       <FlightLayer />
       <FilmBridge />
@@ -80,12 +100,13 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Onest_400Regular, Onest_500Medium, Onest_600SemiBold });
+  const [fontsLoaded, fontsError] = useFonts({ Onest_400Regular, Onest_500Medium, Onest_600SemiBold });
   // Solo la usa el saludo de la película: no se espera por ella para enseñar la app.
   useEffect(() => {
     if (fontsLoaded) loadAsync({ Onest_700Bold }).catch(() => undefined);
   }, [fontsLoaded]);
-  if (!fontsLoaded) return null;
+  // Si la letra no llega, la app se abre con la del sistema: peor letra, pero se puede usar.
+  if (!fontsLoaded && !fontsError) return null;
 
   return (
     <SafeAreaProvider>

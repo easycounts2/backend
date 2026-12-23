@@ -7,6 +7,7 @@ import { t } from '@/i18n';
 import type { Json } from '@/lib/database.types';
 import { isGuestSession } from '@/lib/guest';
 import { readAll } from '@/lib/readAll';
+import { HeicError, preparePhoto } from '@/lib/preparePhoto';
 import { supabase } from '@/lib/supabase';
 
 import type {
@@ -383,9 +384,12 @@ export async function uploadReceipt(i: {
   body: ArrayBuffer;
   mime: string;
 }) {
-  if (i.body.byteLength > RECEIPT_MAX_BYTES) throw new GroupError(t.expenses.receipt.tooBig);
-  const path = receiptPath(i.groupId, i.expenseId, i.name, i.mime);
-  const { error } = await db().storage.from(RECEIPTS).upload(path, i.body, { contentType: i.mime, upsert: false });
+  const { body, mime } = await preparePhoto(i.body, i.mime).catch((e) => {
+    throw new GroupError(e instanceof HeicError ? t.expenses.receipt.heic : t.expenses.receipt.broken);
+  });
+  if (body.byteLength > RECEIPT_MAX_BYTES) throw new GroupError(t.expenses.receipt.tooBig);
+  const path = receiptPath(i.groupId, i.expenseId, i.name, mime);
+  const { error } = await db().storage.from(RECEIPTS).upload(path, body, { contentType: mime, upsert: false });
   if (error) throw error;
   await run(db().rpc('adjuntar_recibo', { p_expense: i.expenseId, p_path: path }));
   return path;
