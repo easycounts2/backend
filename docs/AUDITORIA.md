@@ -84,7 +84,7 @@ Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un 
 
 ## Solo Sergio
 
-1. ~~OK a la migración~~ (aplicada el 23/12 como `20261223105616_aceptar_lo_visto`). El PR 32 ya está fusionado; falta el 33.
+1. ~~OK a la migración~~ (aplicada el 23/12 como `20261223105616_aceptar_lo_visto`). Los PR 32 y 33 ya están fusionados.
 2. **Permitir que arranque la guardia** (GitHub › Settings › Actions › Policies, política nueva):
    - Nombre `guardia`, estado Active.
    - Workflows: solo la ruta `.github/workflows/guardia.yml`. Nunca `*.yml`: permitiría el evento a cualquier archivo futuro.
