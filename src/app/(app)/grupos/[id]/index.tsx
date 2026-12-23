@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BrandIcon } from '@/components/BrandIcon';
 import { ExpenseRow } from '@/components/ExpenseRow';
+import { LoadState } from '@/components/LoadState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import {
   Avatar,
@@ -40,7 +41,6 @@ import { fonts, space, touchTarget, useTheme } from '@/theme';
 import { groupExpenses } from '@/features/expenses/groupExpenses';
 import { monthTitle } from '@/features/planning/format';
 import { OfflineNotice } from '@/components/OfflineNotice';
-import { goBackOr } from '@/lib/upFrom';
 
 /** Los gastos que caben de un vistazo; el resto, a un toque. */
 const PREVIEW = 6;
@@ -77,12 +77,7 @@ export default function GroupDetail() {
     );
   }
   if (!group) {
-    return (
-      <Screen>
-        <Notice message={error ?? t.groups.detail.notFound} />
-        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr('/')} />
-      </Screen>
-    );
+    return <LoadState loading={false} error={error} onRetry={() => void reload()} />;
   }
 
   const me = myMember(group, userId);
@@ -189,15 +184,19 @@ export default function GroupDetail() {
           </>
         }>
         <Notice message={ledger.error} />
+        {ledger.error ? <Button label={t.common.retry} variant="ghost" onPress={() => void ledger.reload()} /> : null}
         {admin ? <JoinRequests group={group} onChange={reload} /> : null}
         <OutboxBanner groupId={group.id} />
         <Section label={`${t.expenses.list.title} · ${ledger.data.expenses.length}`}>
           {ledger.loading && ledger.data.expenses.length === 0 ? (
             <SkeletonList rows={3} />
           ) : ledger.data.expenses.length === 0 ? (
-            <Text tone="muted" style={styles.empty}>
-              {isGuest ? t.guest.empty : t.expenses.list.empty}
-            </Text>
+            // Si no se han podido cargar, no se afirma que no haya gastos: el aviso de arriba ya lo explica.
+            ledger.error ? null : (
+              <Text tone="muted" style={styles.empty}>
+                {isGuest ? t.guest.empty : t.expenses.list.empty}
+              </Text>
+            )
           ) : (
             blocks.map((block) => (
               <View key={block.key}>

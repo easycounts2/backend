@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { LoadState } from '@/components/LoadState';
 import { Avatar, Button, Section, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { getBalances } from '@/features/expenses/api';
@@ -20,7 +21,7 @@ export default function MemberDetail() {
   const { id, memberId } = useLocalSearchParams<{ id: string; memberId: string }>();
   const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
-  const { data: group, loading, reload } = useGroup(id);
+  const { data: group, loading, error, reload } = useGroup(id);
   const [name, setName] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
@@ -35,11 +36,7 @@ export default function MemberDetail() {
       </Screen>
     );
   if (!group || !member) {
-    return (
-      <Screen>
-        <Notice message={t.groups.detail.notFound} />
-      </Screen>
-    );
+    return <LoadState loading={false} error={error} onRetry={() => void reload()} backTo={`/grupos/${id}`} />;
   }
 
   const mine = myMember(group, userId)?.role ?? null;

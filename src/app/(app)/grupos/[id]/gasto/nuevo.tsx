@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GuestBanner } from '@/components/GuestBanner';
 import { useCircleSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { LoadState } from '@/components/LoadState';
 import {
   Button,
   Checkbox,
@@ -48,7 +49,7 @@ import {
 import { fetchEcbRate, parseRate, toGroupCents } from '@/features/expenses/fx';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import { CURRENCIES } from '@/features/groups/kinds';
-import type { ApprovalRule, Preapproval, SplitKind } from '@/features/expenses/types';
+import type { ApprovalRule, Expense, Preapproval, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { assignChild, listChildren, listPresetRows } from '@/features/planning/api';
 import { groupPresets, presetFor } from '@/features/planning/rules';
@@ -75,7 +76,10 @@ export default function ExpenseForm() {
   const catSuggest = useCategorySuggest();
   const toast = useToast();
   const { hidden } = useDiscreet();
-  const { data: group, loading } = useGroup(id);
+  const { data: group, loading, error, reload } = useGroup(id);
+  /** Sube al reintentar la carga del gasto que se edita. */
+  const [again, setAgain] = useState(0);
+  const [editError, setEditError] = useState<string | null>(null);
   const editing = Boolean(expenseId);
 
   const [edited, setDraft] = useState<ExpenseDraft | null>(null);
@@ -145,7 +149,7 @@ export default function ExpenseForm() {
   useEffect(() => {
     if (!expenseId) return;
     let alive = true;
-    void getExpense(expenseId).then((e) => {
+    const show = (e: Expense | null) => {
       if (!alive) return;
       if (!e) return setNotice(t.groups.detail.notFound);
       const values: Record<string, string> = {};
@@ -181,11 +185,14 @@ export default function ExpenseForm() {
           date: e.fx_date,
           source: e.fx_source ?? 'manual',
         });
-    });
+    };
+    getExpense(expenseId)
+      .then(show)
+      .catch((e) => alive && setEditError(expenseErrorMessage(e)));
     return () => {
       alive = false;
     };
-  }, [expenseId]);
+  }, [expenseId, again]);
 
   useEffect(() => {
     if (group?.requires_approval)
@@ -213,6 +220,16 @@ export default function ExpenseForm() {
 
   const draft = edited ?? initial;
 
+  if (!loading && !group) {
+    return <LoadState loading={false} error={error} onRetry={() => void reload()} backTo={`/grupos/${id}`} />;
+  }
+  if (group && !draft && editError) {
+    const retry = () => {
+      setEditError(null);
+      setAgain((n) => n + 1);
+    };
+    return <LoadState loading={false} error={editError} onRetry={retry} backTo={`/grupos/${id}`} />;
+  }
   if ((loading && !group) || (group && !draft && !notice)) {
     return (
       <Screen>

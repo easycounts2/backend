@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { getGroup, groupErrorMessage, listGroups } from './api';
 import type { Group } from './types';
@@ -23,9 +23,13 @@ function useLoader<T>(load: () => Promise<T>, initial: T, cacheKey: string | nul
   const [loading, setLoading] = useState(seen === null);
   const [error, setError] = useState<string | null>(null);
 
+  // Sin nada que enseñar, reintentar es volver a cargar: si no, asomaría «no existe» mientras llega la respuesta.
+  const shown = useRef(seen !== null);
+
   const reload = useCallback(async () => {
     try {
       setError(null);
+      if (!shown.current) setLoading(true);
       if (cacheKey) {
         const r = await loadWithCache(cacheKey, load);
         setData(r.data);
@@ -33,6 +37,7 @@ function useLoader<T>(load: () => Promise<T>, initial: T, cacheKey: string | nul
       } else {
         setData(await load());
       }
+      shown.current = true;
     } catch (e) {
       setError(groupErrorMessage(e));
     } finally {

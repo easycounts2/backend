@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   expenseErrorMessage,
@@ -45,12 +45,15 @@ export function useLedger(groupId: string | undefined, { glance = false } = {}) 
   );
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
   const [loading, setLoading] = useState(!seen);
+  /** Ya hay algo que enseñar: si no, reintentar vuelve a mostrar la carga. */
+  const shown = useRef(Boolean(seen));
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!groupId) return;
     try {
       setError(null);
+      if (!shown.current) setLoading(true);
       // Primero se apuntan los recurrentes que tocan, para que la lista y los saldos ya los incluyan.
       // Sin conexión se enseña la última copia de este dispositivo.
       const r = await loadWithCache(`ledger.${groupId}`, async () => {
@@ -65,6 +68,7 @@ export function useLedger(groupId: string | undefined, { glance = false } = {}) 
         ]);
         return { expenses, balances, settlements, preapprovals };
       });
+      shown.current = true;
       setData(r.data);
       rememberExpenses(r.data.expenses);
       setOfflineSince(r.offlineSince);
@@ -84,12 +88,16 @@ export function useExpense(id: string | undefined) {
   const [seen] = useState(() => (id ? peek<Expense>(`expense.${id}`) : null));
   const [data, setData] = useState<Expense | null>(seen);
   const [loading, setLoading] = useState(!seen);
+  /** Ya hay algo que enseñar: si no, reintentar vuelve a mostrar la carga. */
+  const shown = useRef(Boolean(seen));
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!id) return;
     try {
       setError(null);
+      if (!shown.current) setLoading(true);
       const fresh = await getExpense(id);
+      shown.current = true;
       setData(fresh);
       remember(`expense.${id}`, fresh);
     } catch (e) {

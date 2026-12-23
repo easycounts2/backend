@@ -7,7 +7,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 ## Estado
 
 - `main` = producción: https://easycounts-web.vercel.app. PR 1–35 cerrados. Lo último publicado (23/12): PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
-- Supabase: las 28 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
+- Supabase: las 29 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
@@ -37,10 +37,9 @@ Los de abajo se arreglan en la rama `arreglo-dinero` (23/12), aún sin publicar:
 **Abiertos**, encontrados al revisar el arreglo (ya estaban antes):
 
 - Decide Sergio: un gasto preaprobado se puede editar después (otro concepto, otro reparto, hasta el importe máximo) y sigue aceptado sin volver a preguntar.
+- ~~Quitar la preaprobación al editar un gasto la dejaba gastada~~ y ~~el error al cargar un grupo no ofrecía «Reintentar»~~: arreglados en el PR 38, con la migración `20261223182655` aplicada el 23/12 (OK de Sergio). Falta verlos en un móvil real.
 - Decide Sergio: un gasto antiguo en que participa alguien que ya salió no se puede editar. Permitirlo cambiaría lo que debe una persona que ya no puede aceptarlo ni verlo.
 - Decide Sergio: quien administra puede activar solo la aceptación automática, también en coparentalidad.
-- Importa: si se quita la preaprobación al editar un gasto, queda gastada y no se puede recuperar.
-- Importa: el error al cargar un grupo no ofrece «Reintentar».
 
 ## Ruta a enero
 

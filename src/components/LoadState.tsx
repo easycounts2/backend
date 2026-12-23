@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
-
 import { t } from '@/i18n';
+import { goBackOr } from '@/lib/upFrom';
 
 import { Button, Notice, Screen, Spinner } from './ui';
 
@@ -12,10 +11,13 @@ export function LoadState({
   loading,
   error,
   onRetry,
+  backTo = '/',
 }: {
   loading: boolean;
   error?: string | null;
   onRetry?: () => void;
+  /** A dónde vuelve si se entró directamente con un enlace. */
+  backTo?: string;
 }) {
   if (loading) {
     return (
@@ -28,11 +30,7 @@ export function LoadState({
     <Screen>
       <Notice message={error ?? t.groups.detail.notFound} />
       {onRetry ? <Button label={t.common.retry} variant="secondary" onPress={onRetry} /> : null}
-      <Button
-        label={t.common.back}
-        variant="ghost"
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-      />
+      <Button label={t.common.back} variant="ghost" onPress={() => goBackOr(backTo)} />
     </Screen>
   );
 }
