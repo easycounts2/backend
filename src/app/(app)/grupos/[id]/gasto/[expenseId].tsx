@@ -164,6 +164,8 @@ export default function ExpenseDetail() {
       else await reload();
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+      // Si se rechazó porque el gasto cambió, lo que hay en pantalla ya no es cierto: se vuelve a leer.
+      await reload().catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -218,7 +220,7 @@ export default function ExpenseDetail() {
         onPress={() =>
           act(
             () =>
-              decideExpense(expense.id, true)
+              decideExpense(expense, true)
                 .then(() => decided('accepted'))
                 .then(lookAhead),
             null,
@@ -293,7 +295,7 @@ export default function ExpenseDetail() {
                             ? act(() => disputeExpense(expense.id, reason.trim()), d.disputed)
                             : act(
                                 () =>
-                                  decideExpense(expense.id, false, reason.trim())
+                                  decideExpense(expense, false, reason.trim())
                                     .then(() => decided('rejected'))
                                     .then(lookAhead),
                                 d.rejected,
