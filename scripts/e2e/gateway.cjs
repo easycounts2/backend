@@ -113,7 +113,16 @@ http
               res.writeHead(200, { ...cors, 'Content-Type': 'text/plain' });
               return res.end('RECIBO DE PRUEBA');
             }
-            return send(res, 200, {});
+            // adjuntar_recibo comprueba que el archivo existe, y el almacén quita la fila al borrarlo.
+            const upload = path.match(/^\/storage\/v1\/object\/(\w+)\/(.+)$/);
+            if (upload && req.method === 'POST')
+              sql(
+                `insert into storage.objects (bucket_id, name, owner) values (${lit(upload[1])}, ${lit(decodeURIComponent(upload[2]))}, ${lit(claims?.sub)})`,
+              );
+            if (req.method === 'DELETE')
+              for (const name of JSON.parse(body || '{}').prefixes ?? [])
+                sql(`delete from storage.objects where name = ${lit(name)}`);
+            return send(res, 200, req.method === 'DELETE' ? [] : { Key: path, Id: crypto.randomUUID() });
           }
           const headers = { ...req.headers };
           delete headers.host;

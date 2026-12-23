@@ -477,7 +477,8 @@ export const en: Messages = {
       month: 'Month',
       category: 'Category',
       status: 'Status',
-      count: (n: number, total: string) => `${n} ${n === 1 ? 'expense' : 'expenses'} · ${total} excluding rejected`,
+      count: (n: number, total: string, rejected: boolean) =>
+        `${n} ${n === 1 ? 'expense' : 'expenses'} · ${total}${rejected ? ' excluding rejected' : ''}`,
       none: 'No expenses match.',
     },
     review: {

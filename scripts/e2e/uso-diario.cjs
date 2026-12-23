@@ -30,6 +30,7 @@ const sees = (p, t, timeout = 15000) =>
     );
 async function open(b, email) {
   const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  ctx.setDefaultTimeout(12000);
   const p = await ctx.newPage();
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
@@ -63,14 +64,22 @@ async function look(p, name) {
         `select public.guardar_gasto(p_group => '${g}', p_description => '${what}', p_amount_cents => ${cents},
           p_payers => '[{"member_id":"${ana}","amount_cents":${cents}}]',
           p_shares => '[{"member_id":"${ana}","amount_cents":${cents - Math.floor(cents / 2)}},{"member_id":"${bruno}","amount_cents":${Math.floor(cents / 2)}}]',
-          p_split_kind => 'equal', p_category => '${category}', p_spent_at => '${day}', p_note => null,
+          p_split => 'equal', p_category => '${category}', p_spent_at => '${day}', p_note => null,
           p_client_key => gen_random_uuid())`,
       ),
     );
   const day = (n) => q(`select (current_date - ${n})::text`);
   add('Café', 240, 'restaurantes', day(2));
   const compra = add('Compra', 2490, 'supermercado', day(3));
-  add('Luz', 6001, 'suministros', day(40));
+  add('Luz', 6001, 'casa', day(40));
+  // Solo de Ana: no piden decisión a nadie. El buscador aparece cuando la lista ya no cabe.
+  for (let n = 1; n <= 4; n++)
+    as(
+      anaId,
+      `select public.guardar_gasto(p_group => '${g}', p_description => 'Cosa ${n}', p_amount_cents => 100,
+        p_payers => '[{"member_id":"${ana}","amount_cents":100}]',
+        p_shares => '[{"member_id":"${ana}","amount_cents":100}]', p_client_key => gen_random_uuid())`,
+    );
 
   const b = await chromium.launch();
   const p = await open(b, 'bruno@prueba.es');
@@ -81,10 +90,10 @@ async function look(p, name) {
   await p.waitForURL(/buscar/);
   const found = async () => {
     await p.waitForTimeout(500);
-    const all = await visible(p.getByText(/^(Café|Compra|Luz)$/)).allInnerTexts();
+    const all = await visible(p.getByText(/^(Café|Compra|Luz|Cosa \d)$/)).allInnerTexts();
     return [...new Set(all)].sort().join();
   };
-  check(await sees(p, /^3 gastos · 87,31/), 'sin filtros: los tres y su total');
+  check(await sees(p, /^7 gastos · 91,31/), 'sin filtros: todos y su total');
   await field(p, 'Concepto, nota o importe').fill('cafe');
   check((await found()) === 'Café', '«cafe» sin tilde encuentra «Café»');
   await field(p, 'Concepto, nota o importe').fill('24,90');
@@ -92,12 +101,12 @@ async function look(p, name) {
   await button(p, 'Quitar todo').click();
   await button(p, 'Filtros').click();
   await look(p, 'buscar');
-  await visible(p.getByRole('radio', { name: 'Suministros' }))
+  await visible(p.getByRole('radio', { name: 'Casa y suministros' }))
     .last()
     .click();
   check((await found()) === 'Luz', 'filtrar por categoría');
   await p.reload();
-  check(await sees(p, /^3 gastos/), 'recargar la dirección de buscar funciona');
+  check(await sees(p, /^7 gastos/), 'recargar la dirección de buscar funciona');
 
   console.log('\n== Aceptar varios');
   await p.goto(`${BASE}/grupos/${g}`);
@@ -115,7 +124,7 @@ async function look(p, name) {
   check(await sees(p, /Aceptados 2\. Sin aceptar 1/), 'lo que ha cambiado no se acepta y se dice');
   check(
     q(
-      `select string_agg(description, ',' order by description) from expenses where group_id='${g}' and status='accepted'`,
+      `select string_agg(description, ',' order by description) from expenses where group_id='${g}' and status='accepted' and description not like 'Cosa%'`,
     ) === 'Café,Luz',
     'en la base, aceptados solo los dos que no han cambiado',
   );

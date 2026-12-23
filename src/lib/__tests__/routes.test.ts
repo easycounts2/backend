@@ -16,3 +16,15 @@ it('cada pantalla con dirección variable tiene su regla en vercel.json', () => 
   expect(pages.length).toBeGreaterThan(15);
   expect(pages.filter((p) => !served.has(p))).toEqual([]);
 });
+
+/** Sin declararla no lleva barra con flecha, y se abre aunque falte aceptar los textos legales. */
+it('cada pantalla con sesión está declarada en su layout', () => {
+  const dir = join(root, 'src/app/(app)');
+  const layout = readFileSync(join(dir, '_layout.tsx'), 'utf8');
+  const screens = (readdirSync(dir, { recursive: true }) as string[])
+    .map((f) => f.replace(/\\/g, '/'))
+    .filter((f) => f.endsWith('.tsx') && !f.includes('_layout') && !f.startsWith('(tabs)'))
+    .map((f) => f.replace(/\.tsx$/, ''));
+  expect(screens.length).toBeGreaterThan(20);
+  expect(screens.filter((s) => !layout.includes(`name="${s}"`))).toEqual([]);
+});

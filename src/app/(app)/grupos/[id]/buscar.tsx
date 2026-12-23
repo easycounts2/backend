@@ -132,7 +132,13 @@ export default function FindExpenses() {
         <View>
           <View accessibilityLiveRegion="polite">
             <Text variant="bodyStrong">
-              {found.length ? f.count(found.length, money(total, group.currency)) : f.none}
+              {found.length
+                ? f.count(
+                    found.length,
+                    money(total, group.currency),
+                    found.some((e) => e.status === 'rejected'),
+                  )
+                : f.none}
             </Text>
           </View>
           {found.slice(0, shown).map((e) => (

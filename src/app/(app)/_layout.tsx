@@ -55,6 +55,7 @@ function AppNavigator() {
           <Stack.Screen name="perfil/editar" options={{ headerShown: true, title: t.profile.edit }} />
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
+          <Stack.Screen name="perfil/correo" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/crear-cuenta" options={{ headerShown: true }} />
           {/* Fundido, no deslizamiento: la película empieza donde acaba el registro. */}
           <Stack.Screen name="primer-grupo" options={{ animation: 'fade' }} />
@@ -70,6 +71,8 @@ function AppNavigator() {
           <Stack.Screen name="grupos/[id]/ajustes" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/importar" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/recurrentes" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/buscar" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/revisar" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/miembro/[memberId]" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/gasto/nuevo" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="grupos/[id]/gasto/[expenseId]" options={{ headerShown: true }} />

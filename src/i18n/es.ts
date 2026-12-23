@@ -480,7 +480,8 @@ export const es = {
       month: 'Mes',
       category: 'Categoría',
       status: 'Estado',
-      count: (n: number, total: string) => `${n} ${n === 1 ? 'gasto' : 'gastos'} · ${total} sin contar los rechazados`,
+      count: (n: number, total: string, rejected: boolean) =>
+        `${n} ${n === 1 ? 'gasto' : 'gastos'} · ${total}${rejected ? ' sin contar los rechazados' : ''}`,
       none: 'Ningún gasto coincide.',
     },
     review: {
