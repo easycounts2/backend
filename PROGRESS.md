@@ -13,13 +13,15 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Fallos abiertos
 
-Encontrados y reproducidos el 23/12 en local con datos inventados. Los tres están en producción.
+Encontrados y reproducidos el 23/12 en local con datos inventados. Los tres primeros, comprobados también en producción (solo lectura).
 
 | Gravedad | Fallo | Dónde |
 | --- | --- | --- |
 | Bloquea | Se puede aceptar un gasto que cambió después de verlo: se ven 100 €, se aceptan 900 € | `decidir_gasto` no recibe la versión |
 | Bloquea | Una preaprobación sirve para dos gastos si llegan a la vez, y los dos cuentan sin preguntar | `guardar_gasto` lee la preaprobación sin bloquearla |
 | Importa | Doble toque simultáneo: no duplica, pero la segunda petición enseña un error técnico | `guardar_gasto`, clave repetida |
+| Importa | En el detalle del gasto, un error al aceptar sale detrás de la barra de botones: parece que no pasa nada | `gasto/[expenseId].tsx` |
+| Importa | Sin red, aceptar dice «Algo ha fallado» en vez de hablar de la conexión; y el error del grupo no ofrece «Reintentar» | `groupErrorMessage`, pantalla del grupo |
 
 ## Ruta a enero
 

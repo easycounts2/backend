@@ -32,5 +32,7 @@ Móvil real, cámara leyendo el QR, vibración, 60 fps, lector de pantalla, corr
 - 22/12: el recorrido pasaba y en producción el botón «Unirme» se quedaba bloqueado: solo se probaba con cuenta. Hoy hay un caso sin cuenta.
 - 22/12: PGRST201 en la lista de grupos; las pruebas unitarias simulan el servidor y no lo ven. Por eso se usa PostgREST de verdad.
 - 23/12: `run.sh` reutilizaba `/tmp/e2e/dist` aunque el código hubiera cambiado. Corregido con el sello.
+- 23/12: Metro sirvió un módulo viejo desde su caché aun reexportando. `run.sh` exporta con `-c`; si exportas a mano, también.
+- 23/12: un aviso de error salía detrás de la barra de botones. El texto estaba en la página, así que solo se ve en la captura.
 
 **Actualízala** cuando un fallo llegue a producción habiendo pasado esto: caso nuevo en el guion y una línea aquí.
