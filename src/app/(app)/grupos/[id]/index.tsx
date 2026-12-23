@@ -44,6 +44,8 @@ import { goBackOr } from '@/lib/upFrom';
 
 /** Los gastos que caben de un vistazo; el resto, a un toque. */
 const PREVIEW = 6;
+/** Con historiales largos, la lista crece por tramos: pintar miles de filas de golpe congela el móvil. */
+const STEP = 100;
 
 function memberHint(m: Member, me: Member | null) {
   return [m.id === me?.id ? t.groups.you : null, roleLabel(m.role), m.user_id ? null : t.groups.noAccount]
@@ -61,7 +63,7 @@ export default function GroupDetail() {
   const { colors } = useTheme();
   const size = useCircleSize(300);
   const wide = useWide();
-  const [all, setAll] = useState(false);
+  const [shown, setShown] = useState(PREVIEW);
   const [guest, setGuest] = useState(false);
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState(false);
@@ -110,7 +112,7 @@ export default function GroupDetail() {
     }
   }
 
-  const blocks = groupExpenses(ledger.data.expenses, me?.id, all ? undefined : PREVIEW);
+  const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
   const go = (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar') => () =>
     router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
@@ -227,8 +229,12 @@ export default function GroupDetail() {
               </View>
             ))
           )}
-          {ledger.data.expenses.length > PREVIEW && !all ? (
-            <Button label={t.expenses.list.seeAll} variant="ghost" onPress={() => setAll(true)} />
+          {ledger.data.expenses.length > shown ? (
+            <Button
+              label={ledger.data.expenses.length > PREVIEW + STEP ? t.expenses.list.seeMore : t.expenses.list.seeAll}
+              variant="ghost"
+              onPress={() => setShown(shown + STEP)}
+            />
           ) : null}
         </Section>
 

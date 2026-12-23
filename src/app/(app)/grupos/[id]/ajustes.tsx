@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Section, ChipGroup, ListRow, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
-import { setAgreedPercents } from '@/features/expenses/api';
+import { formatCents } from '@/domain';
+import { getBalances, setAgreedPercents } from '@/features/expenses/api';
 import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
+import { netOf } from '@/features/expenses/rules';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
@@ -32,7 +34,7 @@ export default function GroupSettings() {
   }>({});
   const [percents, setPercents] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
   if (loading && !group)
@@ -95,8 +97,17 @@ export default function GroupSettings() {
   }
 
   async function leave() {
-    if (!confirmLeave) return setConfirmLeave(true);
     setBusy('leave');
+    if (!confirmLeave) {
+      // Irse siempre se puede: si no se llega a leer el saldo, se pregunta sin él.
+      const net = await getBalances(group!.id)
+        .then((b) => netOf(b, me?.id))
+        .catch(() => 0);
+      const left = formatCents(Math.abs(net), group!.currency);
+      const g = t.groups.settings;
+      setConfirmLeave(net < 0 ? g.confirmLeaveOwe(left) : net > 0 ? g.confirmLeaveOwed(left) : g.confirmLeave);
+      return setBusy(null);
+    }
     try {
       await leaveGroup(group!.id);
       router.dismissTo('/');
@@ -289,11 +300,7 @@ export default function GroupSettings() {
             onPress={() => void leave()}
           />
           <Text variant="caption" tone="muted">
-            {blockedLeave
-              ? t.groups.settings.leaveOwnerBlocked
-              : confirmLeave
-                ? t.groups.settings.confirmLeave
-                : t.groups.settings.leaveHint}
+            {blockedLeave ? t.groups.settings.leaveOwnerBlocked : (confirmLeave ?? t.groups.settings.leaveHint)}
           </Text>
         </Section>
       ) : null}

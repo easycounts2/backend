@@ -6,6 +6,7 @@ import { GroupError, groupErrorMessage } from '@/features/groups/api';
 import { t } from '@/i18n';
 import type { Json } from '@/lib/database.types';
 import { isGuestSession } from '@/lib/guest';
+import { readAll } from '@/lib/readAll';
 import { supabase } from '@/lib/supabase';
 
 import type {
@@ -40,18 +41,20 @@ async function run<T>(p: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
 const EXPENSE_COLUMNS =
   '*, payers:expense_payers(member_id, amount_cents), shares:expense_shares(member_id, amount_cents, weight), approvals:expense_approvals(member_id, decision, reason, decided_at, by_silence), messages:expense_messages(id, member_id, kind, body, created_at)';
 
-export async function listExpenses(groupId: string, limit = 200): Promise<Expense[]> {
-  const rows = await run(
+/** Todos los gastos del grupo. De esta lista salen el CSV, el PDF y las estadísticas: no puede faltar ninguno. */
+export async function listExpenses(groupId: string): Promise<Expense[]> {
+  const rows = await readAll((from, to) =>
     db()
       .from('expenses')
-      .select(EXPENSE_COLUMNS)
+      .select(EXPENSE_COLUMNS, { count: 'exact' })
       .eq('group_id', groupId)
       .is('deleted_at', null)
       .order('spent_at', { ascending: false })
       .order('created_at', { ascending: false })
-      .limit(limit),
+      .order('id')
+      .range(from, to),
   );
-  return (rows ?? []) as unknown as Expense[];
+  return rows as unknown as Expense[];
 }
 
 export async function getExpense(id: string): Promise<Expense | null> {
@@ -131,17 +134,20 @@ export async function getBalances(groupId: string): Promise<BalanceRow[]> {
 }
 
 export async function listSettlements(groupId: string): Promise<Settlement[]> {
-  const rows = await run(
+  const rows = await readAll((from, to) =>
     db()
       .from('settlements')
       .select(
         'id, group_id, from_member, to_member, amount_cents, method, settled_on, note, created_by, created_at, voided_at, void_reason, confirmed_at, confirmed_by',
+        { count: 'exact' },
       )
       .eq('group_id', groupId)
       .order('settled_on', { ascending: false })
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to),
   );
-  return (rows ?? []) as unknown as Settlement[];
+  return rows as unknown as Settlement[];
 }
 
 export const registerSettlement = (i: {

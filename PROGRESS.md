@@ -11,6 +11,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
+- **Propuesta abierta, sin publicar:** rama `arreglo-dinero` (importar sin inventar cifras, listas completas con más de 200 gastos, aviso al quitar a alguien con deuda). Sin migraciones. Falta el OK de Sergio.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
@@ -25,9 +26,19 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados y 
 | Importa | El aviso de error al aceptar quedaba detrás de los botones | Recorrido de dos personas, por posición en pantalla |
 | Importa | Sin red, «Algo ha fallado» en vez de hablar de la conexión | — (usa `isNetworkError`, ya probada) |
 
+Los de abajo se arreglan en la rama `arreglo-dinero` (23/12), aún sin publicar:
+
+| Gravedad | Fallo | Prueba que lo vigila |
+| --- | --- | --- |
+| Bloquea | Con más de 200 gastos, el CSV, el PDF, las estadísticas y el desglose del saldo salían incompletos sin avisar | `readAll.test.ts`, `dinero.cjs` |
+| Bloquea | Importar: una devolución entraba como gasto, 100 USD como 100 €, el 70/30 como 50/50 y dos pagadores como uno | `importCsv.test.ts`, `dinero.cjs` |
+| Importa | Se quitaba del grupo a quien debe dinero con un toque y sin decirlo; al liquidar después salía «?» | `dinero.cjs` |
+
 **Abiertos**, encontrados al revisar el arreglo (ya estaban antes):
 
 - Decide Sergio: un gasto preaprobado se puede editar después (otro concepto, otro reparto, hasta el importe máximo) y sigue aceptado sin volver a preguntar.
+- Decide Sergio: un gasto antiguo en que participa alguien que ya salió no se puede editar. Permitirlo cambiaría lo que debe una persona que ya no puede aceptarlo ni verlo.
+- Decide Sergio: quien administra puede activar solo la aceptación automática, también en coparentalidad.
 - Importa: si se quita la preaprobación al editar un gasto, queda gastada y no se puede recuperar.
 - Importa: el error al cargar un grupo no ofrece «Reintentar».
 
@@ -55,7 +66,6 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados y 
 | Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
 | Apple Developer, 99 $/año | Sergio |
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
-| Proteger `main`: sin eso la guardia avisa, pero no impide fusionar (`docs/AUDITORIA.md`, «Solo Sergio», punto 3) | Sergio |
 | Sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
 | Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
