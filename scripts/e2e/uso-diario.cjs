@@ -124,12 +124,7 @@ async function look(p, name) {
   console.log('\n== Recurrentes');
   const a = await open(b, 'ana@prueba.es');
   await a.goto(`${BASE}/grupos/${g}/recurrentes`);
-  await button(a, 'Añadir recurrente')
-    .click({ timeout: 8000 })
-    .catch(async () => {
-      console.log(await visible(a.getByRole('button')).allInnerTexts());
-      throw new Error('no está el botón de añadir');
-    });
+  await button(a, 'Nuevo gasto recurrente').click();
   await field(a, 'Concepto').fill('Alquiler');
   await field(a, 'Importe').fill('900,01');
   await visible(a.getByRole('radio', { name: 'Por porcentaje' }))
@@ -138,7 +133,7 @@ async function look(p, name) {
   await field(a, '% de Ana').fill('70');
   await field(a, '% de Bruno').fill('20');
   await button(a, 'Guardar').click();
-  check(await sees(a, /90/), 'si no suma 100 %, lo dice');
+  check(await sees(a, /Ahora suman 90/), 'si no suma 100 %, lo dice');
   check(q(`select count(*) from recurring_expenses where group_id='${g}'`) === '0', 'y no se guarda');
   await field(a, '% de Bruno').fill('30');
   check(await sees(a, /Ana 630,01.*Bruno 270,00/), 'enseña las partes al céntimo');
