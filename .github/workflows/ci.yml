@@ -99,3 +99,7 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/pelicula_metricas_test.sql
       - name: Pruebas de entrada con aprobación
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/aprobar_entradas_test.sql
+      - name: Registro encadenado y verificador público
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/registro_encadenado_test.sql
+      - name: Modo sin mensajes
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/sin_mensajes_test.sql

@@ -28,6 +28,8 @@ import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { BalanceHorizon } from '@/features/ledger/BalanceHorizon';
 import { LoadState } from '@/components/LoadState';
+import { useNoMessages } from '@/features/safety/api';
+import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -45,6 +47,7 @@ export default function Balances() {
   const [voiding, setVoiding] = useState<string | null>(null);
   const [explain, setExplain] = useState(false);
   const [reason, setReason] = useState('');
+  const { on: quiet } = useNoMessages(id);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
@@ -285,7 +288,11 @@ export default function Balances() {
                 <View style={styles.block}>
                   <Text variant="bodyStrong">{s.voidTitle}</Text>
                   <Text tone="muted">{s.voidBody}</Text>
-                  <TextField label={s.voidReason} value={reason} onChangeText={setReason} maxLength={300} />
+                  {quiet ? (
+                    <PhrasePicker kind="reason" label={s.voidReason} value={reason} onChange={setReason} />
+                  ) : (
+                    <TextField label={s.voidReason} value={reason} onChangeText={setReason} maxLength={300} />
+                  )}
                   <View style={styles.actions}>
                     <Button
                       label={t.expenses.detail.cancel}

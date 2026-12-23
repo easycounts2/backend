@@ -11,7 +11,7 @@ import type { Ledger } from './hooks';
 import { formatDateEs, suggestedTransfers } from './rules';
 
 // Cada Excel espera lo suyo: «;» y coma decimal en español; «,» y punto en inglés. importar lee los dos.
-const SEP = lang === 'en' ? ',' : ';';
+export const SEP = lang === 'en' ? ',' : ';';
 
 /** Céntimos a "1234,50" o "1234.50" (sin símbolo ni miles, para hojas de cálculo). */
 export function centsPlain(c: number): string {
