@@ -538,3 +538,7 @@ Tiempos con pausas de persona **simuladas** (3,5 s por pantalla, 1,2 s por toque
 - **Una sola parte** se dice en texto apagado bajo el círculo, sin color de error: es un hecho, no un fallo.
 
 Puntuación propia, sin personas ajenas: verificador 9, seguridad 9, informe 8. El informe es una lista larga de botones y **no llega al 9**: se rehace cuando el despacho diga qué necesita leer.
+
+## 13. Borde superior (23/12/2026)
+
+La franja de la hora es parte de la pantalla: mismo color que lo que tiene debajo, lisa, sin difuminado. Quien cambie el color de arriba a pantalla completa lo declara con `useTopEdge` (hoy: tema, película y salida rápida). Ningún elemento fijo estrecho puede quedar centrado en los primeros píxeles.

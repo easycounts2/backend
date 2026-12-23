@@ -6,6 +6,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area
 import { Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { secureStorage } from '@/lib/secureStorage';
+import { useTopEdge } from '@/lib/topEdge';
 import { space, touchTarget, useTheme } from '@/theme';
 
 const KEY = 'easycounts.quickExit';
@@ -30,6 +31,7 @@ export function QuickExitProvider({ children }: PropsWithChildren) {
   const [enabled, set] = useState(false);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  useTopEdge('exit', enabled ? colors.primary : null);
   useEffect(() => {
     let alive = true;
     secureStorage
