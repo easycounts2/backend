@@ -30,6 +30,7 @@ import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { haptic } from '@/lib/haptics';
 import { useMotionAllowed } from '@/lib/motion';
+import { useTopEdge } from '@/lib/topEdge';
 import { curves, film, fonts, motion, space, touchTarget, useTheme } from '@/theme';
 
 import { Blueprint, Orbits, Paper } from './Blueprint';
@@ -359,16 +360,8 @@ export function Film({ name, replay = false, target, onDone }: Props) {
     };
   }, [leave]);
 
-  // Web: la barra del navegador acompaña al color de la escena.
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const old = meta?.getAttribute('content');
-    meta?.setAttribute('content', dark ? film.green : film.cream);
-    return () => {
-      if (old) meta?.setAttribute('content', old);
-    };
-  }, [dark]);
+  // Web: la barra del navegador y la franja de la hora acompañan al color de la escena.
+  useTopEdge('film', phase === 'leaving' ? null : dark ? film.green : film.cream);
 
   useEffect(() => {
     if (Platform.OS !== 'web' && !native) AccessibilityInfo.announceForAccessibility(t.film.description);

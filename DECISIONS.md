@@ -88,6 +88,11 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **No se guarda si alguien abre la pantalla de seguridad ni qué contesta.** La salida rápida se recuerda solo en ese dispositivo.
 - **«Sin mensajes» lo activa cualquiera y lo quita solo quien lo activó.** Lo hace cumplir el servidor.
 
+## Borde superior en iPhone (23/12/2026)
+
+- **Un elemento fijo invisible (`#borde`) le dice a iPhone de qué color es la franja de la hora.** Desde iOS 26 el sistema difumina el borde de la web instalada si no encuentra arriba un elemento fijo con color; `theme-color` ya no cuenta. No pinta ni recibe toques. Está en `src/lib/topEdge.ts`; para revertirlo, quitar `#borde` de `+html.tsx`.
+- **El tema elegido en Perfil se aplica desde el primer fotograma,** con un guion mínimo en la cabecera. Antes se arrancaba siempre con el del móvil.
+
 ## Sistema de trabajo (23/12/2026, Sergio)
 
 Sale del encargo de Sergio del 23/12. Cómo se aplica: `docs/TRABAJO.md` y `docs/AUDITORIA.md`.
