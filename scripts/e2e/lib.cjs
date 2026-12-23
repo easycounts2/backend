@@ -50,7 +50,7 @@ const TABS = [
 const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 // axe-core con WCAG 2.0/2.1 A y AA, más reflujo sin barra horizontal. Devuelve las incidencias.
 async function audit(p) {
-  await p.addScriptTag({ content: axeSrc });
+  await p.evaluate(axeSrc); // addScriptTag lo bloquea la política de contenido de la página
   const v = await p.evaluate(async () =>
     (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => ({
       id: x.id,

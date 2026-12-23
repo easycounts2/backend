@@ -15,7 +15,7 @@ const [, , scheme = 'light', width = '390'] = process.argv;
   const out = {};
   const audit = async (name) => {
     await p.waitForTimeout(1200);
-    await p.addScriptTag({ content: axeSrc });
+    await p.evaluate(axeSrc); // addScriptTag lo bloquea la política de contenido de la página
     const r = await p.evaluate(async () =>
       (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((v) => ({
         id: v.id,
