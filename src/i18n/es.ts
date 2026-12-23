@@ -131,7 +131,6 @@ export const es = {
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
       'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde jsDelivr); la foto solo se sube si la adjuntas al gasto. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
-    close: 'Cerrar',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
   demo: {
@@ -167,7 +166,6 @@ export const es = {
     restart: 'Volver a empezar',
     simulatePay: 'Simular el pago',
     allSquare: 'Todo el piso, al día',
-    back: 'Volver',
   },
   /** Película de introducción. Los rótulos del metraje están en castellano; en otro idioma, versión nativa. */
   film: {
@@ -226,7 +224,6 @@ export const es = {
     stepLabel: (n: number, total: number) => `Pregunta ${n} de ${total}`,
     skip: 'Saltar',
     skipAll: 'Saltar todo',
-    back: 'Atrás',
     who: {
       title: '¿Con quién compartes gastos?',
       body: 'Preparamos el grupo con reglas que suelen funcionar. Puedes cambiarlas después.',
@@ -972,6 +969,8 @@ export const es = {
       clear: 'Cuentas claras, cada uno sabe lo suyo.',
       shareImage: 'Compartir imagen',
       shareText: 'Compartir como texto',
+      copied: 'Resumen copiado. Pégalo donde quieras.',
+      textFailed: 'No se pudo compartir ni copiar el resumen.',
       failed: 'No se pudo crear la imagen. Prueba a compartir como texto.',
     },
     summary: (month: string, count: number, top: string, settled: boolean) =>

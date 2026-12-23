@@ -10,6 +10,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Supabase: las 27 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
+- Sin fusionar: rama `arreglo-compartir-resumen` (compartir desde Estadísticas, botones desactivados y flecha de volver fija en todas las pantallas interiores).
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos abiertos

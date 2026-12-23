@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useBar } from '@/components/bar';
 import { FlightLayer } from '@/components/brand';
 import { ToastProvider } from '@/components/ui';
 import { QuickExitProvider } from '@/features/safety/QuickExit';
@@ -27,7 +28,8 @@ SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const { session, loading, localPreview } = useAuth();
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
+  const bar = useBar();
   const signedIn = Boolean(session) || localPreview;
 
   useEffect(() => {
@@ -47,7 +49,7 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack screenOptions={(p) => ({ ...bar(p), headerShown: false })}>
         {/* Rutas públicas: bienvenida, registro, acceso */}
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
@@ -59,13 +61,17 @@ function RootNavigator() {
         {/* Siempre accesibles: vuelta desde enlaces de email / Apple / Google, invitaciones y textos legales */}
         <Stack.Screen name="auth/callback" />
         {/* Enlaces de invitación: con o sin sesión */}
-        <Stack.Screen name="unirse/[token]" />
-        <Stack.Screen name="legal/[doc]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="unirse/[token]" options={{ headerShown: true }} />
+        <Stack.Screen name="legal/[doc]" options={{ headerShown: true, presentation: 'modal' }} />
         {/* Enlace de solo lectura para mediador: sin cuenta, solo si todo el grupo lo aprobó */}
-        <Stack.Screen name="mediador/[token]" />
+        <Stack.Screen
+          name="mediador/[token]"
+          // Quien llega por el enlace no tiene app a la que volver, y salir le haría perder el informe.
+          options={({ navigation }) => ({ headerShown: navigation.canGoBack() })}
+        />
         {/* Comprobar un informe y ayuda de seguridad: para cualquiera, con o sin cuenta */}
-        <Stack.Screen name="verificar" />
-        <Stack.Screen name="seguridad" />
+        <Stack.Screen name="verificar" options={{ headerShown: true }} />
+        <Stack.Screen name="seguridad" options={{ headerShown: true }} />
       </Stack>
       <FlightLayer />
       <FilmBridge />

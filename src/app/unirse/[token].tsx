@@ -248,10 +248,6 @@ export default function Join() {
           ) : null}
         </View>
       ) : null}
-
-      {!canJoin && !inside && !waiting && !preview?.already_member && (!loading || !token) ? (
-        <Button label={t.common.back} variant="ghost" onPress={() => router.replace('/')} />
-      ) : null}
     </Screen>
   );
 }
