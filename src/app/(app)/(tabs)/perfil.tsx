@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -13,7 +14,7 @@ import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
-import { env, isBackendConfigured } from '@/lib/env';
+import { isBackendConfigured } from '@/lib/env';
 import { useProfile } from '@/lib/profile';
 import { usePush } from '@/lib/push';
 import { space, type ThemePreference, useTheme } from '@/theme';
@@ -198,11 +199,12 @@ export default function ProfileTab() {
       </Section>
 
       <Section label="easycounts">
+        <ListRow label={t.help.open} hint={t.help.openHint} onPress={() => router.push('/ayuda')} />
         <ListRow label={t.film.watch} hint={t.film.watchHint} onPress={() => router.push('/pelicula')} />
       </Section>
 
       <Text variant="caption" tone="muted">
-        {t.profile.environment(env.EXPO_PUBLIC_APP_ENV)}
+        {t.profile.version(Constants.expoConfig?.version ?? '')}
       </Text>
     </Screen>
   );

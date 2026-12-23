@@ -61,6 +61,7 @@ import { SplitDial } from '@/features/ledger/SplitDial';
 import { useNoMessages } from '@/features/safety/api';
 import { percentText, t } from '@/i18n';
 import { useDiscreet } from '@/lib/discreet';
+import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
@@ -114,6 +115,8 @@ export default function ExpenseForm() {
   const [scan, setScan] = useState<ScannedReceipt | null>(null);
   const [lineAssign, setLineAssign] = useState<LineAssignment>({});
   const [attachScan, setAttachScan] = useState(true);
+  /** Lo guardado al abrir para editar: sirve para saber si hay cambios. */
+  const [opened, setOpened] = useState<string | null>(null);
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const members = useMemo(() => (group ? sortMembers(activeMembers(group)) : []), [group]);
@@ -158,7 +161,7 @@ export default function ExpenseForm() {
         if (e.split === 'shares') values[s.member_id] = String(s.weight ?? 0);
         if (e.split === 'exact') values[s.member_id] = centsToInput(s.amount_cents);
       }
-      setDraft({
+      const loaded: ExpenseDraft = {
         description: e.description,
         amount: centsToInput(e.amount_cents),
         category: e.category,
@@ -170,7 +173,17 @@ export default function ExpenseForm() {
         kind: e.split,
         participants: e.shares.map((s) => s.member_id),
         values,
-      });
+      };
+      setDraft(loaded);
+      setOpened(
+        JSON.stringify([
+          loaded,
+          formatDateEs(e.spent_at),
+          (e.note ?? '').trim(),
+          e.is_extraordinary,
+          e.child_id ?? null,
+        ]),
+      );
       setDate(formatDateEs(e.spent_at));
       setNote(e.note ?? '');
       setExtraordinary(e.is_extraordinary);
@@ -219,6 +232,13 @@ export default function ExpenseForm() {
   }, [group?.id]);
 
   const draft = edited ?? initial;
+  // El tipo de cambio no hace falta mirarlo: al cambiarlo cambia el importe.
+  const now = JSON.stringify([draft, date, note.trim(), extraordinary, childId]);
+  const guard = useLeaveGuard(
+    editing
+      ? opened !== null && opened !== now
+      : Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan),
+  );
 
   if (!loading && !group) {
     return <LoadState loading={false} error={error} onRetry={() => void reload()} backTo={`/grupos/${id}`} />;
@@ -448,7 +468,7 @@ export default function ExpenseForm() {
           .then((first) => track('expense_created', { first, split: draft!.kind, payers, source: 'manual', duration }))
           .catch(() => undefined);
       }
-      goBackOr(`/grupos/${id}`);
+      guard.leave(() => goBackOr(`/grupos/${id}`));
     } catch (e) {
       if (isNetworkError(e) && userId) {
         if (expenseId) {
@@ -458,7 +478,7 @@ export default function ExpenseForm() {
           await queueExpense(userId, { ...input, clientKey: attempt.current.key });
           void catSuggest.learn(input.description, input.category ?? null);
           toast({ message: t.expenses.outbox.queued, duration: 6000 });
-          goBackOr(`/grupos/${id}`);
+          guard.leave(() => goBackOr(`/grupos/${id}`));
         }
       } else setNotice(expenseErrorMessage(e));
     } finally {
@@ -498,24 +518,26 @@ export default function ExpenseForm() {
       pinned
       title={editing ? f.titleEdit : f.titleNew}
       dock={
-        <View style={styles.dock}>
-          {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
-          {effect !== null ? (
-            <Text variant="caption" style={styles.center} accessibilityLiveRegion="polite">
-              {effect > 0
-                ? f.effectOwed(formatCents(effect, currency))
-                : effect < 0
-                  ? f.effectOwe(formatCents(-effect, currency))
-                  : f.effectNone}
-            </Text>
-          ) : null}
-          <Button
-            label={editing ? f.saveEdit : f.save}
-            loading={saving}
-            disabled={Boolean(result.error) && tried}
-            onPress={save}
-          />
-        </View>
+        guard.ask ?? (
+          <View style={styles.dock}>
+            {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
+            {effect !== null ? (
+              <Text variant="caption" style={styles.center} accessibilityLiveRegion="polite">
+                {effect > 0
+                  ? f.effectOwed(formatCents(effect, currency))
+                  : effect < 0
+                    ? f.effectOwe(formatCents(-effect, currency))
+                    : f.effectNone}
+              </Text>
+            ) : null}
+            <Button
+              label={editing ? f.saveEdit : f.save}
+              loading={saving}
+              disabled={Boolean(result.error) && tried}
+              onPress={save}
+            />
+          </View>
+        )
       }>
       <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew }} />
       <Columns

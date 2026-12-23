@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npx expo export -p web && cp \"dist/+not-found.html\" dist/404.html",
+  "buildCommand": "npx expo export -p web && node scripts/vista-previa.mjs dist && cp \"dist/+not-found.html\" dist/404.html",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [

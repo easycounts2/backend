@@ -15,12 +15,14 @@ interface Props {
   /** Si se pasa, la fila muestra un interruptor. */
   value?: boolean;
   onValueChange?: (value: boolean) => void;
+  /** Fila que se abre y se cierra: lo que hay dentro va en `hint`. */
+  expanded?: boolean;
   danger?: boolean;
   disabled?: boolean;
 }
 
 /** Fila de ajustes: texto con flecha (navega) o con interruptor. */
-export function ListRow({ label, hint, icon, onPress, value, onValueChange, danger, disabled }: Props) {
+export function ListRow({ label, hint, icon, onPress, value, onValueChange, expanded, danger, disabled }: Props) {
   const isSwitch = typeof value === 'boolean';
   const { colors } = useTheme();
   const content = (
@@ -40,7 +42,7 @@ export function ListRow({ label, hint, icon, onPress, value, onValueChange, dang
         <BrandSwitch value={value} onValueChange={onValueChange} disabled={disabled} label={label} />
       ) : onPress ? (
         <Text tone="muted" importantForAccessibility="no">
-          ›
+          {expanded === undefined ? '›' : expanded ? '−' : '+'}
         </Text>
       ) : null}
     </>
@@ -50,6 +52,7 @@ export function ListRow({ label, hint, icon, onPress, value, onValueChange, dang
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>

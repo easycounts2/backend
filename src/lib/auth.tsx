@@ -39,10 +39,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      // Si no se puede leer la sesión guardada, se empieza sin ella: mejor volver a entrar que no abrir.
+      .catch(() => undefined)
+      .finally(() => setLoading(false));
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);

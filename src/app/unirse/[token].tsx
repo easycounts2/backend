@@ -45,6 +45,9 @@ export default function Join() {
   const [entered, setEntered] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
+  /** No se pudo comprobar (sin red): se ofrece reintentar, no se da la invitación por mala. */
+  const [unread, setUnread] = useState(false);
+  const [again, setAgain] = useState(0);
   const [failures, setFailures] = useState(0);
   // Mientras se entra, la sesión cambia: lo que se está haciendo manda sobre lo que se vuelva a leer.
   const working = useRef(false);
@@ -58,12 +61,23 @@ export default function Join() {
         setPreview(p);
         if (!p) setError(t.join.invalid);
       })
-      .catch((e) => active && setError(groupErrorMessage(e)))
+      .catch((e) => {
+        if (!active) return;
+        setUnread(true);
+        setError(groupErrorMessage(e));
+      })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [token, signedIn, authLoading]);
+  }, [token, signedIn, authLoading, again]);
+
+  function retry() {
+    setUnread(false);
+    setError(null);
+    setLoading(true);
+    setAgain((n) => n + 1);
+  }
 
   // El círculo se cierra, se lee «Ya estás dentro» y se abre el grupo.
   const inside = Boolean(entered);
@@ -147,6 +161,14 @@ export default function Join() {
   const claimed = preview?.unclaimed.find((m) => m.id === claim)?.display_name;
   const label = preview?.needs_approval ? t.join.ask : t.join.submit;
 
+  /** Con este enlace ya no hay nada que hacer aquí: se dice cómo seguir y hay salida. */
+  const dead =
+    !unread &&
+    !inside &&
+    !waiting &&
+    !preview?.already_member &&
+    (!token || (!loading && (!preview || !valid || preview.request_status === 'rejected')));
+
   const near =
     inside || preview?.already_member ? 'inside' : waiting ? 'asked' : claimed || name.trim() ? 'named' : 'away';
 
@@ -205,6 +227,21 @@ export default function Join() {
                 : null)
         }
       />
+
+      {unread && !loading ? <Button label={t.common.retry} variant="secondary" onPress={retry} /> : null}
+      {dead ? (
+        <View style={styles.form}>
+          <Text tone="muted">{t.join.askAgain}</Text>
+          {signedIn ? (
+            <Button label={t.join.goGroups} onPress={() => router.replace('/')} />
+          ) : (
+            <>
+              <Button label={t.demo.open} onPress={() => router.replace('/demo')} />
+              <Button label={t.join.goHome} variant="ghost" onPress={() => router.replace('/bienvenida')} />
+            </>
+          )}
+        </View>
+      ) : null}
 
       {canJoin && preview ? (
         <View style={styles.form}>

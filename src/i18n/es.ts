@@ -308,7 +308,8 @@ export const es = {
       members: 'Miembros',
       invite: 'Invitar',
       addWithoutAccount: 'Añadir sin cuenta',
-      addWithoutAccountHint: 'Para hijos o para quien aún no tiene la app. Podrá reclamarse al unirse.',
+      addWithoutAccountHint:
+        'Para hijos o para quien aún no tiene la app. Sus gastos no esperan su visto bueno hasta que entre con su enlace.',
       addPlaceholder: 'Nombre',
       add: 'Añadir',
       settings: 'Ajustes del grupo',
@@ -368,6 +369,8 @@ export const es = {
       role: 'Rol',
       changeRole: 'Cambiar rol',
       makeOwner: 'Hacer propietario',
+      confirmOwner: (name: string) =>
+        `${name} mandará en el grupo y tú pasarás a administrarlo. Solo ${name} podrá devolvértelo. Pulsa otra vez para ceder la propiedad.`,
       makeOwnerHint: 'Pasarás a administrar el grupo, sin ser el propietario.',
       rename: 'Cambiar nombre',
       remove: 'Quitar del grupo',
@@ -1220,7 +1223,8 @@ export const es = {
     sees: {
       section: 'Lo que ve quien está en tu grupo',
       items: [
-        'Tu nombre y tu foto, los gastos del grupo, sus fechas y sus recibos.',
+        'Tu nombre, los gastos del grupo, sus fechas y sus recibos.',
+        'Tu foto de perfil no sale en su pantalla, pero no la des por secreta: si te preocupa, no la pongas.',
         'Un recibo puede enseñar la tienda, la calle y la hora. Tápalo antes de subirlo si eso te preocupa.',
         'No ve tu correo, tu ubicación ni tus otros grupos.',
       ],
@@ -1432,6 +1436,9 @@ export const es = {
       archivado: 'Este grupo está archivado y no admite personas nuevas.',
     },
     invalid: 'El enlace no es válido. Revisa que esté completo.',
+    askAgain: 'Quien te invitó puede crear otro en su grupo, en «Invitar».',
+    goHome: 'Ir al inicio',
+    goGroups: 'Ir a mis grupos',
     pasteTitle: 'Unirme con un enlace',
     pasteLabel: 'Pega el enlace o el código',
     pasteSubmit: 'Continuar',
@@ -1645,6 +1652,67 @@ export const es = {
     today: (time: string) => `hoy a las ${time}`,
     onDate: (date: string, time: string) => `el ${date} a las ${time}`,
   },
+  help: {
+    title: 'Ayuda',
+    open: 'Ayuda',
+    openHint: 'Dudas frecuentes y cómo escribirnos',
+    intro: 'Lo que más se pregunta. Toca una duda para ver la respuesta.',
+    items: [
+      {
+        q: '¿Cuándo cuenta un gasto en el saldo?',
+        a: 'Cuando lo aceptan las personas con cuenta a las que toca. Hasta entonces sale como pendiente y no mueve el saldo. Un grupo puede poner reglas para que algunos gastos cuenten sin preguntar: están en «Reglas de aprobación».',
+      },
+      {
+        q: 'He añadido a alguien sin cuenta, ¿tiene que aceptar?',
+        a: 'No puede: no tiene con qué. Sus gastos cuentan sin su visto bueno. Para que decida, mándale una invitación y, al entrar, que elija su nombre de la lista.',
+      },
+      {
+        q: 'No me cuadra un gasto',
+        a: 'Si está pendiente, recházalo con un motivo o pide información. Si ya cuenta, ábrelo y pulsa «No me cuadra»: deja de contar hasta que se aclare.',
+      },
+      {
+        q: '¿easycounts mueve dinero?',
+        a: 'No. Al liquidar, apuntas un pago que ya habéis hecho por Bizum, transferencia o en mano, y quien lo recibe lo confirma. No nos conectamos a tu banco.',
+      },
+      {
+        q: 'El enlace de invitación no funciona',
+        a: 'Los enlaces caducan, tienen un número de usos y se pueden anular. Quien administra el grupo puede crear otro en «Invitar».',
+      },
+      {
+        q: '¿Quién ve mis gastos?',
+        a: 'Solo las personas de ese grupo, también las que entran como observadoras. Nadie ve tus otros grupos ni tu correo.',
+      },
+      {
+        q: 'No tengo conexión',
+        a: 'Puedes apuntar un gasto nuevo: se guarda en este dispositivo y se envía cuando vuelva la conexión. Aceptar, editar y liquidar necesitan conexión.',
+      },
+      {
+        q: 'He olvidado la contraseña',
+        a: 'En «Ya tengo cuenta», pulsa el enlace para recuperarla y te mandamos un correo. Si entraste como invitado, sin cuenta, solo puedes volver desde el mismo dispositivo.',
+      },
+    ],
+    delete: 'Borrar mi cuenta',
+    deleteHint: 'Qué se borra, qué se queda y cómo hacerlo',
+    contact: 'Escribirnos',
+    noContact: 'Todavía no tenemos un correo de atención. Lo pondremos aquí antes del lanzamiento.',
+  },
+  deleteHelp: {
+    title: 'Borrar tu cuenta de easycounts',
+    how: 'Cómo se borra',
+    steps: [
+      'Entra en easycounts con tu cuenta.',
+      'Abre Perfil y baja hasta «Borrar mi cuenta».',
+      'Confirma. Se borra en el momento y no se puede deshacer.',
+    ],
+    goes: 'Se borra',
+    goesBody: 'Tu perfil, tu foto, tus consentimientos y tu acceso.',
+    stays: 'Se queda',
+    staysBody:
+      'Los gastos y pagos que compartiste, en cada grupo, para que las cuentas de los demás sigan cuadrando. El historial de cambios puede conservar tu nombre.',
+    signIn: 'Entrar para borrarla',
+    now: 'Ir a borrar mi cuenta',
+    cannot: '¿No puedes entrar? Escríbenos desde el correo de la cuenta.',
+  },
   notFound: {
     title: 'Esta página no existe',
     body: 'Puede que el enlace esté mal copiado o que ya no esté disponible.',
@@ -1685,7 +1753,7 @@ export const es = {
     myDataDone: 'Listo: tus datos están en el archivo.',
     myDataFailed: 'No se han podido preparar tus datos. Inténtalo de nuevo.',
     deleteAccount: 'Borrar mi cuenta',
-    environment: (env: string) => `Entorno: ${env}`,
+    version: (v: string) => `Versión ${v}`,
   },
   deleteAccount: {
     goes: 'Se borra',
@@ -1713,6 +1781,16 @@ export const es = {
     close: 'Cerrar',
     undo: 'Deshacer',
     copied: 'Copiado',
+    leave: {
+      question: 'Hay cambios sin guardar. Si sales, se pierden.',
+      stay: 'Seguir aquí',
+      go: 'Salir sin guardar',
+    },
+    crash: {
+      title: 'Algo se ha roto en la app',
+      body: 'Tus cuentas están a salvo: el fallo es de esta pantalla. Vuelve a intentarlo o empieza desde el principio.',
+      restart: 'Volver al inicio',
+    },
   },
   /** El círculo como interfaz: lo que dice la mitad de abajo. */
   circle: {

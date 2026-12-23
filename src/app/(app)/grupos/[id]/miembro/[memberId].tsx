@@ -26,6 +26,7 @@ export default function MemberDetail() {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
+  const [askOwner, setAskOwner] = useState(false);
   const [askRemove, setAskRemove] = useState<string | null>(null);
 
   const member = group?.members.find((m) => m.id === memberId) ?? null;
@@ -60,7 +61,10 @@ export default function MemberDetail() {
     }
   }
 
-  const setRole = (r: MemberRole) => act(`role-${r}`, () => changeRole(member.id, r), t.groups.member.saved);
+  const setRole = (r: MemberRole) => {
+    setAskOwner(false);
+    return act(`role-${r}`, () => changeRole(member.id, r), t.groups.member.saved);
+  };
 
   /** El primer toque pregunta, con lo que quede por saldar a la vista. El segundo quita. */
   async function remove() {
@@ -133,11 +137,13 @@ export default function MemberDetail() {
             ))}
           {roles.includes('owner') ? (
             <>
+              {/* Encima del botón, como al quitar a alguien: un doble toque no cede el grupo. */}
+              {askOwner ? <Notice message={t.groups.member.confirmOwner(member.display_name)} tone="danger" /> : null}
               <Button
                 label={t.groups.member.makeOwner}
                 variant="accent"
                 loading={busy === 'role-owner'}
-                onPress={() => void setRole('owner')}
+                onPress={() => (askOwner ? void setRole('owner') : setAskOwner(true))}
               />
               <Text variant="caption" tone="muted">
                 {t.groups.member.makeOwnerHint}
