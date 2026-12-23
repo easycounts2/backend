@@ -6,6 +6,7 @@
  * 1. Lector de recibos: copia el motor y los idiomas a /ocr, para no pedir nada a un tercero.
  * 2. Invitación: su propia descripción para WhatsApp y Mensajes.
  * 3. Política de contenido (CSP) en cada página, con la huella de sus guiones en línea.
+ * 4. Abrir sin conexión: scripts/sw.js con la lista de lo que necesita esta versión.
  */
 import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -82,4 +83,28 @@ for (const f of pages) {
   if (out === html) throw new Error(`${file} no tiene <head>: saldría sin política de contenido`);
   writeFileSync(file, out);
 }
-console.log(`${pages.length} páginas con política de contenido y lector de recibos en /ocr`);
+
+// 4. Abrir sin conexión ------------------------------------------------------------------------------------
+const all = readdirSync(dist, { recursive: true }).map((f) => String(f).replaceAll('\\', '/'));
+const shell = [
+  '/',
+  ...all
+    .filter(
+      (f) => /^_expo\/static\/.+\.(js|css)$/.test(f) || /Onest_(400|500|600|700)[A-Za-z]+\.[0-9a-f]+\.ttf$/.test(f),
+    )
+    .map((f) => `/${f}`)
+    .sort(),
+];
+if (!shell.some((f) => f.endsWith('.js'))) throw new Error('No hay código que guardar para abrir sin conexión');
+const version = createHash('sha256')
+  .update(readFileSync(join(dist, 'index.html')))
+  .update(shell.join())
+  .digest('hex')
+  .slice(0, 12);
+const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8')
+  .replace("'__VERSION__'", JSON.stringify(version))
+  .replace("['__SHELL__']", JSON.stringify(shell));
+if (sw.includes('__VERSION__') || sw.includes('__SHELL__')) throw new Error('scripts/sw.js no se ha rellenado');
+writeFileSync(join(dist, 'sw.js'), sw);
+
+console.log(`${pages.length} páginas con política de contenido, lector de recibos en /ocr y /sw.js ${version}`);

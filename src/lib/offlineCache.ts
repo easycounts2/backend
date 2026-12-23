@@ -6,6 +6,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { isOffline, storedSession } from './storedSession';
 import { supabase } from './supabase';
 
 const PREFIX = 'easycounts.cache.';
@@ -49,8 +50,10 @@ export function forget(key: string): void {
 
 async function userKey(key: string): Promise<string | null> {
   if (!supabase) return null;
-  const { data } = await supabase.auth.getSession();
-  const uid = data.session?.user.id;
+  // Sin red, la sesión caducada no se puede renovar: vale la guardada para saber de quién son las copias.
+  const uid = isOffline()
+    ? (await storedSession())?.user.id
+    : ((await supabase.auth.getSession()).data.session ?? (await storedSession()))?.user.id;
   if (uid !== owner) {
     memory.clear();
     owner = uid ?? null;
@@ -67,6 +70,15 @@ export async function loadWithCache<T>(
   load: () => Promise<T>,
 ): Promise<{ data: T; offlineSince: string | null }> {
   const k = await userKey(key).catch(() => null);
+  const saved = async (): Promise<{ data: T; offlineSince: string } | null> => {
+    const raw = k ? await AsyncStorage.getItem(k).catch(() => null) : null;
+    if (!raw) return null;
+    const copy = JSON.parse(raw) as Cached<T>;
+    return { data: copy.data, offlineSince: copy.savedAt };
+  };
+  // Si el navegador ya sabe que no hay red, no se hace esperar a nadie.
+  const copy = isOffline() ? await saved() : null;
+  if (copy) return copy;
   try {
     const data = await load();
     if (k) remember(key, data);
@@ -75,11 +87,9 @@ export async function loadWithCache<T>(
     return { data, offlineSince: null };
   } catch (e) {
     if (!isNetworkError(e)) forget(key);
-    if (!k || !isNetworkError(e)) throw e;
-    const raw = await AsyncStorage.getItem(k).catch(() => null);
-    if (!raw) throw e;
-    const cached = JSON.parse(raw) as Cached<T>;
-    return { data: cached.data, offlineSince: cached.savedAt };
+    const old = isNetworkError(e) ? await saved() : null;
+    if (!old) throw e;
+    return old;
   }
 }
 

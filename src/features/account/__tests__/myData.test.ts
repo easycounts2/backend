@@ -1,4 +1,4 @@
-import { buildMyData, myDataFileName } from '../myData';
+import { allRows, buildMyData, myDataFileName } from '../myData';
 
 const base = {
   userId: 'u1',
@@ -22,6 +22,29 @@ const base = {
     { id: 's2', from_member: 'm2', to_member: 'm3' },
   ],
   notificationPrefs: [],
+  recurring: [
+    { id: 'r1', created_by: 'u2', payer_member: 'm2', members: ['m2', 'm1'] },
+    { id: 'r2', created_by: 'u2', payer_member: 'm2', members: ['m2', 'm3'] },
+  ],
+  preapprovals: [
+    { id: 'p1', requested_by_member: 'm1', decided_by_member: 'm2' },
+    { id: 'p2', requested_by_member: 'm2', decided_by_member: 'm3' },
+  ],
+  joinRequests: [
+    { id: 'j1', user_id: 'u1' },
+    { id: 'j2', user_id: 'u9' },
+  ],
+  children: [
+    { id: 'c1', group_id: 'g1' },
+    { id: 'c2', group_id: 'g2' },
+  ],
+  reports: [
+    { id: 'i1', created_by: 'u1' },
+    { id: 'i2', created_by: 'u2' },
+  ],
+  agreements: [{ member_id: 'm1' }, { member_id: 'm2' }],
+  referralCodes: [],
+  bankWaitlist: [],
 };
 
 describe('buildMyData', () => {
@@ -34,6 +57,32 @@ describe('buildMyData', () => {
     expect(d.settlements.map((s) => s.id)).toEqual(['s1']);
     expect(d.generated_at).toBe('2026-12-21T10:00:00.000Z');
     expect(d.account).toEqual({ id: 'u1', email: 'ana@example.com' });
+  });
+
+  it('recurrentes, preaprobaciones, peticiones, hijos e informes: solo lo tuyo', () => {
+    const d = buildMyData(base);
+    const ids = (l: Record<string, unknown>[]) => l.map((r) => r.id);
+    expect(ids(d.recurring_expenses)).toEqual(['r1']);
+    expect(ids(d.my_preapprovals)).toEqual(['p1']);
+    expect(ids(d.my_join_requests)).toEqual(['j1']);
+    expect(ids(d.children)).toEqual(['c1']);
+    expect(ids(d.reports_i_created)).toEqual(['i1']);
+    expect(d.my_agreements).toHaveLength(1);
+  });
+
+  it('quien solo observa no se lleva los nombres de los hijos', () => {
+    const d = buildMyData({ ...base, memberships: [{ id: 'm1', group_id: 'g1', role: 'observer' }] });
+    expect(d.children).toEqual([]);
+  });
+
+  it('lee todas las páginas y no calla un error', async () => {
+    const page = jest.fn(async (from: number, to: number) => ({
+      data: Array.from({ length: Math.max(0, Math.min(to + 1, 1203) - from) }, (_, i) => ({ id: from + i })),
+      error: null,
+    }));
+    expect(await allRows(page)).toHaveLength(1203);
+    expect(page).toHaveBeenCalledTimes(3);
+    await expect(allRows(async () => ({ data: null, error: new Error('sin red') }))).rejects.toThrow('sin red');
   });
 
   it('dice qué datos se quedan solo en el dispositivo', () => {

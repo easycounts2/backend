@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 
 /**
  * Carga al montar y cada vez que la pantalla vuelve a tener el foco.
@@ -19,5 +20,13 @@ export function useFocusLoad(load: () => unknown) {
   useEffect(() => {
     run();
   }, [run]);
-  useFocusEffect(run);
+  useFocusEffect(
+    useCallback(() => {
+      run();
+      // Web: al volver la conexión, lo que se está mirando se pone al día solo.
+      if (Platform.OS !== 'web') return;
+      window.addEventListener('online', run);
+      return () => window.removeEventListener('online', run);
+    }, [run]),
+  );
 }

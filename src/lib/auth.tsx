@@ -6,6 +6,8 @@ import { clearOutbox } from '@/features/expenses/outboxStore';
 import { supabase } from './supabase';
 import { disablePush } from './push';
 import { clearOfflineCache } from './offlineCache';
+import { openSession } from './openSession';
+import { isOffline, storedSession } from './storedSession';
 
 interface AuthValue {
   session: Session | null;
@@ -45,14 +47,19 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setSession(data.session))
-      // Si no se puede leer la sesión guardada, se empieza sin ella: mejor volver a entrar que no abrir.
-      .catch(() => undefined)
+    const client = supabase;
+    // Si no se puede leer la sesión guardada, se empieza sin ella: mejor volver a entrar que no abrir.
+    void openSession({
+      fresh: async () => (await client.auth.getSession()).data.session,
+      stored: storedSession,
+      offline: isOffline(),
+    })
+      // Si mientras tanto se ha entrado por un enlace, manda esa.
+      .then((s) => setSession((now) => now ?? s))
       .finally(() => setLoading(false));
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next);
+      // Al abrir, «sin sesión» también puede ser «sin red para renovarla»: eso lo distingue openSession.
+      if (next || event !== 'INITIAL_SESSION') setSession(next);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       if (event === 'SIGNED_OUT') {
         setPasswordRecovery(false);

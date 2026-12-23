@@ -8,7 +8,7 @@
  */
 import { supabase } from '@/lib/supabase';
 
-export const MY_DATA_VERSION = 1;
+export const MY_DATA_VERSION = 2;
 
 type Row = Record<string, unknown>;
 
@@ -25,6 +25,14 @@ export interface MyDataInput {
   messages: Row[];
   settlements: Row[];
   notificationPrefs: Row[];
+  recurring: Row[];
+  preapprovals: Row[];
+  joinRequests: Row[];
+  children: Row[];
+  reports: Row[];
+  agreements: Row[];
+  referralCodes: Row[];
+  bankWaitlist: Row[];
 }
 
 /** Arma el documento final. Pura, para poder probarla sin red. */
@@ -48,82 +56,171 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
       (s) => memberIds.has(s.from_member as string) || memberIds.has(s.to_member as string),
     ),
     notification_preferences: i.notificationPrefs,
+    recurring_expenses: i.recurring.filter(
+      (r) =>
+        r.created_by === i.userId ||
+        memberIds.has(r.payer_member as string) ||
+        (r.members as string[]).some((m) => memberIds.has(m)),
+    ),
+    my_preapprovals: i.preapprovals.filter(
+      (p) => memberIds.has(p.requested_by_member as string) || memberIds.has(p.decided_by_member as string),
+    ),
+    // Quien administra ve también las de otras personas: esas no son datos suyos.
+    my_join_requests: i.joinRequests.filter((r) => r.user_id === i.userId),
+    // Solo de los grupos en los que participas; quien observa (un abogado, por ejemplo) no se los lleva.
+    children: i.children.filter((c) =>
+      i.memberships.some((m) => m.group_id === c.group_id && !m.left_at && m.role !== 'observer'),
+    ),
+    reports_i_created: i.reports.filter((r) => r.created_by === i.userId),
+    my_agreements: i.agreements.filter((a) => memberIds.has(a.member_id as string)),
+    my_referral_code: i.referralCodes,
+    bank_waitlist: i.bankWaitlist,
     kept_only_on_this_device: [
       'Reglas para compartir desde el banco',
       'Datos de cobro (Bizum o IBAN) para liquidar',
       'Memoria de categorías sugeridas',
       'Gastos pendientes de enviar sin conexión',
     ],
+    not_in_this_file: [
+      'Los archivos de los recibos: se abren desde cada gasto (aquí va su ruta)',
+      'Los grupos de los que ya has salido: escríbenos y te lo enviamos',
+      'El texto completo de los informes, que incluye datos de otras personas: se descarga desde Informe',
+    ],
   };
 }
 
-async function rows<T>(p: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
-  const { data, error } = await p;
-  if (error) throw error;
-  return data ?? [];
+type Page = { data: unknown[] | null; error: unknown };
+const PAGE = 500;
+/** Ids por petición: van en la dirección, y con cientos el servidor la rechaza por larga. */
+const BATCH = 80;
+
+/** Todas las filas, página a página: la API corta en un tope sin avisar. La consulta necesita un orden sin empates. */
+export async function allRows(page: (from: number, to: number) => PromiseLike<Page>): Promise<Row[]> {
+  const out: Row[] = [];
+  for (;;) {
+    const { data, error } = await page(out.length, out.length + PAGE - 1);
+    if (error) throw error;
+    out.push(...((data ?? []) as Row[]));
+    if ((data?.length ?? 0) < PAGE) return out;
+  }
 }
+
+const unique = (list: Row[]) => [...new Map(list.map((r) => [r.id as string, r])).values()];
+
+const EXPENSE =
+  'id, group_id, description, amount_cents, currency, category, spent_at, status, note, is_extraordinary, receipt_path, created_at, deleted_at, orig_amount_cents, orig_currency, fx_rate, fx_date, fx_source';
 
 /** Lee tus datos con tu propia sesión: las reglas de la base solo dejan ver lo tuyo y lo de tus grupos. */
 export async function fetchMyData(userId: string, email: string | null) {
   const db = supabase!;
-  const memberships = await rows(
+  const memberships = await allRows((a, b) =>
     db
       .from('group_members')
       .select('*, group:groups!group_members_group_id_fkey(id, name, kind, currency, created_at)')
-      .eq('user_id', userId),
+      .eq('user_id', userId)
+      .order('id')
+      .range(a, b),
   );
-  const memberIds = memberships.map((m) => m.id);
-  const none = ['00000000-0000-0000-0000-000000000000'];
-  const ids = memberIds.length ? memberIds : none;
-  const [profile, consents, payers, shares, approvals, messages, settlementsFrom, settlementsTo, prefs] =
-    await Promise.all([
-      db.from('profiles').select('*').eq('id', userId).maybeSingle(),
-      rows(db.from('consent_events').select('*').eq('user_id', userId)),
-      rows(db.from('expense_payers').select('*').in('member_id', ids)),
-      rows(db.from('expense_shares').select('*').in('member_id', ids)),
-      rows(db.from('expense_approvals').select('*').in('member_id', ids)),
-      rows(db.from('expense_messages').select('*').in('member_id', ids)),
-      rows(db.from('settlements').select('*').in('from_member', ids)),
-      rows(db.from('settlements').select('*').in('to_member', ids)),
-      rows(db.from('notification_prefs').select('*').eq('user_id', userId)),
-    ]);
+  const ids = memberships.length ? memberships.map((m) => m.id as string) : ['00000000-0000-0000-0000-000000000000'];
+  const [
+    profile,
+    consents,
+    payers,
+    shares,
+    approvals,
+    messages,
+    paid,
+    received,
+    prefs,
+    created,
+    recurring,
+    preapprovals,
+    joinRequests,
+    children,
+    reports,
+    agreements,
+    referralCodes,
+    bankWaitlist,
+  ] = await Promise.all([
+    db.from('profiles').select('*').eq('id', userId).maybeSingle(),
+    allRows((a, b) => db.from('consent_events').select('*').eq('user_id', userId).order('id').range(a, b)),
+    allRows((a, b) =>
+      db.from('expense_payers').select('*').in('member_id', ids).order('expense_id').order('member_id').range(a, b),
+    ),
+    allRows((a, b) =>
+      db.from('expense_shares').select('*').in('member_id', ids).order('expense_id').order('member_id').range(a, b),
+    ),
+    allRows((a, b) =>
+      db.from('expense_approvals').select('*').in('member_id', ids).order('expense_id').order('member_id').range(a, b),
+    ),
+    allRows((a, b) => db.from('expense_messages').select('*').in('member_id', ids).order('id').range(a, b)),
+    allRows((a, b) => db.from('settlements').select('*').in('from_member', ids).order('id').range(a, b)),
+    allRows((a, b) => db.from('settlements').select('*').in('to_member', ids).order('id').range(a, b)),
+    allRows((a, b) => db.from('notification_prefs').select('*').eq('user_id', userId).order('member_id').range(a, b)),
+    allRows((a, b) => db.from('expenses').select(EXPENSE).eq('created_by', userId).order('id').range(a, b)),
+    allRows((a, b) => db.from('recurring_expenses').select('*').order('id').range(a, b)),
+    allRows((a, b) => db.from('expense_preapprovals').select('*').order('id').range(a, b)),
+    allRows((a, b) =>
+      db
+        .from('group_join_requests')
+        .select('id, group_id, user_id, display_name, status, created_at, decided_at')
+        .eq('user_id', userId)
+        .order('id')
+        .range(a, b),
+    ),
+    allRows((a, b) => db.from('group_children').select('*').order('id').range(a, b)),
+    allRows((a, b) =>
+      db
+        .from('legal_reports')
+        .select('id, group_id, period_from, period_to, created_by, created_at, hash')
+        .eq('created_by', userId)
+        .order('id')
+        .range(a, b),
+    ),
+    allRows((a, b) =>
+      db
+        .from('group_agreements')
+        .select('*')
+        .in('member_id', ids)
+        .order('group_id')
+        .order('member_id')
+        .order('kind')
+        .range(a, b),
+    ),
+    allRows((a, b) => db.from('referral_codes').select('*').eq('user_id', userId).order('user_id').range(a, b)),
+    allRows((a, b) => db.from('bank_waitlist').select('*').eq('user_id', userId).order('user_id').range(a, b)),
+  ]);
   if (profile.error) throw profile.error;
-  const expenseIds = [...new Set([...payers, ...shares].map((r) => r.expense_id as string))];
-  const expenses = expenseIds.length
-    ? await rows(
-        db
-          .from('expenses')
-          .select(
-            'id, group_id, description, amount_cents, currency, category, spent_at, status, note, created_at, deleted_at, orig_amount_cents, orig_currency, fx_rate, fx_date, fx_source',
-          )
-          .in('id', expenseIds),
-      )
-    : [];
-  const created = await rows(
-    db
-      .from('expenses')
-      .select(
-        'id, group_id, description, amount_cents, currency, category, spent_at, status, note, created_at, deleted_at',
-      )
-      .eq('created_by', userId),
-  );
-  const byId = new Map<string, Row>();
-  for (const e of [...expenses, ...created] as Row[]) byId.set(e.id as string, e);
-  const settlements = new Map<string, Row>();
-  for (const s of [...settlementsFrom, ...settlementsTo] as Row[]) settlements.set(s.id as string, s);
+  const known = new Set(created.map((e) => e.id as string));
+  const missing = [...new Set([...payers, ...shares].map((r) => r.expense_id as string))].filter((e) => !known.has(e));
+  const others: Row[] = [];
+  for (let i = 0; i < missing.length; i += BATCH) {
+    const batch = missing.slice(i, i + BATCH);
+    others.push(
+      ...(await allRows((a, b) => db.from('expenses').select(EXPENSE).in('id', batch).order('id').range(a, b))),
+    );
+  }
   return buildMyData({
     userId,
     email,
     profile: (profile.data as Row | null) ?? null,
-    consents: consents as Row[],
-    memberships: memberships as Row[],
-    expenses: [...byId.values()],
-    payers: payers as Row[],
-    shares: shares as Row[],
-    approvals: approvals as Row[],
-    messages: messages as Row[],
-    settlements: [...settlements.values()],
-    notificationPrefs: prefs as Row[],
+    consents,
+    memberships,
+    expenses: [...created, ...others],
+    payers,
+    shares,
+    approvals,
+    messages,
+    settlements: unique([...paid, ...received]),
+    notificationPrefs: prefs,
+    recurring,
+    preapprovals,
+    joinRequests,
+    children,
+    reports,
+    agreements,
+    referralCodes,
+    bankWaitlist,
   });
 }
 
