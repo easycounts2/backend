@@ -774,6 +774,8 @@ export const es = {
         'Sube un CSV con las columnas Fecha, Concepto, Importe y Pagó (y, si quieres, Categoría). Vale la exportación de easycounts, Tricount o Splitwise, o una hoja de Excel guardada como «CSV UTF-8». Los pagos entre personas no se importan.',
       split:
         'Si el archivo trae el reparto de cada gasto, se respeta. Si no, va a partes iguales entre todo el grupo. Todo queda pendiente de aceptar.',
+      whoTitle: '¿Quién es quién?',
+      whoIntro: 'Estos nombres del archivo no coinciden con los del grupo. Elige a quién corresponde cada uno.',
       equal: 'a partes iguales',
       fromFile: 'reparto del archivo',
       pick: 'Elegir archivo CSV',
@@ -797,6 +799,7 @@ export const es = {
         unknownCurrency: 'El archivo no dice en qué moneda está el importe',
         payer: (name: string) => `«${name}» no está en el grupo`,
         twoNames: (name: string) => `Hay más de una persona que se llama «${name}»`,
+        samePerson: 'Hay dos nombres del archivo asignados a la misma persona',
         whoPaid: 'El archivo no deja claro quién pagó',
         paidSum: 'Lo pagado no suma el importe',
         splitSum: 'El reparto del archivo no suma el importe',
