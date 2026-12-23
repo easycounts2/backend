@@ -13,6 +13,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
 - **Propuestas abiertas, sin publicar:** rama `importar-sintetico` (Splitwise en español y nombres con apellido). Sin migraciones. Falta el OK de Sergio.
 - Encima, rama `arranque-y-callejones`: arranque sin bloqueos, salidas en los callejones, ayuda, borrado de cuenta público, mensajes del servidor en claro y seguridad de la web. Sin migraciones. Falta el OK de Sergio.
+- Encima, rama `uso-diario`: buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y guía de marcha atrás. **Dos migraciones sin aplicar** (`20261224090000`, `20261224091000`): van antes de fusionar. Una corrige que no se podía borrar la cuenta de quien había creado un recurrente. Falta el OK de Sergio.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
