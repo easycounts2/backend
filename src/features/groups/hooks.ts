@@ -26,22 +26,30 @@ function useLoader<T>(load: () => Promise<T>, initial: T, cacheKey: string | nul
   // Sin nada que enseñar, reintentar es volver a cargar: si no, asomaría «no existe» mientras llega la respuesta.
   const shown = useRef(seen !== null);
 
+  /** Una respuesta lenta no pisa lo que se pidió después. */
+  const turn = useRef(0);
+
   const reload = useCallback(async () => {
+    const mine = ++turn.current;
+    const show = (d: T, since: string | null) => {
+      if (mine !== turn.current) return;
+      setData(d);
+      setOfflineSince(since);
+    };
     try {
       setError(null);
       if (!shown.current) setLoading(true);
       if (cacheKey) {
-        const r = await loadWithCache(cacheKey, load);
-        setData(r.data);
-        setOfflineSince(r.offlineSince);
+        const r = await loadWithCache(cacheKey, load, (d) => show(d, null));
+        show(r.data, r.offlineSince);
       } else {
         setData(await load());
       }
-      shown.current = true;
+      if (mine === turn.current) shown.current = true;
     } catch (e) {
-      setError(groupErrorMessage(e));
+      if (mine === turn.current) setError(groupErrorMessage(e));
     } finally {
-      setLoading(false);
+      if (mine === turn.current) setLoading(false);
     }
   }, [load, cacheKey]);
 

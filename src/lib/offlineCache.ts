@@ -69,6 +69,8 @@ const PATIENCE = 8000;
 export async function loadWithCache<T>(
   key: string,
   load: () => Promise<T>,
+  /** Lo que llegó cuando ya se enseñaba la copia. */
+  onLate?: (data: T) => void,
   patience = PATIENCE,
 ): Promise<{ data: T; offlineSince: string | null }> {
   const k = await userKey(key).catch(() => null);
@@ -97,7 +99,13 @@ export async function loadWithCache<T>(
   if (!raw) return fresh;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<{ data: T; offlineSince: string }>((r) => {
-    timer = setTimeout(() => r(copy()), patience);
+    timer = setTimeout(() => {
+      r(copy());
+      fresh.then(
+        (f) => (f.offlineSince ? undefined : onLate?.(f.data)),
+        () => undefined,
+      );
+    }, patience);
   });
   return Promise.race([fresh, late]).finally(() => clearTimeout(timer));
 }

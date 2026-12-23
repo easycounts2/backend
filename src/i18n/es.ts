@@ -1755,7 +1755,7 @@ export const es = {
       },
       {
         q: 'No tengo conexión',
-        a: 'Puedes apuntar un gasto nuevo: se guarda en este dispositivo y se envía cuando vuelva la conexión. Aceptar, editar y liquidar necesitan conexión.',
+        a: 'Puedes ver lo último que abriste y apuntar un gasto nuevo: se guarda en este dispositivo y se envía cuando vuelva la conexión. Aceptar, editar y liquidar necesitan conexión.',
       },
       {
         q: 'He olvidado la contraseña',

@@ -36,10 +36,19 @@ describe('cargar con copia', () => {
   });
 
   it('con una red que no contesta, la copia al cabo de un rato; sin copia, se sigue esperando', async () => {
-    expect((await loadWithCache('grupo', never, 5)).data).toBe('copia');
-    const pending = loadWithCache('otro', never, 5);
+    expect((await loadWithCache('grupo', never, undefined, 5)).data).toBe('copia');
+    const pending = loadWithCache('otro', never, undefined, 5);
     const wait = new Promise((r) => setTimeout(() => r('esperando'), 40));
     expect(await Promise.race([pending, wait])).toBe('esperando');
+  });
+
+  it('lo que llega tarde se enseña al llegar, y queda como copia', async () => {
+    const slow = () => new Promise<string>((r) => setTimeout(() => r('nuevo'), 30));
+    const late = jest.fn();
+    expect((await loadWithCache('grupo', slow, late, 5)).data).toBe('copia');
+    await new Promise((r) => setTimeout(r, 60));
+    expect(late).toHaveBeenCalledWith('nuevo');
+    expect((await loadWithCache('grupo', never, undefined, 5)).data).toBe('nuevo');
   });
 
   it('un permiso retirado nunca enseña la copia', async () => {

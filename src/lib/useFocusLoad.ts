@@ -23,10 +23,12 @@ export function useFocusLoad(load: () => unknown) {
   useFocusEffect(
     useCallback(() => {
       run();
-      // Web: al volver la conexión, lo que se está mirando se pone al día solo.
+      // Web: al volver la conexión, lo que se está mirando se pone al día solo. Aquí no se funden llamadas: la
+      // anterior pudo hacerse sin red un instante antes.
       if (Platform.OS !== 'web') return;
-      window.addEventListener('online', run);
-      return () => window.removeEventListener('online', run);
-    }, [run]),
+      const again = () => void load();
+      window.addEventListener('online', again);
+      return () => window.removeEventListener('online', again);
+    }, [run, load]),
   );
 }

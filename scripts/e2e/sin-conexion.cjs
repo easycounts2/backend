@@ -25,6 +25,7 @@ const sees = (p, t, timeout = 12000) =>
 
 (async () => {
   const g = q(`select id from groups where name = 'Casa' order by created_at desc limit 1`);
+  q(`update expenses set description = 'Alquiler' where group_id = '${g}' and description like 'Alquiler %'`);
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   const p = await ctx.newPage();
@@ -93,6 +94,14 @@ const sees = (p, t, timeout = 12000) =>
     'y el aviso desaparece',
   );
 
+  // Red muy lenta: a los 8 segundos se enseña la copia, y lo nuevo entra solo al llegar.
+  q(`update expenses set description = 'Alquiler tarde' where group_id = '${g}' and description = 'Alquiler nuevo'`);
+  await ctx.route('**/rest/v1/expenses?**', (r) => setTimeout(() => r.continue().catch(() => undefined), 11000));
+  await p.reload();
+  check(await sees(p, /Sin conexión/, 11000), 'con una red muy lenta se enseña lo guardado');
+  check(await sees(p, 'Alquiler tarde', 20000), 'y lo nuevo entra solo cuando llega');
+  await ctx.unroute('**/rest/v1/expenses?**');
+
   // Red que no responde (metro, wifi de hotel): el navegador cree que hay conexión.
   await expire();
   await ctx.route('http://localhost:9000/**', () => undefined);
@@ -109,7 +118,7 @@ const sees = (p, t, timeout = 12000) =>
   await p.waitForURL(/bienvenida|acceso|empezar/, { timeout: 15000 }).catch(() => undefined);
   await ctx.setOffline(true);
   await p.goto(`${BASE}/grupos/${g}`);
-  check(!(await sees(p, 'Alquiler nuevo', 4000)), 'tras cerrar sesión, sin red no queda nada del grupo');
+  check(!(await sees(p, /Alquiler/, 4000)), 'tras cerrar sesión, sin red no queda nada del grupo');
 
   check(!errors.length, `sin errores ${errors[0] ?? ''}`);
   await b.close();

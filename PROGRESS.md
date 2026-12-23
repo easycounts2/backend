@@ -14,6 +14,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - **Propuestas abiertas, sin publicar:** rama `importar-sintetico` (Splitwise en español y nombres con apellido). Sin migraciones. Falta el OK de Sergio.
 - Encima, rama `arranque-y-callejones`: arranque sin bloqueos, salidas en los callejones, ayuda, borrado de cuenta público, mensajes del servidor en claro y seguridad de la web. Sin migraciones. Falta el OK de Sergio.
 - Encima, rama `uso-diario`: buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y guía de marcha atrás. **Dos migraciones sin aplicar** (`20261224090000`, `20261224091000`): van antes de fusionar. Una corrige que no se podía borrar la cuenta de quien había creado un recurrente. Falta el OK de Sergio.
+- Encima, rama `robustez`: la web abre sin conexión y «Descargar mis datos» sale completo. Sin migraciones. Falta el OK de Sergio.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
@@ -75,7 +76,7 @@ Arreglados y publicados con el PR 40 (23/12):
 
 ## Pendiente de código, después de la ruta
 
-Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 36 avisos de `npm audit`, casi todos de las herramientas de Expo · 8 parches de Expo SDK 58 · banco real · widgets.
+Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 29 avisos de `npm audit`, ninguno en la web publicada (`DECISIONS.md`) · 8 parches de Expo SDK 58 · banco real · widgets.
 
 ## Pendiente de probar en un móvil real
 
