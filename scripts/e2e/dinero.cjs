@@ -145,6 +145,53 @@ const sees = (p, text) =>
     'nada más se ha guardado',
   );
 
+  console.log('\n== Importar de Splitwise y de Tricount (archivos sintéticos)');
+  const upload = async (name, lines) => {
+    await ana.goto(`${BASE}/grupos/${g}/importar`);
+    const [ch] = await Promise.all([ana.waitForEvent('filechooser'), button(ana, 'Elegir archivo CSV').click()]);
+    await ch.setFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(lines.join('\r\n')) });
+  };
+  const pick = (name, member) =>
+    ana.getByRole('radiogroup', { name, exact: true }).getByRole('radio', { name: member, exact: true }).click();
+  await upload('splitwise.csv', [
+    'Fecha,Descripción,Categoría,Coste,Moneda,Ana García,Bruno López',
+    '',
+    '2026-12-01,Dentista sw,General,90.01,EUR,30.01,-30.01',
+    '2026-12-02,Agua sw,General,10.00,EUR,-7.50,7.50',
+    '2026-12-03,Bruno L. pagó a Ana G.,Pago,26.75,EUR,-26.75,26.75',
+    '2026-12-22,Saldo total, , ,EUR,-4.24,4.24',
+  ]);
+  check(await sees(ana, '¿Quién es quién?'), 'los nombres con apellido se preguntan');
+  check(await sees(ana, '0 gastos listos · 2 con errores (no se importarán)'), 'y hasta entonces no se importa nada');
+  await look(ana, 'quien-es-quien');
+  await pick('Ana García', who);
+  await pick('Bruno López', 'Bruno');
+  check(
+    await sees(ana, '2 gastos listos para importar'),
+    'con las personas elegidas entran los dos, sin el pago ni el total',
+  );
+  await look(ana, 'quien-es-quien-2');
+  await button(ana, 'Importar 2 gastos').click();
+  check(await sees(ana, /^2 gastos importados/), 'Splitwise importado');
+  check(saved('Dentista sw', 'expense_payers') === `${who} 9001`, 'pagó Ana 90,01 €');
+  check(saved('Dentista sw', 'expense_shares') === `${who} 6000, Bruno 3001`, 'reparto 60,00 / 30,01 al céntimo');
+  check(saved('Agua sw', 'expense_shares') === `${who} 750, Bruno 250`, 'reparto 7,50 / 2,50 con otro pagador');
+  await upload('tricount.csv', [
+    'Title;Amount;Currency;Exchange rate;Amount in default currency;Date & time;Paid by;Type;Paid for Ana García;Paid for Bruno López',
+    'Super tc;-62,40;EUR;1;-62,40;02/12/2026 18:32;Ana García;Normal;40,00;22,40',
+    'Hotel tc;-100,00;USD;0,9;-90,00;03/12/2026 10:00;Bruno López;Normal;75,00;25,00',
+    'Bruno reembolsa;-26,75;EUR;1;-26,75;05/12/2026 20:00;Bruno López;Money transfer;26,75;0,00',
+  ]);
+  await pick('Ana García', who);
+  await pick('Bruno López', 'Bruno');
+  await button(ana, 'Importar 2 gastos').click();
+  check(await sees(ana, /^2 gastos importados/), 'Tricount importado');
+  check(saved('Super tc', 'expense_shares') === `${who} 4000, Bruno 2240`, 'Tricount: reparto 40,00 / 22,40');
+  check(
+    saved('Hotel tc', 'expense_shares') === `${who} 6750, Bruno 2250`,
+    'Tricount: 100 USD entran como 90,00 €, 75/25',
+  );
+
   console.log('\n== Quitar a quien debe, y saldarlo después');
   await ana.goto(`${BASE}/grupos/${g}/miembro/${br}`);
   await button(ana, 'Quitar del grupo').click();
