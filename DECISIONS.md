@@ -126,3 +126,9 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **El reparto del archivo manda; si no cuadra al céntimo, la fila no entra.** Sin reparto, a partes iguales, y se dice en cada fila.
 - **Se leen todos los gastos, en páginas de 500.** Una lista incompleta es un error, no un resultado. A cambio, un grupo de miles de gastos descarga más al entrar.
 - **Quitar a alguien pide dos toques y dice lo que queda por saldar, pero no lo impide.** Impedirlo dejaría atrapado un grupo cuando la otra persona no paga.
+
+## Importar: quién es quién (23/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **Un nombre que no está en el grupo se pregunta, no se adivina.** «Ana García» no se da por Ana sola: importar a la persona equivocada cambia quién debe a quién. Se elige una vez por archivo.
+- **Dos nombres del archivo no pueden ser la misma persona.** Se avisa y no se importa nada.
+- **Elegido y guardado el primer gasto, ya no se cambia**, para no mezclar dos repartos en la misma importación.
