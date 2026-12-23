@@ -65,3 +65,4 @@ como $A "select public.guardar_gasto('$C','Dentista',9000,jsonb_build_array($(pa
 wait
 es "editar y borrar a la vez: sin interbloqueo" "$(cat "$r1" "$r2" | grep -c deadlock)" 0
 exit $mal
+# prueba temporal de la guardia
