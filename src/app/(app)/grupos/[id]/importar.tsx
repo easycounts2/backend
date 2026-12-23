@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { Amount, Button, Section, Notice, Screen, Text } from '@/components/ui';
+import { Amount, Button, ChipGroup, Section, Notice, Screen, Text } from '@/components/ui';
 import { splitExpense } from '@/domain';
 import { expenseErrorMessage, saveExpense } from '@/features/expenses/api';
 import { buildImport, type ImportRow } from '@/features/expenses/importCsv';
@@ -26,6 +26,9 @@ export default function ImportExpenses() {
   const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const [rows, setRows] = useState<Keyed[] | null>(null);
+  /** El archivo elegido y los nombres que no están en el grupo. */
+  const [file, setFile] = useState<{ text: string; strangers: string[] } | null>(null);
+  const [who, setWho] = useState<Record<string, string>>({});
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
   const s = t.expenses.importCsv;
@@ -58,16 +61,28 @@ export default function ImportExpenses() {
     const asset = res.canceled ? null : res.assets[0];
     if (!asset) return;
     try {
-      const built = buildImport(await readText(asset.uri), people, undefined, group!.currency);
+      const text = await readText(asset.uri);
+      const built = buildImport(text, people, undefined, group!.currency);
+      setWho({});
       if (built.error) {
         setRows(null);
+        setFile(null);
         return setNotice({ message: built.error, tone: 'danger' });
       }
+      setFile({ text, strangers: built.strangers });
       // Una clave por fila: si se corta a medias y se vuelve a pulsar, no se duplica nada.
       setRows(built.rows.map((r) => ({ ...r, key: Crypto.randomUUID(), saved: false })));
     } catch {
       setNotice({ message: s.errors.read, tone: 'danger' });
     }
+  }
+
+  function assign(name: string, memberId: string) {
+    const next = { ...who, [name]: memberId };
+    setWho(next);
+    // Las filas son las mismas y en el mismo orden: cada una conserva su clave.
+    const built = buildImport(file!.text, people, undefined, group!.currency, next);
+    setRows((prev) => prev && built.rows.map((r, i) => ({ ...r, key: prev[i].key, saved: prev[i].saved })));
   }
 
   async function importAll() {
@@ -120,6 +135,24 @@ export default function ImportExpenses() {
 
       {rows ? (
         <>
+          {file?.strangers.length ? (
+            <Section label={s.whoTitle} inset>
+              <View style={styles.who}>
+                <Text tone="muted">{s.whoIntro}</Text>
+                {file.strangers.map((name) => (
+                  <ChipGroup
+                    key={name}
+                    label={name}
+                    options={people.map((p) => ({ value: p.id, label: p.display_name }))}
+                    value={who[name] ?? ''}
+                    onChange={(memberId) => assign(name, memberId)}
+                    // Con algo ya guardado, cambiar de persona dejaría unos gastos a nombre de una y otros de otra.
+                    disabled={!!progress || rows.some((r) => r.saved)}
+                  />
+                ))}
+              </View>
+            </Section>
+          ) : null}
           <Text variant="bodyStrong">{s.ready(valid.length, rows.length - valid.length)}</Text>
           <Section inset>
             {rows.map((r) => (
@@ -157,7 +190,7 @@ export default function ImportExpenses() {
 }
 
 const styles = StyleSheet.create({
-  gap: { gap: space.md },
+  who: { gap: space.lg },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
   flex: { flex: 1 },
 });
