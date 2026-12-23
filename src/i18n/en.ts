@@ -1101,8 +1101,7 @@ export const en: Messages = {
   },
   verify: {
     title: 'Check a report',
-    intro:
-      'For lawyers, mediators and courts. Check without an account that easycounts issued a report and that it has not been changed since.',
+    intro: 'Check without an account whether a report came from easycounts and whether it has been changed since.',
     circle: {
       yours: 'What you have',
       ours: 'What we hold',
@@ -1171,7 +1170,7 @@ export const en: Messages = {
         'That an expense is true: only who added it, who accepted it and when.',
         'Who the people are: easycounts does not ask for ID.',
         'An assurance from outside easycounts: the times and the record depend on our servers. They do not carry a third party’s qualified time stamp yet.',
-        'Its value as evidence: each court decides that.',
+        'How much weight it will carry in mediation or in legal proceedings: easycounts cannot guarantee that.',
       ],
     },
   },
@@ -1212,7 +1211,7 @@ export const en: Messages = {
       items: [
         {
           title: 'Keep it without inviting anyone',
-          body: 'You add the expenses and create the report. The other person receives nothing and is not told.',
+          body: 'You add the expenses and create the report. easycounts does not notify the other person. If they ever ask for their data, we may have to answer them. If that worries you, talk to 016 or your lawyer first.',
         },
         {
           title: 'A group without messages',
@@ -1251,11 +1250,11 @@ export const en: Messages = {
   },
   legalReport: {
     title: 'Accounts report',
-    open: 'Legal report and mediator',
+    open: 'Report and mediator',
     openHint: 'Verifiable report and temporary read-only access',
-    screenTitle: 'Legal report and mediator',
+    screenTitle: 'Report and mediator',
     intro:
-      'For mediation or court: a report with the full history (including deleted items and rejections with their reason) and a fingerprint to check it was not changed. This is not legal advice.',
+      'An organised summary of what you have recorded, with acceptances, rejections and changes (including deleted items). Use it to go over things together or with whoever is helping you. It carries a fingerprint to check it was not changed. This is not legal advice.',
     period: (from: string, to: string) => `Period: ${from} to ${to}`,
     generated: (d: string) => `Generated on ${d} with easycounts`,
     mediatorView: (label: string, until: string) => `Read-only view for ${label}, valid until ${until}.`,
