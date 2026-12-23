@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { FormHead } from '@/components/FormHead';
+import { LoadState } from '@/components/LoadState';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -21,7 +22,7 @@ export default function GroupSettings() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const { data: group, loading, reload } = useGroup(id);
+  const { data: group, loading, error, reload } = useGroup(id);
   const quiet = useNoMessages(id);
   const [draft, setDraft] = useState<{
     name?: string;
@@ -42,11 +43,7 @@ export default function GroupSettings() {
       </Screen>
     );
   if (!group) {
-    return (
-      <Screen>
-        <Notice message={t.groups.detail.notFound} />
-      </Screen>
-    );
+    return <LoadState loading={false} error={error} onRetry={() => void reload()} backTo={`/grupos/${id}`} />;
   }
 
   const me = myMember(group, userId);

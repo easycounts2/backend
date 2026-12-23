@@ -6,6 +6,7 @@ import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { fly, useCircleSize } from '@/components/brand';
+import { LoadState } from '@/components/LoadState';
 import {
   Amount,
   Avatar,
@@ -61,7 +62,7 @@ export default function ExpenseDetail() {
   const userId = session?.user.id ?? null;
   const size = useCircleSize(500);
   const wide = useWide();
-  const { data: group } = useGroup(id);
+  const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { on: quiet } = useNoMessages(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
@@ -72,7 +73,7 @@ export default function ExpenseDetail() {
   const ok = useMotionAllowed();
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
-  if (loading && !expense) {
+  if ((loading && !expense) || (groupLoading && !group)) {
     return (
       <Screen>
         <ScreenSkeleton circle={size} />
@@ -81,10 +82,12 @@ export default function ExpenseDetail() {
   }
   if (!expense || !group) {
     return (
-      <Screen>
-        <Notice message={error ?? notice?.message ?? t.groups.detail.notFound} />
-        <Button label={t.common.back} variant="secondary" onPress={() => goBackOr(`/grupos/${id}`)} />
-      </Screen>
+      <LoadState
+        loading={false}
+        error={error ?? groupError ?? notice?.message}
+        onRetry={() => void Promise.all([reload(), reloadGroup()])}
+        backTo={`/grupos/${id}`}
+      />
     );
   }
 
