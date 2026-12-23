@@ -12,6 +12,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
 - **Propuestas abiertas, sin publicar:** rama `importar-sintetico` (Splitwise en español y nombres con apellido). Sin migraciones. Falta el OK de Sergio.
+- Encima, rama `arranque-y-callejones`: arranque sin bloqueos, salidas en los callejones, ayuda, borrado de cuenta público, mensajes del servidor en claro y seguridad de la web. Sin migraciones. Falta el OK de Sergio.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos

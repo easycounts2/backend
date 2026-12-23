@@ -132,3 +132,13 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Un nombre que no está en el grupo se pregunta, no se adivina.** «Ana García» no se da por Ana sola: importar a la persona equivocada cambia quién debe a quién. Se elige una vez por archivo.
 - **Dos nombres del archivo no pueden ser la misma persona.** Se avisa y no se importa nada.
 - **Elegido y guardado el primer gasto, ya no se cambia**, para no mezclar dos repartos en la misma importación.
+
+## Arranque, salidas y seguridad (23/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **«Cerrar sesión» cierra solo este dispositivo.** Antes cerraba todos sin decirlo. Para todos hay otra fila. Se revierte en `auth.tsx` (`scope`).
+- **Al salir se borran los gastos sin enviar**, avisando antes: en un móvil compartido, quien entrase después podría verlos.
+- **Un formulario a medias pregunta antes de salir, menos con la salida rápida**, que nunca espera a nadie.
+- **Las fotos se limpian en el móvil, sin recomprimir.** Si una está dañada y no se puede limpiar, no se sube.
+- **La política de contenido va dentro de cada página, con la huella de sus guiones.** Así no hay que permitir guiones en línea. Las cabeceras globales van en `vercel.json`.
+- **El lector de recibos se sirve desde la propia web** en lugar de jsDelivr: unos MB más en cada publicación, cero terceros.
+- **La sesión web sigue en el almacenamiento del navegador.** Una cookie que el código no pueda leer exige un servidor propio delante de Supabase. La política de contenido reduce el riesgo, no lo elimina.
