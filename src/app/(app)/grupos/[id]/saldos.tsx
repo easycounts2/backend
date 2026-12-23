@@ -40,7 +40,7 @@ export default function Balances() {
   const money = useMoney();
   const wide = useWide();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { data, loading, error, reload } = useLedger(id);
@@ -67,7 +67,7 @@ export default function Balances() {
   const b = t.expenses.balances;
   const s = t.expenses.settle;
   const me = myMember(group, userId);
-  const writer = canWrite(me?.role) && !group.archived_at;
+  const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const currency = group.currency;
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const name = (mid: string) => names.get(mid) ?? '?';

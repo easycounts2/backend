@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { GuestBanner } from '@/components/GuestBanner';
 import { Amount, Button, Section, Notice, Screen, Text } from '@/components/ui';
 import { splitExpense } from '@/domain';
 import { expenseErrorMessage, saveExpense } from '@/features/expenses/api';
@@ -22,7 +23,7 @@ type Keyed = ImportRow & { key: string; saved: boolean };
 
 export default function ImportExpenses() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const [rows, setRows] = useState<Keyed[] | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -41,12 +42,8 @@ export default function ImportExpenses() {
     );
   }
   const me = myMember(group, session?.user.id ?? null);
-  if (!canWrite(me?.role) || group.archived_at) {
-    return (
-      <Screen>
-        <Notice message={t.groups.detail.readOnly} />
-      </Screen>
-    );
+  if (!canWrite(me?.role, isGuest) || group.archived_at) {
+    return <Screen>{isGuest ? <GuestBanner /> : <Notice message={t.groups.detail.readOnly} />}</Screen>;
   }
   const people = activeMembers(group).filter((m) => m.role !== 'observer');
   const valid = rows?.filter((r) => !r.error) ?? [];

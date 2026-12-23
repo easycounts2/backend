@@ -40,7 +40,7 @@ const FREQS: readonly Recurrence[] = ['monthly', 'weekly', 'yearly'];
 
 export default function RecurringScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const [rules, setRules] = useState<RecurringExpense[] | null>(null);
   const [form, setForm] = useState<Form | null>(null);
@@ -76,7 +76,7 @@ export default function RecurringScreen() {
 
   const r = t.expenses.recurring;
   const me = myMember(group, session?.user.id ?? null);
-  const writer = canWrite(me?.role) && !group.archived_at;
+  const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const admin = isAdminRole(me?.role);
   const members = sortMembers(activeMembers(group)).filter((m) => m.role !== 'observer');
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));

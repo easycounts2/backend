@@ -43,7 +43,7 @@ const day = (iso: string | null) => (iso ? formatDateEs(iso.slice(0, 10)) : '');
 /** Informe legal con huella y acceso temporal de solo lectura para mediador o abogado. */
 function LegalScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading, error: groupError, reload: reloadGroup } = useGroup(id);
   const [reports, setReports] = useState<LegalReport[] | null>(null);
   const [grants, setGrants] = useState<MediatorGrant[]>([]);
@@ -85,7 +85,7 @@ function LegalScreen() {
   }
 
   const me = myMember(group, session?.user.id ?? null);
-  const writer = canWrite(me?.role) && !group.archived_at;
+  const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const decider = !!me && me.role !== 'observer';
   const today = isoDate();
   const daysNum = Number(days);

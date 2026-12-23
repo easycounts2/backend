@@ -12,7 +12,9 @@ export function myMember(g: Pick<Group, 'members'>, userId: string | null | unde
 }
 
 export const isAdminRole = (r: MemberRole | null | undefined) => r === 'owner' || r === 'admin';
-export const canWrite = (r: MemberRole | null | undefined) => r === 'owner' || r === 'admin' || r === 'member';
+/** Un invitado sin cuenta ve y decide lo suyo, pero no apunta: el servidor se lo rechazaría. */
+export const canWrite = (r: MemberRole | null | undefined, guest = false) =>
+  !guest && (r === 'owner' || r === 'admin' || r === 'member');
 
 /** Roles con los que `mine` puede invitar (nadie invita como owner; solo el owner invita admins). */
 export function invitableRoles(mine: MemberRole | null | undefined): MemberRole[] {

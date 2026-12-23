@@ -53,14 +53,14 @@ async function register(p, name, email) {
     await bruno.goto(BASE + '/unirse/' + token);
     await bruno.waitForTimeout(2500);
     await shot(bruno, 'unirse');
-    await bruno.getByText('Crear cuenta para unirme', { exact: true }).click();
-    await bruno.waitForTimeout(1500);
-    await bruno.getByLabel('Nombre').first().fill('Bruno');
-    await bruno.getByLabel(/email/i).first().fill('bruno@prueba.es');
-    await bruno
-      .getByLabel(/contraseña/i)
-      .first()
-      .fill('Contrasena-segura-1');
+    // Aquí Bruno entra con cuenta: tiene que apuntar gastos. Sin cuenta, en segunda-persona.cjs.
+    await bruno.getByRole('button', { name: 'Ya tengo cuenta' }).click();
+    await bruno.waitForTimeout(1000);
+    await bruno.getByText('¿No tienes cuenta? Créala').click();
+    await bruno.waitForTimeout(1000);
+    await bruno.locator('input[aria-label="Nombre"]').last().fill('Bruno');
+    await bruno.locator('input[aria-label*="mail"]').last().fill('bruno@prueba.es');
+    await bruno.locator('input[aria-label^="Contraseña"]').last().fill('Contrasena-segura-1');
     await bruno.getByRole('button', { name: 'Crear cuenta' }).click();
     await bruno.waitForTimeout(3000);
     await shot(bruno, 'invitacion-con-cuenta');
@@ -179,10 +179,9 @@ async function register(p, name, email) {
     await ana.getByRole('button', { name: 'Dejar entrar' }).click();
     await ana.waitForTimeout(2000);
     check(inside() === '2', 'Ana lo aprueba y Bruno ya está dentro');
-    await bruno.getByRole('button', { name: 'Comprobar ahora' }).click();
-    await bruno.waitForTimeout(1500);
-    await bruno.getByRole('button', { name: 'Abrir el grupo' }).click();
-    await bruno.waitForTimeout(2500);
+    // No toca nada: su pantalla pregunta sola y abre el grupo.
+    await bruno.waitForURL(new RegExp(`/grupos/${peques}`), { timeout: 15000 });
+    await bruno.waitForTimeout(2000);
     await shot(bruno, 'dentro-de-los-peques');
     check((await text(bruno)).includes('Los peques'), 'Bruno ve el grupo tras la aprobación');
   } catch (e) {

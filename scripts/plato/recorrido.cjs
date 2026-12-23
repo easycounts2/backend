@@ -150,7 +150,7 @@ const ok = (n, c, x = '') => {
     await p.waitForTimeout(300);
     ok(
       'la vista previa cambia',
-      (await p.getByText('Entrarás como: Observador').count()) === 1 &&
+      (await p.getByText('entras como observador').count()) === 1 &&
         (await p.getByText('tiene que aprobar tu entrada').count()) === 1,
     );
     await ax(p, 'opciones');
@@ -196,11 +196,17 @@ const ok = (n, c, x = '') => {
       body: JSON.stringify({ p_request: 'mia', p_accept: true }),
     }),
   );
-  await p.getByRole('button', { name: 'Comprobar ahora' }).click();
-  await p.waitForTimeout(600);
-  ok('ya dentro', (await p.getByRole('button', { name: 'Abrir el grupo' }).count()) === 1);
-  await p.getByRole('button', { name: 'Abrir el grupo' }).click();
-  await p.waitForTimeout(1500);
+  ok(
+    'entra sola',
+    await p
+      .getByText('Ya estás dentro')
+      .waitFor({ timeout: 6000 })
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
+  await p.waitForTimeout(2500);
   await p.S('3');
   ok('ve el grupo', (await p.getByText('Los peques').count()) >= 1);
   console.log('== quien administra');

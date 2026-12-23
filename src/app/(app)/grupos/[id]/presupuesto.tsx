@@ -61,7 +61,7 @@ interface PresetForm {
 /** Hijos, reparto pactado por categoría o hijo, presupuesto mensual y cierre de mes con huella. */
 export default function GroupPlanning() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { colors } = useTheme();
   const money = useMoney();
   const { hidden } = useDiscreet();
@@ -112,7 +112,7 @@ export default function GroupPlanning() {
   const me = myMember(group, userId);
   const open = !group.archived_at;
   const admin = isAdminRole(me?.role) && open;
-  const writer = canWrite(me?.role) && open;
+  const writer = canWrite(me?.role, isGuest) && open;
   const members = sortMembers(activeMembers(group));
   const nameOf = (memberId: string) => group.members.find((m) => m.id === memberId)?.display_name ?? '—';
   const activeChildren = data.children.filter((c) => !c.archived_at);

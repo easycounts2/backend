@@ -53,7 +53,7 @@ function memberHint(m: Member, me: Member | null) {
 
 export default function GroupDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload, offlineSince } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
@@ -86,7 +86,7 @@ export default function GroupDetail() {
   const me = myMember(group, userId);
   const archived = Boolean(group.archived_at);
   const admin = isAdminRole(me?.role) && !archived;
-  const writer = canWrite(me?.role) && !archived;
+  const writer = canWrite(me?.role, isGuest) && !archived;
   const members = sortMembers(activeMembers(group));
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
@@ -117,6 +117,8 @@ export default function GroupDetail() {
       label={t.expenses.list.add}
       onPress={() => router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id } })}
     />
+  ) : isGuest && !archived ? (
+    <Button label={t.guest.toAdd} variant="secondary" onPress={() => router.push('/perfil/crear-cuenta')} />
   ) : null;
 
   return (
@@ -183,7 +185,7 @@ export default function GroupDetail() {
             <SkeletonList rows={3} />
           ) : ledger.data.expenses.length === 0 ? (
             <Text tone="muted" style={styles.empty}>
-              {t.expenses.list.empty}
+              {isGuest ? t.guest.empty : t.expenses.list.empty}
             </Text>
           ) : (
             blocks.map((block) => (

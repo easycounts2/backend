@@ -1,3 +1,4 @@
+import { CONSENT_VERSION } from './legal';
 import { supabase } from './supabase';
 
 /**
@@ -10,10 +11,18 @@ export async function isGuestSession(): Promise<boolean> {
   return Boolean(data.session?.user.is_anonymous);
 }
 
-/** Entrar como invitado (sin email ni contraseña). */
-export async function signInAsGuest(captchaToken?: string): Promise<void> {
+/**
+ * Entrar como invitado (sin email ni contraseña). Quien llama enseña antes la línea legal junto al
+ * botón: la aceptación viaja con el alta, como en el registro, y no hace falta otra pantalla.
+ */
+export async function signInAsGuest(name: string, captchaToken?: string): Promise<void> {
   if (!supabase) throw new Error('Sin servidor');
-  const { error } = await supabase.auth.signInAnonymously({ options: { captchaToken } });
+  const { error } = await supabase.auth.signInAnonymously({
+    options: {
+      captchaToken,
+      data: { display_name: name.trim(), consent_version: CONSENT_VERSION, terms_accepted: true },
+    },
+  });
   if (error) throw error;
 }
 

@@ -120,10 +120,11 @@ export async function previewInvitation(token: string): Promise<InvitationPrevie
   return rows?.[0] ?? null;
 }
 
-export async function joinWithInvitation(token: string, memberId?: string | null): Promise<string> {
+/** `name`, solo para invitados sin cuenta: así aparecen con su nombre y no como «Invitado». */
+export async function joinWithInvitation(token: string, memberId?: string | null, name?: string): Promise<string> {
   if (await isGuestSession()) {
     return run(
-      db().rpc('unirse_como_invitado', { p_token: token, p_member: memberId ?? undefined }),
+      db().rpc('unirse_como_invitado', { p_token: token, p_member: memberId ?? undefined, p_name: name }),
     ) as Promise<string>;
   }
   return run(db().rpc('unirse_con_invitacion', { p_token: token, p_member: memberId ?? undefined })) as Promise<string>;

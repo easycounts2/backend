@@ -5,6 +5,7 @@ import {
   Onest_700Bold,
   useFonts,
 } from '@expo-google-fonts/onest';
+import { loadAsync } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -30,7 +31,10 @@ function RootNavigator() {
   const signedIn = Boolean(session) || localPreview;
 
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync();
+    if (loading) return;
+    SplashScreen.hideAsync();
+    // En web, el círculo que se ve mientras llega la app (+html.tsx).
+    if (Platform.OS === 'web') document.getElementById('arranque')?.remove();
   }, [loading]);
 
   // Web: el lector de pantalla pronuncia según el idioma del documento (WCAG 3.1.1).
@@ -70,7 +74,11 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Onest_400Regular, Onest_500Medium, Onest_600SemiBold, Onest_700Bold });
+  const [fontsLoaded] = useFonts({ Onest_400Regular, Onest_500Medium, Onest_600SemiBold });
+  // Solo la usa el saludo de la película: no se espera por ella para enseñar la app.
+  useEffect(() => {
+    if (fontsLoaded) loadAsync({ Onest_700Bold }).catch(() => undefined);
+  }, [fontsLoaded]);
   if (!fontsLoaded) return null;
 
   return (
