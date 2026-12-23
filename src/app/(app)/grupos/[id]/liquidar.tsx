@@ -115,8 +115,11 @@ export default function Settle() {
 
   const currency = group.currency;
   const members = sortMembers(activeMembers(group));
-  const options = members.map((m) => ({ value: m.id, label: m.display_name }));
-  const name = (mid: string) => members.find((m) => m.id === mid)?.display_name ?? '?';
+  // Quien ya salió sigue en las cuentas mientras deba o le deban: tiene que poder saldarse, y con su nombre.
+  const open = new Set(data.balances.filter((b) => b.net_cents !== 0).map((b) => b.member_id));
+  const gone = group.members.filter((m) => m.left_at && open.has(m.id));
+  const options = [...members, ...gone].map((m) => ({ value: m.id, label: m.display_name }));
+  const name = (mid: string) => group.members.find((m) => m.id === mid)?.display_name ?? '?';
   const cents = parseAmount(amount);
   const settledOn = parseDateEs(date);
   const error =

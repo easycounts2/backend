@@ -371,6 +371,11 @@ export const en: Messages = {
       remove: 'Remove from group',
       removeHint: 'Their expenses stay in the group so the accounts still add up.',
       removed: 'No longer in the group.',
+      confirmRemove: 'Tap again to remove this person from the group.',
+      confirmRemoveOwes: (v: string) =>
+        `They still owe ${v}. If you go on, the debt stays in the accounts, but they will no longer see the group. You can settle up first. Tap again to remove them anyway.`,
+      confirmRemoveOwed: (v: string) =>
+        `They are still owed ${v}. If you go on, the debt stays in the accounts, but they will no longer see the group. You can settle up first. Tap again to remove them anyway.`,
       saved: 'Changes saved.',
     },
     notices: {
@@ -400,6 +405,10 @@ export const en: Messages = {
       leaveHint: "You'll stop seeing it. Your expenses stay so the accounts still add up.",
       leaveOwnerBlocked: "You're the owner: before leaving, make someone else owner from Members.",
       confirmLeave: 'Tap again to confirm you are leaving the group.',
+      confirmLeaveOwe: (v: string) =>
+        `You still owe ${v}. If you leave, the debt stays in the accounts and you will no longer see the group. You can settle up and download the CSV first. Tap again to leave anyway.`,
+      confirmLeaveOwed: (v: string) =>
+        `You are still owed ${v}. If you leave, you will no longer see the group or its accounts. You can settle up and download the CSV first. Tap again to leave anyway.`,
     },
   },
   expenses: {
@@ -431,6 +440,7 @@ export const en: Messages = {
       deleted: 'Deleted',
       extraordinary: 'Extraordinary',
       seeAll: 'See all',
+      seeMore: 'See more',
     },
     outbox: {
       queued:
@@ -703,7 +713,10 @@ export const en: Messages = {
       title: 'Import expenses',
       intro:
         'Upload a CSV with the columns Date, Description, Amount and Paid by (and Category if you like). An easycounts, Tricount or Splitwise export works, or an Excel sheet saved as "CSV UTF-8". Payments between people are not imported.',
-      split: 'Each expense is split equally among the group and stays pending acceptance.',
+      split:
+        'If the file says how each expense was split, we keep it. If not, it is split equally among the whole group. Everything stays pending acceptance.',
+      equal: 'split equally',
+      fromFile: 'split from the file',
       pick: 'Choose CSV file',
       ready: (ok: number, bad: number) =>
         bad ? `${ok} expenses ready · ${bad} with errors (won't be imported)` : `${ok} expenses ready to import`,
@@ -720,7 +733,14 @@ export const en: Messages = {
         date: 'Invalid date',
         description: 'Missing description',
         amount: 'Invalid amount',
+        refund: "It's a refund: it won't be imported. Take it off the original expense",
+        currency: (found: string, group: string) => `It's in ${found} and the group uses ${group}: add it by hand`,
+        unknownCurrency: "The file doesn't say which currency the amount is in",
         payer: (name: string) => `"${name}" is not in the group`,
+        twoNames: (name: string) => `More than one person is called "${name}"`,
+        whoPaid: "The file doesn't make clear who paid",
+        paidSum: "What was paid doesn't add up to the amount",
+        splitSum: "The split in the file doesn't add up to the amount",
         read: "We couldn't read the file.",
       },
     },

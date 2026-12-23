@@ -118,3 +118,11 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 
 - **Se decide sobre una versión concreta.** Si el gasto cambió, el servidor lo rechaza, la pantalla se actualiza y la persona vuelve a decidir. No se acepta sola la nueva versión, aunque el cambio sea pequeño.
 - **La versión es opcional en el servidor**, para no romper los móviles con la app anterior. Cuando no quede ninguno, se hace obligatoria.
+
+## Importar y exportar sin inventar cifras (23/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **Una devolución no se importa: se enseña con su motivo.** El servidor solo admite gastos positivos, y darle la vuelta cambiaría quién debe a quién. Reversible si algún día hay devoluciones de verdad.
+- **Otra moneda tampoco se convierte al importar.** Se avisa para apuntarla a mano, donde sí se elige el tipo de cambio. De Tricount se usa su importe ya convertido, solo si se sabe en qué moneda está.
+- **El reparto del archivo manda; si no cuadra al céntimo, la fila no entra.** Sin reparto, a partes iguales, y se dice en cada fila.
+- **Se leen todos los gastos, en páginas de 500.** Una lista incompleta es un error, no un resultado. A cambio, un grupo de miles de gastos descarga más al entrar.
+- **Quitar a alguien pide dos toques y dice lo que queda por saldar, pero no lo impide.** Impedirlo dejaría atrapado un grupo cuando la otra persona no paga.

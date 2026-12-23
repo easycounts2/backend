@@ -30,7 +30,7 @@ describe('importar exportaciones reales', () => {
     expect(rows.reduce((s, r) => s + (r.amountCents ?? 0), 0)).toBe(8420 + 9000 + 3999 + 123456 + 4500);
   });
 
-  it('Tricount: gastos en negativo con coma decimal, fecha con hora; salta transferencias e ingresos', () => {
+  it('Tricount: gastos en negativo con coma decimal, fecha con hora; salta transferencias y avisa del ingreso', () => {
     const members = [
       { id: 'a', display_name: 'Ana' },
       { id: 'b', display_name: 'Bruno' },
@@ -41,6 +41,8 @@ describe('importar exportaciones reales', () => {
       ['2026-11-02', 'Supermercado Lidl', 6240, 'a', null],
       ['2026-11-03', 'Gasolina', 5500, 'b', null],
       ['2026-11-07', 'Cena Lisboa', 8000, 'a', null],
+      // Antes se saltaba sin decirlo, y el total dejaba de cuadrar con el del archivo.
+      ['2026-11-08', 'Ingreso devolución', -1500, 'a', 'Es una devolución: no se importa. Réstala del gasto original'],
     ]);
   });
 });

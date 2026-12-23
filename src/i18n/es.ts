@@ -373,6 +373,11 @@ export const es = {
       remove: 'Quitar del grupo',
       removeHint: 'Sus gastos se quedan en el grupo para que las cuentas cuadren.',
       removed: 'Ya no está en el grupo.',
+      confirmRemove: 'Pulsa otra vez para quitar a esta persona del grupo.',
+      confirmRemoveOwes: (v: string) =>
+        `Todavía debe ${v}. Si sigues, la deuda se queda en las cuentas, pero esta persona dejará de ver el grupo. Podéis liquidar antes. Pulsa otra vez para quitarla igualmente.`,
+      confirmRemoveOwed: (v: string) =>
+        `Todavía se le deben ${v}. Si sigues, la deuda se queda en las cuentas, pero esta persona dejará de ver el grupo. Podéis liquidar antes. Pulsa otra vez para quitarla igualmente.`,
       saved: 'Cambios guardados.',
     },
     notices: {
@@ -402,6 +407,10 @@ export const es = {
       leaveHint: 'Dejarás de verlo. Tus gastos se quedan para que las cuentas cuadren.',
       leaveOwnerBlocked: 'Eres el propietario: antes de salir, nombra a otra persona propietaria desde Miembros.',
       confirmLeave: 'Pulsa otra vez para confirmar que sales del grupo.',
+      confirmLeaveOwe: (v: string) =>
+        `Todavía debes ${v}. Si sales, la deuda se queda en las cuentas y dejarás de ver el grupo. Puedes liquidar y descargar antes el CSV. Pulsa otra vez para salir igualmente.`,
+      confirmLeaveOwed: (v: string) =>
+        `Todavía te deben ${v}. Si sales, dejarás de ver el grupo y sus cuentas. Puedes liquidar y descargar antes el CSV. Pulsa otra vez para salir igualmente.`,
     },
   },
   expenses: {
@@ -433,6 +442,7 @@ export const es = {
       deleted: 'Borrado',
       extraordinary: 'Extraordinario',
       seeAll: 'Ver todos',
+      seeMore: 'Ver más',
     },
     outbox: {
       queued:
@@ -706,7 +716,10 @@ export const es = {
       title: 'Importar gastos',
       intro:
         'Sube un CSV con las columnas Fecha, Concepto, Importe y Pagó (y, si quieres, Categoría). Vale la exportación de easycounts, Tricount o Splitwise, o una hoja de Excel guardada como «CSV UTF-8». Los pagos entre personas no se importan.',
-      split: 'Cada gasto se reparte a partes iguales entre las personas del grupo y queda pendiente de aceptar.',
+      split:
+        'Si el archivo trae el reparto de cada gasto, se respeta. Si no, va a partes iguales entre todo el grupo. Todo queda pendiente de aceptar.',
+      equal: 'a partes iguales',
+      fromFile: 'reparto del archivo',
       pick: 'Elegir archivo CSV',
       ready: (ok: number, bad: number) =>
         bad ? `${ok} gastos listos · ${bad} con errores (no se importarán)` : `${ok} gastos listos para importar`,
@@ -723,7 +736,14 @@ export const es = {
         date: 'Fecha no válida',
         description: 'Falta el concepto',
         amount: 'Importe no válido',
+        refund: 'Es una devolución: no se importa. Réstala del gasto original',
+        currency: (found: string, group: string) => `Está en ${found} y el grupo va en ${group}: apúntalo a mano`,
+        unknownCurrency: 'El archivo no dice en qué moneda está el importe',
         payer: (name: string) => `«${name}» no está en el grupo`,
+        twoNames: (name: string) => `Hay más de una persona que se llama «${name}»`,
+        whoPaid: 'El archivo no deja claro quién pagó',
+        paidSum: 'Lo pagado no suma el importe',
+        splitSum: 'El reparto del archivo no suma el importe',
         read: 'No hemos podido leer el archivo.',
       },
     },
