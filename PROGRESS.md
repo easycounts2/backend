@@ -6,10 +6,11 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–31 y 34 cerrados. CI en verde. Lo último publicado (PR 31, 23/12): registro encadenado, `/verificar`, seguridad y uso a solas; y PR 34: borde superior liso en iPhone.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–32, 34 y 35 cerrados. Lo último publicado (23/12): PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
 - Supabase: las 28 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
+- Sin fusionar: PR 33, rama `arreglo-aprobacion` (aceptar solo lo que se vio). Mientras no se fusione, «Supabase Preview» sale en rojo en `main`: la base de datos tiene una migración que `main` aún no tiene.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
@@ -70,4 +71,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Fila 1: rama `arreglo-aprobacion`. El arreglo y sus pruebas están hechos; la migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Falta fusionar los PR 32 y 33, en ese orden.
+Fila 1: rama `arreglo-aprobacion`. El arreglo y sus pruebas están hechos; la migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). El PR 32 ya está fusionado; falta el 33, con la etiqueta `control-aprobado` y el OK de Sergio.

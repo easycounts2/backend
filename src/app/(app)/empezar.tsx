@@ -1,8 +1,9 @@
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FormHead } from '@/components/FormHead';
+import { UpButton } from '@/components/UpButton';
 import { Button, Rule, Screen, Text } from '@/components/ui';
 import { GROUP_KINDS } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
@@ -12,13 +13,15 @@ import { t } from '@/i18n';
 import { analytics, type EventProps, track } from '@/lib/analytics';
 import { TEMPLATE_OF } from '@/lib/analytics/mapping';
 import { useAuth } from '@/lib/auth';
-import { space } from '@/theme';
+import { goBackOr } from '@/lib/upFrom';
+import { space, useTheme } from '@/theme';
 
 type Option = { value: string; label: string; hint: string };
 
 /** Tres preguntas, todas saltables. Al terminar abre «Nuevo grupo» ya preparado. */
 export default function Onboarding() {
   const { session } = useAuth();
+  const { colors } = useTheme();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>(emptyAnswers);
   const o = t.onboarding;
@@ -69,8 +72,15 @@ export default function Onboarding() {
 
   return (
     <Screen>
+      {/* La flecha recorre las preguntas hacia atrás; en la primera, sale. */}
+      <Stack.Screen
+        options={{
+          headerLeft: () => (
+            <UpButton color={colors.primary} onPress={() => (index > 0 ? setIndex(index - 1) : goBackOr('/'))} />
+          ),
+        }}
+      />
       <View style={styles.top}>
-        {index > 0 ? <Button label={o.back} variant="ghost" onPress={() => setIndex(index - 1)} /> : <View />}
         <Button label={o.skipAll} variant="ghost" style={styles.skip} onPress={() => void finish(answers, true)} />
       </View>
       <View accessibilityLiveRegion="polite" style={styles.hero}>
@@ -102,7 +112,7 @@ export default function Onboarding() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
+  top: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', minHeight: 44 },
   skip: { marginRight: -space.xl },
   hero: { gap: space.sm },
   option: { gap: 2, paddingVertical: space.lg },

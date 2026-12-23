@@ -1,24 +1,24 @@
-import { router, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
-import { UpButton } from '@/components/UpButton';
+import { useBar } from '@/components/bar';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
-import { upFrom } from '@/lib/upFrom';
 import { needsConsent } from '@/lib/legal';
 import { ProfileProvider, useProfile } from '@/lib/profile';
-import { fonts, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 function AppNavigator() {
   const { passwordRecovery } = useAuth();
   const { profile, loading } = useProfile();
   const { ready } = useAppLock();
   const { colors, scheme } = useTheme();
+  const bar = useBar();
 
   // Retención: como mucho un «abrió la app» por día y solo con permiso de métricas.
   useEffect(() => {
@@ -41,31 +41,7 @@ function AppNavigator() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack
-        screenOptions={({ navigation, route }) => ({
-          // Sin historial (enlace, recarga, web instalada), la flecha sube a la pantalla de la que cuelga.
-          headerLeft:
-            navigation.canGoBack() && Platform.OS !== 'web'
-              ? undefined
-              : () => (
-                  <UpButton
-                    color={colors.primary}
-                    onPress={() =>
-                      navigation.canGoBack()
-                        ? navigation.goBack()
-                        : router.replace(upFrom(route.name, route.params as Record<string, unknown>) as never)
-                    }
-                  />
-                ),
-          headerShown: false,
-          headerTitle: '',
-          headerBackTitle: t.common.back,
-          headerShadowVisible: false,
-          headerTintColor: colors.primary,
-          headerStyle: { backgroundColor: colors.background },
-          headerTitleStyle: { fontFamily: fonts.semibold },
-          contentStyle: { backgroundColor: colors.background },
-        })}>
+      <Stack screenOptions={(p) => ({ ...bar(p), headerShown: false })}>
         {/* Tras un enlace de recuperar contraseña: primero, la contraseña nueva */}
         <Stack.Protected guard={passwordRecovery}>
           <Stack.Screen name="nueva-contrasena" />
@@ -82,7 +58,7 @@ function AppNavigator() {
           <Stack.Screen name="perfil/crear-cuenta" options={{ headerShown: true }} />
           {/* Fundido, no deslizamiento: la película empieza donde acaba el registro. */}
           <Stack.Screen name="primer-grupo" options={{ animation: 'fade' }} />
-          <Stack.Screen name="empezar" />
+          <Stack.Screen name="empezar" options={{ headerShown: true }} />
           <Stack.Screen name="pelicula" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />

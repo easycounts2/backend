@@ -3,10 +3,9 @@ import { Stack } from 'expo-router';
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, ListRow, Rule, Screen, Section, Text } from '@/components/ui';
+import { ListRow, Rule, Screen, Section, Text } from '@/components/ui';
 import { useQuickExit } from '@/features/safety/QuickExit';
 import { t } from '@/i18n';
-import { goBackOr } from '@/lib/upFrom';
 import { space } from '@/theme';
 
 /** Los teléfonos son del Ministerio de Igualdad (016, comprobado el 22/12/2026) y el 112 de emergencias. */
@@ -22,7 +21,7 @@ export default function Safety() {
   const exit = useQuickExit();
   const s = t.safety;
   return (
-    <Screen>
+    <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
       <Text variant="display" accessibilityRole="header">
         {s.title}
@@ -65,7 +64,6 @@ export default function Safety() {
       <Text variant="caption" tone="muted">
         {s.notStored}
       </Text>
-      <Button label={t.common.back} variant="secondary" onPress={() => goBackOr('/')} />
     </Screen>
   );
 }

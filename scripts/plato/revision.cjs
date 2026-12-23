@@ -5,9 +5,10 @@
  *   reparto   → arrastrar la línea reparte y las dos partes suman el gasto al céntimo.
  *   extremos  → pantallas pequeñas, nombres largos, importes grandes, modo discreto y movimiento reducido.
  *   axe       → WCAG 2.1 A/AA y desborde a 320 px en todas las capturas, en claro y oscuro.
+ *   volver    → la flecha está fija arriba en todas las pantallas interiores, también al final, y saca de ellas.
  *   borde     → la franja de la hora en iPhone sale lisa y del color de la pantalla (reglas de WebKit, no un iPhone).
  * Uso: node scripts/plato/servidor.mjs <web exportada> &
- *      node scripts/plato/revision.cjs <gesto|viaje|reparto|extremos|axe|borde> [carpeta o capturas,separadas,por,comas]
+ *      node scripts/plato/revision.cjs <gesto|viaje|reparto|extremos|axe|volver|borde> [carpeta o capturas,separadas,por,comas]
  * Necesita `playwright` y, para axe, `axe-core` (valen en NODE_PATH). Termina con código 1 si algo falla.
  */
 const { mkdirSync, readFileSync } = require('fs');
@@ -292,10 +293,110 @@ async function borde(browser) {
   console.log('borde:', total, 'pantallas, tema elegido, cambio en vivo y salida rápida');
 }
 
+const INNER = [
+  '/seguridad',
+  '/verificar',
+  '/legal/privacidad',
+  '/legal/condiciones',
+  '/empezar',
+  '/grupos/nuevo',
+  '/grupos/unirse',
+  '/movimientos/conectar',
+  '/movimientos/reglas',
+  '/movimientos/compartir',
+  '/perfil/editar',
+  '/perfil/contrasena',
+  '/perfil/borrar-cuenta',
+  '/grupos/piso',
+  ...[
+    'ajustes',
+    'estadisticas',
+    'gasto/mercado',
+    'gasto/nuevo',
+    'importar',
+    'informe',
+    'invitar',
+    'liquidar',
+    'miembro/p-lucia',
+    'preaprobaciones',
+    'premium',
+    'presupuesto',
+    'recurrentes',
+    'reglas',
+    'saldos',
+  ].map((r) => `/grupos/piso/${r}`),
+];
+const OUTSIDE = [
+  '/demo',
+  '/acceso',
+  '/registro',
+  '/recuperar',
+  '/seguridad',
+  '/verificar',
+  '/unirse/ejemploPlatoIQgudkid6XdHlZTlNhmv1p0001',
+];
+
+async function volver(browser) {
+  const jobs = [...INNER.map((r) => [r, false]), ...OUTSIDE.map((r) => [r, true])];
+  const total = jobs.length;
+  // Debajo puede quedar montada la pantalla anterior, con su flecha: vale la que se ve arriba.
+  const arrow = async (page) => {
+    for (const a of (await page.getByRole('button', { name: 'Atrás', exact: true }).all()).reverse()) {
+      const box = await a.boundingBox();
+      if (box && box.y >= 0 && box.y <= 40) return { a, box };
+    }
+    return null;
+  };
+  await parallel(jobs, 4, async ([route, anon]) => {
+    const name = `volver ${anon ? 'sin cuenta ' : ''}${route}`;
+    const { ctx, page } = await open(browser, name.replace(/\W/g, ''), anon ? 'invitado' : 'pendiente', {
+      viewport: { width: 390, height: 700 },
+      env: bank,
+      anon,
+    });
+    await page.goto(URL_ + route);
+    await page.waitForTimeout(2500);
+    await page.mouse.move(195, 450);
+    await page.mouse.wheel(0, 9000);
+    await page.waitForTimeout(500);
+    const up = await arrow(page);
+    if (!up) fail(`${name}: sin flecha arriba`);
+    else if (up.box.height < 44 || up.box.width < 44) fail(`${name}: flecha de ${up.box.width} × ${up.box.height}`);
+    else {
+      await up.a.click();
+      await page.waitForTimeout(900);
+      if (new URL(page.url()).pathname === route) fail(`${name}: la flecha no sale`);
+    }
+    await ctx.close();
+  });
+  // Con historial vuelve a la pantalla de la que se vino, no al inicio.
+  for (const [from, link, to] of [
+    ['/perfil', 'Tu seguridad', '/seguridad'],
+    ['/perfil', 'Política de privacidad', '/legal/privacidad'],
+    ['/grupos/piso/informe', 'Abrir la página de verificación', '/verificar'],
+  ]) {
+    const { ctx, page } = await open(browser, `vuelta${to.replace(/\W/g, '')}`, 'pendiente', {
+      viewport: { width: 390, height: 700 },
+      env: bank,
+    });
+    await page.goto(URL_ + from);
+    await page.waitForTimeout(2000);
+    await page.getByText(link).last().click({ timeout: 5000 });
+    await page.waitForURL(`**${to}`);
+    await page.waitForTimeout(600);
+    await (await arrow(page))?.a.click();
+    await page.waitForTimeout(900);
+    const at = new URL(page.url()).pathname;
+    if (at !== from) fail(`volver de ${to}: acaba en ${at}, no en ${from}`);
+    await ctx.close();
+  }
+  console.log('volver:', total, 'pantallas y 3 idas y vueltas');
+}
+
 async function main() {
   const [, , what, arg] = process.argv;
-  const checks = { gesto, viaje, reparto, extremos, axe, borde };
-  if (!checks[what]) throw new Error('Di qué revisar: gesto, viaje, reparto, extremos, axe o borde');
+  const checks = { gesto, viaje, reparto, extremos, axe, volver, borde };
+  if (!checks[what]) throw new Error('Di qué revisar: gesto, viaje, reparto, extremos, axe, volver o borde');
   const browser = await chromium.launch();
   await checks[what](browser, arg);
   await browser.close();

@@ -36,7 +36,12 @@ export function Button({
   const ok = useMotionAllowed();
   const scale = useSharedValue(1);
   const dim = useSharedValue(1);
-  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: dim.value }));
+  const isDisabled = Boolean(disabled || loading);
+  // La opacidad animada pisa a la del estilo: el desactivado tiene que ir aquí o se ve como activo.
+  const pressStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    opacity: isDisabled ? 0.5 : dim.value,
+  }));
   const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
     primary: { bg: colors.primary, fg: colors.onPrimary },
     secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
@@ -45,7 +50,6 @@ export function Button({
     danger: { bg: colors.dangerSoft, fg: colors.danger },
   };
   const p = tint ?? palette[variant];
-  const isDisabled = disabled || loading;
 
   return (
     <AnimatedPressable
@@ -64,13 +68,7 @@ export function Button({
         dim.set(withTiming(1, { duration: motion.fast }));
         onPressOut?.(e);
       }}
-      style={[
-        styles.base,
-        { backgroundColor: p.bg, borderColor: p.border ?? p.bg },
-        pressStyle,
-        isDisabled ? styles.disabled : null,
-        style,
-      ]}
+      style={[styles.base, { backgroundColor: p.bg, borderColor: p.border ?? p.bg }, pressStyle, style]}
       {...rest}>
       {loading ? (
         <ActivityIndicator color={p.fg} />
@@ -97,5 +95,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  disabled: { opacity: 0.5 },
 });

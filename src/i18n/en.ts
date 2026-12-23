@@ -131,7 +131,6 @@ export const en: Messages = {
       'easycounts helps you record and split expenses with other people. You are responsible for what you record in your groups. easycounts is not a bank, does not move money and today does not connect to any bank account: payments between you happen outside the app and are only recorded here. Expenses only count in balances once the people involved accept them, unless the group turns on automatic acceptance. easycounts does not give legal or financial advice. You can delete your account at any time from Profile.',
     privacyBody:
       "Controllers: Sergio and Jorge (easycounts). We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. If you read a receipt with the camera, the text is recognised on your device (on the web, the browser downloads the reading engine once from jsDelivr); the photo is only uploaded if you attach it to the expense. Usage metrics: only if you turn them on (we ask after you create your first group, and it is always in Profile). Until you answer, that session’s events wait in the device’s memory and are discarded if you say no; they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. You can correct your data, download all your data in one file (“Download my data”) and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right (access, rectification, erasure, objection, restriction or portability), write to us and we will answer within one month at most. You can also complain to the Spanish Data Protection Agency (aepd.es). If you delete your account, expenses stay with the group without your personal data. For children we only store the name or nickname you choose: we never ask for date of birth, documents or health data. We recommend not writing diagnoses or medical details in descriptions or notes; the “Health” category is enough.",
-    close: 'Close',
   },
   tabs: { groups: 'Groups', movements: 'Transactions', activity: 'Activity', profile: 'Profile' },
   demo: {
@@ -167,7 +166,6 @@ export const en: Messages = {
     restart: 'Start again',
     simulatePay: 'Simulate the payment',
     allSquare: 'The whole flat, all square',
-    back: 'Back',
   },
   film: {
     hello: 'Hi',
@@ -223,7 +221,6 @@ export const en: Messages = {
     stepLabel: (n: number, total: number) => `Question ${n} of ${total}`,
     skip: 'Skip',
     skipAll: 'Skip all',
-    back: 'Back',
     who: {
       title: 'Who do you share expenses with?',
       body: "We'll set up the group with rules that usually work. You can change them later.",
@@ -970,6 +967,8 @@ export const en: Messages = {
       clear: 'Clear accounts, everyone knows their part.',
       shareImage: 'Share image',
       shareText: 'Share as text',
+      copied: 'Summary copied. Paste it wherever you like.',
+      textFailed: 'The summary could not be shared or copied.',
       failed: 'The image could not be created. Try sharing as text.',
     },
     summary: (month: string, count: number, top: string, settled: boolean) =>
