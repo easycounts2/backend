@@ -32,6 +32,7 @@ node scripts/e2e/segunda-persona.cjs || exit 1
 node scripts/e2e/registro.cjs || exit 1
 node scripts/e2e/dinero.cjs || exit 1
 node scripts/e2e/callejones.cjs || exit 1
+node scripts/e2e/uso-diario.cjs || exit 1
 node scripts/e2e/seguridad.cjs || exit 1
 if [ "$GALERIA" = 1 ]; then
   mkdir -p "$SHOTS/galeria" "$SHOTS/ingles"; rm -f "$SHOTS"/galeria/*.png "$SHOTS"/ingles/*.png

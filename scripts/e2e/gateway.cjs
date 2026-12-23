@@ -102,10 +102,19 @@ http
         path = url.pathname;
       const tok = (req.headers.authorization || '').replace('Bearer ', ''),
         claims = decode(tok);
-      const j = body ? JSON.parse(body) : {};
+      const j = body && !path.startsWith('/storage/') ? JSON.parse(body) : {};
       try {
         if (path.startsWith('/rest/v1/') || path.startsWith('/storage/v1/')) {
-          if (path.startsWith('/storage/')) return send(res, 200, {});
+          if (path.startsWith('/storage/')) {
+            // Almacén de juguete: firma cualquier ruta y sirve un texto fijo; no guarda archivos.
+            const signed = path.match(/^\/storage\/v1(\/object\/sign\/.+)$/);
+            if (signed && req.method === 'POST') return send(res, 200, { signedURL: `${signed[1]}?token=prueba` });
+            if (signed) {
+              res.writeHead(200, { ...cors, 'Content-Type': 'text/plain' });
+              return res.end('RECIBO DE PRUEBA');
+            }
+            return send(res, 200, {});
+          }
           const headers = { ...req.headers };
           delete headers.host;
           delete headers['content-length'];
@@ -159,6 +168,8 @@ http
           if (!u) return send(res, 401, { msg: 'no session' });
           if (req.method === 'PUT') {
             if (j.data) u.meta = { ...u.meta, ...j.data };
+            // Con cuenta, el correo no cambia hasta abrir los enlaces, como en Supabase.
+            if (j.email && !u.anon) return send(res, 200, { ...userObj(u), new_email: j.email });
             if (j.email) {
               delete users[u.email ?? u.id];
               u.email = j.email;
