@@ -10,9 +10,11 @@
 | Nombre            | 30     | easycounts: gastos compartidos                                                                                               |
 | Subtítulo         | 30     | Cuentas claras, sin discutir                                                                                                 |
 | Texto promocional | 170    | Reparte los gastos del piso, la pareja, un viaje o la coparentalidad. Cada gasto cuenta solo cuando lo aceptáis. Al céntimo. |
-| Palabras clave    | 100    | gastos,compartir,piso,pareja,viaje,coparentalidad,dividir,deudas,bizum,cuentas,tricount,splitwise                            |
+| Palabras clave    | 100    | gastos,compartir,piso,pareja,viaje,coparentalidad,dividir,deudas,cuentas,familia,hijos,recibos,grupo                            |
 | Categoría         | —      | Finanzas (secundaria: Productividad)                                                                                         |
 | Edad              | —      | 4+ (sin contenido sensible; no hay compras de dinero real dentro, solo suscripción)                                          |
+
+Las palabras clave no llevan marcas ni nombres de otras apps (antes: «bizum», «tricount» y «splitwise»): la norma 2.3.7 de Apple prohíbe rellenar los metadatos con ellos ([App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), leída el 23/12/2026).
 
 **Descripción (≤ 4.000):**
 
