@@ -25,6 +25,8 @@ create table private.group_safety_owner (
 );
 create index group_safety_owner_member_idx on private.group_safety_owner (member_id);
 revoke all on private.group_safety_owner from public, anon, authenticated;
+-- Sin políticas: solo la leen y escriben las funciones de este archivo.
+alter table private.group_safety_owner enable row level security;
 
 create or replace function private.no_messages(p_group uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
