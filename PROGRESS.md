@@ -6,15 +6,14 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–40 cerrados. Lo último publicado (23/12): PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–42 y 45 cerrados. Lo último publicado (24/12): PR 42, arranque sin bloqueos, salidas, ayuda, borrado de cuenta público y cabeceras de seguridad; PR 45, importar archivos de Splitwise en español y nombres con apellido (el PR 41 salió solo con documentos). Del 23/12: PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
 - Supabase: las 29 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
-- **Propuestas abiertas, sin publicar:** rama `importar-sintetico` (Splitwise en español y nombres con apellido). Sin migraciones. Falta el OK de Sergio.
-- Encima, rama `arranque-y-callejones`: arranque sin bloqueos, salidas en los callejones, ayuda, borrado de cuenta público, mensajes del servidor en claro y seguridad de la web. Sin migraciones. Falta el OK de Sergio.
-- Encima, rama `uso-diario`: buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y guía de marcha atrás. **Dos migraciones sin aplicar** (`20261224090000`, `20261224091000`): van antes de fusionar. Una corrige que no se podía borrar la cuenta de quien había creado un recurrente. Falta el OK de Sergio.
-- Encima, rama `robustez`: la web abre sin conexión y «Descargar mis datos» sale completo. Sin migraciones. Falta el OK de Sergio.
+- Falta de los PR 42 y 45: probarlos con sesión iniciada en producción, un iPhone real y archivos reales de Tricount y Splitwise.
+- **Aprobado por Sergio (23/12), sin publicar:** rama `uso-diario`: buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y guía de marcha atrás. **Dos migraciones sin aplicar** (`20261224090000`, `20261224091000`): van antes de fusionar. Una corrige que no se podía borrar la cuenta de quien había creado un recurrente. Espera a que Sergio confirme las migraciones en pantalla.
+- Encima, rama `robustez`: la web abre sin conexión y «Descargar mis datos» sale completo. Sin migraciones. Aprobado por Sergio; va después de `uso-diario`.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
