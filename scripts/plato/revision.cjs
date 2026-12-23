@@ -5,8 +5,9 @@
  *   reparto   → arrastrar la línea reparte y las dos partes suman el gasto al céntimo.
  *   extremos  → pantallas pequeñas, nombres largos, importes grandes, modo discreto y movimiento reducido.
  *   axe       → WCAG 2.1 A/AA y desborde a 320 px en todas las capturas, en claro y oscuro.
+ *   borde     → la franja de la hora en iPhone sale lisa y del color de la pantalla (reglas de WebKit, no un iPhone).
  * Uso: node scripts/plato/servidor.mjs <web exportada> &
- *      node scripts/plato/revision.cjs <gesto|viaje|reparto|extremos|axe> [carpeta o capturas,separadas,por,comas]
+ *      node scripts/plato/revision.cjs <gesto|viaje|reparto|extremos|axe|borde> [carpeta o capturas,separadas,por,comas]
  * Necesita `playwright` y, para axe, `axe-core` (valen en NODE_PATH). Termina con código 1 si algo falla.
  */
 const { mkdirSync, readFileSync } = require('fs');
@@ -205,10 +206,96 @@ async function axe(browser, only) {
   console.log('axe:', total, 'revisiones');
 }
 
+/**
+ * iPhone (iOS 26+) difumina el borde de arriba de la web instalada salvo que a 4 px, en el centro, haya un
+ * elemento fijo, a todo el ancho, de más de 10 px y con color opaco (WebKit, LocalFrameView::fixedContainerEdges).
+ * Aquí se comprueban esas reglas, que el color sea el que se ve en pantalla y que no se coma ningún toque.
+ */
+async function borde(browser) {
+  const phone = { viewport: { width: 390, height: 797 }, isMobile: true, hasTouch: true };
+  const look = async (page, what) => {
+    const edge = await page.evaluate(() => {
+      const free = document.elementFromPoint(innerWidth / 2, 4);
+      const all = document.createElement('style');
+      all.textContent = '*{pointer-events:auto!important}';
+      document.head.append(all);
+      let el = document.elementFromPoint(innerWidth / 2, 4);
+      all.remove();
+      while (el && !/fixed|sticky/.test(getComputedStyle(el).position)) el = el.parentElement;
+      if (!el) return null;
+      const [r, c] = [el.getBoundingClientRect(), getComputedStyle(el)];
+      const wide = r.width >= 0.9 * innerWidth && r.height > 10 && r.height < innerHeight / 2;
+      return { ok: wide && +c.opacity >= 0.1, color: c.backgroundColor, blocks: free === el };
+    });
+    const png = (await page.screenshot({ clip: { x: 6, y: 1, width: 1, height: 1 }, scale: 'css' })).toString('base64');
+    const seen = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+      g.drawImage(img, 0, 0);
+      return `rgb(${[...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`;
+    }, png);
+    if (!edge?.ok) return fail(what, 'sin elemento fijo arriba: iPhone difuminaría el borde');
+    if (edge.blocks) fail(what, 'la franja se come los toques');
+    if (edge.color !== seen) fail(what, `franja ${edge.color}, pantalla ${seen}`);
+    return edge.color;
+  };
+  const jobs = SHOTS.flatMap((s) => ['light', 'dark'].map((c) => [s, c]));
+  const total = jobs.length;
+  await parallel(jobs, 4, async ([[name, path, o = {}], colorScheme]) => {
+    const { ctx, page } = await open(browser, `borde-${colorScheme}-${name}`, o.scene, {
+      ...phone,
+      colorScheme,
+      anon: o.anon,
+      env: bank,
+    });
+    await page.goto(URL_ + path);
+    await page.waitForTimeout(1200);
+    await look(page, `${name} ${colorScheme}`);
+    await ctx.close();
+  });
+  // Tema elegido en Perfil distinto del del móvil: bien ya sin la app (JavaScript bloqueado) y al cambiarlo en vivo.
+  for (const [mine, colorScheme] of [
+    ['dark', 'light'],
+    ['light', 'dark'],
+  ]) {
+    const { ctx, page } = await open(browser, `borde-${mine}`, 'pendiente', {
+      ...phone,
+      colorScheme,
+      env: { ...bank, 'easycounts.theme': mine },
+    });
+    await page.route('**/*.js', (r) => r.abort());
+    await page.goto(`${URL_}/perfil`);
+    const early = await look(page, `arranque ${mine}`);
+    await page.unroute('**/*.js');
+    await page.goto(`${URL_}/perfil`);
+    await page.waitForTimeout(1500);
+    const late = await look(page, `perfil ${mine}`);
+    if (early !== late) fail(`arranque ${mine}: ${early}, con la app ${late}`);
+    await page.getByText(mine === 'dark' ? 'Claro' : 'Oscuro', { exact: true }).click();
+    await page.waitForTimeout(500);
+    if ((await look(page, `cambio desde ${mine}`)) === late) fail('Cambiar de tema no cambia la franja');
+    await ctx.close();
+  }
+  // La salida rápida ocupa el borde: la franja toma su color y lo devuelve al quitarla.
+  const { page } = await open(browser, 'borde-salida', 'pendiente', { ...phone, env: bank });
+  await page.goto(`${URL_}/seguridad`);
+  await page.waitForTimeout(1500);
+  const before = await look(page, 'seguridad');
+  await page.getByRole('switch').first().click();
+  await page.waitForTimeout(500);
+  if ((await look(page, 'salida rápida')) === before) fail('La franja no toma el color de la salida rápida');
+  await page.getByRole('switch').first().click();
+  await page.waitForTimeout(500);
+  if ((await look(page, 'sin salida rápida')) !== before) fail('La franja no recupera su color');
+  console.log('borde:', total, 'pantallas, tema elegido, cambio en vivo y salida rápida');
+}
+
 async function main() {
   const [, , what, arg] = process.argv;
-  const checks = { gesto, viaje, reparto, extremos, axe };
-  if (!checks[what]) throw new Error('Di qué revisar: gesto, viaje, reparto, extremos o axe');
+  const checks = { gesto, viaje, reparto, extremos, axe, borde };
+  if (!checks[what]) throw new Error('Di qué revisar: gesto, viaje, reparto, extremos, axe o borde');
   const browser = await chromium.launch();
   await checks[what](browser, arg);
   await browser.close();

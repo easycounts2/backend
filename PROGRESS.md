@@ -6,8 +6,9 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–31 cerrados. CI en verde. Lo último publicado (PR 31, 23/12): registro encadenado, `/verificar`, seguridad y uso a solas.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–31 y 34 cerrados. CI en verde. Lo último publicado (PR 31, 23/12): registro encadenado, `/verificar`, seguridad y uso a solas; y PR 34: borde superior liso en iPhone.
 - Supabase: las 28 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
+- Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - No hay ninguna compilación instalable: falta `eas init`.
 
