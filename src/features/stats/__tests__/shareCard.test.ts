@@ -7,17 +7,22 @@ const palette = { pino: '#1F5442', alba: '#F2A25C', tinta: '#14201B', tiza: '#FA
 function fakeCtx() {
   const texts: string[] = [];
   const fills: string[] = [];
+  const fonts: string[] = [];
   const ctx: Ctx2D = {
     fillStyle: '',
     font: '',
     textBaseline: 'top',
     fillRect: () => fills.push(String(ctx.fillStyle)),
-    fillText: (t) => texts.push(t),
+    fillText: (t) => {
+      texts.push(t);
+      fonts.push(ctx.font);
+    },
+    measureText: (t) => ({ width: t.length * parseFloat(ctx.font) * 0.6 }),
     beginPath: () => {},
     arc: () => {},
     fill: () => fills.push(String(ctx.fillStyle)),
   };
-  return { ctx, texts, fills };
+  return { ctx, texts, fills, fonts };
 }
 
 const stats = {
@@ -40,6 +45,15 @@ describe('tarjeta para compartir', () => {
     expect(text.count).toMatch(/7/);
     expect(text.top).toHaveLength(3);
     expect(shareCardAlt(text)).toContain(text.closing);
+  });
+
+  it('el recuento cabe en la tarjeta y usa la letra de la marca', () => {
+    const text = shareCardText(shareableSummary({ ...stats, count: 1280 }, false));
+    const { ctx, texts, fonts } = fakeCtx();
+    drawShareCard(ctx, text, 1080, palette);
+    const font = fonts[texts.indexOf(text.count)];
+    expect(text.count.length * parseFloat(font) * 0.6).toBeLessThanOrEqual(1080 - 2 * 81 + 0.01);
+    expect(fonts.every((f) => /Onest_(400Regular|700Bold)/.test(f))).toBe(true);
   });
 
   it('el canvas dibuja todos los textos con los colores de marca', () => {

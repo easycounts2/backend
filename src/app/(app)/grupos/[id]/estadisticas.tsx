@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
@@ -15,6 +15,7 @@ import { monthlyTrend, monthStats, shareableSummary } from '@/features/stats/sta
 import { ShareCard, type ShareCardRef } from '@/features/stats/ShareCard';
 import { shareCardText } from '@/features/stats/shareCard';
 import { shareCardImage } from '@/features/stats/shareImage';
+import { shareOrCopy } from '@/features/stats/shareText';
 
 import type { CurrencyCode } from '@/domain';
 import { percentText, t } from '@/i18n';
@@ -36,6 +37,9 @@ function GroupStats() {
   const { colors } = useTheme();
   const { hidden } = useDiscreet();
   const size = Math.min(useCircleSize(440), 320);
+  // Tarjeta y botones comparten ancho: en el móvil, el de la columna.
+  const cardSize = Math.min(useWindowDimensions().width - 2 * space.xl, 360);
+  const [sharing, setSharing] = useState(false);
   const s = t.stats;
   const { data: group, loading, error, reload } = useGroup(id);
   const ledger = useLedger(id);
@@ -59,17 +63,25 @@ function GroupStats() {
   const card = shareCardText(shareableSummary(stats, settled));
 
   async function shareImage() {
+    setSharing(true);
     try {
       if (!(await shareCardImage(cardRef, card))) toast({ message: s.card.failed });
     } catch {
       toast({ message: s.card.failed });
+    } finally {
+      setSharing(false);
     }
   }
 
   async function share() {
     const sum = shareableSummary(stats, settled);
     const top = sum.top.map((c) => `${categoryLabel(c.category).toLowerCase()} ${percentText(c.percent)}`).join(', ');
-    await Share.share({ message: s.summary(monthLabel(sum.month), sum.count, top, sum.settled) });
+    try {
+      const how = await shareOrCopy(s.summary(monthLabel(sum.month), sum.count, top, sum.settled));
+      if (how === 'copied') toast({ message: s.card.copied });
+    } catch {
+      toast({ message: s.card.textFailed });
+    }
   }
 
   const main = stats.byCategory[0];
@@ -211,29 +223,32 @@ function GroupStats() {
         </View>
       </Section>
 
-      <Section label={s.card.title}>
-        {stats.count > 0 ? (
-          <View style={styles.cardWrap}>
-            <ShareCard ref={cardRef} text={card} />
+      {/* Sin gastos no hay nada que compartir: el apartado no sale, en vez de dejar botones que no responden. */}
+      {stats.count > 0 ? (
+        <Section label={s.card.title} inset>
+          <Text variant="caption" tone="muted">
+            {s.shareHint}
+          </Text>
+          <View style={[styles.share, { width: cardSize }]}>
+            {/* El filo va fuera de la tarjeta: la separa del fondo claro y no sale en la imagen. */}
+            <View style={[styles.edge, { borderColor: colors.border, borderRadius: (22 * cardSize) / 320 }]}>
+              <ShareCard ref={cardRef} text={card} size={cardSize - 2} />
+            </View>
+            <View style={styles.actions}>
+              <Button label={s.card.shareImage} loading={sharing} onPress={() => void shareImage()} />
+              <Button label={s.card.shareText} variant="ghost" onPress={() => void share()} />
+            </View>
           </View>
-        ) : null}
-        <Button label={s.card.shareImage} disabled={stats.count === 0} onPress={() => void shareImage()} />
-        <Button
-          label={s.card.shareText}
-          variant="secondary"
-          disabled={stats.count === 0}
-          onPress={() => void share()}
-        />
-        <Text variant="caption" tone="muted">
-          {s.shareHint}
-        </Text>
-      </Section>
+        </Section>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  cardWrap: { alignItems: 'center', marginBottom: space.md },
+  share: { alignSelf: 'center', gap: space.lg },
+  edge: { borderWidth: 1, overflow: 'hidden' },
+  actions: { gap: space.sm },
   circle: { alignItems: 'center' },
   monthRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   monthLabel: { flex: 1, textAlign: 'center' },
@@ -242,7 +257,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
   track: { height: 8, borderRadius: radius.md, overflow: 'hidden' },
-  trendLabel: { width: 92 },
+  // Cabe «septiembre 2026» en una línea.
+  trendLabel: { width: 116 },
   trendAmount: { width: 84, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });
 

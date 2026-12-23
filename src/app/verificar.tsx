@@ -94,7 +94,7 @@ export default function Verify() {
   const ok = kind === 'genuine';
 
   return (
-    <Screen>
+    <Screen title={v.title}>
       <Stack.Screen options={{ title: v.title }} />
       <View ref={top} collapsable={false}>
         <Logo />

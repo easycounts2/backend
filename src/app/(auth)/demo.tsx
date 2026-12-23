@@ -168,11 +168,6 @@ export default function Demo() {
             .filter(Boolean)
             .join(' ')}
         </Text>
-        <Button
-          label={d.back}
-          variant="ghost"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/bienvenida'))}
-        />
       </Columns>
     </Screen>
   );
