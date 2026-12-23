@@ -54,7 +54,8 @@ También: la web está en el plan Hobby de Vercel, pensado para uso no comercial
 | Reglas allow | Claude Code las ignora hasta que aceptes la confianza en la carpeta |
 | Sandbox | **No activo.** Pedido en la configuración, pero faltan `bubblewrap` y `socat`; en Windows necesita WSL2 |
 | Sesión que hizo este trabajo | No cargó la configuración: el repo se añadió con la sesión abierta. Rige en sesiones nuevas |
-| CODEOWNERS y guardia | Avisan; solo **obligan** con la rama protegida. La guardia empieza a correr cuando este PR esté en `main` |
+| CODEOWNERS | Avisa; solo **obliga** con la rama protegida |
+| Guardia | Arranca desde el 23/12, con la política del punto 2 de «Solo Sergio»; antes GitHub la bloqueaba. Comprobado en GitHub: el PR 37, que tocaba una prueba e intentaba vaciar la guardia desde su rama, salió en rojo. Solo **obliga** con la rama protegida. Sin probar: que la etiqueta `control-aprobado` la ponga en verde |
 
 Una revisión independiente encontró 5 formas de burlar la primera versión (entre ellas, vaciar la guardia desde la propia rama y colar un `git push` tras cambiar a `main`). Corregidas y añadidas a `scripts/probar-hooks.mjs`: 117 casos.
 
@@ -83,11 +84,17 @@ Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un 
 
 ## Solo Sergio
 
-1. ~~OK a la migración~~ (aplicada el 23/12 como `20261223105616_aceptar_lo_visto`). El PR 32 ya está fusionado; falta el 33.
-2. **Después de fusionar, proteger `main`** (GitHub › Settings › Rules › Rulesets › New branch ruleset, `main`, Active, sin nadie en «Bypass»): Restrict deletions; Block force pushes; Require a pull request, con 0 aprobaciones por ahora; Require status checks: «Comprobación rápida (check.sh)», «Dos personas en el navegador y consultas» y «Pruebas y controles protegidos». No pidas revisión de propietarios todavía: los PR salen de `easycounts2` y GitHub no deja aprobar los propios, así que te bloquearías. Si añades otra cuenta, ponla en CODEOWNERS y actívalo con 1 aprobación.
-3. **Etiqueta `control-aprobado`** (Issues › Labels): la pones tú cuando un cambio en una prueba protegida es legítimo.
-4. **Sandbox en tu Windows:** `wsl --install`; dentro, `sudo apt-get install bubblewrap socat`; abre Claude Code en WSL y comprueba con `/sandbox`. O usa sesiones en la nube.
-5. **`eas init`** y las variables de EAS (`docs/MOVIL.md`), antes del 28/12.
-6. **Google Play:** resolver el tipo de cuenta y juntar 15 personas para el 05/01.
-7. **Supabase:** activar contraseñas filtradas y mínimo de 10 (`docs/ACTIVAR.md`).
-8. Decidir si el repositorio sigue siendo público, borrar `backend-easycounts` y elegir el verde.
+1. ~~OK a la migración~~ (aplicada el 23/12 como `20261223105616_aceptar_lo_visto`). Los PR 32 y 33 ya están fusionados.
+2. ~~Permitir que arranque la guardia~~ (creada el 23/12 con el OK de Sergio). GitHub bloquea `pull_request_target` por defecto en repositorios públicos desde el 02/12/2026. Si hay que rehacerla, en GitHub › Settings › Actions › Policies:
+   - Nombre `guardia`, estado Active.
+   - Workflows: solo la ruta `.github/workflows/guardia.yml`. Nunca `*.yml`: permitiría el evento a cualquier archivo futuro.
+   - Restrict events: solo `pull_request_target`.
+
+   Es un permiso seguro para este archivo: corre con la versión de `main`, sin secretos, con lectura y sin ejecutar nada de la rama. No se cambia a `pull_request` porque entonces la propia rama podría apagarla. Si el repositorio pasa a ser privado, la política deja de hacer falta.
+3. **Después, y solo cuando la guardia haya salido una vez en un PR, proteger `main`** (GitHub › Settings › Rules › Rulesets › New branch ruleset, `main`, Active, sin nadie en «Bypass»): Restrict deletions; Block force pushes; Require a pull request, con 0 aprobaciones por ahora; Require status checks: «Comprobación rápida (check.sh)», «Dos personas en el navegador y consultas» y «Pruebas y controles protegidos». No pidas revisión de propietarios todavía: los PR salen de `easycounts2` y GitHub no deja aprobar los propios, así que te bloquearías. Si añades otra cuenta, ponla en CODEOWNERS y actívalo con 1 aprobación.
+4. **Etiqueta `control-aprobado`** (Issues › Labels): la pones tú cuando un cambio en una prueba protegida es legítimo.
+5. **Sandbox en tu Windows:** `wsl --install`; dentro, `sudo apt-get install bubblewrap socat`; abre Claude Code en WSL y comprueba con `/sandbox`. O usa sesiones en la nube.
+6. **`eas init`** y las variables de EAS (`docs/MOVIL.md`), antes del 28/12.
+7. **Google Play:** resolver el tipo de cuenta y juntar 15 personas para el 05/01.
+8. **Supabase:** activar contraseñas filtradas y mínimo de 10 (`docs/ACTIVAR.md`).
+9. Decidir si el repositorio sigue siendo público, borrar `backend-easycounts` y elegir el verde.

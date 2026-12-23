@@ -6,16 +6,16 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–32, 34 y 35 cerrados. Lo último publicado (23/12): PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–35 cerrados. Lo último publicado (23/12): PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
 - Supabase: las 28 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
-- Sin fusionar: PR 33, rama `arreglo-aprobacion` (aceptar solo lo que se vio). Mientras no se fusione, «Supabase Preview» sale en rojo en `main`: la base de datos tiene una migración que `main` aún no tiene.
+- Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
 
-Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados en la rama `arreglo-aprobacion`; la parte del servidor ya está en producción; aceptar una versión vieja se corta cuando se publique la app nueva (PR 33), que es la que envía la versión.
+Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados y publicados con el PR 33. Los móviles con la app anterior siguen sin enviar la versión que vieron.
 
 | Gravedad | Fallo | Prueba que lo vigila |
 | --- | --- | --- |
@@ -55,7 +55,8 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados en
 | Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
 | Apple Developer, 99 $/año | Sergio |
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
-| Protección de `main` y sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
+| Proteger `main`: sin eso la guardia avisa, pero no impide fusionar (`docs/AUDITORIA.md`, «Solo Sergio», punto 3) | Sergio |
+| Sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
 | Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
 | **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas | Sergio y Jorge |
@@ -71,4 +72,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Fila 1: rama `arreglo-aprobacion`. El arreglo y sus pruebas están hechos; la migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). El PR 32 ya está fusionado; falta el 33, con la etiqueta `control-aprobado` y el OK de Sergio.
+Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: `eas init`.
