@@ -6,12 +6,12 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–35 cerrados. Lo último publicado (23/12): PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–40 cerrados. Lo último publicado (23/12): PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
 - Supabase: las 29 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
-- **Propuesta abierta, sin publicar:** rama `arreglo-dinero` (importar sin inventar cifras, listas completas con más de 200 gastos, aviso al quitar a alguien con deuda). Sin migraciones. Falta el OK de Sergio.
+- **Propuestas abiertas, sin publicar:** rama `importar-sintetico` (Splitwise en español y nombres con apellido). Sin migraciones. Falta el OK de Sergio.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
@@ -26,7 +26,7 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados y 
 | Importa | El aviso de error al aceptar quedaba detrás de los botones | Recorrido de dos personas, por posición en pantalla |
 | Importa | Sin red, «Algo ha fallado» en vez de hablar de la conexión | — (usa `isNetworkError`, ya probada) |
 
-Los de abajo se arreglan en la rama `arreglo-dinero` (23/12), aún sin publicar:
+Arreglados y publicados con el PR 40 (23/12):
 
 | Gravedad | Fallo | Prueba que lo vigila |
 | --- | --- | --- |
