@@ -1,0 +1,64 @@
+# Operación
+
+## 1. Aplicar lo de la rama `infra-confianza`
+
+Primero la base, después la web. Las consultas de la web publicada se han pasado contra la base ya migrada: 40 consultas y 64 llamadas, sin fallos.
+
+1. **Copia antes de nada** (§2). La migración `…103000` quita nombres del historial y eso no se deshace.
+2. En orden: `20261224090000` y `091000` (del PR 43) y después `100000`, `101000`, `102000`, `103000`, `104000`, `105000`.
+3. Abrir la web, apuntar un gasto y aceptarlo con otra cuenta.
+4. `20261224106000`, **sola**: enciende los límites y afecta a todas las peticiones. Repetir el paso 3. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
+5. A la mañana siguiente: `select public.salud();` tiene que decir `"bien": true`.
+
+Por comprobar allí, porque en local no se puede: que `cf-connecting-ip` llega a la base (`select count(*) from private.request_usage` crece en 2 por escritura) y que `pg_cron` ha corrido.
+
+## 2. Copias y restauración
+
+**Objetivo propuesto:** perder como mucho 24 horas (RPO) y volver en menos de 4 (RTO). Con dinero de familias conviene la recuperación a un punto concreto, que es de pago.
+
+| Qué | Cómo |
+| --- | --- |
+| Hacer una copia cifrada | `COPIA_CLAVE=… scripts/copia.sh crear "<url de la base>" ~/copias/easycounts-AAAAMMDD.dump.enc`, desde tu ordenador. La clave, en un gestor de contraseñas y **no** junto a la copia |
+| Ensayar | `scripts/copia.sh ensayar`. 24/12: 40 cuentas, 20 grupos y 1.000 gastos; copia, base borrada y vuelta **idéntica** en 1 s: filas, dinero, registros, reglas y permisos |
+| Restaurar en Supabase | **Sin ensayar.** `auth` y `storage` los gestiona Supabase y no se restauran igual que en un Postgres normal. Hay que hacerlo una vez en un segundo proyecto y cronometrarlo |
+| Recibos y fotos | No van en la copia. Hace falta copiarlos aparte |
+
+Nunca en GitHub, tampoco como artefacto: el repositorio es público.
+
+## 3. El trabajador de la bandeja (`supabase/functions/bandeja`)
+
+Avisos, borrado de archivos y revisión de recibos. Sin desplegar. Pasos de Sergio:
+
+1. Secretos en Supabase: `BANDEJA_SECRETO` (32 caracteres al azar) y `EXPO_ACCESS_TOKEN`.
+2. `npx supabase functions deploy bandeja --no-verify-jwt` (se protege con el secreto).
+3. Llamarla cada minuto con `pg_cron` + `pg_net` y el secreto en Vault.
+4. Probar un aviso en un móvil real. La respuesta de Expo está escrita de memoria: hay que contrastarla con su documentación.
+
+## 4. Vigilar
+
+`public.salud()` (solo con la clave del servidor) da números, sin datos de nadie. La función responde **503** si algo va mal: basta un vigilante gratuito que la llame y mande un correo.
+
+| Si dice | Qué es | Qué hacer |
+| --- | --- | --- |
+| `diaria_parada` | La tarea nocturna lleva 26 h sin correr | `select * from cron.job_run_details order by start_time desc limit 5` |
+| `cola.apartados` > 0 | Encargos que han fallado 8 veces | `select kind, last_error, count(*) from private.outbox where dead_at is not null group by 1, 2` |
+| `integridad` distinto de 0 | Un registro roto o dinero que no cuadra | **Parar y avisar a Sergio y Jorge.** No corregir a mano: antes, copia |
+
+## 5. Entornos
+
+| Entorno | Hoy | Falta |
+| --- | --- | --- |
+| Desarrollo | Postgres y PostgREST locales, datos inventados | — |
+| Pruebas | **No existe** | Segundo proyecto de Supabase y las vistas previas de Vercel apuntando a él |
+| Producción | Supabase + Vercel | Copias |
+
+## 6. Claves
+
+| Clave | Dónde vive | Cambiarla |
+| --- | --- | --- |
+| Clave del servidor de Supabase | Solo en Supabase | Panel › API Keys. Al momento si se sospecha; cada 6 meses |
+| `BANDEJA_SECRETO`, `EXPO_ACCESS_TOKEN` | Secretos de Supabase | Poner la nueva, actualizar la tarea y borrar la vieja; cada 6 meses |
+| Clave de las copias | Gestor de contraseñas de Sergio | Cada año. Guardar la vieja mientras exista una copia hecha con ella |
+| Clave pública de la app | En la app: no es secreta | — |
+
+**Cifrado adicional por campo:** no se ha puesto. Hoy no guardamos tokens bancarios, y cifrar notas o nombres con una clave a la que llega el mismo servidor no protege de quien entre en él. Será obligatorio para los tokens del banco, con la clave en Vault.

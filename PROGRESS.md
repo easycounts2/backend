@@ -15,6 +15,8 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Encima, rama `arranque-y-callejones`: arranque sin bloqueos, salidas en los callejones, ayuda, borrado de cuenta público, mensajes del servidor en claro y seguridad de la web. Sin migraciones. Falta el OK de Sergio.
 - Encima, rama `uso-diario`: buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y guía de marcha atrás. **Dos migraciones sin aplicar** (`20261224090000`, `20261224091000`): van antes de fusionar. Una corrige que no se podía borrar la cuenta de quien había creado un recurrente. Falta el OK de Sergio.
 - Encima, rama `robustez`: la web abre sin conexión y «Descargar mis datos» sale completo. Sin migraciones. Falta el OK de Sergio.
+- Encima, rama `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. **Siete migraciones sin aplicar** (`20261224100000` a `106000`), en el orden de `docs/OPERACION.md`. **En producción esos fallos siguen abiertos** (`docs/RIESGOS.md`). Falta el OK de Sergio.
+- **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos

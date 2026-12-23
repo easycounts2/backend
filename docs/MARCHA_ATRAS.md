@@ -24,6 +24,13 @@ Si lo que falla es una función, se crea una migración nueva con el texto que t
 
 | Migración                               | Si da problemas                                                                                                                                                                                                                                            |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20261224106000_encender_limites` | En segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';` |
+| `20261224105000_limites_y_salud` | Apagar lo anterior basta. Para subir un tope, recrear `private.antes_de_peticion` |
+| `20261224104000_registro_de_permisos` | Quitar los disparadores `t_access`. Deja un hueco: el registro dirá que no cuadra |
+| `20261224103000_privacidad_y_borrado` | Los nombres quitados del historial y los grupos borrados **no se recuperan**: copia antes. Si la app no puede leer algo, `grant select on public.<tabla> to authenticated;`. Volver a abrir los perfiles, solo con motivo |
+| `20261224102000_bandeja_de_salida` | Quitar los disparadores `t_avisar`, `t_avisar_confirmado` y `t_revisar_recibo`. Lo pendiente se queda en la tabla |
+| `20261224101000_dinero_en_la_base` | Si impide guardar algo legítimo, quitar los disparadores `t_cuadra` **y buscar la causa**: significa que algo guardaba mal el dinero |
+| `20261224100000_nadie_decide_por_otro` | Recrear la función que falle con su texto de la migración anterior. Reabre la forma de cargar gastos sin preguntar |
 | `20261224091000_tareas_diarias`         | Parar la tarea: `select cron.unschedule('easycounts-diarias');`. Todo vuelve a avanzar solo al abrir el grupo, como antes. Lo ya limpiado (métricas viejas, invitaciones caducadas, invitados inactivos sin grupo) **no se recupera**                      |
 | ↳ límite de métricas                    | Subirlo en `registrar_eventos` con una migración nueva. Mientras tanto solo se pierden métricas                                                                                                                                                            |
 | ↳ hora de España                        | `alter function <firma> reset timezone;` en cada función afectada                                                                                                                                                                                          |

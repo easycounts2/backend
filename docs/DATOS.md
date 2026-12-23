@@ -1,0 +1,59 @@
+# Mapa de datos
+
+Qué dato hay, dónde, quién lo ve, cuánto dura y quién lo trata. Se actualiza con cada migración. Estado a 24/12/2026 con la rama `infra-confianza`; lo marcado con ⏳ depende de aplicar sus migraciones.
+
+## El viaje de un gasto
+
+```
+Móvil de Ana ──(TLS)──► Supabase, Irlanda ─────────────────────────────► Móvil de Bruno
+  borrador local          1. PostgREST comprueba la sesión                lee con SU sesión:
+  clave de cliente        2. antes_de_peticion: límites, no-store ⏳       la base filtra por fila
+                          3. guardar_gasto: permiso, reparto, clave
+                          4. misma transacción: gasto + historial +
+                             eslabón + encargo de aviso ⏳
+                          5. al cerrar, la base exige que cuadre ⏳
+                                   │
+                          bandeja ─┴─► aviso sin nombre, concepto ni importe ⏳ (trabajador sin desplegar)
+```
+
+La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un almacén privado y se abre con una dirección firmada de 10 minutos, tras comprobar que quien la pide está en el grupo. **Una dirección ya entregada sigue valiendo hasta que caduca**, aunque la persona salga del grupo.
+
+## Inventario
+
+| Dato | Dónde | Quién lo ve | Cuánto dura |
+| --- | --- | --- | --- |
+| Correo, contraseña (cifrada con hash), sesiones | `auth.*` | Nadie por la API | Hasta borrar la cuenta |
+| Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño ⏳. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
+| Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona ⏳ |
+| Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |
+| Recibos | `receipts` (privado) | El grupo | Lo que dure el grupo ⏳ (antes, para siempre) |
+| Historial | `audit_log`, `ledger_chain`, `access_chain` ⏳ | El grupo | Lo que dure el grupo. Sin nombres ⏳ |
+| Informes y cierres de mes | `legal_reports`, `month_closings` | El grupo | Lo que dure el grupo. **Conservan nombres**: son la prueba de cómo estaba ese día |
+| Enlaces de invitación y de mediación | Solo su huella SHA-256 | Quien administra / el grupo | Invitaciones, 90 días tras caducar |
+| Identificador del móvil para avisos | `push_tokens` | Nadie por la API | Hasta cerrar sesión, borrar la cuenta o que deje de existir |
+| Encargos pendientes | `private.outbox` ⏳ | Nadie por la API | Se vacían al hacerse; la fila, 7 días |
+| Contador de peticiones | `private.request_usage` ⏳ | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
+| Métricas de uso | `product_events` | Nadie por la API | 13 meses. Solo con permiso, sin cuenta ni importes |
+| Movimientos del banco (hoy, demo) | **Solo en el dispositivo** | Su dueño | Hasta desconectar o cerrar sesión |
+| Copia para leer sin conexión, reglas, Bizum/IBAN | **Solo en el dispositivo** | Quien lo desbloquee | Hasta cerrar sesión o borrar la cuenta |
+
+## Quién trata los datos
+
+| Encargado | Qué | Dónde | Falta |
+| --- | --- | --- | --- |
+| Supabase | Base, cuentas, archivos | Irlanda (`eu-west-1`) | Firmar su contrato de encargado (DPA) |
+| Vercel | Sirve la web; ve IP y dirección de la página | Red mundial | DPA |
+| Cloudflare Turnstile | CAPTCHA del registro, si se activa | Red mundial | DPA |
+| Expo, y a través suyo Apple y Google | Avisos: un código de móvil y una frase genérica | EE. UU. | DPA. **Sin activar** |
+| RevenueCat, Stripe | Cobros | EE. UU. / UE | **Sin activar** |
+
+Frankfurter (tipos de cambio) recibe dos monedas y una fecha: ningún dato personal, aparte de la IP que ve cualquier web.
+
+## Derechos
+
+| Derecho | Cómo | Probado |
+| --- | --- | --- |
+| Acceso y portabilidad | Perfil › «Descargar mis datos»; grupo: CSV, PDF e informe con todas las versiones | `myData.test.ts`, `dinero.cjs`, `registro_encadenado_test.sql` |
+| Supresión | Perfil › «Borrar mi cuenta» | `privacidad_y_borrado_test.sql`: busca el nombre y el id en **todas** las tablas. Los archivos los borra el trabajador, sin desplegar |
+| Retirar permisos | Métricas y novedades en Perfil; enlaces en el grupo; sesiones, una o todas | `fase1_cuentas_test.sql`, `seguridad.cjs` |
+| Desconectar el banco | Movimientos › desconectar (demo) | Con banco real habrá que repetirlo |

@@ -1120,6 +1120,7 @@ export type Database = {
       generar_informe: { Args: { p_group: string; p_from: string; p_to: string }; Returns: string };
       descargar_informe: { Args: { p_report: string }; Returns: string };
       comprobar_registro: { Args: { p_group: string }; Returns: Json };
+      historial_permisos: { Args: { p_group: string }; Returns: Json };
       verificar_huella: { Args: { p_hash: string }; Returns: Json };
       cambiar_sin_mensajes: { Args: { p_group: string; p_on: boolean }; Returns: undefined };
       verificar_informe: { Args: { p_report: string }; Returns: boolean };

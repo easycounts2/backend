@@ -8,7 +8,7 @@
  */
 import { supabase } from '@/lib/supabase';
 
-export const MY_DATA_VERSION = 2;
+export const MY_DATA_VERSION = 3;
 
 type Row = Record<string, unknown>;
 
@@ -31,6 +31,8 @@ export interface MyDataInput {
   children: Row[];
   reports: Row[];
   agreements: Row[];
+  /** Por grupo: quién entró, salió, administró o cambió reglas, con la huella de cada paso. Sin nombres. */
+  permissions: Row[];
   referralCodes: Row[];
   bankWaitlist: Row[];
 }
@@ -72,6 +74,7 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
       i.memberships.some((m) => m.group_id === c.group_id && !m.left_at && m.role !== 'observer'),
     ),
     reports_i_created: i.reports.filter((r) => r.created_by === i.userId),
+    permission_history: i.permissions,
     my_agreements: i.agreements.filter((a) => memberIds.has(a.member_id as string)),
     my_referral_code: i.referralCodes,
     bank_waitlist: i.bankWaitlist,
@@ -191,6 +194,12 @@ export async function fetchMyData(userId: string, email: string | null) {
     allRows((a, b) => db.from('bank_waitlist').select('*').eq('user_id', userId).order('user_id').range(a, b)),
   ]);
   if (profile.error) throw profile.error;
+  const permissions: Row[] = [];
+  for (const m of memberships.filter((x) => !x.left_at)) {
+    const { data, error } = await db.rpc('historial_permisos', { p_group: m.group_id as string });
+    if (error) throw error;
+    permissions.push({ group_id: m.group_id, ...(data as Row) });
+  }
   const known = new Set(created.map((e) => e.id as string));
   const missing = [...new Set([...payers, ...shares].map((r) => r.expense_id as string))].filter((e) => !known.has(e));
   const others: Row[] = [];
@@ -219,6 +228,7 @@ export async function fetchMyData(userId: string, email: string | null) {
     children,
     reports,
     agreements,
+    permissions,
     referralCodes,
     bankWaitlist,
   });

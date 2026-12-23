@@ -1,5 +1,7 @@
 # Seguridad y privacidad
 
+Este archivo es del arranque (21/12). Lo vigente: [RIESGOS.md](RIESGOS.md), [DATOS.md](DATOS.md) y [OPERACION.md](OPERACION.md).
+
 ## Lo que ya está en la fase 0
 
 - **RLS en todas las tablas.** Una persona solo ve los grupos de los que es miembro. Probado en `supabase/tests/rls_test.sql` (extraño, miembro, observador).
