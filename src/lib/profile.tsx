@@ -6,6 +6,7 @@ import { createContext, PropsWithChildren, useCallback, useContext, useEffect, u
 
 import { useAuth } from './auth';
 import { CONSENT_VERSION } from './legal';
+import { loadWithCache } from './offlineCache';
 import { preparePhoto } from './preparePhoto';
 import { supabase } from './supabase';
 
@@ -51,14 +52,26 @@ interface Loaded {
 /** Lee el perfil y firma la URL de la foto. No toca estado de React. */
 async function loadProfile(userId: string | null): Promise<Loaded> {
   if (!userId || !supabase) return { profile: null, avatarUri: null, error: null };
-  const { data, error } = await supabase.from('profiles').select(COLUMNS).eq('id', userId).single();
-  if (error) return { profile: null, avatarUri: null, error: error.message };
+  const client = supabase;
+  let data: Profile;
+  try {
+    // Con copia, porque sin el perfil no se abre ninguna pantalla con sesión.
+    const r = await loadWithCache('profile', async () => {
+      const { data: row, error } = await client.from('profiles').select(COLUMNS).eq('id', userId).single();
+      if (error) throw error;
+      return row as Profile;
+    });
+    data = r.data;
+    if (r.offlineSince) return { profile: data, avatarUri: null, error: null };
+  } catch (e) {
+    return { profile: null, avatarUri: null, error: (e as { message?: string }).message ?? String(e) };
+  }
   let avatarUri: string | null = null;
-  if (data?.avatar_url) {
+  if (data.avatar_url) {
     const signed = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(data.avatar_url, 3600);
     avatarUri = signed.data?.signedUrl ?? null;
   }
-  return { profile: data as Profile, avatarUri, error: null };
+  return { profile: data, avatarUri, error: null };
 }
 
 const ProfileContext = createContext<ProfileValue | null>(null);

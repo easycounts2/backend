@@ -50,10 +50,8 @@ export function forget(key: string): void {
 
 async function userKey(key: string): Promise<string | null> {
   if (!supabase) return null;
-  // Sin red, la sesión caducada no se puede renovar: vale la guardada para saber de quién son las copias.
-  const uid = isOffline()
-    ? (await storedSession())?.user.id
-    : ((await supabase.auth.getSession()).data.session ?? (await storedSession()))?.user.id;
+  // La guardada primero: sin red, Supabase tarda medio minuto en rendirse, y aquí solo hace falta saber de quién es.
+  const uid = ((await storedSession()) ?? (await supabase.auth.getSession()).data.session)?.user.id;
   if (uid !== owner) {
     memory.clear();
     owner = uid ?? null;
@@ -61,36 +59,47 @@ async function userKey(key: string): Promise<string | null> {
   return uid ? `${PREFIX}${uid}.${key}` : null;
 }
 
+/** Con una red que no contesta (metro, wifi de hotel), cuánto se espera antes de enseñar la copia. */
+const PATIENCE = 8000;
+
 /**
- * Carga con red y guarda copia; si la red falla y hay copia, devuelve la copia con su fecha.
+ * Carga con red y guarda copia; si la red falla o no contesta y hay copia, devuelve la copia con su fecha.
  * Cualquier otro error se lanza tal cual.
  */
 export async function loadWithCache<T>(
   key: string,
   load: () => Promise<T>,
+  patience = PATIENCE,
 ): Promise<{ data: T; offlineSince: string | null }> {
   const k = await userKey(key).catch(() => null);
-  const saved = async (): Promise<{ data: T; offlineSince: string } | null> => {
-    const raw = k ? await AsyncStorage.getItem(k).catch(() => null) : null;
-    if (!raw) return null;
-    const copy = JSON.parse(raw) as Cached<T>;
-    return { data: copy.data, offlineSince: copy.savedAt };
+  const raw = k ? await AsyncStorage.getItem(k).catch(() => null) : null;
+  const copy = () => {
+    const c = JSON.parse(raw!) as Cached<T>;
+    return { data: c.data, offlineSince: c.savedAt };
   };
   // Si el navegador ya sabe que no hay red, no se hace esperar a nadie.
-  const copy = isOffline() ? await saved() : null;
-  if (copy) return copy;
-  try {
-    const data = await load();
-    if (k) remember(key, data);
-    if (k)
-      await AsyncStorage.setItem(k, JSON.stringify({ data, savedAt: new Date().toISOString() })).catch(() => undefined);
-    return { data, offlineSince: null };
-  } catch (e) {
-    if (!isNetworkError(e)) forget(key);
-    const old = isNetworkError(e) ? await saved() : null;
-    if (!old) throw e;
-    return old;
-  }
+  if (raw && isOffline()) return copy();
+  const fresh = (async () => {
+    try {
+      const data = await load();
+      if (k) {
+        remember(key, data);
+        const saved = JSON.stringify({ data, savedAt: new Date().toISOString() });
+        await AsyncStorage.setItem(k, saved).catch(() => undefined);
+      }
+      return { data, offlineSince: null };
+    } catch (e) {
+      if (!isNetworkError(e)) forget(key);
+      if (!raw || !isNetworkError(e)) throw e;
+      return copy();
+    }
+  })();
+  if (!raw) return fresh;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<{ data: T; offlineSince: string }>((r) => {
+    timer = setTimeout(() => r(copy()), patience);
+  });
+  return Promise.race([fresh, late]).finally(() => clearTimeout(timer));
 }
 
 /** Borra todas las copias de este dispositivo (al cerrar sesión o borrar la cuenta). */

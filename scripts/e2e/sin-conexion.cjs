@@ -78,6 +78,7 @@ const sees = (p, t, timeout = 12000) =>
   check(await sees(p, '¿easycounts mueve dinero?'), 'una página que no se había abierto también se abre');
   const med = await p.goto(`${BASE}/mediador/${'m'.repeat(43)}`).catch(() => null);
   check(!med, 'el enlace del mediador no se sirve desde la copia');
+  await p.waitForTimeout(500); // Chrome termina de enseñar su página de error
 
   await p.goto(`${BASE}/grupos/${g}`);
   await sees(p, /Sin conexión/);
