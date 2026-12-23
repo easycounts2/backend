@@ -4,6 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { LoadState } from '@/components/LoadState';
 import { Avatar, Button, Section, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
+import { formatCents } from '@/domain';
+import { getBalances } from '@/features/expenses/api';
+import { netOf } from '@/features/expenses/rules';
 import { changeRole, groupErrorMessage, removeMember, renameMember } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
@@ -22,6 +25,8 @@ export default function MemberDetail() {
   const [name, setName] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
+
+  const [askRemove, setAskRemove] = useState<string | null>(null);
 
   const member = group?.members.find((m) => m.id === memberId) ?? null;
   if (loading && !member)
@@ -56,6 +61,24 @@ export default function MemberDetail() {
   }
 
   const setRole = (r: MemberRole) => act(`role-${r}`, () => changeRole(member.id, r), t.groups.member.saved);
+
+  /** El primer toque pregunta, con lo que quede por saldar a la vista. El segundo quita. */
+  async function remove() {
+    if (askRemove) return act('remove', () => removeMember(member!.id), t.groups.member.removed, true);
+    setBusy('remove');
+    setNotice(null);
+    try {
+      const net = netOf(await getBalances(group!.id), member!.id);
+      const left = formatCents(Math.abs(net), group!.currency);
+      const m = t.groups.member;
+      setAskRemove(net < 0 ? m.confirmRemoveOwes(left) : net > 0 ? m.confirmRemoveOwed(left) : m.confirmRemove);
+    } catch (e) {
+      // Sin saber si debe algo no se quita a nadie.
+      setNotice({ message: groupErrorMessage(e), tone: 'danger' });
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
     <Screen>
@@ -126,11 +149,13 @@ export default function MemberDetail() {
 
       {removable ? (
         <Section inset>
+          {/* Encima del botón: aparece a la vista y lo aparta del dedo, así un doble toque no quita a nadie. */}
+          {askRemove ? <Notice message={askRemove} tone="danger" /> : null}
           <Button
             label={t.groups.member.remove}
             variant="danger"
             loading={busy === 'remove'}
-            onPress={() => void act('remove', () => removeMember(member.id), t.groups.member.removed, true)}
+            onPress={() => void remove()}
           />
           <Text variant="caption" tone="muted">
             {t.groups.member.removeHint}

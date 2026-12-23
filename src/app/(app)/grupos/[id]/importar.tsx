@@ -58,7 +58,7 @@ export default function ImportExpenses() {
     const asset = res.canceled ? null : res.assets[0];
     if (!asset) return;
     try {
-      const built = buildImport(await readText(asset.uri), people);
+      const built = buildImport(await readText(asset.uri), people, undefined, group!.currency);
       if (built.error) {
         setRows(null);
         return setNotice({ message: built.error, tone: 'danger' });
@@ -79,14 +79,14 @@ export default function ImportExpenses() {
     const savedKeys = new Set<string>();
     try {
       for (const r of todo) {
-        const split = splitExpense(r.amountCents!, { kind: 'equal', members: people.map((p) => p.id) });
+        const equal = r.shares ? {} : splitExpense(r.amountCents!, { kind: 'equal', members: people.map((p) => p.id) });
         await saveExpense({
           groupId: group!.id,
           description: r.description,
           amountCents: r.amountCents!,
-          payers: [{ member_id: r.payerId!, amount_cents: r.amountCents! }],
-          shares: people.map((p) => ({ member_id: p.id, amount_cents: split[p.id] ?? 0 })),
-          split: 'equal',
+          payers: r.payers,
+          shares: r.shares ?? people.map((p) => ({ member_id: p.id, amount_cents: equal[p.id] ?? 0 })),
+          split: r.split,
           category: r.category,
           spentAt: r.date!,
           note: null,
@@ -133,6 +133,7 @@ export default function ImportExpenses() {
                       s.line(r.line),
                       r.date ? formatDateEs(r.date) : null,
                       r.error ?? r.payerName,
+                      r.error ? null : r.shares ? s.fromFile : s.equal,
                       r.saved ? '✓' : null,
                     ]
                       .filter(Boolean)
