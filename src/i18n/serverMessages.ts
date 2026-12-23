@@ -7,6 +7,8 @@ import { lang as appLang, localeFor, type Lang } from './index';
 
 /** Mensaje del servidor («%» = dato) → inglés. Un dato en céntimos se escribe ya como importe. */
 export const SERVER_MESSAGES_EN: Record<string, string> = {
+  'Demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo.':
+    'Too many requests in a row. Wait a moment and try again.',
   'Este gasto está en disputa: la retira quien la abrió, o se corrige el gasto':
     'This expense is disputed: whoever opened the dispute withdraws it, or the expense is corrected',
   'No hay ninguna pregunta por responder en este gasto': "There's no open question on this expense",
