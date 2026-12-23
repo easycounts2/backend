@@ -120,11 +120,14 @@ export interface RecurringExpense {
   amount_cents: number;
   payer_member: string;
   members: string[];
+  /** Porcentaje de cada persona de `members`, en puntos básicos (7000 = 70 %). Null: a partes iguales. */
+  weights?: number[] | null;
   frequency: Recurrence;
   anchor_on: string;
   next_on: string;
   active: boolean;
-  created_by: string;
+  /** Null si quien la creó ha borrado su cuenta. */
+  created_by: string | null;
 }
 
 /** Regla del grupo: la de su categoría manda sobre la general; dentro, la de umbral más bajo. */

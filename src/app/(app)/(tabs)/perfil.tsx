@@ -7,6 +7,8 @@ import { GuestBanner } from '@/components/GuestBanner';
 import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
 import { Avatar, ChipGroup, ListRow, Notice, Screen, Section, Text, useToast } from '@/components/ui';
 import { t } from '@/i18n';
+import { type LangPreference, langPreference } from '@/i18n/preference';
+import { changeLanguage } from '@/lib/language';
 import { useDiscreet } from '@/lib/discreet';
 import { fetchMyData, myDataFileName } from '@/features/account/myData';
 import { pendingCount } from '@/features/expenses/outboxStore';
@@ -145,6 +147,13 @@ export default function ProfileTab() {
           hint={profile?.default_currency}
           onPress={() => router.push('/perfil/editar')}
         />
+        {session?.user.email && isBackendConfigured ? (
+          <ListRow
+            label={t.profile.changeEmail}
+            hint={session.user.email}
+            onPress={() => router.push('/perfil/correo')}
+          />
+        ) : null}
         {usesPassword ? (
           <ListRow label={t.profile.changePassword} onPress={() => router.push('/perfil/contrasena')} />
         ) : null}
@@ -163,6 +172,15 @@ export default function ProfileTab() {
             value={theme.preference}
             onChange={theme.setPreference}
           />
+          <ChipGroup<LangPreference>
+            label={t.profile.language}
+            options={(['system', 'es', 'en'] as const).map((v) => ({ value: v, label: t.profile.languages[v] }))}
+            value={langPreference()}
+            onChange={(v) => void changeLanguage(v)}
+          />
+          <Text variant="caption" tone="muted">
+            {t.profile.languageHint}
+          </Text>
         </View>
       </Section>
 
@@ -230,5 +248,5 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, gap: 2 },
   circle: { alignItems: 'center', gap: space.lg },
   center: { textAlign: 'center' },
-  block: { paddingVertical: space.lg },
+  block: { paddingVertical: space.lg, gap: space.lg },
 });

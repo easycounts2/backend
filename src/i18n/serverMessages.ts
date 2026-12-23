@@ -27,6 +27,9 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
     'The payment (%) is larger than the outstanding debt (%)',
   'El periodo no puede pasar de 5 años': "The period can't be longer than 5 years",
   'El recibo no se ha subido': "The receipt wasn't uploaded",
+  'El recibo ya forma parte de lo que se ha aceptado: se puede cambiar, pero no quitar':
+    'The receipt is part of what was accepted: you can replace it but not remove it',
+  'Los porcentajes tienen que sumar 100': 'The percentages must add up to 100',
   'El reparto (% céntimos) no coincide con el total (% céntimos)': "The split (%) doesn't match the total (%)",
   'El tipo de cambio tiene que ser positivo': 'The exchange rate must be positive',
   'Elige al menos una persona para repartir': 'Choose at least one person to split with',

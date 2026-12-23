@@ -7,6 +7,7 @@ describe('enlaces de vuelta a la app', () => {
       tipo: null,
       error: null,
       errorDescription: null,
+      message: null,
     });
   });
 
@@ -27,5 +28,10 @@ describe('enlaces de vuelta a la app', () => {
     expect(p.error).toBe('otp_expired');
     expect(p.errorDescription).toBe('Email link is invalid');
     expect(p.code).toBeNull();
+  });
+
+  it('al cambiar el correo, avisa de que falta el otro enlace', () => {
+    const p = parseAuthCallback('https://x.test/auth/callback?tipo=correo#message=Confirmation+link+accepted');
+    expect([p.tipo, p.code, p.message]).toEqual(['correo', null, 'Confirmation link accepted']);
   });
 });

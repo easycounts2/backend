@@ -25,7 +25,7 @@ export default function AuthCallback() {
     if (!url) return;
     let active = true;
     completeAuthFromUrl(url)
-      .then(({ tipo, signedIn }) => {
+      .then(({ tipo, signedIn, half }) => {
         if (!active) return;
         if (tipo === 'recuperar' && signedIn) {
           setPasswordRecovery(true);
@@ -34,6 +34,8 @@ export default function AuthCallback() {
           // El enlace del email puede abrirse en otra pestaña o navegador, sin la descarga del registro.
           if (tipo === 'confirmar') preloadFilm();
           router.replace('/');
+        } else if (tipo === 'correo') {
+          setMessage(half ? t.auth.changeEmail.half : t.auth.changeEmail.done);
         } else {
           setMessage(t.auth.callback.verifiedElsewhere);
         }
