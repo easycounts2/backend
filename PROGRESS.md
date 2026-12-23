@@ -6,9 +6,9 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–30 cerrados. CI en verde.
-- Supabase: las 25 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
-- Rama aparte y **sin terminar**: `sprint-confianza` (registro encadenado, verificador de informes, salida rápida; 2 migraciones sin aplicar). No entra en enero sin decisión de Sergio.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–31 cerrados. CI en verde. Lo último publicado (PR 31, 23/12): registro encadenado, `/verificar`, seguridad y uso a solas.
+- Supabase: las 27 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
+- Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos
@@ -55,7 +55,7 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados en
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
 | Protección de `main` y sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
-| Revisión legal, precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
+| Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
 | **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas | Sergio y Jorge |
 | Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`), para después del lanzamiento | Jorge |
 

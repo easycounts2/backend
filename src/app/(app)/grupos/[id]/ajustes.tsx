@@ -12,6 +12,7 @@ import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
 import { NoticePrefsCard } from '@/features/groups/NoticePrefsCard';
 import { activeMembers, isAdminRole, mustTransferBeforeLeaving, myMember, sortMembers } from '@/features/groups/rules';
 import type { GroupKind } from '@/features/groups/types';
+import { setNoMessages, useNoMessages } from '@/features/safety/api';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
@@ -21,6 +22,7 @@ export default function GroupSettings() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, reload } = useGroup(id);
+  const quiet = useNoMessages(id);
   const [draft, setDraft] = useState<{
     name?: string;
     kind?: GroupKind;
@@ -245,6 +247,19 @@ export default function GroupSettings() {
               onPress={() => void act('agreedClear', () => setAgreedPercents(group.id, {}), t.expenses.agreed.saved)}
             />
           ) : null}
+        </Section>
+      ) : null}
+
+      {me && me.role !== 'observer' && !archived ? (
+        <Section label={t.safety.title}>
+          <ListRow
+            label={t.safety.noMessages}
+            hint={t.safety.noMessagesHint}
+            value={quiet.on}
+            disabled={busy === 'quiet'}
+            onValueChange={(v) => void act('quiet', () => setNoMessages(group.id, v).then(quiet.reload))}
+          />
+          <ListRow label={t.safety.open} hint={t.safety.openHint} onPress={() => router.push('/seguridad')} />
         </Section>
       ) : null}
 

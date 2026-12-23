@@ -43,6 +43,8 @@ import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { useNoMessages } from '@/features/safety/api';
+import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -60,6 +62,7 @@ export default function ExpenseDetail() {
   const size = useCircleSize(500);
   const wide = useWide();
   const { data: group } = useGroup(id);
+  const { on: quiet } = useNoMessages(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
@@ -272,16 +275,30 @@ export default function ExpenseDetail() {
             {/* Al escribir, la pantalla es solo eso: el círculo deja sitio a tus palabras. */}
             {writing ? (
               <View style={styles.gap}>
-                <TextField
-                  label={d[writing.label]}
-                  hint={writing.hint ? d[writing.hint] : undefined}
-                  value={reason}
-                  onChangeText={setReason}
-                  maxLength={mode === 'reject' ? 300 : 500}
-                  multiline
-                  autoFocus
-                />
-                <CalmWritingHelp mode={mode as keyof typeof FORMS} value={reason} onChange={setReason} />
+                {quiet ? (
+                  <>
+                    <Text tone="muted">{t.safety.noMessagesOn}</Text>
+                    <PhrasePicker
+                      kind={mode === 'ask' || mode === 'answer' ? mode : 'reason'}
+                      label={d[writing.label]}
+                      value={reason}
+                      onChange={setReason}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <TextField
+                      label={d[writing.label]}
+                      hint={writing.hint ? d[writing.hint] : undefined}
+                      value={reason}
+                      onChangeText={setReason}
+                      maxLength={mode === 'reject' ? 300 : 500}
+                      multiline
+                      autoFocus
+                    />
+                    <CalmWritingHelp mode={mode as keyof typeof FORMS} value={reason} onChange={setReason} />
+                  </>
+                )}
                 <Notice message={notice?.tone === 'danger' ? notice.message : null} />
                 <View style={styles.actions}>
                   <Button label={d.cancel} variant="secondary" style={styles.flex} onPress={() => setMode('idle')} />
@@ -455,7 +472,11 @@ export default function ExpenseDetail() {
           <Section label={d.deleteTitle}>
             <View style={styles.form}>
               <Text>{d.deleteBody}</Text>
-              <TextField label={d.deleteReason} value={reason} onChangeText={setReason} maxLength={300} />
+              {quiet ? (
+                <PhrasePicker kind="reason" label={d.deleteReason} value={reason} onChange={setReason} />
+              ) : (
+                <TextField label={d.deleteReason} value={reason} onChangeText={setReason} maxLength={300} />
+              )}
               <View style={styles.actions}>
                 <Button label={d.cancel} variant="secondary" style={styles.flex} onPress={() => setMode('idle')} />
                 <Button

@@ -88,6 +88,8 @@ export default function GroupDetail() {
   const admin = isAdminRole(me?.role) && !archived;
   const writer = canWrite(me?.role, isGuest) && !archived;
   const members = sortMembers(activeMembers(group));
+  const others = members.filter((m) => m.id !== me?.id && m.role !== 'observer');
+  const alone = others.every((m) => !m.user_id) ? others : [];
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
   const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
@@ -169,6 +171,13 @@ export default function GroupDetail() {
               </View>
             ) : ledger.loading ? (
               <View style={{ height: size }} />
+            ) : null}
+
+            {/* Quien lo lleva a solas tiene que saber lo que eso vale: nadie más lo ha confirmado. */}
+            {group.kind === 'coparentalidad' && me && alone.length && !archived ? (
+              <Text variant="caption" tone="muted" style={styles.alone}>
+                {t.safety.solo.notice(alone.map((m) => m.display_name).join(', '))}
+              </Text>
             ) : null}
 
             {wide ? addExpense : null}
@@ -320,6 +329,7 @@ const styles = StyleSheet.create({
   },
   // El círculo casi toca los bordes del móvil: es la pantalla, no una pieza dentro de ella.
   circle: { marginHorizontal: -space.sm, alignItems: 'center' },
+  alone: { textAlign: 'center' },
   empty: { paddingVertical: space.lg },
   month: { paddingTop: space.lg, paddingBottom: space.xs },
   mine: { fontFamily: fonts.semibold },

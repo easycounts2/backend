@@ -22,8 +22,16 @@ export type Database = {
           updated_at: string;
           yearly_cents: number;
         };
-        Insert: never;
-        Update: never;
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
         Relationships: [];
       };
       group_entitlements: {
@@ -36,26 +44,58 @@ export type Database = {
           trial_used: boolean;
           updated_at: string;
         };
-        Insert: never;
-        Update: never;
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
         Relationships: [];
       };
       referral_codes: {
         Row: { code: string; created_at: string; credit_days: number; user_id: string };
-        Insert: never;
-        Update: never;
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
         Relationships: [];
       };
       referral_redemptions: {
         Row: { activated_at: string | null; created_at: string; group_id: string; referrer: string };
-        Insert: never;
-        Update: never;
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
         Relationships: [];
       };
       bank_waitlist: {
         Row: { bank_name: string | null; created_at: string; user_id: string };
-        Insert: never;
-        Update: never;
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
         Relationships: [];
       };
       approval_rules: {
@@ -137,6 +177,35 @@ export type Database = {
           id?: string;
           name?: string;
         };
+        Relationships: [];
+      };
+      ledger_chain: {
+        Row: {
+          created_at: string;
+          digest: string;
+          entity: string;
+          entity_id: string;
+          group_id: string;
+          hash: string;
+          prev_hash: string;
+          seq: number;
+        };
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
+        Relationships: [];
+      };
+      group_safety: {
+        Row: { group_id: string; no_messages: boolean };
+        Insert: { group_id: string; no_messages?: boolean };
+        Update: { group_id?: string; no_messages?: boolean };
         Relationships: [];
       };
       month_closings: {
@@ -711,8 +780,16 @@ export type Database = {
           status: string;
           user_id: string;
         };
-        Insert: never;
-        Update: never;
+        Insert: {
+          group_id: string;
+          seq: number;
+          entity: string;
+          entity_id: string;
+          digest: string;
+          prev_hash: string;
+          hash: string;
+        };
+        Update: { group_id?: string };
         Relationships: [];
       };
       group_invitations: {
@@ -1040,6 +1117,10 @@ export type Database = {
       cerrar_mes: { Args: { p_group: string; p_month: string }; Returns: string };
       verificar_cierre: { Args: { p_closing: string }; Returns: boolean };
       generar_informe: { Args: { p_group: string; p_from: string; p_to: string }; Returns: string };
+      descargar_informe: { Args: { p_report: string }; Returns: string };
+      comprobar_registro: { Args: { p_group: string }; Returns: Json };
+      verificar_huella: { Args: { p_hash: string }; Returns: Json };
+      cambiar_sin_mensajes: { Args: { p_group: string; p_on: boolean }; Returns: undefined };
       verificar_informe: { Args: { p_report: string }; Returns: boolean };
       proponer_mediador: {
         Args: { p_group: string; p_label: string; p_days?: number };

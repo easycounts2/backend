@@ -2,7 +2,7 @@ import { GroupError } from '@/features/groups/api';
 import { t } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
-import type { LegalContent, LegalReport, MediatorGrant } from './types';
+import type { LedgerCheck, LegalContent, LegalReport, MediatorGrant } from './types';
 
 function db() {
   if (!supabase) throw new GroupError(t.auth.errors.notConfigured);
@@ -31,6 +31,16 @@ export const generateReport = (groupId: string, from: string, to: string) =>
   run(db().rpc('generar_informe', { p_group: groupId, p_from: from, p_to: to })) as Promise<string>;
 
 export const verifyReport = (id: string) => run(db().rpc('verificar_informe', { p_report: id }));
+
+/** El texto exacto cuya huella es la del informe. */
+export async function reportFile(id: string): Promise<string> {
+  const text = await run(db().rpc('descargar_informe', { p_report: id }));
+  if (!text) throw new GroupError(t.legalReport.reports.missing);
+  return text;
+}
+
+export const checkLedger = async (groupId: string) =>
+  (await run(db().rpc('comprobar_registro', { p_group: groupId }))) as unknown as LedgerCheck;
 
 export async function listGrants(groupId: string): Promise<MediatorGrant[]> {
   const rows = await run(

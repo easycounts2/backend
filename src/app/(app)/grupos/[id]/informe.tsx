@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
@@ -8,20 +8,22 @@ import { LoadState } from '@/components/LoadState';
 import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { formatDateEs, isoDate } from '@/features/expenses/rules';
-import { sharePdf } from '@/features/expenses/share';
+import { shareCsv, shareJson, sharePdf } from '@/features/expenses/share';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import {
   approveMediator,
+  checkLedger,
   generateReport,
   listGrants,
   listReports,
   proposeMediator,
+  reportFile,
   revokeMediator,
   verifyReport,
 } from '@/features/legal/api';
-import { buildLegalHtml, buildMediatorUrl, grantState, missingApprovals } from '@/features/legal/report';
-import type { LegalReport, MediatorGrant } from '@/features/legal/types';
+import { buildLegalCsv, buildLegalHtml, buildMediatorUrl, grantState, missingApprovals } from '@/features/legal/report';
+import type { LedgerCheck, LegalReport, MediatorGrant } from '@/features/legal/types';
 import { shortHash } from '@/features/planning/rules';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -55,6 +57,7 @@ function LegalScreen() {
   const [verified, setVerified] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
+  const [ledger, setLedger] = useState<LedgerCheck | null>(null);
   const L = t.legalReport;
 
   const load = useCallback(async () => {
@@ -168,23 +171,47 @@ function LegalScreen() {
                 onPress={() => void act(`pdf-${r.id}`, () => sharePdf(buildLegalHtml(r.content, r.hash)), '')}
               />
               <Button
-                label={L.reports.verify}
+                label={L.reports.csv}
                 variant="ghost"
                 style={styles.flex}
-                loading={busy === `v-${r.id}`}
-                onPress={async () => {
-                  setBusy(`v-${r.id}`);
-                  try {
-                    const ok = await verifyReport(r.id);
-                    setVerified((v) => ({ ...v, [r.id]: Boolean(ok) }));
-                  } catch (e) {
-                    setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
-                  } finally {
-                    setBusy(null);
-                  }
-                }}
+                loading={busy === `csv-${r.id}`}
+                onPress={() =>
+                  void act(
+                    `csv-${r.id}`,
+                    () => shareCsv(`easycounts-${r.created_at.slice(0, 10)}.csv`, buildLegalCsv(r.content, r.hash)),
+                    '',
+                  )
+                }
               />
             </View>
+            <Button
+              label={L.dataFile}
+              variant="ghost"
+              loading={busy === `file-${r.id}`}
+              onPress={() =>
+                void act(
+                  `file-${r.id}`,
+                  async () => shareJson(`easycounts-${r.created_at.slice(0, 10)}.json`, await reportFile(r.id)),
+                  L.dataFileHint,
+                )
+              }
+            />
+            <Button
+              label={L.reports.verify}
+              variant="ghost"
+              loading={busy === `v-${r.id}`}
+              onPress={async () => {
+                setBusy(`v-${r.id}`);
+                try {
+                  const ok = await verifyReport(r.id);
+                  setVerified((v) => ({ ...v, [r.id]: Boolean(ok) }));
+                } catch (e) {
+                  setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+                } finally {
+                  setBusy(null);
+                }
+              }}
+            />
             {verified[r.id] !== undefined ? (
               <Notice
                 tone={verified[r.id] ? 'info' : 'danger'}
@@ -193,6 +220,25 @@ function LegalScreen() {
             ) : null}
           </View>
         ))}
+      </Section>
+
+      <Section inset label={L.record.title}>
+        <Text variant="caption" tone="muted">
+          {L.record.body}
+        </Text>
+        {ledger ? (
+          <Notice
+            tone={ledger.intact ? 'info' : 'danger'}
+            message={!ledger.intact ? L.record.bad : ledger.entries ? L.record.ok(ledger.entries) : L.record.empty}
+          />
+        ) : null}
+        <Button
+          label={L.record.check}
+          variant="secondary"
+          loading={busy === 'ledger'}
+          onPress={() => void act('ledger', async () => setLedger(await checkLedger(group.id)), '')}
+        />
+        <Button label={L.record.verifier} variant="ghost" onPress={() => router.push('/verificar')} />
       </Section>
 
       <Section inset label={L.mediator.title}>

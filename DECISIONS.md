@@ -75,6 +75,19 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **La vista previa del enlace en WhatsApp es igual para todos:** no dice ni el grupo ni quién invita.
 - **`canWrite` tiene en cuenta al invitado:** no se ofrece nada que el servidor vaya a rechazar.
 
+## Registro comprobable y seguridad (23/12/2026)
+
+- **El registro lo escriben disparadores de la base de datos, no la app.** Así queda constancia también de un cambio hecho a mano. Se quita borrando los disparadores `t_ledger`; no cambia ninguna tabla que ya existiera.
+- **Cada eslabón guarda cómo quedó el gasto, no solo su huella.** Ocupa más, pero el informe enseña el importe y el rechazo anteriores tras una edición.
+- **El registro responde desde el día en que se aplique la migración.** De lo anterior solo consta el estado de ese día, y el informe lo dice («desde el…»).
+- **Lo que no prueba está escrito en `/verificar`:** ni que un gasto sea cierto, ni la identidad, ni una garantía ajena a easycounts. Quien controle toda la base de datos podría rehacerlo todo; contra eso hace falta el sello cualificado, que Sergio ha aplazado. Nunca se dice que tenga validez judicial.
+- **La página pública no da nombres ni conceptos:** solo fechas, recuentos y total, y hace falta la huella exacta.
+- **El CSV lleva la huella del archivo de datos,** no la suya: lo que se comprueba palabra por palabra es ese archivo.
+- **El PDF de la web se imprime desde la misma página,** porque `expo-print` ignora el informe en el navegador. Está en `src/lib/printHtml.ts`.
+- **Llevarlo a solas crea a «El otro hogar» sin cuenta,** para que el reparto salga bien sin avisar a nadie. El grupo y el informe avisan de que es de una sola parte.
+- **No se guarda si alguien abre la pantalla de seguridad ni qué contesta.** La salida rápida se recuerda solo en ese dispositivo.
+- **«Sin mensajes» lo activa cualquiera y lo quita solo quien lo activó.** Lo hace cumplir el servidor.
+
 ## Sistema de trabajo (23/12/2026, Sergio)
 
 Sale del encargo de Sergio del 23/12. Cómo se aplica: `docs/TRABAJO.md` y `docs/AUDITORIA.md`.
