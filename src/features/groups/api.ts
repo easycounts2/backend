@@ -2,6 +2,7 @@
  * Acceso a grupos en Supabase. Todo lo que cambia miembros o invitaciones va por funciones
  * del servidor (rpc), que comprueban permisos; la app nunca escribe esas tablas directamente.
  */
+import { isNetworkError } from '@/features/expenses/outbox';
 import { t } from '@/i18n';
 import { isGuestSession } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
@@ -23,7 +24,7 @@ export function groupErrorMessage(e: unknown): string {
   const err = e as { code?: string; message?: string } | null;
   if (e instanceof GroupError) return e.message;
   if (!err) return t.auth.errors.unknown;
-  if (err.message?.toLowerCase().includes('network')) return t.auth.errors.network;
+  if (isNetworkError(e)) return t.auth.errors.network;
   if (['42501', '22023', 'P0002'].includes(err.code ?? '') && err.message) return err.message;
   return t.auth.errors.unknown;
 }

@@ -6,24 +6,30 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–31 y 34 cerrados. CI en verde. Lo último publicado (PR 31, 23/12): registro encadenado, `/verificar`, seguridad y uso a solas; y PR 34: borde superior liso en iPhone.
-- Supabase: las 27 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–32, 34 y 35 cerrados. Lo último publicado (23/12): PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
+- Supabase: las 28 migraciones del repo están aplicadas, comprobado el 23/12. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
-- Sin fusionar: rama `arreglo-compartir-resumen` (compartir desde Estadísticas, botones desactivados y flecha de volver fija en todas las pantallas interiores).
+- Sin fusionar: PR 33, rama `arreglo-aprobacion` (aceptar solo lo que se vio). Mientras no se fusione, «Supabase Preview» sale en rojo en `main`: la base de datos tiene una migración que `main` aún no tiene.
 - No hay ninguna compilación instalable: falta `eas init`.
 
-## Fallos abiertos
+## Fallos
 
-Encontrados y reproducidos el 23/12 en local con datos inventados. Los tres primeros, comprobados también en producción (solo lectura).
+Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados en la rama `arreglo-aprobacion`; la parte del servidor ya está en producción; aceptar una versión vieja se corta cuando se publique la app nueva (PR 33), que es la que envía la versión.
 
-| Gravedad | Fallo | Dónde |
+| Gravedad | Fallo | Prueba que lo vigila |
 | --- | --- | --- |
-| Bloquea | Se puede aceptar un gasto que cambió después de verlo: se ven 100 €, se aceptan 900 € | `decidir_gasto` no recibe la versión |
-| Bloquea | Una preaprobación sirve para dos gastos si llegan a la vez, y los dos cuentan sin preguntar | `guardar_gasto` lee la preaprobación sin bloquearla |
-| Importa | Doble toque simultáneo: no duplica, pero la segunda petición enseña un error técnico | `guardar_gasto`, clave repetida |
-| Importa | En el detalle del gasto, un error al aceptar sale detrás de la barra de botones: parece que no pasa nada | `gasto/[expenseId].tsx` |
-| Importa | Sin red, aceptar dice «Algo ha fallado» en vez de hablar de la conexión; y el error del grupo no ofrece «Reintentar» | `groupErrorMessage`, pantalla del grupo |
+| Bloquea | Se podía aceptar un gasto que cambió después de verlo | `aceptacion_version_test.sql`, recorrido de dos personas |
+| Bloquea | Una preaprobación servía para dos gastos a la vez | `aceptacion_concurrencia_test.sh` |
+| Importa | Doble toque simultáneo: error técnico, sin duplicar | `aceptacion_concurrencia_test.sh` |
+| Importa | El aviso de error al aceptar quedaba detrás de los botones | Recorrido de dos personas, por posición en pantalla |
+| Importa | Sin red, «Algo ha fallado» en vez de hablar de la conexión | — (usa `isNetworkError`, ya probada) |
+
+**Abiertos**, encontrados al revisar el arreglo (ya estaban antes):
+
+- Decide Sergio: un gasto preaprobado se puede editar después (otro concepto, otro reparto, hasta el importe máximo) y sigue aceptado sin volver a preguntar.
+- Importa: si se quita la preaprobación al editar un gasto, queda gastada y no se puede recuperar.
+- Importa: el error al cargar un grupo no ofrece «Reintentar».
 
 ## Ruta a enero
 
@@ -65,4 +71,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Fila 1: rama `arreglo-aprobacion`. El arreglo y sus pruebas están hechos; falta el OK de Sergio para aplicar la migración `20261223120000_aceptar_lo_visto` y, **después**, fusionar.
+Fila 1: rama `arreglo-aprobacion`. El arreglo y sus pruebas están hechos; la migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). El PR 32 ya está fusionado; falta el 33, con la etiqueta `control-aprobado` y el OK de Sergio.

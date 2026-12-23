@@ -83,7 +83,7 @@ Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un 
 
 ## Solo Sergio
 
-1. **OK a la migración** `20261223120000_aceptar_lo_visto` y, después, fusionar los dos PR.
+1. ~~OK a la migración~~ (aplicada el 23/12 como `20261223105616_aceptar_lo_visto`). El PR 32 ya está fusionado; falta el 33.
 2. **Después de fusionar, proteger `main`** (GitHub › Settings › Rules › Rulesets › New branch ruleset, `main`, Active, sin nadie en «Bypass»): Restrict deletions; Block force pushes; Require a pull request, con 0 aprobaciones por ahora; Require status checks: «Comprobación rápida (check.sh)», «Dos personas en el navegador y consultas» y «Pruebas y controles protegidos». No pidas revisión de propietarios todavía: los PR salen de `easycounts2` y GitHub no deja aprobar los propios, así que te bloquearías. Si añades otra cuenta, ponla en CODEOWNERS y actívalo con 1 aprobación.
 3. **Etiqueta `control-aprobado`** (Issues › Labels): la pones tú cuando un cambio en una prueba protegida es legítimo.
 4. **Sandbox en tu Windows:** `wsl --install`; dentro, `sudo apt-get install bubblewrap socat`; abre Claude Code en WSL y comprueba con `/sandbox`. O usa sesiones en la nube.

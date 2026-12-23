@@ -4,6 +4,7 @@
 #   1. Doble toque al apuntar un gasto: un solo gasto.
 #   2. Los dos registran el mismo pago a la vez: un solo pago y nadie queda a deber del revés.
 #   3. Enlace de un solo uso abierto por dos personas a la vez: entra una.
+#   4. Una preaprobación usada por dos gastos a la vez: solo vale para uno.
 # Lo lanza scripts/db.sh con BD=postgresql://…/<copia limpia>. Datos inventados.
 set -uo pipefail
 : "${BD:?falta BD}"
@@ -27,7 +28,9 @@ parte() { echo "jsonb_build_object('member_id','$1','amount_cents',$2)"; }
 
 K=11111111-1111-4111-8111-111111111111
 ALTA="select public.guardar_gasto('$G','Compra',5351,jsonb_build_array($(parte $MA 5351)),jsonb_build_array($(parte $MA 2676),$(parte $MB 2675)),p_client_key=>'$K')"
-a_la_vez $A "$ALTA"; a_la_vez $A "$ALTA"; wait
+r1=$(mktemp); r2=$(mktemp); trap 'rm -f "$r1" "$r2"' EXIT
+como $A "begin; $ALTA; select pg_sleep(0.4); commit" >"$r1" 2>&1 & como $A "begin; $ALTA; select pg_sleep(0.4); commit" >"$r2" 2>&1 & wait
+es "doble toque: las dos peticiones reciben el mismo gasto, sin error" "$(cat "$r1" "$r2" | grep -v '^$' | sort -u | wc -l | tr -d ' ')" 1
 es "doble toque: un solo gasto" "$(q "select count(*) from public.expenses where group_id='$G'")" 1
 
 como $B "select public.decidir_gasto((select id from public.expenses where group_id='$G'), true)" >/dev/null
@@ -40,4 +43,25 @@ T=$(como $A "select token from public.crear_invitacion('$G','member',7,1,false)"
 a_la_vez $F1 "select public.unirse_como_invitado('$T',null,'Uno')" true
 a_la_vez $F2 "select public.unirse_como_invitado('$T',null,'Dos')" true; wait
 es "enlace de un uso: entra una persona" "$(q "select count(*) from public.group_members where group_id='$G' and user_id in ('$F1','$F2')")" 1
+
+C=$(como $A "select public.crear_grupo('Hijos','coparentalidad')")
+q "insert into public.group_members (group_id,user_id,display_name,role) values ('$C','$B','Bruno','member')"
+MA=$(q "select id from public.group_members where group_id='$C' and user_id='$A'")
+MB=$(q "select id from public.group_members where group_id='$C' and user_id='$B'")
+PRE=$(como $A "select public.pedir_preaprobacion('$C','Dentista',10000)")
+como $B "select public.decidir_preaprobacion('$PRE',true)" >/dev/null
+for i in 1 2; do
+  a_la_vez $A "select public.guardar_gasto('$C','Dentista $i',10000,jsonb_build_array($(parte $MA 10000)),jsonb_build_array($(parte $MA 5000),$(parte $MB 5000)),p_is_extraordinary=>true,p_preapproval=>'$PRE')"
+done; wait
+es "preaprobación: vale para un gasto" "$(q "select count(*) from public.expenses where preapproval_id='$PRE'")" 1
+es "preaprobación: Bruno debe 50,00 €, no 100,00 €" "$(como $B "select net_cents from public.saldos_grupo('$C') where member_id='$MB'")" -5000
+
+# 5. Uno edita y otro borra a la vez un gasto con preaprobación: se espera, no se bloquean entre sí.
+E=$(q "select id from public.expenses where preapproval_id='$PRE' limit 1")
+q "begin; select 1 from public.expenses where id='$E' for update; select pg_sleep(0.6);
+   select 1 from public.expense_preapprovals where id='$PRE' for update; commit" >"$r1" 2>&1 &
+sleep 0.2
+como $A "select public.guardar_gasto('$C','Dentista',9000,jsonb_build_array($(parte $MA 9000)),jsonb_build_array($(parte $MA 4500),$(parte $MB 4500)),p_is_extraordinary=>true,p_preapproval=>'$PRE',p_expense=>'$E')" >"$r2" 2>&1
+wait
+es "editar y borrar a la vez: sin interbloqueo" "$(cat "$r1" "$r2" | grep -c deadlock)" 0
 exit $mal

@@ -167,6 +167,8 @@ export default function ExpenseDetail() {
       else await reload();
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
+      // Si se rechazó porque el gasto cambió, lo que hay en pantalla ya no es cierto: se vuelve a leer.
+      await reload().catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -205,29 +207,34 @@ export default function ExpenseDetail() {
           ? d.approvalInfo(a.reason ?? '')
           : d.approvalPending;
 
+  // El fallo va junto a los botones: en el móvil, la línea de estado puede quedar detrás de la barra.
+  const failure = notice?.tone === 'danger' ? notice.message : null;
   const decision = deciding ? (
-    <View style={styles.actions}>
-      <Button
-        label={d.reject}
-        variant="secondary"
-        style={styles.flex}
-        disabled={busy}
-        onPress={() => setMode('reject')}
-      />
-      <Button
-        label={d.accept}
-        loading={busy}
-        style={styles.accept}
-        onPress={() =>
-          act(
-            () =>
-              decideExpense(expense.id, true)
-                .then(() => decided('accepted'))
-                .then(lookAhead),
-            null,
-          )
-        }
-      />
+    <View style={styles.decision}>
+      <Notice message={failure} />
+      <View style={styles.actions}>
+        <Button
+          label={d.reject}
+          variant="secondary"
+          style={styles.flex}
+          disabled={busy}
+          onPress={() => setMode('reject')}
+        />
+        <Button
+          label={d.accept}
+          loading={busy}
+          style={styles.accept}
+          onPress={() =>
+            act(
+              () =>
+                decideExpense(expense, true)
+                  .then(() => decided('accepted'))
+                  .then(lookAhead),
+              null,
+            )
+          }
+        />
+      </View>
     </View>
   ) : next && mode === 'idle' ? (
     <Button label={d.next(next.description)} onPress={() => goNext(next)} />
@@ -310,7 +317,7 @@ export default function ExpenseDetail() {
                             ? act(() => disputeExpense(expense.id, reason.trim()), d.disputed)
                             : act(
                                 () =>
-                                  decideExpense(expense.id, false, reason.trim())
+                                  decideExpense(expense, false, reason.trim())
                                     .then(() => decided('rejected'))
                                     .then(lookAhead),
                                 d.rejected,
@@ -333,11 +340,8 @@ export default function ExpenseDetail() {
                   />
                 </View>
                 <View style={styles.state} accessibilityLiveRegion="polite">
-                  <Text
-                    variant="bodyStrong"
-                    style={styles.center}
-                    tone={notice?.tone === 'danger' ? 'danger' : 'default'}>
-                    {notice?.message ?? state}
+                  <Text variant="bodyStrong" style={styles.center} tone={failure && !deciding ? 'danger' : 'default'}>
+                    {(failure && deciding ? null : notice?.message) ?? state}
                   </Text>
                   {expense.status === 'pending' && expense.decide_by ? (
                     <Text variant="caption" tone="muted" style={styles.center}>
@@ -512,6 +516,7 @@ const styles = StyleSheet.create({
   gap: { gap: space.lg },
   form: { gap: space.lg, paddingVertical: space.lg },
   person: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 68, paddingVertical: space.sm },
+  decision: { gap: space.sm },
   actions: { flexDirection: 'row', gap: space.md },
   message: { gap: space.xs, paddingVertical: space.md },
 });

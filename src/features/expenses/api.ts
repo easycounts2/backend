@@ -104,9 +104,16 @@ export const saveExpense = (i: SaveExpenseInput) =>
     }),
   ) as Promise<string>;
 
-export async function decideExpense(id: string, accept: boolean, reason?: string): Promise<string> {
+/** Se envía la versión que la persona tiene delante: si el gasto cambió entre medias, el servidor no lo acepta. */
+export async function decideExpense(
+  seen: Pick<Expense, 'id' | 'version'>,
+  accept: boolean,
+  reason?: string,
+): Promise<string> {
   const fn = (await isGuestSession()) ? 'decidir_gasto_invitado' : 'decidir_gasto';
-  return run(db().rpc(fn, { p_expense: id, p_accept: accept, p_reason: reason })) as Promise<string>;
+  return run(
+    db().rpc(fn, { p_expense: seen.id, p_accept: accept, p_reason: reason, p_version: seen.version }),
+  ) as Promise<string>;
 }
 
 export const deleteExpense = (id: string, reason?: string) =>
