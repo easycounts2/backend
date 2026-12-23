@@ -57,6 +57,7 @@ import { activeMembers, canWrite, myMember, sortMembers } from '@/features/group
 import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { SplitDial } from '@/features/ledger/SplitDial';
+import { useNoMessages } from '@/features/safety/api';
 import { percentText, t } from '@/i18n';
 import { useDiscreet } from '@/lib/discreet';
 import { analytics, track } from '@/lib/analytics';
@@ -80,6 +81,7 @@ export default function ExpenseForm() {
   const [edited, setDraft] = useState<ExpenseDraft | null>(null);
   const [date, setDate] = useState(formatDateEs(isoDate()));
   const [note, setNote] = useState('');
+  const { on: quiet } = useNoMessages(id);
   const [extraordinary, setExtraordinary] = useState(false);
   const [preapprovalId, setPreapprovalId] = useState<string | null>(null);
   const [preapprovals, setPreapprovals] = useState<Preapproval[]>([]);
@@ -824,14 +826,20 @@ export default function ExpenseForm() {
                 </View>
               ) : null}
 
-              <TextField
-                label={f.note}
-                placeholder={f.notePlaceholder}
-                value={note}
-                onChangeText={setNote}
-                maxLength={500}
-                multiline
-              />
+              {quiet ? (
+                <Text variant="caption" tone="muted">
+                  {t.safety.noMessagesNote}
+                </Text>
+              ) : (
+                <TextField
+                  label={f.note}
+                  placeholder={f.notePlaceholder}
+                  value={note}
+                  onChangeText={setNote}
+                  maxLength={500}
+                  multiline
+                />
+              )}
             </View>
           </Section>
         ) : (

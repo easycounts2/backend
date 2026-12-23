@@ -1,6 +1,6 @@
 # Auditoría del sistema de trabajo · 23/12/2026
 
-Punto de partida: `main` en `967dbed`. Producción se miró solo en lectura. La auditoría del código del 21/12 está en `git show 967dbed:docs/AUDITORIA.md`; sus hallazgos están corregidos.
+Punto de partida: `main` en `967dbed`. Durante el trabajo se fusionó el PR 31 (registro encadenado); ya está integrado, y las cifras de la tabla son las de antes. Producción se miró solo en lectura. La auditoría del código del 21/12 está en `git show 967dbed:docs/AUDITORIA.md`; sus hallazgos están corregidos.
 
 ## Tabla
 
@@ -10,7 +10,7 @@ Punto de partida: `main` en `967dbed`. Producción se miró solo en lectura. La 
 | Instrucciones | `AGENTS.md` (53 líneas) | Producto, usuarios, porqués, límites | Manual genérico de Expo, reglas sin motivo | Medio | `CLAUDE.md` de 43 líneas; `AGENTS.md` apunta a él |
 | Memoria | `PROGRESS` (367 líneas), `DECISIONS`, `DISENO`, `QA` | Gusto, criterio de revisión | Historial y listas cerradas en `PROGRESS`; `PLAN.md` con fechas caducadas | Medio | Estado en una página; `TASTE.md` y `REVIEW.md` |
 | Skills, agentes | Ninguno del repo | Los cinco procedimientos repetidos | — | Medio | Cinco skills y un revisor |
-| Permisos | Solo un plugin activado | Todo: deny, ask, hooks | — | **Alto** | 109 deny, 5 ask, 9 allow exactos y hook que lee la orden entera |
+| Permisos | Solo un plugin activado | Todo: deny, ask, hooks | — | **Alto** | 111 deny, 5 ask, 9 allow exactos y hook que lee la orden entera |
 | Pruebas | 354 de Jest, 21 archivos SQL, dos personas en navegador | Dos conexiones a la vez | — | **Alto** | `aceptacion_concurrencia_test.sh` |
 | `db:test` | 18 archivos | 3 que el CI sí pasaba | Lista escrita a mano en dos sitios | Medio | `scripts/db.sh` los descubre solos |
 | Dos personas | Guion bueno | No estaba en CI; reutilizaba una web exportada vieja | — | **Alto** | Trabajo propio en CI y sello del código |
@@ -18,7 +18,7 @@ Punto de partida: `main` en `967dbed`. Producción se miró solo en lectura. La 
 | Rama principal | — | Protección, CODEOWNERS, revisión: 30 PR y 0 revisiones en el último | — | **Alto** | CODEOWNERS hecho; la protección, Sergio |
 | Repositorio | **Público**, sin claves en todo el historial | — | `backend-easycounts`, vacío | Medio | Buscador de claves; Sergio decide si lo hace privado |
 | MCP | Supabase, Vercel, Drive y una docena más en la cuenta | — | Casi todos para este repo | Medio | Solo Supabase y Vercel, en lectura; escrituras bloqueadas o con pregunta |
-| Supabase | 25 de 25 migraciones aplicadas; sin funciones desplegadas | Contraseñas filtradas desactivado; aviso de errores | — | Medio | Sergio |
+| Supabase | 25 de 25 migraciones aplicadas (27 de 27 tras el PR 31); sin funciones desplegadas | Contraseñas filtradas desactivado; aviso de errores | — | Medio | Sergio |
 | EAS y tiendas | `eas.json`, borradores de ficha | `eas init`, cuentas, compilación, personas de prueba | — | **Alto** | Ruta en `PROGRESS.md` |
 
 ## Los tres huecos más peligrosos

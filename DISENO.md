@@ -453,17 +453,17 @@ pegada al dedo, vacío alrededor de lo importante), no estética.
 
 ### 10.1 Qué cambia y por qué
 
-| Pantalla       | Qué fallaba                                          | Qué hace ahora                                                                   |
-| -------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Todas          | Corte seco al navegar                                | El círculo tocado viaja, crece y vuelve a su fila; el titular pasa a la barra    |
-| Grupos         | Los permisos ocupaban la portada; sin visión de todo | Cuánto está a tu favor y cuánto te toca poner; permisos al final                 |
-| Grupo          | Lista plana                                          | «Te toca decidir» primero; el resto, por meses                                   |
-| Aprobar        | Callejón tras aceptar                                | «Siguiente: Cena de vecinos», y al acabar «Volver al grupo»                      |
-| Nuevo gasto    | El reparto desigual era un formulario                | Se arrastra la línea del círculo; los importes suman siempre el total            |
-| Registrar pago | Terminaba en «Atrás»                                 | Termina en «Listo»                                                               |
-| Invitar        | El QR quedaba debajo de una tarjeta                  | El QR es el protagonista, con el círculo en el centro                            |
-| Barra          | Iconos quietos                                       | Grupos es el círculo; Actividad lleva un punto melocotón solo si hay algo tuyo   |
-| Carga          | Tarjetas grises                                      | La silueta de la pantalla que viene, sin parón en la primera navegación          |
+| Pantalla       | Qué fallaba                                          | Qué hace ahora                                                                 |
+| -------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Todas          | Corte seco al navegar                                | El círculo tocado viaja, crece y vuelve a su fila; el titular pasa a la barra  |
+| Grupos         | Los permisos ocupaban la portada; sin visión de todo | Cuánto está a tu favor y cuánto te toca poner; permisos al final               |
+| Grupo          | Lista plana                                          | «Te toca decidir» primero; el resto, por meses                                 |
+| Aprobar        | Callejón tras aceptar                                | «Siguiente: Cena de vecinos», y al acabar «Volver al grupo»                    |
+| Nuevo gasto    | El reparto desigual era un formulario                | Se arrastra la línea del círculo; los importes suman siempre el total          |
+| Registrar pago | Terminaba en «Atrás»                                 | Termina en «Listo»                                                             |
+| Invitar        | El QR quedaba debajo de una tarjeta                  | El QR es el protagonista, con el círculo en el centro                          |
+| Barra          | Iconos quietos                                       | Grupos es el círculo; Actividad lleva un punto melocotón solo si hay algo tuyo |
+| Carga          | Tarjetas grises                                      | La silueta de la pantalla que viene, sin parón en la primera navegación        |
 
 Sin cambios de estructura, a propósito: bienvenida, acceso, saldos, estadísticas, informe, reglas y baja de cuenta ya
 contestaban su pregunta. Solo heredan titular, carga y transición.
@@ -480,14 +480,14 @@ contestaban su pregunta. Solo heredan titular, carga y transición.
 Notas de quien lo ha hecho, sobre capturas y grabaciones. **No son de usuarios.** Movimiento no pasa de 9 mientras no se
 pruebe en un móvil real, así que ninguna pantalla se da por 10 en todo.
 
-| Pantalla       | Deseo   | Firma | Jerarquía | Tipografía y espaciado | Color | Movimiento (web) | Claridad | Contención |
-| -------------- | ------- | ----- | --------- | ---------------------- | ----- | ---------------- | -------- | ---------- |
-| Grupos         | 9 → 9,5 | 10    | 9 → 10    | 9                      | 9     | 9                | 9 → 10   | 9          |
-| Grupo          | 10      | 10    | 10        | 9                      | 10    | 9                | 9 → 10   | 9          |
-| Aprobar        | 9 → 10  | 10    | 10        | 9                      | 9     | 9                | 10       | 9          |
-| Nuevo gasto    | 9 → 10  | 10    | 9 → 9,5   | 9                      | 9     | 9                | 9        | 9          |
-| Registrar pago | 9       | 10    | 9         | 9                      | 9     | 9                | 10       | 9          |
-| Invitar        | 9       | 9 → 10| 9 → 10    | 9                      | 9     | 9                | 9        | 9          |
+| Pantalla       | Deseo   | Firma  | Jerarquía | Tipografía y espaciado | Color | Movimiento (web) | Claridad | Contención |
+| -------------- | ------- | ------ | --------- | ---------------------- | ----- | ---------------- | -------- | ---------- |
+| Grupos         | 9 → 9,5 | 10     | 9 → 10    | 9                      | 9     | 9                | 9 → 10   | 9          |
+| Grupo          | 10      | 10     | 10        | 9                      | 10    | 9                | 9 → 10   | 9          |
+| Aprobar        | 9 → 10  | 10     | 10        | 9                      | 9     | 9                | 10       | 9          |
+| Nuevo gasto    | 9 → 10  | 10     | 9 → 9,5   | 9                      | 9     | 9                | 9        | 9          |
+| Registrar pago | 9       | 10     | 9         | 9                      | 9     | 9                | 10       | 9          |
+| Invitar        | 9       | 9 → 10 | 9 → 10    | 9                      | 9     | 9                | 9        | 9          |
 
 Lo que impide el 10: en Nuevo gasto conviven tres maneras de repartir (dial, chips y «Pagaron varios»); y en un procesador cuatro veces más lento el viaje espera unos 350 ms antes de salir.
 
@@ -499,22 +499,22 @@ Objetivo: invitación aceptada y grupo activo en menos de 2 minutos, sin ayuda. 
 **La idea:** la mitad de arriba es quien invita y la de abajo eres tú. Al escribir tu nombre aparece en tu mitad y se
 acerca; al entrar, el círculo se cierra. Quien invita ve cerrarse el mismo círculo en su móvil, a la vez.
 
-| Paso                       | Antes                                                              | Ahora                                             |
-| -------------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
-| Entrar sin cuenta          | Dos pantallas; el segundo botón se quedaba bloqueado hasta recargar | Una pantalla, un campo y un botón                 |
-| Nombre en el grupo         | «Invitado»                                                         | El suyo                                           |
-| Permisos                   | Otra pantalla después de entrar                                    | Una línea junto al botón, como en el registro     |
-| Con aprobación             | «Comprobar ahora» y «Abrir el grupo»                               | Entra sola en unos 3 segundos                     |
-| Quien invita               | Salir de la pantalla del código para ver la petición               | La petición y «Marta ya está dentro» salen allí   |
-| Dentro, sin cuenta         | «Añadir gasto», que el servidor rechazaba al guardar               | «Crear cuenta para apuntar gastos»                |
-| Mientras carga la app      | Pantalla en blanco (8,7 s con 4G lenta)                            | El círculo, en 0,2–0,3 s                          |
+| Paso                  | Antes                                                               | Ahora                                           |
+| --------------------- | ------------------------------------------------------------------- | ----------------------------------------------- |
+| Entrar sin cuenta     | Dos pantallas; el segundo botón se quedaba bloqueado hasta recargar | Una pantalla, un campo y un botón               |
+| Nombre en el grupo    | «Invitado»                                                          | El suyo                                         |
+| Permisos              | Otra pantalla después de entrar                                     | Una línea junto al botón, como en el registro   |
+| Con aprobación        | «Comprobar ahora» y «Abrir el grupo»                                | Entra sola en unos 3 segundos                   |
+| Quien invita          | Salir de la pantalla del código para ver la petición                | La petición y «Marta ya está dentro» salen allí |
+| Dentro, sin cuenta    | «Añadir gasto», que el servidor rechazaba al guardar                | «Crear cuenta para apuntar gastos»              |
+| Mientras carga la app | Pantalla en blanco (8,7 s con 4G lenta)                             | El círculo, en 0,2–0,3 s                        |
 
 Tiempos con pausas de persona **simuladas** (3,5 s por pantalla, 1,2 s por toque, 0,28 s por letra). Son una estimación:
 
-| Caso            | Antes                                    | Ahora                       |
-| --------------- | ---------------------------------------- | --------------------------- |
-| Enlace directo  | 16,6 s, 3 toques, 3 pantallas y recargar | 9,2 s, 2 toques, 1 pantalla |
-| Con aprobación  | 34,9 s, 6 toques, 5 pantallas y recargar | 17,9 s, 2 toques, 1 pantalla |
+| Caso           | Antes                                    | Ahora                        |
+| -------------- | ---------------------------------------- | ---------------------------- |
+| Enlace directo | 16,6 s, 3 toques, 3 pantallas y recargar | 9,2 s, 2 toques, 1 pantalla  |
+| Con aprobación | 34,9 s, 6 toques, 5 pantallas y recargar | 17,9 s, 2 toques, 1 pantalla |
 
 **Medido en píxeles** (`scripts/plato/medidas.cjs`, Chrome a 390 × 844 y densidad 3):
 
@@ -529,3 +529,12 @@ Tiempos con pausas de persona **simuladas** (3,5 s por pantalla, 1,2 s por toque
 | #1F5442 (en la app) | 8,3:1          | 8,7:1         | 4,2:1               |
 | #1D4A3E             | 9,3:1          | 10,0:1        | 5,5:1               |
 | #173B33             | 11,4:1         | 12,3:1        | 6,1:1               |
+
+## 12. Comprobar un informe y seguridad (23/12/2026)
+
+- **Verificador:** arriba lo que traes, abajo lo que consta. Las mitades solo encajan si son lo mismo; si no consta, la de abajo queda en contorno. El resultado es el titular y sube a la vista solo.
+- **Salida rápida:** una barra en su propio hueco, no flotando: no tapa importes ni botones. Sin rojo ni icono de alarma.
+- **La pregunta de seguridad** va antes de invitar y con dos botones del mismo peso: ninguna respuesta es la «buena».
+- **Una sola parte** se dice en texto apagado bajo el círculo, sin color de error: es un hecho, no un fallo.
+
+Puntuación propia, sin personas ajenas: verificador 9, seguridad 9, informe 8. El informe es una lista larga de botones y **no llega al 9**: se rehace cuando el despacho diga qué necesita leer.

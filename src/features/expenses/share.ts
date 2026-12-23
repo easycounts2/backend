@@ -7,6 +7,8 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
+import { printHtml } from '@/lib/printHtml';
+
 /** Entrega un archivo de texto: descarga en la web, hoja de compartir en el móvil. */
 export async function shareTextFile(fileName: string, text: string, mimeType: string, uti: string): Promise<void> {
   if (Platform.OS === 'web') {
@@ -37,7 +39,7 @@ export const shareJson = (fileName: string, json: string) =>
 export async function sharePdf(html: string): Promise<void> {
   if (Platform.OS === 'web') {
     // En la web se abre el diálogo de imprimir, con "Guardar como PDF".
-    await Print.printAsync({ html });
+    printHtml(html);
     return;
   }
   const { uri } = await Print.printToFileAsync({ html });

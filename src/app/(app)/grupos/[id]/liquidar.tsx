@@ -16,6 +16,7 @@ import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { PayCircle } from '@/features/ledger/PayCircle';
 import { LoadState } from '@/components/LoadState';
+import { useNoMessages } from '@/features/safety/api';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -48,6 +49,7 @@ export default function Settle() {
   const [method, setMethod] = useState<SettlementMethod>('bizum');
   const [date, setDate] = useState(formatDateEs(isoDate()));
   const [note, setNote] = useState('');
+  const { on: quiet } = useNoMessages(params.id);
   const [step, setStep] = useState<'form' | 'confirm' | 'done'>('form');
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -166,7 +168,7 @@ export default function Settle() {
         amountCents: cents!,
         method,
         settledOn: settledOn!,
-        note: note.trim() || null,
+        note: quiet ? null : note.trim() || null,
         clientKey,
       });
       setSavedId(sid);
@@ -340,7 +342,7 @@ export default function Settle() {
                   keyboardType="numbers-and-punctuation"
                   error={date && !settledOn ? t.expenses.form.dateInvalid : null}
                 />
-                <TextField label={s.note} value={note} onChangeText={edit(setNote)} maxLength={300} />
+                {quiet ? null : <TextField label={s.note} value={note} onChangeText={edit(setNote)} maxLength={300} />}
               </View>
             </Section>
           ) : (

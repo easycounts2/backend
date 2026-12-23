@@ -1,12 +1,14 @@
 import {
+  buildLegalCsv,
   buildLegalHtml,
   buildMediatorUrl,
   grantState,
   isMediatorToken,
   legalTotals,
   missingApprovals,
+  versionLines,
 } from '../report';
-import type { LegalContent } from '../types';
+import type { LegalContent, LegalVersion } from '../types';
 
 const content: LegalContent = {
   group: { name: 'Lucas <script>', kind: 'coparentalidad', currency: 'EUR' },
@@ -127,4 +129,62 @@ it('enlace del mediador', () => {
   );
   expect(isMediatorToken('abcdefghijklmnopqrstuvwxyz012345')).toBe(true);
   expect(isMediatorToken('../../x')).toBe(false);
+});
+
+describe('versiones de un gasto', () => {
+  const v = (x: Partial<LegalVersion>): LegalVersion => ({
+    seq: 1,
+    at: '2026-12-01T10:05:00+00:00',
+    by: 'Ana',
+    spent_at: '2026-12-01',
+    description: 'Dentista',
+    category: 'salud',
+    child: null,
+    amount_cents: 9000,
+    status: 'pending',
+    note: null,
+    has_receipt: false,
+    deleted_at: null,
+    payers: [{ name: 'Ana', amount_cents: 9000 }],
+    shares: [{ name: 'Ana', amount_cents: 9000 }],
+    decisions: [{ name: 'Bruno', decision: null, reason: null }],
+    ...x,
+  });
+  const no = v({
+    seq: 2,
+    by: 'Bruno',
+    status: 'rejected',
+    decisions: [{ name: 'Bruno', decision: 'rejected', reason: '=caro' }],
+  });
+  const edited = v({ seq: 3, at: '2026-12-03T23:30:00+00:00', amount_cents: 8420 });
+
+  it('apuntar y decidir una vez no repite lo que ya se ve', () => {
+    expect(versionLines({ versions: [v({}), no] }, 'EUR')).toEqual([]);
+    expect(versionLines({}, 'EUR')).toEqual([]);
+  });
+
+  it('tras editar conserva el importe anterior, el rechazo y su motivo, con la hora del servidor', () => {
+    const lines = versionLines({ versions: [v({}), no, edited] }, 'EUR').map((l) => l.replace(/\u00a0/g, ' '));
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('Bruno: rechazado («=caro»)');
+    expect(lines[2]).toMatch(/^03\/12\/2026 23:30 UTC · Ana · importe: 90,00 € → 84,20 €/);
+  });
+
+  it('el PDF y el CSV llevan el mismo número de registro y la misma huella, y escapan el texto', () => {
+    const c: LegalContent = {
+      ...content,
+      serial: 'n-1',
+      ledger: { seq: 3, head: 'f'.repeat(64), since: '2026-12-01T10:00:00Z', intact: true },
+      expenses: [
+        { ...content.expenses[0], description: '=SUM(A1)', versions: [v({ description: '<b>x' }), no, edited] },
+      ],
+    };
+    const h = 'a'.repeat(64);
+    const [csv, html] = [buildLegalCsv(c, h), buildLegalHtml(c, h)];
+    for (const out of [csv, html]) for (const x of ['n-1', h, 'f'.repeat(64)]) expect(out).toContain(x);
+    expect(csv).toContain("'=SUM(A1)");
+    expect(html).toContain('&lt;b&gt;x');
+    expect(html).not.toContain('<b>x');
+    expect(csv).toContain('una sola parte');
+  });
 });
