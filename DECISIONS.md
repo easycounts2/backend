@@ -92,4 +92,6 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - `PROGRESS.md` pasa a ser solo el estado. El historial anterior está en `git show 967dbed:PROGRESS.md`; el plan por fases, en `git show 967dbed:docs/PLAN.md`.
 - Migrar Supabase **pregunta** en vez de estar prohibido: es la única acción externa que Sergio aprueba a menudo desde el chat.
 
+- **Fuera de alcance**, de decisiones anteriores: chat general, calendario de custodia, asesoramiento legal, mediación dentro de la app, tarjetas, préstamos y cuenta conjunta.
+
 **Pendiente de Sergio y Jorge** (no decidido, aunque haya propuesta): titular de las cuentas de tienda, coparentalidad primero, precios del pase, nombre final y verde (`#1F5442` o `#173B33`).

@@ -10,7 +10,7 @@ ejecuta sin pedir permiso entre pasos reversibles.
 
 ## Sesiones
 
-- Una tarea, una rama, un PR. Sesión en la nube o `git worktree` si es larga: un error no toca el trabajo de nadie.
+- Una tarea, una rama, un PR. Sesión en la nube o `git worktree` si es larga: un error no toca el trabajo de nadie. Cada copia con su `npm ci`; enlazar `node_modules` acabó vaciando el original.
 - Hasta tres en paralelo y solo si no comparten archivos. Migraciones, `src/i18n` y `PROGRESS.md` los toca una sola rama a la vez: son donde chocan.
 - La sesión que reparte pide evidencia, no resúmenes, y devuelve lo incompleto.
 - `/goal` con una condición comprobable («`scripts/check.sh --lentos` en verde y prueba X en rojo antes del arreglo»), no «mejorar Y».

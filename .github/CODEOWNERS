@@ -1,4 +1,4 @@
-# Lo que decide si algo pasa lo aprueba una persona. La misma lista que scripts/protegidos.txt.
+# Lo que decide si algo pasa lo aprueba una persona. Más amplio que scripts/protegidos.txt: incluye las migraciones.
 # Solo obliga cuando la regla de main pide revisión de propietarios (docs/AUDITORIA.md, «Solo Sergio»).
 /.claude/settings.json                              @easycounts2
 /.claude/hooks/                                     @easycounts2
@@ -11,3 +11,4 @@
 /scripts/probar-hooks.mjs                           @easycounts2
 /supabase/migrations/                               @easycounts2
 /supabase/tests/                                    @easycounts2
+/src/domain/                                        @easycounts2

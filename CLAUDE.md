@@ -17,11 +17,11 @@ Lanzamiento: 30/01/2027. Solo castellano de España en la app, los documentos y 
 
 | Cuándo | Orden |
 | --- | --- |
-| Siempre, antes de dar algo por hecho | `npm run check` (unos 45 s; el fin de turno y el CI usan el mismo guion) |
+| Siempre, antes de dar algo por hecho | `npm run check` (entre 45 s y 1,5 min; el fin de turno y el CI usan el mismo guion) |
 | Flujos, invitación, dinero en pantalla | `scripts/check.sh --lentos` (dos personas en navegador, unos 4 min) |
 | Solo base de datos | `npm run db:test` |
 
-Un cambio de comportamiento empieza por su prueba, en rojo. «VERDE PARCIAL» no es verde. Lo ejecutado se anota en `QA.md`.
+Un cambio de comportamiento empieza por su prueba, en rojo. «VERDE PARCIAL» no es verde, y «lo rápido» no incluye los flujos. Lo ejecutado se anota en `QA.md`.
 
 ## Límites
 

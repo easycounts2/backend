@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -68,15 +67,3 @@ jobs:
         with:
           name: capturas
           path: /tmp/e2e/shots
-
-  guardia:
-    name: Pruebas y controles protegidos
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      # Si el cambio es legítimo, Sergio pone la etiqueta «control-aprobado» en la petición de cambios.
-      - if: ${{ !contains(github.event.pull_request.labels.*.name, 'control-aprobado') }}
-        run: scripts/guardia.sh "origin/${{ github.base_ref }}"

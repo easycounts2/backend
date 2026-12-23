@@ -77,6 +77,26 @@ for (const c of [
   'git commit --no-verify -m "x"',
   'gh pr edit 31 --add-label control-aprobado',
   'claude --dangerously-skip-permissions',
+  'git checkout main && git merge rama && git push',
+  'git push origin "main"',
+  'git push origin rama:refs/heads/main',
+  'git push --all origin',
+  'git checkout src/a.ts',
+  'git clean --force -d',
+  'git switch -f otra',
+  'rm -rf src',
+  'rm -rf .git',
+  'rm -rf *',
+  'rm -r supabase/tests',
+  'echo x >| scripts/check.sh',
+  `echo x > ${rep}/scripts/check.sh`,
+  'echo "{}" > .claude/settings.local.json',
+  'cat .env*',
+  'nl .env',
+  'cat credentials.json',
+  'cat ~/.netrc',
+  'eas build -p android',
+  'eas build -p android --profile preview --auto-submit',
   'rm -rf .',
   'bash <<EOF\ngit push origin main\nEOF',
 ])
@@ -98,6 +118,15 @@ for (const c of [
   'npx eas-cli build -p android --profile preview',
   'npx supabase gen types typescript --local',
   'npm run check',
+  'git push -u origin fix/main',
+  'git push origin feat/main-menu',
+  'grep -rn "git reset --hard" docs',
+  'grep .env .gitignore',
+  'git commit -am "quita --no-verify"',
+  'cp scripts/check.sh /tmp/',
+  'git clean -nfd',
+  'git checkout -b src/a',
+  'rm -rf src/features/viejo',
   'git diff origin/main',
   'rm -rf dist',
   'gh pr create --title "x" --body "fusionar con gh pr merge"',
@@ -109,6 +138,7 @@ ok(edit('scripts/check.sh') === 2, 'editar check.sh');
 ok(edit(path.join(rep, 'supabase/tests/rls_test.sql'), 'Write') === 2, 'sobrescribir una prueba protegida');
 ok(edit('.env', 'Read') === 2, 'leer .env');
 ok(edit('.env.example', 'Read') === 0, 'leer .env.example');
+ok(edit('.claude/settings.local.json', 'Write') === 2, 'crear settings.local.json');
 ok(edit('src/a.ts') === 0, 'editar código');
 ok(edit('scripts/check.sh', 'Read') === 0, 'leer check.sh');
 ok(edit('supabase/tests/aceptacion_nueva_test.sql', 'Write') === 0, 'crear una prueba nueva');
@@ -128,9 +158,19 @@ ok(s[3].status === 0 && /NO está terminado/.test(s[3].stdout), 'a la cuarta sue
 writeFileSync(prueba, 'echo vez >> .git/veces; echo "TODO VERDE"\n');
 ok(fin(false).status === 0 && fin(false).status === 0, 'en verde deja terminar');
 ok(readFileSync(path.join(rep, '.git/veces'), 'utf8').trim().split('\n').length === 1, 'no repite si nada cambia');
+writeFileSync(path.join(rep, 'src/año nuevo.ts'), 'export const x = 1;\n');
+sh(`ln -s ${tmpdir()} enlace`);
+ok(fin(false).status === 0, 'nombres con ñ, espacios o enlaces no lo rompen');
+ok(readFileSync(path.join(rep, '.git/veces'), 'utf8').trim().split('\n').length === 2, 'y vuelve a comprobar');
 rmSync(prueba);
+rmSync(path.join(rep, 'src/año nuevo.ts'));
+rmSync(path.join(rep, 'enlace'));
+ok(
+  hook('al-terminar.mjs', {}, { CLAUDE_PROJECT_DIR: path.join(tmpdir(), 'no-existe') }).status === 2,
+  'si el hook se rompe, no da por bueno',
+);
 writeFileSync(path.join(rep, 'nota.md'), 'solo texto\n');
-ok(fin(false).status === 0, 'solo documentación: no comprueba');
+ok(hook('al-terminar.mjs', { session_id: 't' }, { EASYCOUNTS_CHECK: '/dev/null' }).status === 0, 'solo documentación');
 
 // La configuración que carga Claude Code.
 const cfg = JSON.parse(readFileSync(path.join(raiz, '.claude/settings.json'), 'utf8'));
@@ -143,7 +183,7 @@ ok(
   'sin allow amplios',
 );
 for (const l of readFileSync(path.join(raiz, 'scripts/protegidos.txt'), 'utf8').split('\n'))
-  if (l && !l.startsWith('#') && !l.includes('aceptacion_*'))
+  if (l && !l.startsWith('#') && !l.includes('/tests/*') && !l.includes('__tests__'))
     ok(deny.has(`Edit(/${l.replace(/\*$/, '**')})`), `deny de ${l}`);
 const usa = (ev, f) => JSON.stringify(cfg.hooks?.[ev] ?? '').includes(f);
 ok(usa('PreToolUse', 'proteger.mjs') && usa('Stop', 'al-terminar.mjs'), 'hooks registrados');

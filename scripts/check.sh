@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # La comprobación única. La misma en local, en el hook de fin de turno y en el CI.
 #
-#   scripts/check.sh            rápido (~1,5 min): lo que tiene que estar verde siempre
+#   scripts/check.sh            rápido (entre 45 s y 1,5 min): lo que tiene que estar verde siempre
 #   scripts/check.sh --lentos   además lo que el CI pasa en cada petición de cambios
 #   CHECK_ESTRICTO=1            un paso que no se puede ejecutar cuenta como fallo (CI)
 #
@@ -9,7 +9,12 @@
 # Fuera de aquí, a mano: móvil real, lector de pantalla, 60 fps y compilaciones de EAS.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-lentos=0; [ "${1:-}" = --lentos ] && lentos=1
+lentos=0
+case "${1:-}" in
+  '') ;;
+  --lentos) lentos=1 ;;
+  *) echo "No conozco «$1». Uso: scripts/check.sh [--lentos]"; exit 2 ;;
+esac
 rojos=(); sinhacer=()
 log=$(mktemp); trap 'rm -f "$log"' EXIT
 
@@ -22,7 +27,10 @@ paso() {
   else printf 'ROJO   %-28s %3ss\n' "$nombre" $((SECONDS - t0)); tail -40 "$log"; rojos+=("$nombre"); fi
 }
 
-if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+if [ -L node_modules ]; then
+  # npm ci seguiría el enlace y vaciaría la carpeta original (pasó el 23/12).
+  echo "AVISO  node_modules es un enlace: no se reinstala. Si faltan paquetes, usa «npm ci» en una copia propia."
+elif [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
   paso 'dependencias' npm ci --no-audit --no-fund
 fi
 paso 'secretos' bash scripts/secretos.sh
@@ -43,4 +51,4 @@ fi
 echo
 if [ ${#rojos[@]} -gt 0 ]; then echo "ROJO: ${rojos[*]}"; exit 1; fi
 if [ ${#sinhacer[@]} -gt 0 ]; then echo "VERDE PARCIAL. Sin ejecutar: ${sinhacer[*]}. No digas que está todo comprobado."; exit 0; fi
-echo "TODO VERDE"
+if [ $lentos -eq 1 ]; then echo "TODO VERDE"; else echo "TODO VERDE en lo rápido. Los lentos (dos personas, consultas) no se han pasado."; fi

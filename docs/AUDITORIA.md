@@ -10,7 +10,7 @@ Punto de partida: `main` en `967dbed`. Producción se miró solo en lectura. La 
 | Instrucciones | `AGENTS.md` (53 líneas) | Producto, usuarios, porqués, límites | Manual genérico de Expo, reglas sin motivo | Medio | `CLAUDE.md` de 43 líneas; `AGENTS.md` apunta a él |
 | Memoria | `PROGRESS` (367 líneas), `DECISIONS`, `DISENO`, `QA` | Gusto, criterio de revisión | Historial y listas cerradas en `PROGRESS`; `PLAN.md` con fechas caducadas | Medio | Estado en una página; `TASTE.md` y `REVIEW.md` |
 | Skills, agentes | Ninguno del repo | Los cinco procedimientos repetidos | — | Medio | Cinco skills y un revisor |
-| Permisos | Solo un plugin activado | Todo: deny, ask, hooks | — | **Alto** | 93 deny, 5 ask, 9 allow exactos y hook que lee la orden entera |
+| Permisos | Solo un plugin activado | Todo: deny, ask, hooks | — | **Alto** | 109 deny, 5 ask, 9 allow exactos y hook que lee la orden entera |
 | Pruebas | 354 de Jest, 21 archivos SQL, dos personas en navegador | Dos conexiones a la vez | — | **Alto** | `aceptacion_concurrencia_test.sh` |
 | `db:test` | 18 archivos | 3 que el CI sí pasaba | Lista escrita a mano en dos sitios | Medio | `scripts/db.sh` los descubre solos |
 | Dos personas | Guion bueno | No estaba en CI; reutilizaba una web exportada vieja | — | **Alto** | Trabajo propio en CI y sello del código |
@@ -54,7 +54,9 @@ También: la web está en el plan Hobby de Vercel, pensado para uso no comercial
 | Reglas allow | Claude Code las ignora hasta que aceptes la confianza en la carpeta |
 | Sandbox | **No activo.** Pedido en la configuración, pero faltan `bubblewrap` y `socat`; en Windows necesita WSL2 |
 | Sesión que hizo este trabajo | No cargó la configuración: el repo se añadió con la sesión abierta. Rige en sesiones nuevas |
-| CODEOWNERS y guardia | Avisan; solo **obligan** con la rama protegida |
+| CODEOWNERS y guardia | Avisan; solo **obligan** con la rama protegida. La guardia empieza a correr cuando este PR esté en `main` |
+
+Una revisión independiente encontró 5 formas de burlar la primera versión (entre ellas, vaciar la guardia desde la propia rama y colar un `git push` tras cambiar a `main`). Corregidas y añadidas a `scripts/probar-hooks.mjs`: 117 casos.
 
 Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un programa por dentro. No son una frontera de seguridad.
 
@@ -66,7 +68,7 @@ Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un 
 | Skill desde una ejecución real (Ras Mic) | Adoptado en parte | `verify` y `money-privacy-review` salen de esta sesión; `design-audit` y `release-stores`, de trabajo ya documentado; `pilot-feedback` nace sin ejecución real: no ha habido familias |
 | Lo inquebrantable, fuera del prompt (Hallie) | Adoptado | Permisos, hooks, pruebas, CI |
 | Fin de turno con salida 2 y límite (Hallie) | Adoptado, con huella | Sin ella repetiría 45 s tras cada respuesta |
-| Proteger las pruebas (Hallie) | Adoptado con matiz | Solo las ya fusionadas: hay que poder escribir nuevas |
+| Proteger las pruebas (Hallie) | Adoptado con matiz | Todas las SQL y las de `src/domain` ya fusionadas; las nuevas se pueden escribir. Las de pantallas no: cambian con el diseño |
 | Revisor independiente (Hallie) | Adoptado | Un agente nuevo por rama |
 | Sandbox (Hallie) | Aplazado | Depende del equipo de Sergio |
 | `/goal`, plan, sesiones (freeCodeCamp) | Adoptado como guía | No se puede automatizar desde el repo |
@@ -82,7 +84,7 @@ Límite conocido: reglas y hooks miran lo que Claude escribe, no lo que hace un 
 ## Solo Sergio
 
 1. **OK a la migración** `20261223120000_aceptar_lo_visto` y, después, fusionar los dos PR.
-2. **Proteger `main`** (GitHub › Settings › Rules › Rulesets › New branch ruleset, `main`, Active, sin nadie en «Bypass»): Restrict deletions; Block force pushes; Require a pull request, con 0 aprobaciones por ahora; Require status checks: «Comprobación rápida (check.sh)», «Dos personas en el navegador y consultas» y «Pruebas y controles protegidos». No pidas revisión de propietarios todavía: los PR salen de `easycounts2` y GitHub no deja aprobar los propios, así que te bloquearías. Si añades otra cuenta, ponla en CODEOWNERS y actívalo con 1 aprobación.
+2. **Después de fusionar, proteger `main`** (GitHub › Settings › Rules › Rulesets › New branch ruleset, `main`, Active, sin nadie en «Bypass»): Restrict deletions; Block force pushes; Require a pull request, con 0 aprobaciones por ahora; Require status checks: «Comprobación rápida (check.sh)», «Dos personas en el navegador y consultas» y «Pruebas y controles protegidos». No pidas revisión de propietarios todavía: los PR salen de `easycounts2` y GitHub no deja aprobar los propios, así que te bloquearías. Si añades otra cuenta, ponla en CODEOWNERS y actívalo con 1 aprobación.
 3. **Etiqueta `control-aprobado`** (Issues › Labels): la pones tú cuando un cambio en una prueba protegida es legítimo.
 4. **Sandbox en tu Windows:** `wsl --install`; dentro, `sudo apt-get install bubblewrap socat`; abre Claude Code en WSL y comprueba con `/sandbox`. O usa sesiones en la nube.
 5. **`eas init`** y las variables de EAS (`docs/MOVIL.md`), antes del 28/12.

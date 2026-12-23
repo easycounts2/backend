@@ -58,3 +58,7 @@ El plazo legal es de 3 meses con el expediente completo; en la práctica, unos *
 - [Kontomatik: cobertura](https://www.kontomatik.com/es/cobertura)
 - [Unnax: agregación](https://info.unnax.com/es/mejor-agregacion-cuentas-bancarias-aisp)
 - [Crassula: licencia AISP en España](https://crassula.io/es/guides/licenses/aisp/)
+
+## Cómo se conecta un proveedor real
+
+Implementar `BankProvider` (`src/features/bank/types.ts`) con la redirección del proveedor, guardar los movimientos en el servidor en una tabla con acceso solo de su dueño (y añadirla a `fase5_privacidad_test.sql`) y cambiar `getProvider()` en `src/features/bank/hooks.ts`. Las claves, solo en funciones del servidor.

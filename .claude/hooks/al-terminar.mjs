@@ -1,9 +1,9 @@
 // Stop: no se cierra un turno con la comprobación en rojo. Sale con 2 y Claude vuelve al trabajo,
 // como mucho 3 veces por sesión y estado; después deja parar y lo dice en pantalla (sin bucle infinito).
-// No repite trabajo: si nada ha cambiado desde el último verde, o solo hay documentación, no hace nada.
+// No repite trabajo: si nada ha cambiado desde el último verde, no hace nada; si solo hay documentación, solo busca claves.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const MAX = 3;
@@ -26,19 +26,31 @@ try {
   /* sin entrada: se trata como sesión anónima */
 }
 
-const lineas = (s) => s.split('\n').filter(Boolean);
+// Si el propio hook se rompe, no se da nada por bueno: se avisa una vez y después se deja parar.
+process.on('uncaughtException', (e) => {
+  const aviso = `El hook de fin de turno ha fallado (${e.message}): no se ha comprobado nada. Ejecuta scripts/check.sh.`;
+  if (entrada.stop_hook_active) fin(aviso);
+  console.error(aviso);
+  process.exit(2);
+});
+
+const lineas = (s) => s.split('\0').filter(Boolean);
 let base = 'HEAD';
 try {
   base = git('merge-base', 'origin/main', 'HEAD').trim();
 } catch {
   /* clon sin origin: se compara con HEAD */
 }
-const nuevos = lineas(git('ls-files', '--others', '--exclude-standard'));
-const cambiados = [...new Set([...lineas(git('diff', '--name-only', base)), ...nuevos])];
-if (!cambiados.some((f) => !/\.(md|jpg|png)$/.test(f))) fin();
+const nuevos = lineas(git('ls-files', '-z', '--others', '--exclude-standard'));
+const cambiados = [...new Set([...lineas(git('diff', '-z', '--name-only', base)), ...nuevos])];
+if (!cambiados.length) fin();
+const soloTextos = !cambiados.some((f) => !/\.(md|jpg|png)$/.test(f));
 
 const h = createHash('sha256').update(git('diff', base));
-for (const f of nuevos) h.update(f).update(readFileSync(path.join(raiz, f)));
+for (const f of nuevos) {
+  h.update(f);
+  if (statSync(path.join(raiz, f), { throwIfNoEntry: false })?.isFile()) h.update(readFileSync(path.join(raiz, f)));
+}
 const huella = h.digest('hex');
 
 const dir = path.resolve(raiz, git('rev-parse', '--git-dir').trim(), 'easycounts');
@@ -50,7 +62,7 @@ if (estado.verde === huella) fin();
 const sesion = entrada.session_id ?? 'sin-sesion';
 // Un turno nuevo (stop_hook_active falso) empieza la cuenta de cero.
 const intentos = estado.sesion === sesion && entrada.stop_hook_active ? (estado.intentos ?? 0) : 0;
-const orden = process.env.EASYCOUNTS_CHECK ?? 'scripts/check.sh';
+const orden = process.env.EASYCOUNTS_CHECK ?? (soloTextos ? 'scripts/secretos.sh' : 'scripts/check.sh');
 const r = spawnSync('bash', [orden], { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 28 });
 const salida = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
 
@@ -64,7 +76,7 @@ if (intentos >= MAX) {
 }
 writeFileSync(archivo, JSON.stringify({ sesion, intentos: intentos + 1 }));
 console.error(
-  `scripts/check.sh está en rojo (reintento ${intentos + 1} de ${MAX}). Arregla la causa, no la prueba. ` +
+  `${orden} está en rojo (reintento ${intentos + 1} de ${MAX}). Arregla la causa, no la prueba. ` +
     `Si la prueba parece mal, para y explica la evidencia.\n\n${salida.slice(-6000)}`,
 );
 process.exit(2);

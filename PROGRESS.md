@@ -33,8 +33,9 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Los tres prim
 | 4 | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge |
 | 5 | Legal y privacidad | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional | 12/01 | Jorge |
 | 6 | Cuenta de Apple (gasto) y TestFlight | Compilación en un iPhone | 08/01 | Sergio |
-| 7 | Congelar funciones | Solo correcciones | 25/01 | Todos |
-| 8 | Publicar | Puertas legal, privacidad, pagos y dos personas en verde y OK de Sergio | 30/01 | Sergio |
+| 7 | Beta con 20–50 personas y una exportación real de Tricount | Lista cerrada y el archivo probado | 15/01 | Sergio y Jorge |
+| 8 | Congelar funciones | Solo correcciones | 25/01 | Todos |
+| 9 | Publicar | Puertas legal, privacidad, pagos y dos personas en verde y OK de Sergio | 30/01 | Sergio |
 
 **El margen de Google Play es de unos 4 días.** Una cuenta personal nueva necesita 12 personas dentro de la prueba cerrada 14 días seguidos antes de pedir producción, y esa revisión suele tardar hasta 7 días: 05/01 → 19/01 → 26/01. Si la persona número 12 entra el 9, el 30 ya no llega.
 
@@ -48,11 +49,17 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Los tres prim
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
 | Protección de `main` y sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
-| Revisión legal y precios del pase | Jorge |
+| Revisión legal, precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
+| **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas | Sergio y Jorge |
+| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`), para después del lanzamiento | Jorge |
 
 ## Pendiente de código, después de la ruta
 
 Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 36 avisos de `npm audit`, casi todos de las herramientas de Expo · 8 parches de Expo SDK 58 · banco real · widgets.
+
+## Pendiente de probar en un móvil real
+
+En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 14,9), punto de millar en Hermes, vibración, gesto del círculo, 60 fps, lector de pantalla, icono y arranque nativos. Lista completa en `QA.md`.
 
 ## Siguiente paso
 

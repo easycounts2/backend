@@ -11,12 +11,5 @@ scripts/guardia.sh
 scripts/secretos.sh
 scripts/protegidos.txt
 scripts/probar-hooks.mjs
-supabase/tests/rls_test.sql
-supabase/tests/fase0_confianza_test.sql
-supabase/tests/fase1_invitados_test.sql
-supabase/tests/fase2_grupos_test.sql
-supabase/tests/fase3_gastos_test.sql
-supabase/tests/fase5_aceptacion_test.sql
-supabase/tests/fase5_privacidad_test.sql
-supabase/tests/aprobar_entradas_test.sql
-supabase/tests/aceptacion_*
+supabase/tests/*
+src/domain/__tests__/*

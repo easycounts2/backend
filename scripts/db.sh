@@ -65,5 +65,6 @@ for t in supabase/tests/*_test.sql supabase/tests/*_test.sh; do
   sql postgres -c "drop database $copia"
 done
 sql postgres -c "drop database $base"
+[ $n -gt 0 ] || { echo "No hay ninguna prueba que ejecutar"; exit 1; }
 echo "$((n - mal)) de $n archivos de prueba de base de datos en verde"
 [ $mal -eq 0 ]
