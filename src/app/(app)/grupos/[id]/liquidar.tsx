@@ -49,7 +49,7 @@ export default function Settle() {
   const [method, setMethod] = useState<SettlementMethod>('bizum');
   const [date, setDate] = useState(formatDateEs(isoDate()));
   const [note, setNote] = useState('');
-  const { on: quiet } = useNoMessages(id);
+  const { on: quiet } = useNoMessages(params.id);
   const [step, setStep] = useState<'form' | 'confirm' | 'done'>('form');
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

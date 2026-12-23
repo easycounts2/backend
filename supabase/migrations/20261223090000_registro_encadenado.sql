@@ -20,7 +20,12 @@ create table public.ledger_chain (
   seq bigint not null check (seq > 0),
   entity text not null check (entity in ('expense', 'settlement')),
   entity_id uuid not null,
+  -- Cómo quedó el gasto o el pago tras el cambio: así el historial enseña todas las versiones, no solo la última.
+  -- null: la fila se borró de la base de datos.
+  snapshot jsonb,
   digest text not null,
+  -- Quién hizo el cambio (su ficha en el grupo). null: el sistema, o alguien que ya no tiene cuenta.
+  actor uuid,
   prev_hash text not null,
   hash text not null,
   created_at timestamptz not null default now(),
@@ -35,9 +40,9 @@ grant select on public.ledger_chain to authenticated;
 -- ---------- Huella de cómo está ahora un gasto o un pago ----------
 -- Zona horaria fija: el JSON de una fecha depende de la sesión, y la huella no puede cambiar por eso.
 -- Sin nombres ni cuentas: renombrarse o borrar la cuenta no altera el registro.
-create or replace function private.ledger_digest(p_entity text, p_id uuid)
-returns text language sql stable security definer set search_path = '' set timezone = 'UTC' as $$
-  select encode(sha256(convert_to(x.doc::text, 'UTF8')), 'hex') from (
+create or replace function private.ledger_doc(p_entity text, p_id uuid)
+returns jsonb language sql stable security definer set search_path = '' set timezone = 'UTC' as $$
+  select x.doc from (
     select jsonb_build_object(
       'spent_at', e.spent_at, 'description', e.description, 'category', e.category, 'child', e.child_id,
       'amount', e.amount_cents, 'currency', e.currency, 'group_amount', e.group_amount_cents, 'fx_rate', e.fx_rate,
@@ -63,22 +68,30 @@ returns text language sql stable security definer set search_path = '' set timez
     from public.settlements s where p_entity = 'settlement' and s.id = p_id
   ) x;
 $$;
-revoke execute on function private.ledger_digest(text, uuid) from public, anon, authenticated;
+revoke execute on function private.ledger_doc(text, uuid) from public, anon, authenticated;
+
+create or replace function private.ledger_digest(p_doc jsonb)
+returns text language sql immutable set search_path = '' as $$
+  select coalesce(encode(sha256(convert_to(p_doc::text, 'UTF8')), 'hex'), 'removed');
+$$;
+revoke execute on function private.ledger_digest(jsonb) from public, anon, authenticated;
 
 create or replace function private.ledger_link(
-  p_prev text, p_group uuid, p_seq bigint, p_entity text, p_id uuid, p_digest text, p_at timestamptz)
+  p_prev text, p_group uuid, p_seq bigint, p_entity text, p_id uuid, p_digest text, p_actor uuid, p_at timestamptz)
 returns text language sql immutable set search_path = '' as $$
-  select encode(sha256(convert_to(concat_ws('|', p_prev, p_group, p_seq, p_entity, p_id, p_digest,
+  select encode(sha256(convert_to(concat_ws('|', p_prev, p_group, p_seq, p_entity, p_id, p_digest, coalesce(p_actor::text, '-'),
     to_char(p_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US')), 'UTF8')), 'hex');
 $$;
-revoke execute on function private.ledger_link(text, uuid, bigint, text, uuid, text, timestamptz)
+revoke execute on function private.ledger_link(text, uuid, bigint, text, uuid, text, uuid, timestamptz)
   from public, anon, authenticated;
 
 -- Añade un eslabón si la huella ha cambiado desde el último. 'removed' = la fila ya no existe.
 create or replace function private.ledger_append(p_group uuid, p_entity text, p_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
+  doc jsonb;
   d text;
+  who uuid;
   last_seq bigint;
   last_hash text;
 begin
@@ -86,7 +99,8 @@ begin
   if not exists (select 1 from public.groups where id = p_group) then return; end if;
   -- De uno en uno por grupo: dos cambios a la vez no pueden colgar del mismo eslabón.
   perform pg_advisory_xact_lock(hashtextextended('ledger:' || p_group::text, 0));
-  d := coalesce(private.ledger_digest(p_entity, p_id), 'removed');
+  doc := private.ledger_doc(p_entity, p_id);
+  d := private.ledger_digest(doc);
   if d is not distinct from (select c.digest from public.ledger_chain c
       where c.group_id = p_group and c.entity = p_entity and c.entity_id = p_id order by c.seq desc limit 1) then
     return;
@@ -95,9 +109,11 @@ begin
    where c.group_id = p_group order by c.seq desc limit 1;
   last_seq := coalesce(last_seq, 0) + 1;
   last_hash := coalesce(last_hash, '');
-  insert into public.ledger_chain (group_id, seq, entity, entity_id, digest, prev_hash, hash, created_at)
-  values (p_group, last_seq, p_entity, p_id, d, last_hash,
-          private.ledger_link(last_hash, p_group, last_seq, p_entity, p_id, d, now()), now());
+  who := (select m.id from public.group_members m
+           where m.group_id = p_group and m.user_id = (select auth.uid()) order by m.left_at nulls first limit 1);
+  insert into public.ledger_chain (group_id, seq, entity, entity_id, snapshot, digest, actor, prev_hash, hash, created_at)
+  values (p_group, last_seq, p_entity, p_id, doc, d, who, last_hash,
+          private.ledger_link(last_hash, p_group, last_seq, p_entity, p_id, d, who, now()), now());
 end;
 $$;
 revoke execute on function private.ledger_append(uuid, text, uuid) from public, anon, authenticated;
@@ -155,7 +171,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   broken as (
     select min(seq) as seq from c
     where seq <> n or prev_hash <> expected_prev
-       or hash <> private.ledger_link(prev_hash, group_id, seq, entity, entity_id, digest, created_at)
+       or hash <> private.ledger_link(prev_hash, group_id, seq, entity, entity_id, digest, actor, created_at)
+       or digest <> private.ledger_digest(snapshot)
   ),
   last_state as (select distinct on (entity, entity_id) entity, entity_id, digest from c order by entity, entity_id, seq desc),
   live as (
@@ -164,7 +181,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   ),
   altered as (
     select count(*) as n from live v full join last_state s on s.entity = v.entity and s.entity_id = v.id
-    where s.digest is distinct from coalesce(private.ledger_digest(v.entity, v.id), 'removed')
+    where s.digest is distinct from private.ledger_digest(private.ledger_doc(v.entity, v.id))
   ),
   -- Los informes guardados fijan por dónde iba la cadena: si se ha rehecho, no coinciden.
   anchors as (
@@ -194,6 +211,48 @@ begin
   return private.ledger_check(p_group);
 end;
 $$;
+
+-- ---------- Todas las versiones de cada gasto, en el informe y en la vista del mediador ----------
+alter function private.legal_content(uuid, date, date) rename to legal_content_base;
+
+create or replace function private.ledger_people(p_list jsonb, p_group uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('name', m.display_name, 'amount_cents', x -> 1) order by m.display_name), '[]'::jsonb)
+  from jsonb_array_elements(p_list) x
+  join public.group_members m on m.group_id = p_group and m.id = (x ->> 0)::uuid;
+$$;
+revoke execute on function private.ledger_people(jsonb, uuid) from public, anon, authenticated;
+
+create or replace function private.legal_content(p_group uuid, p_from date, p_to date)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  with base as (select private.legal_content_base(p_group, p_from, p_to) as c),
+  v as (
+    select l.entity_id, jsonb_agg(jsonb_build_object(
+        'seq', l.seq, 'at', l.created_at,
+        'by', (select m.display_name from public.group_members m where m.id = l.actor),
+        'spent_at', l.snapshot -> 'spent_at', 'description', l.snapshot -> 'description',
+        'category', l.snapshot -> 'category',
+        'child', (select h.name from public.group_children h where h.id = (l.snapshot ->> 'child')::uuid),
+        'amount_cents', l.snapshot -> 'group_amount', 'status', l.snapshot -> 'status', 'note', l.snapshot -> 'note',
+        'has_receipt', l.snapshot ->> 'receipt' is not null,
+        'deleted_at', l.snapshot -> 'deleted_at',
+        'payers', private.ledger_people(l.snapshot -> 'payers', p_group),
+        'shares', private.ledger_people(l.snapshot -> 'shares', p_group),
+        'decisions', coalesce((select jsonb_agg(jsonb_build_object('name', m.display_name, 'decision', x -> 1, 'reason', x -> 2)
+            order by m.display_name) from jsonb_array_elements(l.snapshot -> 'decisions') x
+            join public.group_members m on m.id = (x ->> 0)::uuid), '[]'::jsonb)
+      ) order by l.seq) as list
+    from public.ledger_chain l
+    where l.group_id = p_group and l.entity = 'expense' and l.snapshot is not null
+    group by l.entity_id
+  )
+  select jsonb_set(base.c, '{expenses}', coalesce((
+    select jsonb_agg(e.item || jsonb_build_object('versions', coalesce(v.list, '[]'::jsonb)) order by e.n)
+    from jsonb_array_elements(base.c -> 'expenses') with ordinality e(item, n)
+    left join v on v.entity_id = (e.item ->> 'id')::uuid), '[]'::jsonb))
+  from base;
+$$;
+revoke execute on function private.legal_content(uuid, date, date) from public, anon, authenticated;
 
 -- El informe lleva el último eslabón y si el registro cuadraba al generarlo.
 create or replace function public.generar_informe(p_group uuid, p_from date, p_to date)

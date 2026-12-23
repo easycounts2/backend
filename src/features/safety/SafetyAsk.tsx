@@ -32,7 +32,7 @@ export function SafetyAsk() {
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  box: { borderWidth: 1, borderRadius: radius.card, padding: space.lg, gap: space.sm },
   row: { flexDirection: 'row', gap: space.sm, paddingTop: space.xs },
   flex: { flex: 1 },
 });

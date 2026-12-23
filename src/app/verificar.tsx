@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { Stack } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { type HostInstance, Platform, StyleSheet, View } from 'react-native';
 
 import { DuoCircle } from '@/components/brand';
 import { Button, Logo, Notice, Screen, Section, Text, TextField } from '@/components/ui';
@@ -30,6 +30,7 @@ export default function Verify() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const top = useRef<HostInstance>(null);
 
   const run = useCallback(
     async (h: string, content: LegalContent | null) => {
@@ -56,6 +57,11 @@ export default function Verify() {
     setHash(h);
     void run(h, null);
   }, [run]);
+
+  // Los botones están debajo del círculo: sin subir, en un móvil parece que no ha pasado nada.
+  useEffect(() => {
+    if (result && Platform.OS === 'web') (top.current as unknown as HTMLElement | null)?.scrollIntoView();
+  }, [result]);
 
   async function pick() {
     const res = await DocumentPicker.getDocumentAsync({
@@ -90,7 +96,9 @@ export default function Verify() {
   return (
     <Screen>
       <Stack.Screen options={{ title: v.title }} />
-      <Logo />
+      <View ref={top} collapsable={false}>
+        <Logo />
+      </View>
       <Text variant="display" accessibilityRole="header">
         {kind ? v.verdicts[kind].title : v.title}
       </Text>

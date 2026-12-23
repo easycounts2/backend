@@ -10,6 +10,8 @@ import { createGroup, groupErrorMessage } from '@/features/groups/api';
 import { kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { onboardingStore } from '@/features/onboarding/store';
+import { SafetyAsk } from '@/features/safety/SafetyAsk';
+import { useStartSolo } from '@/features/safety/useStartSolo';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { TEMPLATE_OF } from '@/lib/analytics/mapping';
@@ -47,6 +49,7 @@ export default function FirstGroup() {
   const [busy, setBusy] = useState(false);
   const [groupId, setGroupId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const solo = useStartSolo();
   const box = useRef<HostInstance>(null);
   const page = useRef<HostInstance>(null);
   const f = t.firstGroup;
@@ -214,8 +217,24 @@ export default function FirstGroup() {
                 </>
               ) : (
                 <>
-                  <Text tone="muted">{f.doneBody}</Text>
-                  <Button label={f.expense} variant="secondary" onPress={() => enter('/grupos/[id]/gasto/nuevo')} />
+                  {kind === 'coparentalidad' ? null : <Text tone="muted">{f.doneBody}</Text>}
+                  {kind === 'coparentalidad' && groupId ? (
+                    <>
+                      <SafetyAsk />
+                      <Button
+                        label={t.safety.solo.action}
+                        variant="secondary"
+                        loading={solo.busy}
+                        onPress={() => void solo.start(groupId)}
+                      />
+                      <Text variant="caption" tone="muted">
+                        {t.safety.solo.hint}
+                      </Text>
+                      <Notice message={solo.error} />
+                    </>
+                  ) : (
+                    <Button label={f.expense} variant="secondary" onPress={() => enter('/grupos/[id]/gasto/nuevo')} />
+                  )}
                 </>
               )}
             </View>

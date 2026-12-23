@@ -20,6 +20,8 @@ import { buildInviteUrl, whatsappUrl } from '@/features/groups/invites';
 import { roleLabel, shortDate } from '@/features/groups/kinds';
 import { activeMembers, invitableRoles, isAdminRole, isInvitationActive, myMember } from '@/features/groups/rules';
 import type { Group, Invitation, MemberRole } from '@/features/groups/types';
+import { SafetyAsk } from '@/features/safety/SafetyAsk';
+import { useStartSolo } from '@/features/safety/useStartSolo';
 import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -81,6 +83,9 @@ export default function Invite() {
   const roles = invitableRoles(mine);
   const approve = approval ?? group?.kind === 'coparentalidad';
   const v = t.groups.invite;
+  const solo = useStartSolo();
+  /** El otro progenitor aún no está dentro: es el momento de preguntar si es seguro. */
+  const first = group?.kind === 'coparentalidad' && activeMembers(group).filter((m) => m.user_id).length < 2;
   const message = link && group ? v.message(group.name, link.url) : '';
 
   async function create() {
@@ -168,6 +173,8 @@ export default function Invite() {
       <Notice message={notice?.message} tone={notice?.tone} />
       {group && isAdminRole(mine) ? <JoinRequests group={group} onChange={load} /> : null}
 
+      {first && !link ? <SafetyAsk /> : null}
+
       {/* Con el enlace hecho, lo importante es el código: la vista previa ya cumplió. */}
       {group && !link ? (
         <View style={styles.preview}>
@@ -202,6 +209,20 @@ export default function Invite() {
         <View>
           <Text style={styles.center}>{v.summary(roleLabel(role), v.day(days), approve)}</Text>
           <Button label={v.change} variant="ghost" onPress={() => setOptions(true)} />
+          {first && group && activeMembers(group).length < 2 ? (
+            <View>
+              <Button
+                label={t.safety.solo.action}
+                variant="ghost"
+                loading={solo.busy}
+                onPress={() => void solo.start(group.id)}
+              />
+              <Text variant="caption" tone="muted" style={styles.center}>
+                {t.safety.solo.hint}
+              </Text>
+              <Notice message={solo.error} />
+            </View>
+          ) : null}
         </View>
       ) : (
         <View style={styles.options}>

@@ -49,6 +49,31 @@ set local timezone = 'Asia/Tokyo';
 do $$ begin assert (public.comprobar_registro(current_setting('t.g')::uuid)->>'intact')::boolean, 'depende de la zona horaria'; end $$;
 set local timezone = 'UTC';
 
+-- Editar conserva la versión anterior, con quién la cambió y lo que se había decidido.
+savepoint v;
+select public.guardar_gasto(current_setting('t.g')::uuid, 'Dentista y placa', 9500,
+  jsonb_build_array(jsonb_build_object('member_id', current_setting('t.ana'), 'amount_cents', 9500)),
+  jsonb_build_array(jsonb_build_object('member_id', current_setting('t.ana'), 'amount_cents', 4000),
+                    jsonb_build_object('member_id', current_setting('t.bruno'), 'amount_cents', 5500)),
+  'exact', 'salud', current_date, null, false, null, current_setting('t.e')::uuid); select pg_temp.fin();
+reset role;
+do $$ declare e jsonb := private.legal_content(current_setting('t.g')::uuid, '2000-01-01', current_date) #> '{expenses,0}'; v jsonb := e -> 'versions'; begin
+  assert jsonb_array_length(v) = 3, format('alta, decisión y edición: %s', v);
+  assert (v #>> '{0,amount_cents}')::int = 9000 and v #>> '{0,description}' = 'Dentista' and v #>> '{0,by}' = 'Ana', format('versión 1: %s', v -> 0);
+  assert v #>> '{1,by}' = 'Bruno' and v #>> '{1,status}' = 'accepted' and v @? '$[1].decisions[*] ? (@.name == "Bruno" && @.decision == "accepted")', format('versión 2: %s', v -> 1);
+  assert (v #>> '{2,amount_cents}')::int = 9500 and v #> '{2,shares}' @> '[{"name":"Bruno","amount_cents":5500}]', format('versión 3: %s', v -> 2);
+  -- Lo que ve la app sigue siendo lo último, y el dinero de cada versión cuadra.
+  assert (e ->> 'amount_cents')::int = 9500, 'la última versión no es la vigente';
+  assert (select bool_and((select sum((x ->> 'amount_cents')::int) from jsonb_array_elements(w -> 'shares') x) = (w ->> 'amount_cents')::int)
+          from jsonb_array_elements(v) w), 'una versión no suma su total';
+  -- Cambiar una versión antigua a mano se nota.
+  update public.ledger_chain set snapshot = jsonb_set(snapshot, '{amount}', '1') where group_id = current_setting('t.g')::uuid and seq = 1;
+  assert (private.ledger_check(current_setting('t.g')::uuid) ->> 'broken_at')::int = 1, 'no detecta la versión antigua cambiada';
+end $$;
+rollback to v;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000008a0';
+
 -- Renombrarse no es tocar las cuentas.
 reset role;
 update public.group_members set display_name = 'Ana P.' where id = current_setting('t.ana')::uuid; select pg_temp.fin();
