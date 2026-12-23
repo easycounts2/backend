@@ -95,3 +95,8 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Fuera de alcance**, de decisiones anteriores: chat general, calendario de custodia, asesoramiento legal, mediación dentro de la app, tarjetas, préstamos y cuenta conjunta.
 
 **Pendiente de Sergio y Jorge** (no decidido, aunque haya propuesta): titular de las cuentas de tienda, coparentalidad primero, precios del pase, nombre final y verde (`#1F5442` o `#173B33`).
+
+## Aceptar lo que se vio (23/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **Se decide sobre una versión concreta.** Si el gasto cambió, el servidor lo rechaza, la pantalla se actualiza y la persona vuelve a decidir. No se acepta sola la nueva versión, aunque el cambio sea pequeño.
+- **La versión es opcional en el servidor**, para no romper los móviles con la app anterior. Cuando no quede ninguno, se hace obligatoria.

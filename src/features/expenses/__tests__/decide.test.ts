@@ -14,7 +14,10 @@ describe('decidir un gasto', () => {
   ])('manda la versión que se está viendo (invitado: %s)', async (guest, fn) => {
     mockGuest.mockResolvedValue(guest);
     await decideExpense({ id: 'g1', version: 3 }, true);
-    expect(mockRpc).toHaveBeenCalledWith(fn, expect.objectContaining({ p_expense: 'g1', p_accept: true, p_version: 3 }));
+    expect(mockRpc).toHaveBeenCalledWith(
+      fn,
+      expect.objectContaining({ p_expense: 'g1', p_accept: true, p_version: 3 }),
+    );
   });
 
   it('si el gasto cambió, el rechazo del servidor llega a la pantalla', async () => {

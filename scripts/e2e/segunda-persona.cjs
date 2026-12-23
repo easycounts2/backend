@@ -165,6 +165,27 @@ async function group(ana, kind, name) {
       await guest.getByText('Pan y leche').filter({ visible: true }).first().click();
       if (process.env.SHOTS) await guest.waitForTimeout(1500);
       if (process.env.SHOTS) await guest.screenshot({ path: `${process.env.SHOTS}/segunda-${c.who}-3.png` });
+      // Con el gasto abierto en su móvil, Ana lo cambia de 20 € a 90 €: aceptar lo que vio no puede valer.
+      q(
+        `with u as (select e.id, e.group_id, e.created_by, set_config('request.jwt.claims', json_build_object('sub', e.created_by)::text, false) from expenses e where e.group_id = '${id}'), p as (select jsonb_agg(jsonb_build_object('member_id', x.member_id, 'amount_cents', 9000)) j from expense_payers x join u on u.id = x.expense_id), s as (select jsonb_agg(jsonb_build_object('member_id', x.member_id, 'amount_cents', 4500)) j from expense_shares x join u on u.id = x.expense_id) select guardar_gasto(u.group_id, 'Pan y leche', 9000, p.j, s.j, p_expense => u.id) from u, p, s`,
+      );
+      await button(guest, 'Aceptar').last().click();
+      const changed = guest.getByText('Este gasto ha cambiado desde que lo abriste').filter({ visible: true }).first();
+      await changed.waitFor({ timeout: 8000 }).catch(() => {});
+      const seenNotice = await changed
+        .evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        })
+        .catch(() => false);
+      if (process.env.SHOTS) {
+        await guest.waitForTimeout(1200);
+        await guest.screenshot({ path: `${process.env.SHOTS}/segunda-${c.who}-4-cambiado.png` });
+      }
+      check(seenNotice, 'si el gasto cambió, el aviso se lee entero y no queda tapado');
+      check(q(`select status from expenses where group_id = '${id}'`) === 'pending', 'y no se acepta lo que no vio');
+      guest.errors = guest.errors.filter((e) => !/^400 .*decidir_gasto/.test(e));
+      await guest.getByText('45,00').filter({ visible: true }).first().waitFor({ timeout: 8000 });
       await button(guest, 'Aceptar').last().click();
       await guest.waitForTimeout(1500);
       check(
