@@ -55,4 +55,13 @@ for i in 1 2; do
 done; wait
 es "preaprobación: vale para un gasto" "$(q "select count(*) from public.expenses where preapproval_id='$PRE'")" 1
 es "preaprobación: Bruno debe 50,00 €, no 100,00 €" "$(como $B "select net_cents from public.saldos_grupo('$C') where member_id='$MB'")" -5000
+
+# 5. Uno edita y otro borra a la vez un gasto con preaprobación: se espera, no se bloquean entre sí.
+E=$(q "select id from public.expenses where preapproval_id='$PRE' limit 1")
+q "begin; select 1 from public.expenses where id='$E' for update; select pg_sleep(0.6);
+   select 1 from public.expense_preapprovals where id='$PRE' for update; commit" >"$r1" 2>&1 &
+sleep 0.2
+como $A "select public.guardar_gasto('$C','Dentista',9000,jsonb_build_array($(parte $MA 9000)),jsonb_build_array($(parte $MA 4500),$(parte $MB 4500)),p_is_extraordinary=>true,p_preapproval=>'$PRE',p_expense=>'$E')" >"$r2" 2>&1
+wait
+es "editar y borrar a la vez: sin interbloqueo" "$(cat "$r1" "$r2" | grep -c deadlock)" 0
 exit $mal

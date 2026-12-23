@@ -23,7 +23,11 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados en
 | Importa | El aviso de error al aceptar quedaba detrás de los botones | Recorrido de dos personas, por posición en pantalla |
 | Importa | Sin red, «Algo ha fallado» en vez de hablar de la conexión | — (usa `isNetworkError`, ya probada) |
 
-Abierto: el error al cargar un grupo no ofrece «Reintentar».
+**Abiertos**, encontrados al revisar el arreglo (ya estaban antes):
+
+- Decide Sergio: un gasto preaprobado se puede editar después (otro concepto, otro reparto, hasta el importe máximo) y sigue aceptado sin volver a preguntar.
+- Importa: si se quita la preaprobación al editar un gasto, queda gastada y no se puede recuperar.
+- Importa: el error al cargar un grupo no ofrece «Reintentar».
 
 ## Ruta a enero
 

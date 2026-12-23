@@ -4,7 +4,10 @@
 --   2. Una preaprobación servía para dos gastos simultáneos: ahora se bloquea su fila.
 --   3. Un doble toque simultáneo enseñaba un error técnico: el segundo envío devuelve el mismo gasto.
 -- Compatible con la app anterior: p_version es opcional. APLICAR ANTES de publicar la app que la envía.
--- Deshacer: volver a crear las tres funciones desde 20261222000000, 20261221233000 y 20261221230000.
+-- Deshacer, en este orden y en una sola transacción (si quedan las dos versiones, PostgREST no sabe cuál llamar):
+--   drop function public.decidir_gasto_invitado(uuid, boolean, text, integer), public.decidir_gasto(uuid, boolean, text, integer);
+--   volver a crear guardar_gasto (20261222000000), decidir_gasto (20261221233000) y decidir_gasto_invitado (20261221230000);
+--   revoke execute … from public, anon; grant execute … to authenticated;  en las dos de decidir.
 
 CREATE OR REPLACE FUNCTION public.guardar_gasto(p_group uuid, p_description text, p_amount_cents bigint, p_payers jsonb, p_shares jsonb, p_split split_kind DEFAULT 'equal'::split_kind, p_category text DEFAULT NULL::text, p_spent_at date DEFAULT CURRENT_DATE, p_note text DEFAULT NULL::text, p_is_extraordinary boolean DEFAULT false, p_preapproval uuid DEFAULT NULL::uuid, p_expense uuid DEFAULT NULL::uuid, p_client_key uuid DEFAULT NULL::uuid, p_orig_amount_cents bigint DEFAULT NULL::bigint, p_orig_currency text DEFAULT NULL::text, p_fx_rate numeric DEFAULT NULL::numeric, p_fx_date date DEFAULT NULL::date, p_fx_source text DEFAULT NULL::text)
  RETURNS uuid
@@ -32,6 +35,10 @@ begin
     raise exception 'No puedes apuntar gastos en este grupo' using errcode = '42501';
   end if;
   me := private.my_member(p_group);
+  -- Al editar, primero el gasto y después su preaprobación: el mismo orden que borrar_gasto, o se bloquearían entre sí.
+  if p_expense is not null then
+    perform 1 from public.expenses where id = p_expense and group_id = p_group for update;
+  end if;
 
   -- Idempotencia: el mismo alta reenviada (doble toque o reintento) devuelve el gasto ya creado.
   if p_expense is null and p_client_key is not null then
