@@ -127,6 +127,10 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Se leen todos los gastos, en páginas de 500.** Una lista incompleta es un error, no un resultado. A cambio, un grupo de miles de gastos descarga más al entrar.
 - **Quitar a alguien pide dos toques y dice lo que queda por saldar, pero no lo impide.** Impedirlo dejaría atrapado un grupo cuando la otra persona no paga.
 
+## Frases que prometían de más (23/12/2026, aprobado por Sergio)
+
+- **Fuera de la app «informe legal», «juzgado» y «ni se entera».** Daban a entender validez oficial o una garantía que easycounts no puede dar. No cambia ninguna función. Sustituidas en `es.ts` y `en.ts`; la redacción nueva es de Claude y no la ha visto un abogado. Revertir: el commit de este bloque.
+
 ## Importar: quién es quién (23/12/2026, propuesta de Claude; se decide al fusionar)
 
 - **Un nombre que no está en el grupo se pregunta, no se adivina.** «Ana García» no se da por Ana sola: importar a la persona equivocada cambia quién debe a quién. Se elige una vez por archivo.

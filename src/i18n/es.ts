@@ -1094,8 +1094,7 @@ export const es = {
   },
   verify: {
     title: 'Comprobar un informe',
-    intro:
-      'Para abogados, mediadores y juzgados. Comprueba sin cuenta que un informe lo emitió easycounts y que no se ha cambiado después.',
+    intro: 'Comprueba sin cuenta si un informe salió de easycounts y si se ha cambiado después.',
     circle: {
       yours: 'Lo que traes',
       ours: 'Lo que consta',
@@ -1164,7 +1163,7 @@ export const es = {
         'Que un gasto sea cierto: solo quién lo apuntó, quién lo aceptó y cuándo.',
         'La identidad de las personas: easycounts no pide el DNI.',
         'Una garantía ajena a easycounts: las horas y el registro dependen de nuestros servidores. Todavía no llevan el sello de tiempo cualificado de un tercero.',
-        'Su valor como prueba: eso lo decide cada juzgado.',
+        'Qué peso tendrá en una mediación o en un procedimiento: easycounts no puede garantizarlo.',
       ],
     },
   },
@@ -1205,7 +1204,7 @@ export const es = {
       items: [
         {
           title: 'Llevarlo sin invitar a nadie',
-          body: 'Apuntas los gastos tú y generas el informe. La otra persona no recibe nada ni se entera.',
+          body: 'Apuntas los gastos tú y generas el informe. easycounts no avisa a la otra persona. Si algún día pide sus datos, puede que tengamos que responderle. Si eso te preocupa, habla antes con el 016 o con tu abogado.',
         },
         {
           title: 'Un grupo sin mensajes',
@@ -1243,11 +1242,11 @@ export const es = {
   },
   legalReport: {
     title: 'Informe de cuentas',
-    open: 'Informe legal y mediador',
+    open: 'Informe y mediador',
     openHint: 'Informe verificable y acceso temporal de solo lectura',
-    screenTitle: 'Informe legal y mediador',
+    screenTitle: 'Informe y mediador',
     intro:
-      'Para una mediación o un juzgado: un informe con todo el historial (también lo borrado y los rechazos con su motivo) y una huella para comprobar que no se ha tocado. No es asesoramiento legal.',
+      'Un resumen ordenado de lo que habéis apuntado, con aceptaciones, rechazos y cambios (también lo borrado). Sirve para revisarlo juntos o con quien os ayude, y lleva una huella para comprobar que no se ha tocado. No es asesoramiento legal.',
     period: (from: string, to: string) => `Periodo: del ${from} al ${to}`,
     generated: (d: string) => `Generado el ${d} con easycounts`,
     mediatorView: (label: string, until: string) => `Vista de solo lectura para ${label}, válida hasta el ${until}.`,
