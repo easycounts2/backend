@@ -55,7 +55,7 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados y 
 | Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
 | Apple Developer, 99 $/año | Sergio |
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
-| Permitir que arranque la guardia y, después, proteger `main` (`docs/AUDITORIA.md`, «Solo Sergio», puntos 2 y 3) | Sergio |
+| Proteger `main`: sin eso la guardia avisa, pero no impide fusionar (`docs/AUDITORIA.md`, «Solo Sergio», punto 3) | Sergio |
 | Sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
 | Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
