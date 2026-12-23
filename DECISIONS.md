@@ -74,3 +74,22 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 - **Las pantallas de espera preguntan cada 3 segundos** (cada 10 pasados dos minutos) y se callan en segundo plano. Más simple que un canal en directo y sin tocar el servidor. Se cambia en `src/lib/usePoll.ts`.
 - **La vista previa del enlace en WhatsApp es igual para todos:** no dice ni el grupo ni quién invita.
 - **`canWrite` tiene en cuenta al invitado:** no se ofrece nada que el servidor vaya a rechazar.
+
+## Sistema de trabajo (23/12/2026, Sergio)
+
+Sale del encargo de Sergio del 23/12. Cómo se aplica: `docs/TRABAJO.md` y `docs/AUDITORIA.md`.
+
+- **Orden si dos consejos chocan:** seguridad, dinero, privacidad y reversibilidad; documentación de Claude Code; evidencia del repo y de usuarios; contexto y skills; lista operativa; criterio de producto.
+- **Lo que no puede romperse no vive solo en un texto:** es una regla deny, un hook, una prueba o el CI.
+- **Las pruebas de aceptación no las cambia quien escribe el código.** Si una parece mal, se para y se pregunta.
+- **Nunca se usa el modo sin permisos.** Hasta tres tareas en paralelo.
+- **Fechas:** compilaciones instalables antes del 28/12, prueba cerrada de Google Play desde el 05/01, publicación el 30/01 solo si están en verde las puertas legal, de privacidad, de pagos y de dos personas. Sustituye al calendario por semanas del 22/12.
+- **Nada de datos reales** hasta tener autorización profesional.
+
+Decisiones técnicas de Claude en ese encargo, reversibles:
+
+- `CLAUDE.md` es la única fuente; `AGENTS.md` solo apunta a él, porque Claude Code no lee los dos.
+- `PROGRESS.md` pasa a ser solo el estado. El historial anterior está en `git show 967dbed:PROGRESS.md`; el plan por fases, en `git show 967dbed:docs/PLAN.md`.
+- Migrar Supabase **pregunta** en vez de estar prohibido: es la única acción externa que Sergio aprueba a menudo desde el chat.
+
+**Pendiente de Sergio y Jorge** (no decidido, aunque haya propuesta): titular de las cuentas de tienda, coparentalidad primero, precios del pase, nombre final y verde (`#1F5442` o `#173B33`).

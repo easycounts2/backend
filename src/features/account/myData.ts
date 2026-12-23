@@ -67,7 +67,10 @@ async function rows<T>(p: PromiseLike<{ data: T[] | null; error: unknown }>): Pr
 export async function fetchMyData(userId: string, email: string | null) {
   const db = supabase!;
   const memberships = await rows(
-    db.from('group_members').select('*, group:groups!group_members_group_id_fkey(id, name, kind, currency, created_at)').eq('user_id', userId),
+    db
+      .from('group_members')
+      .select('*, group:groups!group_members_group_id_fkey(id, name, kind, currency, created_at)')
+      .eq('user_id', userId),
   );
   const memberIds = memberships.map((m) => m.id);
   const none = ['00000000-0000-0000-0000-000000000000'];

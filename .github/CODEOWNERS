@@ -1,0 +1,13 @@
+# Lo que decide si algo pasa lo aprueba una persona. La misma lista que scripts/protegidos.txt.
+# Solo obliga cuando la regla de main pide revisión de propietarios (docs/AUDITORIA.md, «Solo Sergio»).
+/.claude/settings.json                              @easycounts2
+/.claude/hooks/                                     @easycounts2
+/.github/                                           @easycounts2
+/scripts/check.sh                                   @easycounts2
+/scripts/db.sh                                      @easycounts2
+/scripts/guardia.sh                                 @easycounts2
+/scripts/secretos.sh                                @easycounts2
+/scripts/protegidos.txt                             @easycounts2
+/scripts/probar-hooks.mjs                           @easycounts2
+/supabase/migrations/                               @easycounts2
+/supabase/tests/                                    @easycounts2

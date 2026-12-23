@@ -1,5 +1,151 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "enabledPlugins": {
     "expo@claude-plugins-official": true
+  },
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run db:test)",
+      "Bash(npm test)",
+      "Bash(scripts/check.sh)",
+      "Bash(scripts/check.sh --lentos)",
+      "Bash(bash scripts/check.sh)",
+      "Bash(bash scripts/check.sh --lentos)"
+    ],
+    "ask": [
+      "mcp__*upabase__apply_migration",
+      "mcp__*upabase__execute_sql",
+      "Bash(npx eas-cli build *)",
+      "Bash(npx eas-cli@latest build *)",
+      "Bash(eas build *)"
+    ],
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.*.local)",
+      "Read(./**/.env.production)",
+      "Read(./**/.env.development)",
+      "Read(./**/.env.preview)",
+      "Read(./**/*.p8)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.keystore)",
+      "Read(./**/*.mobileprovision)",
+      "Read(./**/google-services.json)",
+      "Read(./**/GoogleService-Info.plist)",
+      "Read(./**/credentials.json)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.expo/**)",
+      "Read(~/.supabase/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.github/CODEOWNERS)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/scripts/check.sh)",
+      "Edit(/scripts/db.sh)",
+      "Edit(/scripts/guardia.sh)",
+      "Edit(/scripts/secretos.sh)",
+      "Edit(/scripts/protegidos.txt)",
+      "Edit(/scripts/probar-hooks.mjs)",
+      "Edit(/supabase/tests/rls_test.sql)",
+      "Edit(/supabase/tests/fase0_confianza_test.sql)",
+      "Edit(/supabase/tests/fase1_invitados_test.sql)",
+      "Edit(/supabase/tests/fase2_grupos_test.sql)",
+      "Edit(/supabase/tests/fase3_gastos_test.sql)",
+      "Edit(/supabase/tests/fase5_aceptacion_test.sql)",
+      "Edit(/supabase/tests/fase5_privacidad_test.sql)",
+      "Edit(/supabase/tests/aprobar_entradas_test.sql)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear)",
+      "Bash(git branch -D *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push origin main)",
+      "Bash(git push origin HEAD:main)",
+      "Bash(gh pr merge *)",
+      "Bash(gh release *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh secret *)",
+      "Bash(eas submit *)",
+      "Bash(eas update *)",
+      "Bash(npx eas-cli submit *)",
+      "Bash(npx eas-cli@latest submit *)",
+      "Bash(npx eas-cli update *)",
+      "Bash(npx eas-cli@latest update *)",
+      "Bash(vercel *)",
+      "Bash(npx vercel *)",
+      "Bash(supabase db push *)",
+      "Bash(npx supabase db push *)",
+      "Bash(supabase functions deploy *)",
+      "Bash(npx supabase functions deploy *)",
+      "Bash(supabase secrets *)",
+      "Bash(npx supabase secrets *)",
+      "Bash(npm publish *)",
+      "mcp__*upabase__delete_*",
+      "mcp__*upabase__reset_branch",
+      "mcp__*upabase__merge_branch",
+      "mcp__*upabase__rebase_branch",
+      "mcp__*upabase__deploy_edge_function",
+      "mcp__*upabase__create_edge_function_secret",
+      "mcp__*upabase__pause_project",
+      "mcp__*upabase__restore_project",
+      "mcp__*upabase__create_project",
+      "mcp__*ercel__create_deployment",
+      "mcp__*ercel__request_promote",
+      "mcp__*ercel__request_rollback",
+      "mcp__*ercel__cancel_deployment",
+      "mcp__*ercel__assign_alias",
+      "mcp__*ercel__buy_*",
+      "mcp__*ercel__delete_*",
+      "mcp__*ercel__create_project_env",
+      "mcp__*ercel__edit_project_env",
+      "mcp__*ercel__update_project",
+      "mcp__*ercel__pause_project",
+      "mcp__*ercel__add_project_domain",
+      "mcp__*ercel__*rolling_release",
+      "mcp__*__merge_pull_request",
+      "mcp__*__enable_pr_auto_merge"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Read|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger.mjs\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/al-terminar.mjs\"",
+            "timeout": 600,
+            "statusMessage": "Comprobando con scripts/check.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "enabled": true
   }
 }

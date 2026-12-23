@@ -2,17 +2,31 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  app:
-    name: App (tipos, lint, pruebas)
+  check:
+    name: Comprobación rápida (check.sh)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # La misma versión mayor que producción (17).
+      postgres: &postgres
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,82 +34,49 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test -- --ci
-
-  database:
-    name: Base de datos (migraciones y seguridad RLS)
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
+      - run: scripts/check.sh
         env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          CHECK_ESTRICTO: '1'
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+  dos-personas:
+    name: Dos personas en el navegador y consultas
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres: *postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Simular el esquema auth de Supabase
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stub.sql
-      # Cada archivo en una sola transacción, como el editor SQL de Supabase (-1).
-      - name: Aplicar migraciones (una transacción por archivo)
-        run: for f in supabase/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f "$f"; done
-      - name: Permisos por defecto de Supabase
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/supabase_grants.sql
-      - name: Pruebas de seguridad
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql
-      - name: Pruebas de la fase 1 (cuentas, consentimientos, borrar cuenta)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_cuentas_test.sql
-      - name: Pruebas de la fase 2 (grupos, invitaciones, roles)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_grupos_test.sql
-      - name: Pruebas de la fase 3 (gastos, aprobación, saldos y liquidaciones)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase3_gastos_test.sql
-      - name: Pruebas de confianza (pagos y gastos idempotentes, confirmación, recibos)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase0_confianza_test.sql
-      - name: Pruebas de gastos recurrentes
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase0_recurrentes_test.sql
-      - name: Pruebas de avisos por grupo y tipo
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase0_avisos_test.sql
-      - name: Pruebas de métricas sin datos personales
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_metricas_test.sql
-      - name: Pruebas del invitado sin cuenta
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase1_invitados_test.sql
-      - name: Pruebas SQL de la fase 2 (reglas de aprobación)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_reglas_test.sql
-      - name: Pruebas SQL de la fase 2 (hijos, presupuesto y cierre de mes)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_presupuesto_test.sql
-      - name: Pruebas SQL de la fase 2 (informe legal y acceso de mediador)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase2_mediador_test.sql
-      - name: Pruebas de varias divisas
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase4_divisas_test.sql
-      - name: Pruebas de privacidad (dos usuarios de cada rol, todas las tablas)
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase5_privacidad_test.sql
-      - name: Pruebas de aceptación innegociables
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase5_aceptacion_test.sql
-      - name: Índices y claves primarias
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fase5_indices_test.sql
-      - name: Pruebas de avisos push
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/movil_push_test.sql
-      - name: Pruebas de monetización
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/monetizacion_test.sql
-      - name: Lista de espera del banco
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/banco_lista_espera_test.sql
-      # PostgREST es el motor de consultas de Supabase: si una consulta de la app es ambigua (PGRST201)
-      # o nombra una columna o función que no existe, se ve aquí y no en el móvil.
-      - name: Consultas de la app contra PostgREST
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          npm install --no-save --prefix /tmp/easycounts-tools playwright@1.63.0
+          npx --prefix /tmp/easycounts-tools playwright install --with-deps chromium
+      - run: scripts/e2e/run.sh
         env:
-          JWT_SECRET: clave-solo-para-ci-de-32-caracteres-o-mas
-        run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "create role authenticator login password 'auth' noinherit" -c "grant anon, authenticated, service_role to authenticator"
-          curl -sSL https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz | tar xJ
-          PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/postgres PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon PGRST_JWT_SECRET="$JWT_SECRET" PGRST_SERVER_PORT=3300 ./postgrest &
-          for i in $(seq 1 20); do curl -sf localhost:3300/ >/dev/null && break; sleep 1; done
-          REST_URL=http://localhost:3300 node scripts/consultas-rest.cjs
-      - name: Métricas de la película de introducción
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/pelicula_metricas_test.sql
-      - name: Pruebas de entrada con aprobación
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/aprobar_entradas_test.sql
+          NODE_PATH: /tmp/easycounts-tools/node_modules
+      # PostgREST sigue levantado: si una consulta es ambigua (PGRST201) o nombra algo que no existe, se ve aquí.
+      - run: node scripts/consultas-rest.cjs
+        env:
+          REST_URL: http://localhost:3300
+          JWT_SECRET: una-clave-local-de-pruebas-de-32-caracteres!!
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: capturas
+          path: /tmp/e2e/shots
+
+  guardia:
+    name: Pruebas y controles protegidos
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Si el cambio es legítimo, Sergio pone la etiqueta «control-aprobado» en la petición de cambios.
+      - if: ${{ !contains(github.event.pull_request.labels.*.name, 'control-aprobado') }}
+        run: scripts/guardia.sh "origin/${{ github.base_ref }}"

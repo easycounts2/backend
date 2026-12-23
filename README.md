@@ -25,8 +25,8 @@ Sin `.env`, la app arranca en **modo local**: se puede navegar y diseñar sin ba
 | `npm run typecheck` | Comprobar tipos de TypeScript                                      |
 | `npm run lint`      | Revisar estilo y errores comunes                                   |
 | `npm test`          | Pruebas (núcleo de cálculo, componentes)                           |
-| `npm run check`     | Todo lo anterior junto, como en CI                                 |
-| `npm run db:test`   | Pruebas de seguridad de la base de datos (necesita `DATABASE_URL`) |
+| `npm run check`     | La comprobación completa y rápida, la misma que el CI              |
+| `npm run db:test`   | Migraciones y pruebas SQL en un Postgres temporal                  |
 | `npm run db:types`  | Regenerar los tipos de la base de datos desde Supabase             |
 
 ## Estructura
@@ -50,7 +50,9 @@ docs/                  Plan por fases, arquitectura y seguridad
 
 ## Documentación
 
-- [Plan por fases](docs/PLAN.md): qué se construye en cada fase, con fechas y criterios de "hecho".
+- [Progreso](PROGRESS.md): estado, ruta de enero y siguiente paso.
+- [Decisiones](DECISIONS.md): qué se decidió, cuándo y quién.
 - [Arquitectura](docs/ARQUITECTURA.md): decisiones técnicas y por qué.
 - [Seguridad](docs/SEGURIDAD.md): cómo se protegen los datos y el dinero.
-- [Auditoría](docs/AUDITORIA.md): revisión del 21/12/2026, hallazgos, riesgos y cómo continuar.
+- [Auditoría](docs/AUDITORIA.md): revisión del 23/12/2026 del sistema de trabajo, con sus riesgos.
+- [Forma de trabajar](docs/TRABAJO.md) y [cómo se revisa](REVIEW.md).

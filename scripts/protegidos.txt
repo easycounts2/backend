@@ -1,0 +1,22 @@
+# Archivos que deciden si algo pasa. Una línea por ruta; «*» vale dentro de un nombre.
+# Los usan: el hook .claude/hooks/proteger.mjs, scripts/guardia.sh (CI) y .github/CODEOWNERS.
+# Cambiar uno exige que Sergio lo apruebe en la petición de cambios. Añadir pruebas nuevas es libre.
+.claude/settings.json
+.claude/hooks/*
+.github/CODEOWNERS
+.github/workflows/*
+scripts/check.sh
+scripts/db.sh
+scripts/guardia.sh
+scripts/secretos.sh
+scripts/protegidos.txt
+scripts/probar-hooks.mjs
+supabase/tests/rls_test.sql
+supabase/tests/fase0_confianza_test.sql
+supabase/tests/fase1_invitados_test.sql
+supabase/tests/fase2_grupos_test.sql
+supabase/tests/fase3_gastos_test.sql
+supabase/tests/fase5_aceptacion_test.sql
+supabase/tests/fase5_privacidad_test.sql
+supabase/tests/aprobar_entradas_test.sql
+supabase/tests/aceptacion_*

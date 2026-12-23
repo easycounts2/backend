@@ -18,9 +18,10 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 
 ## Comprobaciones automáticas en cada PR (CI)
 
-- **App:** tipos, lint y pruebas de Jest (`npm run check`). El 22/12 en `main`: 298 pruebas en 49 suites.
-- **Base de datos:** todas las migraciones en Postgres 16, una transacción por archivo, y las pruebas SQL de `supabase/tests`.
-- **Consultas contra PostgREST** (PR 18, sin fusionar): `scripts/consultas-rest.cjs` prueba cada consulta y cada llamada a función de la app contra el mismo motor que usa Supabase.
+- **Rápidas:** `scripts/check.sh` (claves, hooks, formato, tipos, lint, Jest, migraciones y pruebas SQL, cada una en su propia base).
+- **Lentas:** `scripts/check.sh --lentos` añade el recorrido de dos personas y las consultas contra PostgREST.
+- **Guardia:** avisa si el cambio toca una prueba o un control protegido (`scripts/protegidos.txt`).
+- **Consultas contra PostgREST:** `scripts/consultas-rest.cjs` prueba cada consulta y cada llamada a función de la app contra el mismo motor que usa Supabase.
 
 ## Registro
 
