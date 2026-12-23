@@ -2,22 +2,31 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import type { PropsWithChildren } from 'react';
 
 import { env } from '@/lib/env';
-import { circle, palettes } from '@/theme/tokens';
+import { TOP_EDGE_ID } from '@/lib/topEdge';
+import { circle, palettes, THEME_KEY } from '@/theme/tokens';
 
 /**
  * Lo primero que se ve, antes de que llegue la app: el círculo, con el color del tema del móvil. Con
  * 4G lenta la app tarda varios segundos y una pantalla en blanco parece rota. Lo quita `_layout`.
  */
 const SIZE = 72;
+const DARK = `--fondo:${palettes.dark.background};--arriba:${palettes.dark.symbolTop}`;
 const BOOT = `
-#arranque{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:${palettes.light.background}}
+html{--fondo:${palettes.light.background};--arriba:${palettes.light.symbolTop}}
+@media (prefers-color-scheme:dark){html:not([data-tema=light]){${DARK}}}
+html[data-tema=dark]{${DARK}}
+html,body{background-color:var(--fondo)}
+#${TOP_EDGE_ID}{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--fondo);-webkit-background-clip:text;background-clip:text}
+#arranque{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--fondo)}
 #arranque div{width:${SIZE}px;height:${SIZE * (1 + circle.gap)}px;display:flex;flex-direction:column;justify-content:space-between}
 #arranque i{display:block;height:${SIZE / 2}px;animation:arranque 1.1s ease-in-out infinite alternate}
-#arranque i:first-child{background:${palettes.light.symbolTop};border-radius:${SIZE}px ${SIZE}px 0 0;--y:-3px}
+#arranque i:first-child{background:var(--arriba);border-radius:${SIZE}px ${SIZE}px 0 0;--y:-3px}
 #arranque i:last-child{background:${palettes.light.accent};border-radius:0 0 ${SIZE}px ${SIZE}px;--y:3px}
 @keyframes arranque{to{transform:translateY(var(--y))}}
-@media (prefers-color-scheme:dark){#arranque{background:${palettes.dark.background}}#arranque i:first-child{background:${palettes.dark.symbolTop}}}
 @media (prefers-reduced-motion:reduce){#arranque i{animation:none}}`;
+
+/** El tema elegido en Perfil manda sobre el del móvil desde el primer fotograma, antes de que llegue la app. */
+const THEME = `try{var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.tema=t}catch(e){}`;
 
 /**
  * Documento HTML de la web (solo al generar las páginas estáticas). Igual que el de Expo SDK 58,
@@ -62,10 +71,13 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-title" content="easycounts" />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
         {children}
+        {/* Sin él, iPhone difumina el borde superior de la app instalada (src/lib/topEdge.ts). */}
+        <div id={TOP_EDGE_ID} aria-hidden="true" />
         <div id="arranque" role="status" aria-label="easycounts">
           <div>
             <i />
