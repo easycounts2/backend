@@ -33,6 +33,7 @@ description: Preparar easycounts para Google Play, App Store y EAS (compilacione
 
 - [ ] Cada puerta en verde tiene evidencia enlazada; «debería» es rojo.
 - [ ] Prueba cerrada: 12 personas dentro 14 días **seguidos**, contados desde la número 12.
+- [ ] Paquete correcto: la prueba cerrada pide AAB (perfil `production`, que necesita el OK de Sergio); `preview` solo da un APK para instalar a mano.
 - [ ] La ficha no promete banco, pagos ni validez legal.
 - [ ] Capturas de la app real con datos inventados.
 

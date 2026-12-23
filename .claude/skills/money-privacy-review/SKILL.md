@@ -10,13 +10,14 @@ description: Revisar un cambio de easycounts que toque importes, repartos, saldo
 ## Procedimiento
 
 1. Lee el diff y, de cada función SQL tocada, su **versión final** (`grep -l nombre supabase/migrations/*` y la última gana): una migración antigua engaña.
-2. Pasa las cinco preguntas a cada función o pantalla tocada:
+2. Pasa las seis preguntas a cada función o pantalla tocada:
 
 | | Pregunta | Cómo se ve |
 | --- | --- | --- |
 | Céntimos | ¿Todo reparto suma el total? ¿Quién se queda el céntimo que sobra? | 84,20 € entre 3; 0,01 € entre 2; 100 € entre 7 |
 | Repetición | ¿Mismo envío dos veces, seguido y **a la vez**? | `for update` antes de leer lo que decide; clave de cliente |
 | Lo visto | ¿Se acepta exactamente lo que se enseñó? | Editar entre ver y aceptar |
+| A quién le toca | ¿Entran en el reparto observadores o quien ya salió? | Grupo de 3 con un observador |
 | Quién | ¿Comprueba `private.is_group_member`, `can_write_group` o el rol, y no solo que haya sesión? | Persona de otro grupo, observador, invitado, quien salió, grupo archivado |
 | Qué se enseña | ¿Devuelve un nombre, importe o id que esa persona no debería ver? ¿Lo dice un mensaje de error? | `returns table` y `raise exception` con datos |
 

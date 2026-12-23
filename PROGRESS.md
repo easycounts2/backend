@@ -28,7 +28,7 @@ Encontrados y reproducidos el 23/12 en local con datos inventados. Los tres est�
 | 1 | Checks de dinero, privacidad, invitación, aprobación y liquidación | Los tres fallos de arriba con prueba en CI y migración aplicada | 27/12 | Claude; Sergio da el OK a la migración |
 | 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (`eas init`, `docs/MOVIL.md`) |
 | 3 | Segunda persona sin ayuda en menos de 2 min | Rondas 1 y 2 de `docs/PRUEBA_DOS_PERSONAS.md`; cierre con 5 parejas | 04/01 | Sergio y Jorge |
-| 4 | Cuenta de Google Play y 12 personas de prueba | Las 12 dentro el mismo 05/01 | **05/01** | Sergio y Jorge |
+| 4 | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge |
 | 5 | Legal y privacidad | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional | 12/01 | Jorge |
 | 6 | Cuenta de Apple (gasto) y TestFlight | Compilación en un iPhone | 08/01 | Sergio |
 | 7 | Congelar funciones | Solo correcciones | 25/01 | Todos |
@@ -54,4 +54,4 @@ Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en
 
 ## Siguiente paso
 
-Fila 1: rama `arreglo-aprobacion`.
+Fila 1: rama `arreglo-aprobacion`. El arreglo y sus pruebas están hechos; falta el OK de Sergio para aplicar la migración `20261223120000_aceptar_lo_visto` y, **después**, fusionar.
