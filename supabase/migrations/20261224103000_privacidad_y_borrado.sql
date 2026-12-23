@@ -166,3 +166,40 @@ begin
   return jsonb_build_object('grupos_borrados', grupos, 'recurrentes', apuntados, 'plazos', plazos, 'limpieza', limpio, 'fallos', fallos);
 end;
 $$;
+
+-- ---------- Un enlace caducado no enseña nombres ----------
+create or replace function public.ver_invitacion(p_token text)
+returns TABLE(group_id uuid, group_name text, group_kind group_kind, currency text, role member_role, invited_by text, members integer, status text, already_member boolean, unclaimed jsonb, needs_approval boolean, request_status text) language sql stable security definer set search_path = '' as $$
+  select g.id, g.name, g.kind, g.currency::text, i.role,
+         coalesce((select m.display_name from public.group_members m
+                   where m.group_id = g.id and m.user_id = i.created_by limit 1), 'Alguien'),
+         (select count(*)::integer from public.group_members m where m.group_id = g.id and m.left_at is null),
+         case
+           when i.revoked_at is not null then 'revocada'
+           when i.expires_at <= now() then 'caducada'
+           when i.uses >= i.max_uses then 'agotada'
+           when g.archived_at is not null then 'archivado'
+           else 'valida'
+         end,
+         exists (select 1 from public.group_members m
+                 where m.group_id = g.id and m.user_id = (select auth.uid()) and m.left_at is null),
+         -- Miembros sin cuenta que la persona puede reclamar ("soy yo"), solo si hay sesión.
+         -- Con aprobación no se enseñan: quién es cada cual lo dice quien administra.
+         case when (select auth.uid()) is null or i.needs_approval then '[]'::jsonb else coalesce((
+           select jsonb_agg(jsonb_build_object('id', m.id, 'display_name', m.display_name) order by m.display_name)
+           from public.group_members m
+           where m.group_id = g.id and m.user_id is null and m.left_at is null and i.role <> 'observer'
+             -- Un enlace que ya no vale no enseña a nadie. Lo encontró permisos_cruzados_test.sql.
+             and i.revoked_at is null and i.expires_at > now() and i.uses < i.max_uses and g.archived_at is null
+         ), '[]'::jsonb) end,
+         i.needs_approval,
+         -- La petición de ESTA persona: la que sigue pendiente en el grupo o la de este enlace.
+         (select r.status from public.group_join_requests r
+           where r.user_id = (select auth.uid()) and r.group_id = g.id
+             and (r.status = 'pending' or r.invitation_id = i.id)
+           order by (r.status = 'pending') desc limit 1)
+  from public.group_invitations i
+  join public.groups g on g.id = i.group_id
+  where length(coalesce(p_token, '')) between 20 and 64
+    and i.token_hash = private.hash_token(p_token);
+$$;
