@@ -48,7 +48,7 @@ export default function Root({ children }: PropsWithChildren) {
           content="Gastos compartidos para familias, parejas y pisos. Tus cuentas, claras. Sin discutir."
         />
         {/* Vista previa al compartir un enlace (WhatsApp, Mensajes…). La de las invitaciones la cambia
-            scripts/vista-previa.mjs, igual para todas: el nombre del grupo y quién invita no salen del enlace
+            scripts/tras-exportar.mjs, igual para todas: el nombre del grupo y quién invita no salen del enlace
             hasta que alguien lo abre. */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="easycounts" />

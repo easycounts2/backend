@@ -1,10 +1,12 @@
 import { usePreventRemove } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { space } from '@/theme';
+
+import { onDropGuards } from './leaving';
 
 /**
  * Pregunta antes de salir de un formulario con cambios. `ask` ocupa el sitio de la acción fija: está
@@ -14,6 +16,8 @@ export function useLeaveGuard(dirty: boolean) {
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [done, setDone] = useState(false);
   const allow = usePreventRemove(dirty && !done, ({ repeat }) => setPending(() => repeat));
+  const drop = useEffectEvent(allow);
+  useEffect(() => onDropGuards(() => drop()), []);
   const leave = (go: () => void) => {
     setDone(true);
     allow();

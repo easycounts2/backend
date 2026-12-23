@@ -1,6 +1,8 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from 'react';
 
+import { clearOutbox } from '@/features/expenses/outboxStore';
+
 import { supabase } from './supabase';
 import { disablePush } from './push';
 import { clearOfflineCache } from './offlineCache';
@@ -17,7 +19,10 @@ interface AuthValue {
   /** true tras abrir un enlace de "recuperar contraseña": hay que elegir una nueva antes de seguir. */
   passwordRecovery: boolean;
   setPasswordRecovery: (value: boolean) => void;
+  /** Sale de este dispositivo. Borra lo que quedara sin enviar: quien llama avisa antes. */
   signOut: () => Promise<void>;
+  /** Sale de todos. `false` si no se ha podido (sin conexión): no ha salido de ninguno. */
+  signOutEverywhere: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthValue>({
@@ -29,6 +34,7 @@ const AuthContext = createContext<AuthValue>({
   passwordRecovery: false,
   setPasswordRecovery: () => {},
   signOut: async () => {},
+  signOutEverywhere: async () => false,
 });
 
 export function AuthProvider({ children }: PropsWithChildren) {
@@ -57,6 +63,19 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  async function leave(scope: 'local' | 'global'): Promise<boolean> {
+    const userId = session?.user.id;
+    // Antes de salir (hace falta la sesión): este móvil deja de recibir avisos de esta cuenta.
+    await disablePush();
+    // De este dispositivo se sale siempre, aunque no haya red. De todos, solo si el servidor lo confirma.
+    const { error } = (await supabase?.auth.signOut({ scope })) ?? {};
+    if (error && scope === 'global') return false;
+    if (userId) await clearOutbox(userId);
+    setLocalPreview(false);
+    setPasswordRecovery(false);
+    return true;
+  }
+
   const value: AuthValue = {
     session,
     isGuest: Boolean(session?.user.is_anonymous),
@@ -67,13 +86,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     },
     passwordRecovery,
     setPasswordRecovery,
-    signOut: async () => {
-      setLocalPreview(false);
-      setPasswordRecovery(false);
-      // Antes de salir (hace falta la sesión): este móvil deja de recibir avisos de esta cuenta.
-      await disablePush();
-      await supabase?.auth.signOut();
-    },
+    signOut: async () => void (await leave('local')),
+    signOutEverywhere: () => leave('global'),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

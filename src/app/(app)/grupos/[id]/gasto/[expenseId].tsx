@@ -1,5 +1,4 @@
 import * as Crypto from 'expo-crypto';
-import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
@@ -49,6 +48,7 @@ import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { canUseCamera, pickPhoto } from '@/lib/pickPhoto';
 import { space } from '@/theme';
 import { remember } from '@/lib/offlineCache';
 import { useMotionAllowed } from '@/lib/motion';
@@ -106,11 +106,10 @@ export default function ExpenseDetail() {
   const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const r = t.expenses.receipt;
 
-  async function pickReceipt() {
+  async function pickReceipt(from: 'library' | 'camera') {
     setNotice(null);
-    // El selector del sistema no necesita permiso (iOS 11+ y Android): nada de avisos previos.
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
-    const asset = result.canceled ? null : result.assets[0];
+    const asset = await pickPhoto(from);
+    if (asset === 'denied') return setNotice({ message: r.cameraDenied, tone: 'danger' });
     if (!asset) return;
     await act(async () => {
       const body = await (await fetch(asset.uri)).arrayBuffer();
@@ -119,7 +118,7 @@ export default function ExpenseDetail() {
         expenseId: expense!.id,
         name: Crypto.randomUUID(),
         body,
-        mime: asset.mimeType ?? 'image/jpeg',
+        mime: asset.mime,
       });
     }, r.added);
   }
@@ -436,8 +435,14 @@ export default function ExpenseDetail() {
               label={expense.receipt_path ? r.replace : r.add}
               hint={r.hint}
               disabled={busy}
-              onPress={pickReceipt}
+              onPress={() => void pickReceipt('library')}
             />
+          ) : null}
+          {writer && canUseCamera ? (
+            <>
+              <Rule />
+              <ListRow icon="ticket" label={r.camera} disabled={busy} onPress={() => void pickReceipt('camera')} />
+            </>
           ) : null}
         </Section>
 

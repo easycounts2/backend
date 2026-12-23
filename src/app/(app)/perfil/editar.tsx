@@ -1,9 +1,10 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, ChipGroup, Notice, Screen, TextField } from '@/components/ui';
 import { t } from '@/i18n';
+import { pickPhoto } from '@/lib/pickPhoto';
+import { HeicError } from '@/lib/preparePhoto';
 import { useProfile } from '@/lib/profile';
 import { validateName } from '@/lib/validation';
 import { space } from '@/theme';
@@ -32,21 +33,15 @@ export default function EditProfile() {
     }
   }
 
-  async function pickPhoto() {
+  async function changePhoto() {
     setNotice(null);
-    // El selector del sistema no necesita permiso (iOS 11+ y Android): nada de avisos previos.
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.6,
-    });
-    if (result.canceled || !result.assets[0]) return;
+    const photo = await pickPhoto('library', { allowsEditing: true, aspect: [1, 1], quality: 0.6 });
+    if (!photo || photo === 'denied') return;
     setBusy('photo');
     try {
-      await uploadAvatar({ uri: result.assets[0].uri, mimeType: result.assets[0].mimeType });
-    } catch {
-      setNotice({ message: t.auth.errors.unknown, tone: 'danger' });
+      await uploadAvatar({ uri: photo.uri, mimeType: photo.mime });
+    } catch (e) {
+      setNotice({ message: e instanceof HeicError ? t.profile.photoHeic : t.auth.errors.unknown, tone: 'danger' });
     } finally {
       setBusy(null);
     }
@@ -56,7 +51,7 @@ export default function EditProfile() {
     <Screen title={t.profile.edit} pinned>
       <View style={styles.photo}>
         <Avatar uri={avatarUri} name={name} size={96} />
-        <Button label={t.profile.changePhoto} variant="secondary" loading={busy === 'photo'} onPress={pickPhoto} />
+        <Button label={t.profile.changePhoto} variant="secondary" loading={busy === 'photo'} onPress={changePhoto} />
         {profile?.avatar_url ? (
           <Button label={t.profile.removePhoto} variant="ghost" onPress={() => void removeAvatar()} />
         ) : null}

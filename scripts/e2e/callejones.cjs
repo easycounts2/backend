@@ -60,9 +60,11 @@ async function look(p, name) {
   // Un almacén que no deja leer la sesión no puede dejar el círculo girando.
   const locked = await open(b);
   await locked.addInitScript(() => {
-    Storage.prototype.getItem = () => {
-      throw new Error('bloqueado');
-    };
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('denegado', 'SecurityError');
+      },
+    });
   });
   await locked.goto(BASE);
   check(

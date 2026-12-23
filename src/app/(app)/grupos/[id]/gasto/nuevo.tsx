@@ -37,7 +37,7 @@ import { isNetworkError } from '@/features/expenses/outbox';
 import { itemizedSplit, type LineAssignment } from '@/features/expenses/receipt';
 import { ReceiptLines, ReceiptReadButton, type ScannedReceipt } from '@/features/expenses/ReceiptScan';
 import { suggestCategory } from '@/features/expenses/suggest';
-import { queueExpense } from '@/features/expenses/useOutbox';
+import { queueExpense } from '@/features/expenses/outboxStore';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import {
   computeDraft,

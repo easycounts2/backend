@@ -5,6 +5,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area
 
 import { Text } from '@/components/ui';
 import { t } from '@/i18n';
+import { dropGuards } from '@/lib/leaving';
 import { secureStorage } from '@/lib/secureStorage';
 import { useTopEdge } from '@/lib/topEdge';
 import { space, touchTarget, useTheme } from '@/theme';
@@ -17,7 +18,7 @@ const AWAY = 'https://www.google.com/';
 export function leaveNow() {
   if (Platform.OS === 'web') {
     // Con un formulario a medias el navegador preguntaría «¿Salir?»: aquí no puede haber nada en medio.
-    globalThis.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), { capture: true });
+    dropGuards();
     globalThis.location.replace(AWAY);
   } else void Linking.openURL(AWAY);
 }

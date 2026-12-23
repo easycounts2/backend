@@ -44,7 +44,8 @@
 **Transferencias internacionales.** Algunos proveedores son de EE. UU. Se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo. [Revisar proveedor por proveedor.]
 
 **Lo que se hace en tu dispositivo.**
-- La lectura de recibos con la cámara se hace en el móvil. En la web, el navegador descarga una vez el motor de lectura desde jsDelivr.
+- La lectura de recibos con la cámara se hace en el móvil. En la web, el navegador descarga una vez el motor de lectura desde la propia web de easycounts, sin terceros.
+- Antes de subir una foto se le quitan la ubicación, la fecha y los datos del móvil.
 - Las reglas para compartir desde el banco, los datos de cobro (Bizum/IBAN) y la memoria de categorías se quedan en tu dispositivo.
 - La copia para usar la app sin conexión también se guarda en el dispositivo y se borra al cerrar sesión.
 

@@ -1,10 +1,10 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Checkbox, ChipGroup, Spinner, Text } from '@/components/ui';
+import { Button, Card, Checkbox, ChipGroup, Notice, Spinner, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
 import { t } from '@/i18n';
+import { canUseCamera, pickPhoto } from '@/lib/pickPhoto';
 import { space } from '@/theme';
 
 import { readReceiptText } from './ocr';
@@ -21,16 +21,18 @@ export function ReceiptReadButton({ onRead }: { onRead: (scan: ScannedReceipt | 
   const [reading, setReading] = useState(false);
   const o = t.expenses.form.ocr;
 
-  async function pick() {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-    const asset = result.canceled ? null : result.assets[0];
-    if (!asset) return;
+  const [denied, setDenied] = useState(false);
+
+  async function pick(from: 'library' | 'camera') {
+    const asset = await pickPhoto(from, { quality: 0.8 });
+    setDenied(asset === 'denied');
+    if (!asset || asset === 'denied') return;
     setReading(true);
     try {
       const text = await readReceiptText(asset.uri);
-      onRead({ uri: asset.uri, mime: asset.mimeType ?? 'image/jpeg', parsed: parseReceipt(text) }, false);
+      onRead({ ...asset, parsed: parseReceipt(text) }, false);
     } catch {
-      onRead({ uri: asset.uri, mime: asset.mimeType ?? 'image/jpeg', parsed: parseReceipt('') }, true);
+      onRead({ ...asset, parsed: parseReceipt('') }, true);
     } finally {
       setReading(false);
     }
@@ -47,7 +49,11 @@ export function ReceiptReadButton({ onRead }: { onRead: (scan: ScannedReceipt | 
     );
   return (
     <View style={styles.read}>
-      <Button label={o.read} variant="secondary" onPress={() => void pick()} />
+      {canUseCamera ? (
+        <Button label={t.expenses.receipt.camera} variant="secondary" onPress={() => void pick('camera')} />
+      ) : null}
+      <Button label={o.read} variant="secondary" onPress={() => void pick('library')} />
+      {denied ? <Notice message={t.expenses.receipt.cameraDenied} /> : null}
       <Text variant="caption" tone="muted">
         {o.privacy}
       </Text>

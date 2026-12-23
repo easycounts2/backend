@@ -16,6 +16,7 @@ const mockChangeRole = jest.fn();
 let mockParams: Record<string, string> = {};
 
 jest.mock('expo-router', () => {
+  /* eslint-disable react/display-name */
   const Stack = () => {
     const { Text: T } = jest.requireActual('react-native');
     return <T>dentro</T>;

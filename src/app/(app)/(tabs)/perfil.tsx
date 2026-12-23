@@ -9,6 +9,7 @@ import { Avatar, ChipGroup, ListRow, Notice, Screen, Section, Text, useToast } f
 import { t } from '@/i18n';
 import { useDiscreet } from '@/lib/discreet';
 import { fetchMyData, myDataFileName } from '@/features/account/myData';
+import { pendingCount } from '@/features/expenses/outboxStore';
 import { shareJson } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
@@ -20,7 +21,8 @@ import { usePush } from '@/lib/push';
 import { space, type ThemePreference, useTheme } from '@/theme';
 
 export default function ProfileTab() {
-  const { session, signOut } = useAuth();
+  const { session, signOut, signOutEverywhere } = useAuth();
+  const [askSignOut, setAskSignOut] = useState<string | null>(null);
   const { profile, avatarUri, setMarketing } = useProfile();
   const metrics = useAnalyticsConsent();
   const catSuggest = useCategorySuggest();
@@ -56,6 +58,15 @@ export default function ProfileTab() {
     } catch {
       setNotice(t.auth.errors.unknown);
     }
+  }
+
+  /** Con gastos sin enviar, el primer toque avisa: al salir se borran de este dispositivo. */
+  async function leave(everywhere: boolean) {
+    setNotice(null);
+    const n = askSignOut || !session ? 0 : await pendingCount(session.user.id);
+    if (n) return setAskSignOut(t.profile.signOutPending(n));
+    if (!everywhere) return signOut();
+    if (!(await signOutEverywhere())) setNotice(t.auth.errors.network);
   }
 
   async function downloadMyData() {
@@ -137,7 +148,11 @@ export default function ProfileTab() {
         {usesPassword ? (
           <ListRow label={t.profile.changePassword} onPress={() => router.push('/perfil/contrasena')} />
         ) : null}
-        <ListRow label={t.profile.signOut} onPress={signOut} />
+        {askSignOut ? <Notice message={askSignOut} tone="danger" /> : null}
+        <ListRow label={t.profile.signOut} onPress={() => void leave(false)} />
+        {isBackendConfigured ? (
+          <ListRow label={t.profile.signOutAll} hint={t.profile.signOutAllHint} onPress={() => void leave(true)} />
+        ) : null}
       </Section>
 
       <Section label={t.profile.sections.appearance}>

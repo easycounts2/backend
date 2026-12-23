@@ -130,7 +130,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde jsDelivr); la foto solo se sube si la adjuntas al gasto. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
+      'Responsables: Sergio y Jorge (easycounts). Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde easycounts); la foto solo se sube si la adjuntas al gasto, y antes se le quitan la ubicación y los datos del móvil. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tus datos personales. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
   demo: {
@@ -760,6 +760,10 @@ export const es = {
       added: 'Recibo adjuntado. Lo ven las personas del grupo.',
       hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo y queda en el historial.',
       badType: 'Ese formato no vale. Usa una foto (JPG, PNG, WebP, HEIC) o un PDF.',
+      heic: 'Este navegador no puede abrir fotos HEIC. Guárdala como JPG y vuelve a elegirla.',
+      broken: 'La foto está dañada y no se ha subido. Prueba con otra.',
+      camera: 'Hacer una foto',
+      cameraDenied: 'easycounts no puede usar la cámara. Puedes permitirlo en los ajustes del móvil o elegir una foto.',
       tooBig: 'El recibo pesa más de 10 MB.',
     },
     balances: {
@@ -1727,6 +1731,7 @@ export const es = {
     saved: 'Cambios guardados.',
     photo: 'Foto de perfil',
     changePhoto: 'Cambiar foto',
+    photoHeic: 'Este navegador no puede abrir fotos HEIC. Guárdala como JPG y vuelve a elegirla.',
     removePhoto: 'Quitar foto',
     currency: 'Divisa por defecto',
     sections: { account: 'Cuenta', appearance: 'Apariencia', security: 'Seguridad', privacy: 'Privacidad' },
@@ -1734,6 +1739,12 @@ export const es = {
     themes: { system: 'Como el móvil', light: 'Claro', dark: 'Oscuro' },
     changePassword: 'Cambiar contraseña',
     signOut: 'Cerrar sesión',
+    signOutAll: 'Cerrar sesión en todos los dispositivos',
+    signOutAllHint: 'Si has perdido el móvil o crees que alguien más entra. Los demás pueden tardar hasta una hora.',
+    signOutPending: (n: number) =>
+      n === 1
+        ? 'Tienes 1 gasto sin enviar en este dispositivo. Si sales, se pierde. Pulsa otra vez para salir.'
+        : `Tienes ${n} gastos sin enviar en este dispositivo. Si sales, se pierden. Pulsa otra vez para salir.`,
     appLock: 'Bloquear con Face ID o huella',
     appLockHint: 'Te la pedirá al abrir la app o al volver tras 30 segundos fuera.',
     push: 'Avisos en este móvil',
