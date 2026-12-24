@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fly, useCircleSize } from '@/components/brand';
+import { fly, shareFraction, useCircleSize } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import {
   Amount,
@@ -39,13 +39,16 @@ import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
+import { RepeatSection } from '@/features/expenses/RepeatSection';
+import { useRepeat } from '@/features/expenses/useRepeat';
 import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
-import { canWrite, myMember } from '@/features/groups/rules';
+import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { useNoMessages } from '@/features/safety/api';
 import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { t } from '@/i18n';
+import { serverMessage } from '@/i18n/serverMessages';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { openLater } from '@/lib/openLater';
@@ -66,6 +69,7 @@ export default function ExpenseDetail() {
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { on: quiet } = useNoMessages(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
+  const { rule: repeats, reload: reloadRule } = useRepeat(expense);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
   const [askRemove, setAskRemove] = useState(false);
@@ -364,6 +368,11 @@ export default function ExpenseDetail() {
                       {d.decideBy(localDate(expense.decide_by))}
                     </Text>
                   ) : null}
+                  {deciding && repeats?.active ? (
+                    <Text variant="caption" tone="muted" style={styles.center}>
+                      {t.expenses.repeat.deciding}
+                    </Text>
+                  ) : null}
                 </View>
                 {wide ? decision : null}
                 {deciding && myApproval?.decision !== 'info' ? (
@@ -411,12 +420,23 @@ export default function ExpenseDetail() {
           })}
         </Section>
 
+        <RepeatSection
+          expense={expense}
+          group={group}
+          rule={repeats}
+          canMake={manage && !isGuest}
+          canStop={writer && (repeats?.created_by === userId || isAdminRole(me?.role))}
+          fraction={shareFraction(share, expense.amount_cents)}
+          busy={busy}
+          act={(fn, ok) => act(fn, ok, () => void Promise.all([reload(), reloadRule()]))}
+        />
+
         {messages.length > 0 ? (
           <Section label={d.history}>
             {messages.map((m) => (
               <Fragment key={m.id}>
                 <View style={styles.message}>
-                  <Text>{m.body}</Text>
+                  <Text>{m.kind === 'system' ? serverMessage(m.body) : m.body}</Text>
                   <Text variant="caption" tone="muted">
                     {[
                       m.member_id ? name(m.member_id) : d.systemAuthor,
@@ -524,6 +544,7 @@ export default function ExpenseDetail() {
           <Section label={d.deleteTitle}>
             <View style={styles.form}>
               <Text>{d.deleteBody}</Text>
+              {repeats?.active ? <Text>{t.expenses.repeat.deleteNote}</Text> : null}
               {quiet ? (
                 <PhrasePicker kind="reason" label={d.deleteReason} value={reason} onChange={setReason} />
               ) : (

@@ -82,10 +82,13 @@ export interface SaveExpenseInput {
   clientKey?: string | null;
   /** Pagado en otra divisa: importe original, divisa, tipo (divisa del grupo por 1 unidad), fecha y origen. */
   foreign?: { amountCents: number; currency: string; rate: number; date: string; source: 'ecb' | 'manual' } | null;
+  /** Solo en un alta: se marca como recurrente en la misma operación, con su hijo si lo tiene. */
+  repeat?: { frequency: Recurrence; childId: string | null } | null;
 }
 
-export const saveExpense = (i: SaveExpenseInput) =>
-  run(
+export const saveExpense = (i: SaveExpenseInput) => {
+  if (i.repeat && !i.expenseId) return saveRepeating(i, i.repeat);
+  return run(
     db().rpc('guardar_gasto', {
       p_group: i.groupId,
       p_description: i.description,
@@ -100,6 +103,31 @@ export const saveExpense = (i: SaveExpenseInput) =>
       p_preapproval: i.preapprovalId ?? undefined,
       p_expense: i.expenseId ?? undefined,
       p_client_key: i.expenseId ? undefined : (i.clientKey ?? undefined),
+      p_orig_amount_cents: i.foreign?.amountCents,
+      p_orig_currency: i.foreign?.currency,
+      p_fx_rate: i.foreign?.rate,
+      p_fx_date: i.foreign?.date,
+      p_fx_source: i.foreign?.source,
+    }),
+  ) as Promise<string>;
+};
+
+/** El gasto y su repetición, o ninguno de los dos. */
+const saveRepeating = (i: SaveExpenseInput, repeat: NonNullable<SaveExpenseInput['repeat']>) =>
+  run(
+    db().rpc('guardar_gasto_recurrente', {
+      p_group: i.groupId,
+      p_description: i.description,
+      p_amount_cents: i.amountCents,
+      p_payers: i.payers as unknown as Json,
+      p_shares: i.shares as unknown as Json,
+      p_split: i.split,
+      p_spent_at: i.spentAt,
+      p_client_key: i.clientKey!,
+      p_frequency: repeat.frequency,
+      p_category: i.category ?? undefined,
+      p_note: i.note ?? undefined,
+      p_child: repeat.childId ?? undefined,
       p_orig_amount_cents: i.foreign?.amountCents,
       p_orig_currency: i.foreign?.currency,
       p_fx_rate: i.foreign?.rate,
@@ -415,9 +443,8 @@ export async function listRecurring(groupId: string): Promise<RecurringExpense[]
   const rows = await run(
     db()
       .from('recurring_expenses')
-      .select(
-        'id, group_id, description, category, amount_cents, payer_member, members, weights, frequency, anchor_on, next_on, active, created_by',
-      )
+      // «*» por lo mismo que en los gastos: vale antes y después de una migración que añade columnas.
+      .select('*')
       .eq('group_id', groupId)
       .is('deleted_at', null)
       .order('next_on', { ascending: true }),
@@ -432,6 +459,8 @@ export interface SaveRecurringInput {
   amountCents: number;
   payerMember: string;
   members: string[];
+  split: SplitKind;
+  /** En el orden de `members`. Null solo a partes iguales. */
   weights: number[] | null;
   frequency: Recurrence;
   startOn: string;
@@ -448,11 +477,23 @@ export const saveRecurring = (i: SaveRecurringInput) =>
       p_payer: i.payerMember,
       p_members: i.members,
       p_weights: i.weights ?? undefined,
+      p_split: i.split,
       p_frequency: i.frequency,
       p_start_on: i.startOn,
       p_category: i.category ?? undefined,
       p_id: i.id ?? undefined,
       p_client_key: i.id ? undefined : (i.clientKey ?? undefined),
+    }),
+  );
+
+/** Marca un gasto ya apuntado. Va la versión que se está viendo: si cambió entre medias, el servidor no lo repite. */
+export const makeRecurring = (seen: Pick<Expense, 'id' | 'version'>, frequency: Recurrence, clientKey: string) =>
+  run(
+    db().rpc('hacer_recurrente', {
+      p_expense: seen.id,
+      p_frequency: frequency,
+      p_client_key: clientKey,
+      p_version: seen.version,
     }),
   );
 

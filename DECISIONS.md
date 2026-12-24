@@ -184,3 +184,14 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Fuera `zod`.** Solo comprobaba seis variables de entorno y era 0,5 MB de los 4,1 MB de código (788 a 711 KB comprimidos con brotli). `src/lib/env.ts` las comprueba a mano y con prueba. Si algún día hacen falta esquemas, que no entren en la primera carga.
 - **Medido y descartado**, con 4G lenta simulada: pedir la letra a la vez que el código (0,05 s, dentro del ruido); recortar la letra a alfabeto latino (46 KB, pero los nombres en cirílico saldrían con otra letra); el recorte automático de código de Expo (34 KB más, pero sigue marcado como inestable); y volver a `asyncRoutes`, que ya se descartó el 22/12.
 - **Lo que queda pesa por necesidad:** animación, gestos, navegación y Supabase. Bajar mucho más pide una portada aparte sin la app (punto 116 del listado).
+
+## Repetir un gasto (24/12/2026; lo pidió Sergio, los detalles son propuesta de Claude y se deciden al fusionar)
+
+- **Se repite lo guardado, no lo que mande la app.** El servidor copia importe, quién paga, reparto, categoría e hijo del propio gasto. Si los porcentajes o las partes no dan exactamente los céntimos guardados, mandan los céntimos.
+- **Aceptar uno no acepta los siguientes.** Cada fecha entra pendiente, como hasta ahora, y quien acepta lo lee antes de decidir. Rechazar uno tampoco para los siguientes: lo para quien creó la regla o quien administra.
+- **El gasto es la primera vez.** Las fechas ya pasadas no se recuperan: pudieron apuntarse a mano. En Gastos recurrentes, crear una regla con fecha pasada sigue apuntándolas, como antes.
+- **No se repiten** los extraordinarios (cada uno necesita su visto bueno), los que pagaron varias personas ni los rechazados o en disputa. Se dice por qué; nunca se apaga el interruptor sin avisar.
+- **Editar o borrar el gasto no toca la regla, ni al revés.** La pantalla lo avisa. La nota y el recibo no se copian. En otra divisa se repite el importe en la del grupo, sin recalcular el cambio.
+- **El céntimo que sobra va por el orden de la regla,** no por el identificador interno: así toca siempre a la misma persona que en el gasto de origen. En reglas ya creadas puede cambiar a quién le toca ese céntimo; el total no cambia.
+- **Constancia en dos sitios:** el historial del gasto (marcado, cambiado, en pausa, parado) y `audit_log`, donde las reglas no entraban.
+- Cómo revertirlo: `docs/MARCHA_ATRAS.md`.

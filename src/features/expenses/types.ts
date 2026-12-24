@@ -56,6 +56,8 @@ export interface Expense {
   decide_by: string | null;
   /** Urgente: fecha límite para adjuntar el recibo. */
   doc_due: string | null;
+  /** Regla que lo apuntó o que nació de él. La regla puede estar ya borrada. */
+  recurring_id?: string | null;
   disputed_by: string | null;
   /** Pagado en otra divisa (fase 4): todo lo demás está en la divisa del grupo. */
   fx_rate?: number | null;
@@ -120,8 +122,12 @@ export interface RecurringExpense {
   amount_cents: number;
   payer_member: string;
   members: string[];
-  /** Porcentaje de cada persona de `members`, en puntos básicos (7000 = 70 %). Null: a partes iguales. */
+  /** Peso de cada persona de `members`: puntos básicos (percent), partes (shares) o céntimos (exact). Null: iguales. */
   weights?: number[] | null;
+  /** Ausente antes de la migración repetir_un_gasto: ver `ruleSplit`. */
+  split?: SplitKind;
+  child_id?: string | null;
+  source_expense?: string | null;
   frequency: Recurrence;
   anchor_on: string;
   next_on: string;

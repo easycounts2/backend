@@ -142,7 +142,7 @@ async function look(p, name) {
   await field(a, '% de Ana').fill('70');
   await field(a, '% de Bruno').fill('20');
   await button(a, 'Guardar').click();
-  check(await sees(a, /Ahora suman 90/), 'si no suma 100 %, lo dice');
+  check(await sees(a, /no llegan a 100.*falta 10/), 'si no suma 100 %, lo dice');
   check(q(`select count(*) from recurring_expenses where group_id='${g}'`) === '0', 'y no se guarda');
   await field(a, '% de Bruno').fill('30');
   check(await sees(a, /Ana 630,01.*Bruno 270,00/), 'enseña las partes al céntimo');

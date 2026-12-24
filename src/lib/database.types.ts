@@ -992,6 +992,7 @@ export type Database = {
           amount_cents: number;
           anchor_on: string;
           category: string | null;
+          child_id: string | null;
           client_key: string | null;
           created_at: string;
           created_by: string | null;
@@ -1004,6 +1005,8 @@ export type Database = {
           members: string[];
           next_on: string;
           payer_member: string;
+          source_expense: string | null;
+          split: Database['public']['Enums']['split_kind'];
           updated_at: string;
           weights: number[] | null;
         };
@@ -1169,8 +1172,40 @@ export type Database = {
           p_id?: string;
           p_members: string[];
           p_payer: string;
+          p_split?: Database['public']['Enums']['split_kind'];
           p_start_on: string;
           p_weights?: number[];
+        };
+        Returns: string;
+      };
+      hacer_recurrente: {
+        Args: {
+          p_client_key?: string;
+          p_expense: string;
+          p_frequency: Database['public']['Enums']['recurrence'];
+          p_version?: number;
+        };
+        Returns: string;
+      };
+      guardar_gasto_recurrente: {
+        Args: {
+          p_amount_cents: number;
+          p_category?: string;
+          p_child?: string;
+          p_client_key: string;
+          p_description: string;
+          p_frequency: Database['public']['Enums']['recurrence'];
+          p_fx_date?: string;
+          p_fx_rate?: number;
+          p_fx_source?: string;
+          p_group: string;
+          p_note?: string;
+          p_orig_amount_cents?: number;
+          p_orig_currency?: string;
+          p_payers: Json;
+          p_shares: Json;
+          p_spent_at: string;
+          p_split: Database['public']['Enums']['split_kind'];
         };
         Returns: string;
       };
