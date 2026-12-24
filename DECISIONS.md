@@ -178,3 +178,9 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Sin cifrado adicional por campo:** no protegería de quien entre en el servidor. Obligatorio cuando haya tokens de banco.
 
 **Pendiente de Sergio:** `registro_encadenado_test.sql` está protegida y tiene dos cosas que tocar: cambia a mano un importe sin su reparto, lo que impide cerrar del todo la regla «el reparto suma el total», y falla de 00:00 a 01:00. Con su OK son dos líneas.
+
+## Primera carga (24/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **Fuera `zod`.** Solo comprobaba seis variables de entorno y era 0,5 MB de los 4,1 MB de código (788 a 711 KB comprimidos con brotli). `src/lib/env.ts` las comprueba a mano y con prueba. Si algún día hacen falta esquemas, que no entren en la primera carga.
+- **Medido y descartado**, con 4G lenta simulada: pedir la letra a la vez que el código (0,05 s, dentro del ruido); recortar la letra a alfabeto latino (46 KB, pero los nombres en cirílico saldrían con otra letra); el recorte automático de código de Expo (34 KB más, pero sigue marcado como inestable); y volver a `asyncRoutes`, que ya se descartó el 22/12.
+- **Lo que queda pesa por necesidad:** animación, gestos, navegación y Supabase. Bajar mucho más pide una portada aparte sin la app (punto 116 del listado).
