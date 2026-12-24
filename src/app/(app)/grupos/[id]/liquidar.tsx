@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
@@ -19,6 +19,7 @@ import { LoadState } from '@/components/LoadState';
 import { useNoMessages } from '@/features/safety/api';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
+import { type Attempt, attemptFor } from '@/lib/attempt';
 import { useAuth } from '@/lib/auth';
 import {
   amountForBank,
@@ -69,13 +70,13 @@ export default function Settle() {
   useEffect(() => {
     analytics.startTimer('settlement');
   }, []);
-  // Clave del pago: nace al pulsar «Revisar» y se reutiliza si hay que reintentar (doble toque o mala
-  // conexión), así el servidor devuelve el pago ya apuntado en vez de apuntarlo dos veces.
-  const [clientKey, setClientKey] = useState('');
+  // Clave del pago: depende de su contenido, no de cuántas veces se revise. Con un doble toque, un reintento o
+  // «Corregir» y volver a confirmar tras perder la respuesta, el servidor devuelve el pago ya apuntado.
+  const attempt = useRef<Attempt | null>(null);
   // ¿El pago saldó toda la deuda entre esas dos personas? Solo entonces se dice «al día».
   const [cleared, setCleared] = useState(false);
 
-  // Cambiar cualquier dato obliga a revisar de nuevo (y a generar otra clave).
+  // Cambiar cualquier dato obliga a revisar de nuevo (y entonces es otro pago, con otra clave).
   function edit<T>(set: (v: T) => void) {
     return (v: T) => {
       set(v);
@@ -163,23 +164,24 @@ export default function Settle() {
   async function confirm() {
     setBusy(true);
     setNotice(null);
+    const payment = {
+      groupId: group!.id,
+      from,
+      to,
+      amountCents: cents!,
+      method,
+      settledOn: settledOn!,
+      note: quiet ? null : note.trim() || null,
+    };
+    attempt.current = attemptFor(attempt.current, payment, () => Crypto.randomUUID());
     try {
-      const sid = await registerSettlement({
-        groupId: group!.id,
-        from,
-        to,
-        amountCents: cents!,
-        method,
-        settledOn: settledOn!,
-        note: quiet ? null : note.trim() || null,
-        clientKey,
-      });
+      const sid = await registerSettlement({ ...payment, clientKey: attempt.current.key });
       setSavedId(sid);
       setCleared(cents === max);
       track('settlement_recorded', { method, duration: analytics.stopTimer('settlement') });
       setStep('done');
     } catch (e) {
-      // Se queda en «Confirmar» con la misma clave: reintentar nunca duplica el pago.
+      // Reintentar nunca duplica el pago, ni aquí ni volviendo atrás.
       setNotice(expenseErrorMessage(e));
     } finally {
       setBusy(false);
@@ -232,7 +234,6 @@ export default function Settle() {
         label={s.review}
         disabled={!ready}
         onPress={() => {
-          setClientKey(Crypto.randomUUID());
           setNotice(null);
           setStep('confirm');
         }}

@@ -7,13 +7,15 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 ## Estado
 
 - `main` = producción: https://easycounts-web.vercel.app. PR 1–46 cerrados. Lo último publicado (24/12): PR 44, la web abre sin conexión y «Descargar mis datos» sale completo; PR 43, buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y `docs/MARCHA_ATRAS.md`; PR 46, textos del informe; PR 42, arranque sin bloqueos, salidas, ayuda, borrado de cuenta público y cabeceras de seguridad; PR 45, importar archivos de Splitwise en español y nombres con apellido (el PR 41 salió solo con documentos). Del 23/12: PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
-- Supabase: las 31 migraciones del repo están aplicadas, comprobado el 24/12. `pg_cron` corre `easycounts-diarias` a las 03:15 UTC; falta ver su primera noche. Además hay migraciones de la rama `infra-confianza` (PR 47) aplicadas antes de fusionar su código. Funciones de cobro sin desplegar y cobro apagado.
+- Supabase: 37 migraciones aplicadas, comprobado el 24/12, las mismas que hay en el repo. Falta encender los límites (`supabase/pendientes/`). `pg_cron` corre `easycounts-diarias` a las 03:15 UTC; falta ver su primera noche. Funciones de cobro y `bandeja` sin desplegar, y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
 - Falta de los PR 42 y 45: probarlos con sesión iniciada en producción, un iPhone real y archivos reales de Tricount y Splitwise.
 - Falta del PR 43: un móvil real, un cambio de correo de verdad y la primera noche de `pg_cron`.
 - Falta del PR 44: abrir la web instalada sin conexión en un iPhone real.
+- PR 47, `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. Base aplicada el 24/12 con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción (`docs/RIESGOS.md` dice qué sigue abierto).
+- **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos

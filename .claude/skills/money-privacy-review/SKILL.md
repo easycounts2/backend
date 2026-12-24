@@ -18,6 +18,7 @@ description: Revisar un cambio de easycounts que toque importes, repartos, saldo
 | Repetición | ¿Mismo envío dos veces, seguido y **a la vez**? | `for update` antes de leer lo que decide; clave de cliente |
 | Lo visto | ¿Se acepta exactamente lo que se enseñó? | Editar entre ver y aceptar |
 | A quién le toca | ¿Entran en el reparto observadores o quien ya salió? | Grupo de 3 con un observador |
+| Otro camino | ¿Hay **otra función** que recalcule el mismo estado y se salte la decisión? | Responder, disputar, reguardar, cambiar de rol y volver atrás tras perder la respuesta |
 | Quién | ¿Comprueba `private.is_group_member`, `can_write_group` o el rol, y no solo que haya sesión? | Persona de otro grupo, observador, invitado, quien salió, grupo archivado |
 | Qué se enseña | ¿Devuelve un nombre, importe o id que esa persona no debería ver? ¿Lo dice un mensaje de error? | `returns table` y `raise exception` con datos |
 
@@ -40,5 +41,7 @@ description: Revisar un cambio de easycounts que toque importes, repartos, saldo
 
 - 21/12: un admin podía meter en su grupo cualquier cuenta con un `insert` directo.
 - 23/12: `guardar_gasto` no bloquea la preaprobación; `decidir_gasto` no sabe qué versión vio la persona. 354 pruebas en verde no lo veían: todas iban en una conexión.
+
+- 23/12: una disputa la cerraban otras tres funciones; un pago se duplicaba al volver atrás. Lo encontró llamar a todo con los ids de otro (`permisos_cruzados_test.sql`).
 
 **Actualízala** cuando una revisión deje pasar un fallo: la pregunta que lo habría encontrado, en la tabla.

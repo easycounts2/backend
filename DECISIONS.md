@@ -164,3 +164,17 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Abrir sin conexión con la sesión caducada deja leer, no escribir.** El servidor sigue pidiendo una sesión válida para todo.
 - **«Descargar mis datos» dice lo que no incluye**, en `not_in_this_file`, en lugar de callarlo.
 - **Las librerías con avisos no se tocan ahora.** `npm audit` da 29 (7 altos, 22 medios). `npm update` cambiaba 4.141 líneas y solo quitaba uno. Todos están en herramientas de desarrollo o en código de `react-native-svg` que no llega a la web publicada. Se vuelve a mirar con el próximo Expo SDK.
+
+## Infraestructura de confianza (24/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **Sin servidor propio delante de Supabase.** La puerta única es una función que PostgREST ejecuta antes de cada petición. Se apaga con una orden. Motivo y límites en `docs/ARQUITECTURA.md`.
+- **Quien observa no paga ni entra en el reparto.** No se le pregunta, así que tampoco se le carga nada. Para incluirle hay que cambiarle el papel, y eso queda registrado.
+- **Una disputa solo la cierra quien la abrió, o corregir el gasto,** que vuelve a preguntar a todos, aunque estuviera preaprobado.
+- **Los grupos sin nadie con cuenta se borran:** en el momento si quien se va borra su cuenta y estaba a solas; a los 90 días si todos salieron. No se recupera.
+- **Los informes y cierres ya hechos conservan los nombres.** Son la prueba de cómo estaba ese día, y cambiarlos rompería su huella. La app lo dice antes de borrar. Falta el visto bueno legal.
+- **El registro de permisos es otra cadena,** para no invalidar los informes ya emitidos.
+- **Los avisos no dicen quién, qué ni cuánto.** Se pueden leer con el móvil bloqueado delante de otra persona.
+- **Si contar peticiones falla, la petición pasa.** Prefiero dejar pasar un abuso que dejar a alguien sin sus cuentas.
+- **Sin cifrado adicional por campo:** no protegería de quien entre en el servidor. Obligatorio cuando haya tokens de banco.
+
+**Pendiente de Sergio:** `registro_encadenado_test.sql` está protegida y tiene dos cosas que tocar: cambia a mano un importe sin su reparto, lo que impide cerrar del todo la regla «el reparto suma el total», y falla de 00:00 a 01:00. Con su OK son dos líneas.

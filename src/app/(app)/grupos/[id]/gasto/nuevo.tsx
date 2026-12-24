@@ -119,7 +119,11 @@ export default function ExpenseForm() {
   const [opened, setOpened] = useState<string | null>(null);
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
-  const members = useMemo(() => (group ? sortMembers(activeMembers(group)) : []), [group]);
+  // Quien observa ni paga ni entra en el reparto: no se le pregunta, así que tampoco se le carga nada.
+  const members = useMemo(
+    () => (group ? sortMembers(activeMembers(group)).filter((m) => m.role !== 'observer') : []),
+    [group],
+  );
   const me = group ? myMember(group, session?.user.id ?? null) : null;
   const agreed = useMemo(
     () => Object.fromEntries(members.map((m) => [m.id, m.default_basis_points ?? null])),
