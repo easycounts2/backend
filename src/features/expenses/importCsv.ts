@@ -4,6 +4,7 @@
  *   fecha · concepto · importe · pagó / pagado por · categoría (opcional) · tipo (opcional)
  * Splitwise no tiene columna «pagó»: trae una columna por persona con su saldo en ese gasto; quien
  * pagó es la única con saldo positivo. Sus filas de pagos («Payment») y el total final se saltan.
+ * Los nombres del archivo que no están en el grupo salen en `strangers`, para elegir quién es cada uno.
  * Todo se valida antes de guardar nada; cada fila válida se guarda como gasto pendiente de aceptar.
  *
  * Nada se adivina: una devolución, otra moneda o un reparto que no cuadra salen como fila con error,
@@ -54,6 +55,10 @@ const NOT_EXPENSE_TYPES = [
   'saldo',
   'balance',
 ];
+/** Categoría que pone Splitwise a los pagos entre personas: va en el idioma de la cuenta que exporta. */
+const SPLITWISE_PAYMENT = ['payment', 'pago', 'pagamento', 'paiement', 'zahlung', 'betaling', '付款'];
+/** Columna del importe en Splitwise. */
+const SPLITWISE_COST = ['cost', 'coste', 'costo'];
 /** Dinero que vuelve (devoluciones, abonos): se enseña con su aviso, no se salta en silencio. */
 const REFUND_TYPES = ['income', 'ingreso'];
 
@@ -66,7 +71,7 @@ const HEADERS: Record<string, string[]> = {
   date: ['fecha', 'date', 'dia', 'date & time', 'fecha y hora', 'fecha & hora'],
   description: ['concepto', 'descripcion', 'description', 'gasto', 'title', 'titulo', 'what'],
   // Tricount trae el importe en la divisa del gasto y en la del tricount: se prefiere la del tricount.
-  amount: [...CONVERTED, 'importe', 'amount', 'cantidad', 'cost', 'coste', 'total'],
+  amount: [...CONVERTED, 'importe', 'amount', 'cantidad', ...SPLITWISE_COST, 'total'],
   payer: ['pago', 'pagado por', 'pagador', 'paid by', 'quien pago'],
   category: ['categoria', 'category', 'categoria / metodo'],
   type: ['tipo', 'type'],
@@ -148,11 +153,17 @@ export function buildImport(
   members: readonly { id: string; display_name: string }[],
   today: Date = new Date(),
   groupCurrency = 'EUR',
-): { rows: ImportRow[]; error: string | null } {
+  /** Nombre del archivo → persona del grupo, elegido por quien importa («Ana García» → Ana). */
+  who: Readonly<Record<string, string>> = {},
+): { rows: ImportRow[]; error: string | null; strangers: string[] } {
   const e = t.expenses.importCsv.errors;
-  const table = parseCsv(text).filter((r) => r.some((c) => c.trim() !== ''));
-  if (table.length < 2) return { rows: [], error: e.empty };
-  const names = table[0].map((h) => h.trim());
+  const none = (error: string) => ({ rows: [], error, strangers: [] });
+  // El número de fila se apunta antes de quitar las vacías: tiene que ser el que se ve al abrir el archivo.
+  const table = parseCsv(text)
+    .map((r, i) => ({ r, line: i + 1 }))
+    .filter(({ r }) => r.some((c) => c.trim() !== ''));
+  if (table.length < 2) return none(e.empty);
+  const names = table[0].r.map((h) => h.trim());
   const head = names.map(norm);
   // La primera cabecera de la lista que exista gana (las listas van de más a menos concreta).
   const col = (k: string) => {
@@ -173,20 +184,25 @@ export function buildImport(
     split: col('split'),
   };
   // Splitwise: Date, Description, Category, Cost, Currency y una columna por persona.
-  const splitwise = idx.payer < 0 && head.includes('cost') && idx.currency >= 0 && idx.currency < head.length - 1;
-  if (idx.date < 0 || idx.description < 0 || idx.amount < 0 || (idx.payer < 0 && !splitwise))
-    return { rows: [], error: e.headers };
-  if (table.length - 1 > MAX_IMPORT_ROWS) return { rows: [], error: e.tooMany(MAX_IMPORT_ROWS) };
+  const splitwise =
+    idx.payer < 0 && SPLITWISE_COST.includes(head[idx.amount]) && idx.currency >= 0 && idx.currency < head.length - 1;
+  if (idx.date < 0 || idx.description < 0 || idx.amount < 0 || (idx.payer < 0 && !splitwise)) return none(e.headers);
+  if (table.length - 1 > MAX_IMPORT_ROWS) return none(e.tooMany(MAX_IMPORT_ROWS));
 
   const converted = CONVERTED.includes(head[idx.amount]);
   const shareCols = head.flatMap((h, i) => (SHARE_PREFIX.test(h) ? [i] : []));
   const at = (r: string[], i: number) => (i >= 0 ? (r[i] ?? '').trim() : '');
+  const body = table.slice(1);
+  const last = body[body.length - 1].r;
   const skipped = (r: string[]) =>
     // En la exportación de easycounts hay filas de pagos y de resumen: solo se importan los gastos.
     (idx.type >= 0 && NOT_EXPENSE_TYPES.includes(norm(at(r, idx.type)))) ||
-    (splitwise && (norm(at(r, idx.category)) === 'payment' || !at(r, idx.date)));
+    (splitwise &&
+      (SPLITWISE_PAYMENT.includes(norm(at(r, idx.category))) ||
+        // El total del final no tiene coste. Lleva fecha según la versión, y su nombre cambia con el idioma.
+        !at(r, idx.date) ||
+        (r === last && !at(r, idx.amount) && !at(r, idx.category))));
   const refundType = (r: string[]) => idx.type >= 0 && REFUND_TYPES.includes(norm(at(r, idx.type)));
-  const body = table.slice(1).map((r, i) => ({ r, line: i + 2 }));
   const expenses = body.filter(({ r }) => !skipped(r));
 
   // Tricount escribe los gastos en negativo y lo que vuelve en positivo; el resto, al revés. Solo se le da la vuelta
@@ -203,6 +219,9 @@ export function buildImport(
   const byName = new Map<string, string | null>();
   // null = nombre repetido: no se elige por la persona.
   for (const m of members) byName.set(norm(m.display_name), byName.has(norm(m.display_name)) ? null : m.id);
+
+  const chosen = new Map(Object.entries(who).map(([name, id]) => [norm(name), id]));
+  const strangers = new Map<string, string>();
 
   const rows = expenses.map(({ r, line }): ImportRow => {
     const cell = (k: keyof typeof idx) => at(r, idx[k]);
@@ -225,7 +244,8 @@ export function buildImport(
       return null;
     };
     const member = (name: string) => {
-      const id = byName.get(norm(name));
+      const id = chosen.get(norm(name)) ?? byName.get(norm(name));
+      if (!id && name) strangers.set(norm(name), name);
       return id ?? fail(id === null ? e.twoNames(name) : e.payer(name || '—'));
     };
     /** Pasa de nombres a personas del grupo y comprueba que suma el importe. Quien no pone nada, no sale. */
@@ -233,6 +253,8 @@ export function buildImport(
       const some = parts.filter((p) => p.cents !== 0);
       const out = some.map((p) => ({ member_id: member(p.name) ?? '', amount_cents: p.cents }));
       if (total(some) !== amount || some.some((p) => p.cents < 0)) fail(wrongSum);
+      const ids = out.map((x) => x.member_id).filter(Boolean);
+      if (new Set(ids).size < ids.length) fail(e.samePerson);
       return out;
     };
 
@@ -308,5 +330,5 @@ export function buildImport(
       error: problem,
     };
   });
-  return { rows, error: rows.length === 0 ? e.empty : null };
+  return { rows, error: rows.length === 0 ? e.empty : null, strangers: [...strangers.values()] };
 }

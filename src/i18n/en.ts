@@ -774,6 +774,8 @@ export const en: Messages = {
         'Upload a CSV with the columns Date, Description, Amount and Paid by (and Category if you like). An easycounts, Tricount or Splitwise export works, or an Excel sheet saved as "CSV UTF-8". Payments between people are not imported.',
       split:
         'If the file says how each expense was split, we keep it. If not, it is split equally among the whole group. Everything stays pending acceptance.',
+      whoTitle: 'Who is who?',
+      whoIntro: "These names in the file don't match anyone in the group. Choose who each one is.",
       equal: 'split equally',
       fromFile: 'split from the file',
       pick: 'Choose CSV file',
@@ -797,6 +799,7 @@ export const en: Messages = {
         unknownCurrency: "The file doesn't say which currency the amount is in",
         payer: (name: string) => `"${name}" is not in the group`,
         twoNames: (name: string) => `More than one person is called "${name}"`,
+        samePerson: 'Two names in the file are assigned to the same person',
         whoPaid: "The file doesn't make clear who paid",
         paidSum: "What was paid doesn't add up to the amount",
         splitSum: "The split in the file doesn't add up to the amount",
@@ -1776,7 +1779,7 @@ export const en: Messages = {
     goesBody: 'Your profile, your photo, your consents and your access.',
     stays: 'Kept',
     staysBody:
-      'The expenses and payments you shared, in each group, so everyone else’s accounts still add up, without your name. Reports and month closings already made do keep it, because they are evidence of how things stood that day. Groups where nobody else has an account are deleted entirely, receipts included.',
+      'The expenses and payments you shared, in each group, so everyone else’s accounts still add up, without your name. Reports and month closings already made do keep it, because they show how things stood that day. Groups where nobody else has an account are deleted entirely, receipts included.',
     signIn: 'Sign in to delete it',
     now: 'Go to delete my account',
     cannot: 'Can’t sign in? Write to us from the account’s email address.',
