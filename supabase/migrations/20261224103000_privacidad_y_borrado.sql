@@ -26,14 +26,26 @@ create policy "avatar: ver el mío" on storage.objects for select to authenticat
 
 -- ---------- Permisos de tabla: leer lo que dejan las reglas y nada más ----------
 -- Escribir directamente solo se puede en estas columnas: nombre, foto, idioma y moneda del perfil, y ajustes del grupo.
-revoke insert, update, delete, truncate, references, trigger on all tables in schema public from anon, authenticated;
-revoke select on all tables in schema public from anon;
+-- Se quita todo y se devuelve la lectura donde la había: así caen también permisos que Postgres añada (MAINTAIN, en el 17).
+do $$
+declare t record;
+begin
+  for t in select c.oid::regclass as tabla, has_table_privilege('authenticated', c.oid, 'select') as lee,
+                  -- mediator_grants se lee por columnas, para no enseñar la huella del enlace.
+                  (select string_agg(quote_ident(a.attname), ', ') from pg_attribute a where a.attrelid = c.oid and a.attnum > 0
+                   and not a.attisdropped and has_column_privilege('authenticated', c.oid, a.attnum, 'select')) as columnas
+           from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm') loop
+    execute format('revoke all on %s from anon, authenticated', t.tabla);
+    if t.lee then execute format('grant select on %s to authenticated', t.tabla);
+    elsif t.columnas is not null then execute format('grant select (%s) on %s to authenticated', t.columnas, t.tabla); end if;
+  end loop;
+end $$;
 grant select on public.billing_config to anon;
 grant update (display_name, avatar_url, locale, default_currency) on public.profiles to authenticated;
 grant update (currency, auto_accept, decision_days, requires_approval, name, kind) on public.groups to authenticated;
 -- Lo que se cree a partir de ahora nace cerrado para escribir.
-alter default privileges in schema public revoke insert, update, delete, truncate, references, trigger on tables from anon, authenticated;
-alter default privileges in schema public revoke select on tables from anon;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public grant select on tables to authenticated;
 -- El historial solo crece, también para la clave del servidor.
 revoke update, delete, truncate on public.audit_log, public.ledger_chain from service_role;
 revoke execute on function private.premium_al_crear_grupo(), private.referido_por_gasto() from public, anon, authenticated;
