@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { useCircleSize } from '@/components/brand';
+import { shareFraction, useCircleSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
 import {
@@ -12,6 +12,7 @@ import {
   Checkbox,
   ChipGroup,
   Columns,
+  ListRow,
   Notice,
   Rule,
   Screen,
@@ -32,6 +33,7 @@ import {
 } from '@/features/expenses/api';
 import { expectedMode } from '@/features/expenses/approvalRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
+import { RepeatChoice } from '@/features/expenses/RepeatChoice';
 import { ocrAvailable } from '@/features/expenses/ocr';
 import { isNetworkError } from '@/features/expenses/outbox';
 import { itemizedSplit, type LineAssignment } from '@/features/expenses/receipt';
@@ -49,7 +51,7 @@ import {
 import { fetchEcbRate, parseRate, toGroupCents } from '@/features/expenses/fx';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import { CURRENCIES } from '@/features/groups/kinds';
-import type { ApprovalRule, Expense, Preapproval, SplitKind } from '@/features/expenses/types';
+import type { ApprovalRule, Expense, Preapproval, Recurrence, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { assignChild, listChildren, listPresetRows } from '@/features/planning/api';
 import { groupPresets, presetFor } from '@/features/planning/rules';
@@ -96,6 +98,9 @@ export default function ExpenseForm() {
   const [childId, setChildId] = useState<string | null>(null);
   const [savedChildId, setSavedChildId] = useState<string | null>(null);
   const [appliedPreset, setAppliedPreset] = useState<string | null>(null);
+  /** Cada cuánto se repite el gasto nuevo. null = una sola vez. */
+  const [repeat, setRepeat] = useState<Recurrence | null>(null);
+  const [repeats, setRepeats] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -192,6 +197,7 @@ export default function ExpenseForm() {
       setNote(e.note ?? '');
       setExtraordinary(e.is_extraordinary);
       setPreapprovalId(e.preapproval_id);
+      setRepeats(Boolean(e.recurring_id));
       setChildId(e.child_id ?? null);
       setSavedChildId(e.child_id ?? null);
       if (e.orig_currency && e.orig_amount_cents && e.fx_rate && e.fx_date)
@@ -241,7 +247,7 @@ export default function ExpenseForm() {
   const guard = useLeaveGuard(
     editing
       ? opened !== null && opened !== now
-      : Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan),
+      : Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan || repeat),
   );
 
   if (!loading && !group) {
@@ -278,6 +284,8 @@ export default function ExpenseForm() {
   // Sugerencia solo si aún no hay categoría elegida y está activada en Perfil.
   const suggestion =
     catSuggest.enabled && !draft.category ? suggestCategory(draft.description, catSuggest.memory) : null;
+  // Lo que se repite necesita una sola persona que pague y no puede ser extraordinario: se dice, no se quita solo.
+  const repeatBlocked = extraordinary ? 'extraordinary' : draft.payerAmounts ? 'payers' : null;
   const usable = preapprovals.filter((p) => p.status === 'approved' || (p.status === 'used' && p.id === preapprovalId));
   const update = (patch: Partial<ExpenseDraft>) => setDraft({ ...draft, ...patch });
 
@@ -411,6 +419,7 @@ export default function ExpenseForm() {
     setNotice(null);
     if (!draft!.description.trim() || result.error || !result.total || !spentAt) return;
     if (fx && (!fxOrig || !fxRate || fxGroupCents !== result.total)) return setNotice(f.fx.invalid);
+    if (repeat && repeatBlocked) return setNotice(t.expenses.repeat.blocked[repeatBlocked]);
     setSaving(true);
     const input = {
       groupId: group!.id,
@@ -436,6 +445,7 @@ export default function ExpenseForm() {
               source: fx.source,
             }
           : null,
+      repeat: repeat ? { frequency: repeat, childId } : null,
     };
     // Mismo contenido = misma clave: un doble toque o un reintento tras un corte no duplica el gasto.
     const fingerprint = JSON.stringify(input);
@@ -460,7 +470,7 @@ export default function ExpenseForm() {
           toast({ message: f.ocr.attachFailed, duration: 6000 });
         }
       }
-      if (childId !== savedChildId) {
+      if (childId !== savedChildId && !repeat) {
         // El hijo va aparte; si falla, el gasto ya está guardado y se puede asignar desde el detalle.
         await assignChild(savedId ?? expenseId!, childId).catch(() => undefined);
       }
@@ -535,7 +545,7 @@ export default function ExpenseForm() {
               </Text>
             ) : null}
             <Button
-              label={editing ? f.saveEdit : f.save}
+              label={editing ? f.saveEdit : repeat ? t.expenses.repeat.save[repeat] : f.save}
               loading={saving}
               disabled={Boolean(result.error) && tried}
               onPress={save}
@@ -612,7 +622,9 @@ export default function ExpenseForm() {
             ) : null}
           </>
         }>
-        {editing ? <Notice tone="info" message={f.editWarning} /> : null}
+        {editing ? (
+          <Notice tone="info" message={repeats ? `${f.editWarning} ${t.expenses.repeat.editNote}` : f.editWarning} />
+        ) : null}
         <Notice message={notice} />
         {suggestion ? (
           <View style={styles.suggest}>
@@ -727,6 +739,31 @@ export default function ExpenseForm() {
           })}
           <Rule />
         </Section>
+
+        {editing ? null : (
+          <View style={styles.repeat}>
+            <ListRow
+              icon="recurrente"
+              label={t.expenses.repeat.toggle}
+              hint={repeatBlocked ? t.expenses.repeat.blocked[repeatBlocked] : t.expenses.repeat.toggleHint}
+              value={repeat !== null}
+              // Encendido se puede apagar siempre, aunque ahora no valga.
+              disabled={repeatBlocked !== null && repeat === null}
+              onValueChange={(on) => setRepeat(on ? 'monthly' : null)}
+            />
+            {repeat && !repeatBlocked ? (
+              <RepeatChoice
+                frequency={repeat}
+                onChange={setRepeat}
+                spentAt={spentAt}
+                fraction={result.total && !result.error ? shareFraction(myShare, result.total) : 0.5}
+                autoAccept={Boolean(group.auto_accept)}
+                converted={fx && result.total ? formatCents(result.total, currency) : null}
+              />
+            ) : null}
+            <Rule />
+          </View>
+        )}
 
         {!editing && ocrAvailable() ? <ReceiptReadButton onRead={onReceiptRead} /> : null}
         {scan ? (
@@ -899,6 +936,8 @@ export default function ExpenseForm() {
 
 const styles = StyleSheet.create({
   dock: { gap: space.sm },
+  // Pegado a la línea que cierra el reparto: es una fila más de lo que se está decidiendo.
+  repeat: { marginTop: -space.lg },
   start: { alignSelf: 'flex-start', marginLeft: -space.xl },
   center: { textAlign: 'center' },
   circle: { alignItems: 'center' },

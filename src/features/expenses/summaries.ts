@@ -29,7 +29,7 @@ export function generalFreedom(rules: readonly ApprovalRule[], autoAccept: boole
 
 /**
  * Lo fijo de cada mes: tu parte y el total. Solo reglas activas y mensuales, repartidas igual que en el
- * servidor (generar_recurrentes): entre quienes siguen, en orden de id.
+ * servidor (generar_recurrentes): entre quienes siguen, en el orden de la regla.
  */
 export function monthlyCommitment(
   rules: readonly RecurringExpense[],

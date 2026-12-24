@@ -542,3 +542,10 @@ Puntuación propia, sin personas ajenas: verificador 9, seguridad 9, informe 8. 
 ## 13. Borde superior (23/12/2026)
 
 La franja de la hora es parte de la pantalla: mismo color que lo que tiene debajo, lisa, sin difuminado. Quien cambie el color de arriba a pantalla completa lo declara con `useTopEdge` (hoy: tema, película y salida rápida). Ningún elemento fijo estrecho puede quedar centrado en los primeros píxeles.
+
+## 14. Un gasto que se repite (24/12/2026)
+
+- **El rastro de fechas** (`RepeatChoice`): el gasto y sus tres próximas fechas, cada una con el mismo corte que el círculo grande. Las siguientes salen de la primera, más pequeñas y abiertas porque aún no han llegado. Con «reducir movimiento», fundido en su sitio. El círculo grande sigue siendo el protagonista.
+- **El botón dice lo que hace:** «Guardar y repetir cada mes», no un «Guardar» igual para todo.
+- El interruptor va a la vista, pegado al reparto, no dentro de «Fecha, categoría y más».
+- Con los importes ocultos, el rastro enseña el corte del logo, no el reparto.

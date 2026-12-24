@@ -50,9 +50,9 @@ describe('generalFreedom', () => {
 
 describe('monthlyCommitment', () => {
   const live = new Set(['a', 'b', 'c']);
-  it('reparte el céntimo sobrante por orden de id, como el servidor', () => {
-    expect(monthlyCommitment([recurring({})], live, 'a')).toEqual({ mine: 334, total: 1000 });
-    expect(monthlyCommitment([recurring({})], live, 'b')).toEqual({ mine: 333, total: 1000 });
+  it('reparte el céntimo sobrante por el orden de la regla, como el servidor', () => {
+    expect(monthlyCommitment([recurring({})], live, 'c')).toEqual({ mine: 334, total: 1000 });
+    expect(monthlyCommitment([recurring({})], live, 'a')).toEqual({ mine: 333, total: 1000 });
   });
   it('las partes de todos suman el total', () => {
     const rules = [recurring({}), recurring({ amount_cents: 129001 }), recurring({ members: ['b', 'c'] })];

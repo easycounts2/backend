@@ -101,7 +101,7 @@ describe('recurrentes', () => {
 
   it('70/30 al céntimo, igual que en el servidor', () => {
     expect(recurringSplit(rule, new Set(['ana', 'bruno']))).toEqual({ ana: 7001, bruno: 3000 });
-    expect(recurringSplit({ ...rule, weights: null }, new Set(['ana', 'bruno']))).toEqual({ ana: 5001, bruno: 5000 });
+    expect(recurringSplit({ ...rule, weights: null }, new Set(['ana', 'bruno']))).toEqual({ ana: 5000, bruno: 5001 });
   });
 
   it('quien sale deja su parte a los demás, en proporción', () => {

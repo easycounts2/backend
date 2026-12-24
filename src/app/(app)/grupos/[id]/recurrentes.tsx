@@ -12,17 +12,18 @@ import {
   pauseRecurring,
   saveRecurring,
 } from '@/features/expenses/api';
-import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
-import { recurringSplit, stoppedBy } from '@/features/expenses/recurring';
+import { computeDraft, defaultValues, formatBasisPoints } from '@/features/expenses/draft';
+import { ruleSplit, stoppedBy } from '@/features/expenses/recurring';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import { monthlyCommitment } from '@/features/expenses/summaries';
-import type { Recurrence, RecurringExpense } from '@/features/expenses/types';
+import type { Recurrence, RecurringExpense, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
 import { DuoCircle, shareFraction } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { percentText, t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import { useMoney } from '@/lib/discreet';
 import { space } from '@/theme';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
@@ -32,18 +33,20 @@ interface Form {
   amount: string;
   payer: string | null;
   members: string[];
-  split: 'equal' | 'percent';
-  /** Porcentaje escrito de cada persona. */
-  percents: Record<string, string>;
+  split: SplitKind;
+  /** Lo escrito para cada persona: porcentaje, partes o importe. */
+  values: Record<string, string>;
   frequency: Recurrence;
   startOn: string;
   /** Clave del alta: la misma en cada reintento para que el servidor no duplique la regla. */
   key: string;
 }
 
+const KINDS: readonly SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
 const FREQS: readonly Recurrence[] = ['monthly', 'weekly', 'yearly'];
 
 export default function RecurringScreen() {
+  const money = useMoney();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
@@ -91,20 +94,20 @@ export default function RecurringScreen() {
   if (me) people.delete(me.id);
 
   // Si el grupo ya acordó un reparto (70/30), un recurrente nuevo lo propone.
-  const agreed = members.reduce((sum, m) => sum + (m.default_basis_points ?? 0), 0) === 10000;
-  const agreedPercents = Object.fromEntries(
-    members.map((m) => [m.id, agreed ? formatBasisPoints(m.default_basis_points ?? 0) : '']),
-  );
+  const agreed = Object.fromEntries(members.map((m) => [m.id, m.default_basis_points ?? null]));
+  const hasAgreed = members.reduce((sum, m) => sum + (m.default_basis_points ?? 0), 0) === 10000;
 
   function blank(): Form {
+    const ids = members.map((m) => m.id);
+    const split = hasAgreed ? 'percent' : 'equal';
     return {
       id: null,
       description: '',
       amount: '',
       payer: me?.id ?? members[0]?.id ?? null,
-      members: members.map((m) => m.id),
-      split: agreed ? 'percent' : 'equal',
-      percents: agreedPercents,
+      members: ids,
+      split,
+      values: defaultValues(split, ids, { agreed }),
       frequency: 'monthly',
       startOn: formatDateEs(isoDate()),
       key: Crypto.randomUUID(),
@@ -112,20 +115,36 @@ export default function RecurringScreen() {
   }
 
   function fromRule(x: RecurringExpense): Form {
+    const split = ruleSplit(x);
+    const written = { equal: String, percent: formatBasisPoints, shares: String, exact: centsToInput }[split];
     return {
       id: x.id,
       description: x.description,
       amount: centsToInput(x.amount_cents),
       payer: members.some((m) => m.id === x.payer_member) ? x.payer_member : null,
       members: x.members.filter((m) => members.some((a) => a.id === m)),
-      split: x.weights ? 'percent' : 'equal',
-      percents: x.weights
-        ? Object.fromEntries(x.members.map((m, i) => [m, formatBasisPoints(x.weights![i])]))
-        : agreedPercents,
+      split,
+      values: Object.fromEntries(x.members.map((m, i) => [m, x.weights ? written(x.weights[i]) : ''])),
       frequency: x.frequency,
       startOn: formatDateEs(x.anchor_on),
       key: Crypto.randomUUID(),
     };
+  }
+
+  /** «Ana 70 %, Bruno 30 %», «Ana 2 partes, Bruno 1 parte» o «Ana 6,00 €, Bruno 4,00 €». */
+  function splitText(x: RecurringExpense): string | null {
+    if (!x.weights) return null;
+    const kind = ruleSplit(x);
+    // En el orden del grupo, el mismo en todas las reglas.
+    return group!.members
+      .filter((m) => x.members.includes(m.id))
+      .map(({ id: m }) => {
+        const name = names.get(m) ?? '?';
+        const w = x.weights![x.members.indexOf(m)];
+        if (kind === 'shares') return r.parts(name, w);
+        return `${name} ${kind === 'exact' ? money(w, group!.currency) : percentText(formatBasisPoints(w))}`;
+      })
+      .join(', ');
   }
 
   async function act(fn: () => Promise<unknown>, ok: string) {
@@ -147,29 +166,38 @@ export default function RecurringScreen() {
   function renderForm(f: Form) {
     const cents = parseAmount(f.amount);
     const start = parseDateEs(f.startOn, new Date(), { allowFuture: true });
-    const weights = f.split === 'percent' ? f.members.map((m) => parsePercent(f.percents[m] ?? '')) : null;
-    const sum = weights?.reduce<number>((acc, w) => acc + (w ?? 0), 0) ?? 10000;
-    const badPercent = weights !== null && (sum !== 10000 || weights.some((w) => !w));
+    // Las mismas cuentas y los mismos avisos que al apuntar un gasto.
+    const result = computeDraft(
+      {
+        description: f.description,
+        amount: f.amount,
+        category: null,
+        payerId: f.payer,
+        kind: f.split,
+        participants: f.members,
+        values: f.values,
+      },
+      group!.currency,
+    );
+    const badSplit = Boolean(cents && cents > 0 && f.members.length && result.error);
     const errors = {
-      percent: badPercent && f.members.length ? r.errors.percent(formatBasisPoints(sum)) : null,
       description: !f.description.trim() ? r.errors.description : null,
       amount: cents === null || cents <= 0 ? r.errors.amount : null,
       members: f.members.length === 0 ? r.errors.members : null,
       date: !start ? r.errors.date : null,
     };
-    const valid = !errors.description && !errors.amount && !errors.members && !errors.date && !badPercent && f.payer;
+    const valid = !errors.description && !errors.amount && !errors.members && !errors.date && !result.error && f.payer;
     const set = (patch: Partial<Form>) => setForm({ ...f, ...patch });
-    const parts =
-      cents && cents > 0 && f.members.length && !badPercent
-        ? recurringSplit(
-            { amount_cents: cents, members: f.members, weights: weights as number[] | null },
-            new Set(f.members),
-          )
-        : null;
+    const parts = result.split;
 
     async function save() {
       setTried(true);
       if (!valid) return;
+      const old = rules?.find((x) => x.id === f.id);
+      // Quien queda a cero no entra en la regla: el servidor pide pesos mayores que cero.
+      const weighed = result.shares
+        .map((x) => ({ id: x.member_id, weight: (f.split === 'exact' ? x.amount_cents : x.weight) ?? 0 }))
+        .filter((x) => x.weight > 0);
       const done = await act(async () => {
         await saveRecurring({
           groupId: group!.id,
@@ -177,15 +205,15 @@ export default function RecurringScreen() {
           description: f.description.trim(),
           amountCents: cents!,
           payerMember: f.payer!,
-          members: f.members,
-          weights: weights as number[] | null,
+          members: weighed.map((x) => x.id),
+          split: f.split,
+          weights: f.split === 'equal' ? null : weighed.map((x) => x.weight),
           frequency: f.frequency,
           startOn: start!,
-          category: null,
+          category: old?.category ?? null,
           clientKey: f.key,
         });
         // Se había parado sola porque faltaba quien pagaba: con otra persona, vuelve a andar.
-        const old = rules?.find((x) => x.id === f.id);
         if (old && stoppedBy(old, group!.members) === 'payer') await pauseRecurring(old.id, true);
       }, r.saved);
       if (done) {
@@ -225,34 +253,40 @@ export default function RecurringScreen() {
             key={m.id}
             label={m.display_name}
             checked={f.members.includes(m.id)}
-            onChange={(on) => set({ members: on ? [...f.members, m.id] : f.members.filter((x) => x !== m.id) })}
+            onChange={(on) => {
+              const ids = members.map((x) => x.id).filter((x) => (x === m.id ? on : f.members.includes(x)));
+              set({ members: ids, values: defaultValues(f.split, ids, { total: cents, agreed }) });
+            }}
           />
         ))}
         {tried && errors.members ? <Text tone="danger">{errors.members}</Text> : null}
         <ChipGroup
           label={r.split}
-          options={(['equal', 'percent'] as const).map((v) => ({ value: v, label: r.splits[v] }))}
+          options={KINDS.map((v) => ({ value: v, label: t.expenses.splitKinds[v] }))}
           value={f.split}
-          onChange={(split) => set({ split })}
+          onChange={(split) => set({ split, values: defaultValues(split, f.members, { total: cents, agreed }) })}
         />
-        {f.split === 'percent'
+        {f.split !== 'equal'
           ? members
               .filter((m) => f.members.includes(m.id))
               .map((m) => (
                 <TextField
                   key={m.id}
-                  label={r.percentOf(m.display_name)}
-                  value={f.percents[m.id] ?? ''}
-                  onChangeText={(v) => set({ percents: { ...f.percents, [m.id]: v } })}
+                  label={r.valueOf[f.split as Exclude<SplitKind, 'equal'>](m.display_name)}
+                  value={f.values[m.id] ?? ''}
+                  onChangeText={(v) => set({ values: { ...f.values, [m.id]: v } })}
                   keyboardType="decimal-pad"
                   inputMode="decimal"
                 />
               ))
           : null}
-        {tried && errors.percent ? <Text tone="danger">{errors.percent}</Text> : null}
+        {badSplit ? <Text tone="danger">{result.error}</Text> : null}
         {parts ? (
           <Text variant="caption" tone="muted">
-            {f.members.map((m) => `${names.get(m)} ${formatCents(parts[m] ?? 0, group!.currency)}`).join(' · ')}
+            {members
+              .filter((m) => f.members.includes(m.id))
+              .map((m) => `${m.display_name} ${formatCents(parts[m.id] ?? 0, group!.currency)}`)
+              .join(' · ')}
           </Text>
         ) : null}
         <ChipGroup
@@ -321,11 +355,7 @@ export default function RecurringScreen() {
                   {[
                     r.freq[x.frequency],
                     r.paidBy(names.get(x.payer_member) ?? '?'),
-                    x.weights
-                      ? x.members
-                          .map((m, i) => `${names.get(m) ?? '?'} ${percentText(formatBasisPoints(x.weights![i]))}`)
-                          .join(', ')
-                      : null,
+                    splitText(x),
                     x.active ? r.next(formatDateEs(x.next_on)) : r.paused,
                   ]
                     .filter(Boolean)

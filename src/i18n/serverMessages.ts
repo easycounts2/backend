@@ -7,6 +7,40 @@ import { lang as appLang, localeFor, type Lang } from './index';
 
 /** Mensaje del servidor («%» = dato) → inglés. Un dato en céntimos se escribe ya como importe. */
 export const SERVER_MESSAGES_EN: Record<string, string> = {
+  // Lo que easycounts escribe en el historial de un gasto.
+  'Se repite cada semana.': 'It repeats every week.',
+  'Se repite cada mes.': 'It repeats every month.',
+  'Se repite cada año.': 'It repeats every year.',
+  'Repetición en pausa.': 'Repetition paused.',
+  'Vuelve a repetirse.': 'It repeats again.',
+  'Ya no se repite.': 'It no longer repeats.',
+  'Ha cambiado lo que se apuntará en las próximas fechas.': 'What will be added on the next dates has changed.',
+  'Gasto corregido: vuelve a pedir permiso.': 'Expense corrected: it asks for approval again.',
+  'Venció el plazo para adjuntar el recibo: ahora pide permiso.':
+    'The deadline to attach the receipt has passed: it now asks for approval.',
+  'Aceptado por silencio pactado al vencer el plazo.': 'Accepted by agreed silence when the deadline passed.',
+  'Se ha retirado un archivo adjunto que no era una foto ni un PDF.':
+    "An attachment that wasn't a photo or a PDF has been removed.",
+  // Gastos que se repiten.
+  'Ese envío ya se usó para otro gasto recurrente': 'That submission was already used for another recurring expense',
+  'Solo quien lo apuntó o un administrador puede hacer que se repita':
+    'Only the person who added it or an admin can make it repeat',
+  'Indica cada cuánto se repite': 'Say how often it repeats',
+  'Este gasto ha cambiado desde que lo abriste. Revísalo antes de repetirlo.':
+    'This expense has changed since you opened it. Check it before repeating it.',
+  'Este gasto ya se repite. Cambia cada cuánto en Gastos recurrentes.':
+    'This expense already repeats. Change how often in Recurring expenses.',
+  'No se repite un gasto rechazado o en disputa. Resolvedlo antes.':
+    "A rejected or disputed expense doesn't repeat. Resolve it first.",
+  'Un gasto extraordinario no se repite solo: cada uno necesita su visto bueno':
+    "An extraordinary expense doesn't repeat by itself: each one needs its own approval",
+  'Lo pagaron varias personas. Para repetirlo tiene que pagarlo una sola.':
+    'Several people paid for it. To repeat it, only one person can pay.',
+  'Alguien de este gasto ya no participa en el grupo. Edítalo antes de repetirlo.':
+    'Someone in this expense no longer takes part in the group. Edit it before repeating it.',
+  'Falta la clave del envío': 'The submission key is missing',
+  'El reparto no es válido': "The split isn't valid",
+  'Los importes de cada persona tienen que sumar el total': "Each person's amount must add up to the total",
   'Demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo.':
     'Too many requests in a row. Wait a moment and try again.',
   'Este gasto está en disputa: la retira quien la abrió, o se corrige el gasto':
