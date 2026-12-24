@@ -7,6 +7,19 @@ import { lang as appLang, localeFor, type Lang } from './index';
 
 /** Mensaje del servidor («%» = dato) → inglés. Un dato en céntimos se escribe ya como importe. */
 export const SERVER_MESSAGES_EN: Record<string, string> = {
+  'Demasiadas peticiones seguidas. Espera un momento y vuelve a intentarlo.':
+    'Too many requests in a row. Wait a moment and try again.',
+  'Este gasto está en disputa: la retira quien la abrió, o se corrige el gasto':
+    'This expense is disputed: whoever opened the dispute withdraws it, or the expense is corrected',
+  'No hay ninguna pregunta por responder en este gasto': "There's no open question on this expense",
+  'Quien observa no paga ni entra en el reparto. Cambia antes su papel en el grupo.':
+    "Observers don't pay or share expenses. Change their role in the group first.",
+  'El gasto no cuadra: lo pagado y lo repartido tienen que sumar el importe':
+    "The expense doesn't add up: what was paid and what is shared must equal the amount",
+  'Un gasto no puede contar sin que todos lo hayan aceptado': "An expense can't count until everyone has accepted it",
+  'Un pago no se cambia: se anula y se apunta otro': "A payment can't be changed: void it and record another",
+  'Ese pago ya se registró con otros datos. Revisa los pagos del grupo antes de repetirlo.':
+    "That payment was already recorded with different details. Check the group's payments before repeating it.",
   'Antes de salir, nombra a otra persona propietaria del grupo': 'Before you leave, make someone else the group owner',
   'Crea tu cuenta para hacer esto': 'Create your account to do this',
   'Código no válido': 'Invalid code',

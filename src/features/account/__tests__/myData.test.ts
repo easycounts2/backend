@@ -43,6 +43,7 @@ const base = {
     { id: 'i2', created_by: 'u2' },
   ],
   agreements: [{ member_id: 'm1' }, { member_id: 'm2' }],
+  permissions: [{ group_id: 'g1', intact: true, list: [] }],
   referralCodes: [],
   bankWaitlist: [],
 };
@@ -68,6 +69,7 @@ describe('buildMyData', () => {
     expect(ids(d.children)).toEqual(['c1']);
     expect(ids(d.reports_i_created)).toEqual(['i1']);
     expect(d.my_agreements).toHaveLength(1);
+    expect(d.permission_history).toHaveLength(1);
   });
 
   it('quien solo observa no se lleva los nombres de los hijos', () => {
