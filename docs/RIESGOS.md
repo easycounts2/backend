@@ -4,7 +4,7 @@ Auditoría del 23 y 24/12/2026. «Reproducido» = se ejecutó y pasó. Sustituye
 
 ## Encontrados y arreglados en la rama `infra-confianza`
 
-**En producción desde el 24/12:** 1, 2, 3, 10 y 11. **Siguen abiertos allí:** el 4 (se cierra al publicar la web) y del 5 al 9, el 12 y el 13 (esperan a sus migraciones).
+**En producción, en la base, desde el 24/12:** todos salvo tres. El 4 se cierra al publicar la web del PR 47. El 13 sigue abierto hasta encender los límites (`supabase/pendientes/`). Del 6, los nombres ya se borran, pero los archivos de los recibos quedan apuntados y no se borran hasta desplegar `bandeja`.
 
 | # | Gravedad | Qué pasaba | Prueba |
 | --- | --- | --- | --- |

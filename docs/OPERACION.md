@@ -4,10 +4,10 @@
 
 Primero la base, después la web. Las consultas de la web publicada se han pasado contra la base ya migrada: 40 consultas y 64 llamadas, sin fallos.
 
-1. **Copia antes de nada** (§2). La migración `…103000` quita nombres del historial y eso no se deshace. Comprobado el 24/12: hoy son 3 nombres, y los 3 siguen en la ficha de su grupo, así que en esta base no se pierde nada. Con datos reales la copia es obligatoria.
-2. **Hecho el 24/12 a las 09:01**, con el OK de Sergio: `20261224075917`, `075945`, `080042` y `080100`. **Faltan**, en orden: `20261224102000`, `103000`, `104000`, `105000`.
+1. **Copia antes de nada** (§2) con datos reales. El 24/12 no se hizo: solo se quitaban 3 nombres del historial y los 3 siguen en la ficha de su grupo.
+2. **Hecho el 24/12**, con el OK de Sergio: `20261224075917`, `075945`, `080042` y `080100` a las 09:01; `090941`, `091028`, `091054` y `091147` a las 10:11. Funciones, disparadores, reglas, restricciones, columnas y permisos, idénticos a los de la base de pruebas; integridad a cero.
 3. Abrir la web, apuntar un gasto y aceptarlo con otra cuenta.
-4. `20261224106000`, **sola**: enciende los límites y afecta a todas las peticiones. Repetir el paso 3. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
+4. `supabase/pendientes/encender_limites.sql`, **sola** y con el OK de Sergio: enciende los límites y afecta a todas las peticiones. Repetir el paso 3. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
 5. A la mañana siguiente: `select public.salud();` tiene que decir `"bien": true`.
 
 Por comprobar allí, porque en local no se puede: que `cf-connecting-ip` llega a la base (`select count(*) from private.request_usage` crece en 2 por escritura) y que `pg_cron` ha corrido.

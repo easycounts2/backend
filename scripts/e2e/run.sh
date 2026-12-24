@@ -14,7 +14,7 @@ psql "$U/rest" -q -v ON_ERROR_STOP=1 -f supabase/tests/supabase_grants.sql
 # PostgREST 12 pasa el usuario en request.jwt.claims (el stub de CI lee request.jwt.claim.sub).
 psql "$U/rest" -qc "create or replace function auth.uid() returns uuid language sql stable as \$\$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), current_setting('request.jwt.claims', true)::jsonb->>'sub')::uuid \$\$;"
 psql "$U/rest" -qc "do \$\$begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator login password 'auth' noinherit; end if; end\$\$" -c "grant anon, authenticated, service_role to authenticator" 2>/dev/null
-# La misma puerta única que en producción (migración 20261224106000).
+# La misma puerta única que en producción (supabase/pendientes/encender_limites.sql).
 export PGRST_DB_PRE_REQUEST=private.antes_de_peticion
 PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/rest PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon \
   PGRST_JWT_SECRET='una-clave-local-de-pruebas-de-32-caracteres!!' PGRST_SERVER_PORT=3300 "$POSTGREST" > /tmp/e2e-postgrest.log 2>&1 &
