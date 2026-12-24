@@ -26,7 +26,10 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k.startsWith('easycounts-') && k !== CACHE).map((k) => caches.delete(k))),
+        // Solo versiones anteriores de esta copia: la película (src/features/film/source.web.ts) guarda la suya.
+        Promise.all(
+          keys.filter((k) => /^easycounts-[0-9a-f]{12}$/.test(k) && k !== CACHE).map((k) => caches.delete(k)),
+        ),
       )
       .then(() => self.clients.claim()),
   );

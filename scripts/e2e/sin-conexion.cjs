@@ -38,12 +38,19 @@ const sees = (p, t, timeout = 12000) =>
     check(!v.length, `${name}: accesibilidad AA sin incidencias ${v.length ? JSON.stringify(v) : ''}`);
   };
 
+  // Como si ya hubiera una versión anterior y la película guardada.
+  const [old, film] = ['easycounts-000000000000', 'easycounts-film'];
+  await p.goto(BASE + '/manifest.webmanifest');
+  await p.evaluate((names) => Promise.all(names.map((n) => caches.open(n))), [old, film]);
+
   await p.goto(BASE + '/acceso');
   await p.getByLabel('Email').first().fill('ana@prueba.es');
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));
   await p.evaluate(() => navigator.serviceWorker.ready);
+  const names = await p.evaluate(() => caches.keys());
+  check(!names.includes(old) && names.includes(film), 'al activarse borra la versión anterior y deja la película');
   await p.goto(`${BASE}/unirse/${'t'.repeat(43)}`);
   await p.goto(`${BASE}/grupos/${g}`);
   check(await sees(p, 'Alquiler'), 'con red, el grupo se abre como siempre');

@@ -164,3 +164,9 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Abrir sin conexión con la sesión caducada deja leer, no escribir.** El servidor sigue pidiendo una sesión válida para todo.
 - **«Descargar mis datos» dice lo que no incluye**, en `not_in_this_file`, en lugar de callarlo.
 - **Las librerías con avisos no se tocan ahora.** `npm audit` da 29 (7 altos, 22 medios). `npm update` cambiaba 4.141 líneas y solo quitaba uno. Todos están en herramientas de desarrollo o en código de `react-native-svg` que no llega a la web publicada. Se vuelve a mirar con el próximo Expo SDK.
+
+## Primera carga (24/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **Fuera `zod`.** Solo comprobaba seis variables de entorno y era 0,5 MB de los 4,1 MB de código (788 a 711 KB comprimidos con brotli). `src/lib/env.ts` las comprueba a mano y con prueba. Si algún día hacen falta esquemas, que no entren en la primera carga.
+- **Medido y descartado**, con 4G lenta simulada: pedir la letra a la vez que el código (0,05 s, dentro del ruido); recortar la letra a alfabeto latino (46 KB, pero los nombres en cirílico saldrían con otra letra); el recorte automático de código de Expo (34 KB más, pero sigue marcado como inestable); y volver a `asyncRoutes`, que ya se descartó el 22/12.
+- **Lo que queda pesa por necesidad:** animación, gestos, navegación y Supabase. Bajar mucho más pide una portada aparte sin la app (punto 116 del listado).
