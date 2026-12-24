@@ -146,3 +146,13 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **La política de contenido va dentro de cada página, con la huella de sus guiones.** Así no hay que permitir guiones en línea. Las cabeceras globales van en `vercel.json`.
 - **El lector de recibos se sirve desde la propia web** en lugar de jsDelivr: unos MB más en cada publicación, cero terceros.
 - **La sesión web sigue en el almacenamiento del navegador.** Una cookie que el código no pueda leer exige un servidor propio delante de Supabase. La política de contenido reduce el riesgo, no lo elimina.
+
+## Uso diario (23/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **«Aceptar varios» no trae nada marcado.** Aceptar es un sí de cada persona: se marca gasto a gasto o con «Marcar todos», y el botón dice cuántos y cuánto. Cada uno se acepta en la versión que se vio.
+- **Buscar mira dentro del grupo, con lo ya cargado.** No hay buscador global. El total de los resultados deja fuera los rechazados y lo dice.
+- **Un recurrente puede repartirse por porcentaje.** Los anteriores siguen a partes iguales. Si una regla se para porque alguien salió, el grupo lo ve y dice quién.
+- **Un recibo se quita solo mientras nadie más haya decidido.** Después es parte de lo que se aceptó: se puede cambiar, y el cambio vuelve a pedir el sí, pero no hacerlo desaparecer.
+- **Cambiar el idioma recarga la app.** Los textos se eligen al arrancar; cambiarlos en caliente obligaría a rehacer todas las pantallas.
+- **El día se calcula con la hora de Madrid**, no con UTC. La regla de plazos de aceptación se queda como estaba. Si algún día hay usuarios en otras zonas, habrá que guardar la zona del grupo.
+- **La base hace tareas cada noche** (`pg_cron`): recurrentes, plazos y limpieza. La limpieza borra enlaces de invitación caducados o anulados hace más de 90 días, métricas de más de 13 meses e invitados sin actividad en 90 días que no están en ningún grupo. Lo borrado no se recupera. Se para con `cron.unschedule`.

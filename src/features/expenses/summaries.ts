@@ -1,7 +1,6 @@
 /** Lo que enseñan los círculos de Reglas y de Gastos recurrentes. Solo lee: no decide ni apunta nada. */
-import { splitExpense } from '@/domain';
-
 import { expectedMode } from './approvalRules';
+import { recurringSplit } from './recurring';
 import type { ApprovalRule, RecurringExpense } from './types';
 
 export type Freedom =
@@ -30,7 +29,7 @@ export function generalFreedom(rules: readonly ApprovalRule[], autoAccept: boole
 
 /**
  * Lo fijo de cada mes: tu parte y el total. Solo reglas activas y mensuales, repartidas igual que en el
- * servidor (generar_recurrentes): a partes iguales entre quienes siguen, en orden de id.
+ * servidor (generar_recurrentes): entre quienes siguen, en orden de id.
  */
 export function monthlyCommitment(
   rules: readonly RecurringExpense[],
@@ -40,10 +39,10 @@ export function monthlyCommitment(
   let mine = 0;
   let total = 0;
   for (const r of rules) {
-    const members = r.members.filter((m) => liveIds.has(m)).sort();
-    if (!r.active || r.frequency !== 'monthly' || !members.length || !liveIds.has(r.payer_member)) continue;
+    const split = recurringSplit(r, liveIds);
+    if (!r.active || r.frequency !== 'monthly' || !Object.keys(split).length || !liveIds.has(r.payer_member)) continue;
     total += r.amount_cents;
-    mine += splitExpense(r.amount_cents, { kind: 'equal', members })[meId ?? ''] ?? 0;
+    mine += split[meId ?? ''] ?? 0;
   }
   return { mine, total };
 }

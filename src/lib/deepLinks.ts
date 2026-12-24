@@ -9,6 +9,8 @@ export interface AuthCallbackParams {
   tipo: string | null;
   error: string | null;
   errorDescription: string | null;
+  /** Aviso de Supabase: al cambiar el correo, «falta confirmar el enlace del otro correo». */
+  message: string | null;
 }
 
 function readParams(part: string | undefined): URLSearchParams {
@@ -26,5 +28,6 @@ export function parseAuthCallback(url: string): AuthCallbackParams {
     tipo: get('tipo'),
     error: get('error_code') ?? get('error'),
     errorDescription: get('error_description'),
+    message: get('message'),
   };
 }

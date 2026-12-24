@@ -102,10 +102,28 @@ http
         path = url.pathname;
       const tok = (req.headers.authorization || '').replace('Bearer ', ''),
         claims = decode(tok);
-      const j = body ? JSON.parse(body) : {};
+      const j = body && !path.startsWith('/storage/') ? JSON.parse(body) : {};
       try {
         if (path.startsWith('/rest/v1/') || path.startsWith('/storage/v1/')) {
-          if (path.startsWith('/storage/')) return send(res, 200, {});
+          if (path.startsWith('/storage/')) {
+            // Almacén de juguete: firma cualquier ruta y sirve un texto fijo; no guarda archivos.
+            const signed = path.match(/^\/storage\/v1(\/object\/sign\/.+)$/);
+            if (signed && req.method === 'POST') return send(res, 200, { signedURL: `${signed[1]}?token=prueba` });
+            if (signed) {
+              res.writeHead(200, { ...cors, 'Content-Type': 'text/plain' });
+              return res.end('RECIBO DE PRUEBA');
+            }
+            // adjuntar_recibo comprueba que el archivo existe, y el almacén quita la fila al borrarlo.
+            const upload = path.match(/^\/storage\/v1\/object\/(\w+)\/(.+)$/);
+            if (upload && req.method === 'POST')
+              sql(
+                `insert into storage.objects (bucket_id, name, owner) values (${lit(upload[1])}, ${lit(decodeURIComponent(upload[2]))}, ${lit(claims?.sub)})`,
+              );
+            if (req.method === 'DELETE')
+              for (const name of JSON.parse(body || '{}').prefixes ?? [])
+                sql(`delete from storage.objects where name = ${lit(name)}`);
+            return send(res, 200, req.method === 'DELETE' ? [] : { Key: path, Id: crypto.randomUUID() });
+          }
           const headers = { ...req.headers };
           delete headers.host;
           delete headers['content-length'];
@@ -159,6 +177,8 @@ http
           if (!u) return send(res, 401, { msg: 'no session' });
           if (req.method === 'PUT') {
             if (j.data) u.meta = { ...u.meta, ...j.data };
+            // Con cuenta, el correo no cambia hasta abrir los enlaces, como en Supabase.
+            if (j.email && !u.anon) return send(res, 200, { ...userObj(u), new_email: j.email });
             if (j.email) {
               delete users[u.email ?? u.id];
               u.email = j.email;

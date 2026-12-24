@@ -16,7 +16,7 @@ import { parseAuthCallback } from './deepLinks';
 WebBrowser.maybeCompleteAuthSession();
 
 /** Dirección a la que vuelven los enlaces de email y el acceso con Google/Apple. */
-export function authRedirectUrl(tipo?: 'recuperar' | 'confirmar') {
+export function authRedirectUrl(tipo?: 'recuperar' | 'confirmar' | 'correo') {
   return Linking.createURL('auth/callback', tipo ? { queryParams: { tipo } } : undefined);
 }
 
@@ -86,14 +86,23 @@ export async function updatePassword(password: string) {
   if (error) throw error;
 }
 
+/** El correo cambia al abrir los enlaces, no ahora: quien solo tiene el móvil en la mano no se queda la cuenta. */
+export async function changeEmail(email: string) {
+  const { error } = await client().auth.updateUser(
+    { email: normalizeEmail(email) },
+    { emailRedirectTo: authRedirectUrl('correo') },
+  );
+  if (error) throw error;
+}
+
 /** Cambia el código del enlace por una sesión. Devuelve el tipo de enlace para decidir adónde ir. */
 export async function completeAuthFromUrl(url: string) {
   const params = parseAuthCallback(url);
   if (params.error) throw Object.assign(new Error(params.errorDescription ?? params.error), { code: params.error });
-  if (!params.code) return { tipo: params.tipo, signedIn: false };
+  if (!params.code) return { tipo: params.tipo, signedIn: false, half: Boolean(params.message) };
   const { error } = await client().auth.exchangeCodeForSession(params.code);
   if (error) throw error;
-  return { tipo: params.tipo, signedIn: true };
+  return { tipo: params.tipo, signedIn: true, half: false };
 }
 
 /** Google (y Apple fuera de iOS): se abre el navegador del sistema y se vuelve con un código PKCE. */

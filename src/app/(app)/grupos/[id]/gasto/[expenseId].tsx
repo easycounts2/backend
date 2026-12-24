@@ -1,5 +1,4 @@
 import * as Crypto from 'expo-crypto';
-import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -31,6 +30,7 @@ import {
   expenseErrorMessage,
   listExpenses,
   receiptUrl,
+  removeReceipt,
   uploadReceipt,
   withdrawDispute,
 } from '@/features/expenses/api';
@@ -48,7 +48,8 @@ import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { canUseCamera, pickPhoto } from '@/lib/pickPhoto';
+import { openLater } from '@/lib/openLater';
+import { canUseCamera, pickPdf, pickPhoto } from '@/lib/pickPhoto';
 import { space } from '@/theme';
 import { remember } from '@/lib/offlineCache';
 import { useMotionAllowed } from '@/lib/motion';
@@ -67,6 +68,7 @@ export default function ExpenseDetail() {
   const { data: expense, loading, error, reload } = useExpense(expenseId);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
+  const [askRemove, setAskRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Recién decidido: el siguiente que te toca, o null si ya no queda ninguno. */
   const [next, setNext] = useState<Expense | null | undefined>(undefined);
@@ -106,9 +108,9 @@ export default function ExpenseDetail() {
   const writer = canWrite(me?.role, isGuest) && !group.archived_at;
   const r = t.expenses.receipt;
 
-  async function pickReceipt(from: 'library' | 'camera') {
+  async function pickReceipt(from: 'library' | 'camera' | 'pdf') {
     setNotice(null);
-    const asset = await pickPhoto(from);
+    const asset = from === 'pdf' ? await pickPdf() : await pickPhoto(from);
     if (asset === 'denied') return setNotice({ message: r.cameraDenied, tone: 'danger' });
     if (!asset) return;
     await act(async () => {
@@ -124,14 +126,26 @@ export default function ExpenseDetail() {
   }
 
   async function openReceipt(path: string) {
+    setNotice(null);
     try {
-      await Linking.openURL(await receiptUrl(path));
+      await openLater(() => receiptUrl(path));
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
     }
   }
 
   const manage = canManageExpense(expense, userId, me?.role) && !group.archived_at;
+  // Igual que en el servidor (receipt_seen): lo que otra persona ya ha aceptado no se quita.
+  const removable =
+    manage &&
+    Boolean(expense.receipt_path) &&
+    !group.members.some(
+      (m) =>
+        m.user_id &&
+        m.user_id !== expense.created_by &&
+        (expense.approvals.some((a) => a.member_id === m.id && a.decision !== null) ||
+          (expense.status !== 'pending' && expense.shares.some((x) => x.member_id === m.id && x.amount_cents !== 0))),
+    );
   const openQuestion = hasOpenQuestion(expense);
   const disputable = canDispute(expense, me?.id, userId) && !group.archived_at;
   const myDispute = expense.status === 'disputed' && !!me && expense.disputed_by === me.id;
@@ -437,6 +451,36 @@ export default function ExpenseDetail() {
               disabled={busy}
               onPress={() => void pickReceipt('library')}
             />
+          ) : null}
+          {writer ? (
+            <>
+              <Rule />
+              <ListRow icon="ticket" label={r.pdf} disabled={busy} onPress={() => void pickReceipt('pdf')} />
+            </>
+          ) : null}
+          {removable ? (
+            <>
+              <Rule />
+              <ListRow
+                icon="ticket"
+                label={askRemove ? r.removeSure : r.remove}
+                hint={r.removeHint}
+                danger
+                disabled={busy}
+                onPress={() =>
+                  askRemove
+                    ? void act(
+                        () => removeReceipt(expense.id),
+                        r.removed,
+                        () => {
+                          setAskRemove(false);
+                          void reload();
+                        },
+                      )
+                    : setAskRemove(true)
+                }
+              />
+            </>
           ) : null}
           {writer && canUseCamera ? (
             <>

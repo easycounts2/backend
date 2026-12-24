@@ -79,6 +79,20 @@ export const en: Messages = {
       submit: 'Save password',
       done: 'Password updated.',
     },
+    changeEmail: {
+      title: 'Change email',
+      now: (email: string) => `You sign in with ${email}.`,
+      label: 'New email',
+      submit: 'Send link',
+      same: 'That is already your email.',
+      sentTitle: 'Check your email',
+      sent: (from: string, to: string) =>
+        `We sent a link to ${to}. You may also get one at ${from}, to confirm it’s you. Open every one you receive.`,
+      until: (email: string) => `Until then you still sign in with ${email}.`,
+      back: 'Back to Profile',
+      half: 'Link confirmed. Now open the one we sent to your other email.',
+      done: 'Email changed. Sign in with the new one.',
+    },
     callback: {
       working: 'Checking the link…',
       verifiedElsewhere: 'Your email is confirmed. Sign in to continue.',
@@ -443,6 +457,49 @@ export const en: Messages = {
       extraordinary: 'Extraordinary',
       seeAll: 'See all',
       seeMore: 'See more',
+      find: 'Find expenses',
+      review: (n: number) => `Accept several (${n})`,
+      stopped: (n: number) =>
+        n === 1
+          ? 'A recurring expense has stopped: someone has left the group.'
+          : `${n} recurring expenses have stopped: someone has left the group.`,
+      stoppedSee: 'See recurring expenses',
+    },
+    find: {
+      title: 'Find expenses',
+      label: 'Description, note or amount',
+      placeholder: 'Groceries, 24.90…',
+      more: (n: number) => (n ? `Filters (${n})` : 'Filters'),
+      less: 'Hide filters',
+      clear: 'Clear all',
+      any: 'All',
+      person: 'Person',
+      month: 'Month',
+      category: 'Category',
+      status: 'Status',
+      count: (n: number, total: string, rejected: boolean) =>
+        `${n} ${n === 1 ? 'expense' : 'expenses'} · ${total}${rejected ? ' excluding rejected' : ''}`,
+      none: 'No expenses match.',
+    },
+    review: {
+      title: 'Accept several',
+      head: (n: number) =>
+        n === 0
+          ? 'Nothing left to review'
+          : n === 1
+            ? '1 expense for you to review'
+            : `${n} expenses for you to review`,
+      intro: 'Tick the ones that are right. To ask or reject, open the expense.',
+      all: 'Tick all',
+      row: (what: string, total: string, share: string) => `${what} · ${total}. Your share: ${share}`,
+      hasReceipt: 'With receipt',
+      open: 'Open',
+      openLabel: (what: string) => `Open ${what}`,
+      pick: 'Tick at least one',
+      accept: (n: number, share: string) => `Accept ${n} · your share ${share}`,
+      working: (done: number, of: number) => `Accepting ${done} of ${of}…`,
+      done: (n: number) => (n === 1 ? '1 expense accepted.' : `${n} expenses accepted.`),
+      partial: (ok: number, left: number, why: string) => `${ok} accepted. ${left} not accepted: ${why}`,
     },
     outbox: {
       queued:
@@ -753,6 +810,11 @@ export const en: Messages = {
       title: 'Receipt',
       none: 'No receipt.',
       add: 'Attach receipt photo',
+      pdf: 'Attach a PDF',
+      remove: 'Remove receipt',
+      removeHint: 'You can until someone else decides. After that you can only replace it.',
+      removeSure: 'Tap again to remove it',
+      removed: 'Receipt removed.',
       replace: 'Change receipt',
       view: 'View receipt',
       uploading: 'Uploading…',
@@ -907,7 +969,14 @@ export const en: Messages = {
       description: 'Description',
       amount: 'Amount',
       payer: 'Paid by',
-      members: 'Split equally between',
+      members: 'Split between',
+      split: 'Split',
+      splits: { equal: 'Equally', percent: 'By percentage' },
+      percentOf: (name: string) => `${name}’s %`,
+      stopped: {
+        payer: (name: string) => `Stopped: ${name} used to pay it and has left the group. Edit it and choose who pays.`,
+        creator: 'Stopped: whoever created it has left the group. Delete it and create it again if you still need it.',
+      },
       frequency: 'How often',
       freq: { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' },
       startOn: 'First date (dd/mm/yyyy)',
@@ -929,6 +998,7 @@ export const en: Messages = {
         description: 'Enter a description.',
         amount: 'Enter an amount greater than zero.',
         members: 'Choose at least one person.',
+        percent: (sum: string) => `The percentages must add up to 100. They add up to ${sum}.`,
         date: 'Write the date as dd/mm/yyyy.',
       },
     },
@@ -1734,6 +1804,10 @@ export const en: Messages = {
     theme: 'Theme',
     themes: { system: 'Like my phone', light: 'Light', dark: 'Dark' },
     changePassword: 'Change password',
+    changeEmail: 'Change email',
+    language: 'Language',
+    languageHint: 'The app reopens when you change it.',
+    languages: { system: 'Same as phone', es: 'Español', en: 'English' },
     signOut: 'Sign out',
     signOutAll: 'Sign out on all devices',
     signOutAllHint: 'If you lost your phone or think someone else is using it. Other devices can take up to an hour.',

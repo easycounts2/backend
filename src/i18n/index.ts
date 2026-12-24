@@ -1,6 +1,6 @@
 /**
  * Idioma de la app: castellano de España por defecto; inglés si el móvil o el navegador están en inglés.
- * Se decide al arrancar. Los importes y las fechas siguen el mismo idioma (`locale`).
+ * En Perfil se puede fijar uno (`preference.ts`). Se decide al arrancar. Los importes y las fechas siguen el mismo idioma (`locale`).
  */
 import { getLocales } from 'expo-localization';
 
@@ -8,6 +8,7 @@ import { setMoneyLocale, type MoneyLocale } from '@/domain';
 
 import { en } from './en';
 import { es } from './es';
+import { langPreference } from './preference';
 import type { Messages } from './types';
 
 export type Lang = 'es' | 'en';
@@ -22,6 +23,8 @@ export function pickLang(codes: readonly (string | null | undefined)[]): Lang {
 }
 
 function deviceLang(): Lang {
+  const chosen = langPreference();
+  if (chosen !== 'system') return chosen;
   try {
     return pickLang(getLocales().map((l) => l.languageCode));
   } catch {

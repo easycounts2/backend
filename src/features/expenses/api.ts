@@ -395,6 +395,13 @@ export async function uploadReceipt(i: {
   return path;
 }
 
+/** Quita el recibo antes de que otra persona haya decidido, y borra el archivo. Después ya es parte de lo aceptado. */
+export async function removeReceipt(expenseId: string) {
+  const path = (await run(db().rpc('quitar_recibo', { p_expense: expenseId }))) as string;
+  // El gasto ya no lo enseña. Si el archivo no se borra, queda privado y sin enlace.
+  await db().storage.from(RECEIPTS).remove([path]);
+}
+
 /** Enlace temporal (10 minutos) para ver un recibo. Solo funciona para miembros del grupo. */
 export async function receiptUrl(path: string): Promise<string> {
   const { data, error } = await db().storage.from(RECEIPTS).createSignedUrl(path, 600);
@@ -409,7 +416,7 @@ export async function listRecurring(groupId: string): Promise<RecurringExpense[]
     db()
       .from('recurring_expenses')
       .select(
-        'id, group_id, description, category, amount_cents, payer_member, members, frequency, anchor_on, next_on, active, created_by',
+        'id, group_id, description, category, amount_cents, payer_member, members, weights, frequency, anchor_on, next_on, active, created_by',
       )
       .eq('group_id', groupId)
       .is('deleted_at', null)
@@ -425,6 +432,7 @@ export interface SaveRecurringInput {
   amountCents: number;
   payerMember: string;
   members: string[];
+  weights: number[] | null;
   frequency: Recurrence;
   startOn: string;
   category: string | null;
@@ -439,6 +447,7 @@ export const saveRecurring = (i: SaveRecurringInput) =>
       p_amount_cents: i.amountCents,
       p_payer: i.payerMember,
       p_members: i.members,
+      p_weights: i.weights ?? undefined,
       p_frequency: i.frequency,
       p_start_on: i.startOn,
       p_category: i.category ?? undefined,

@@ -994,7 +994,7 @@ export type Database = {
           category: string | null;
           client_key: string | null;
           created_at: string;
-          created_by: string;
+          created_by: string | null;
           deleted_at: string | null;
           description: string;
           frequency: Database['public']['Enums']['recurrence'];
@@ -1005,6 +1005,7 @@ export type Database = {
           next_on: string;
           payer_member: string;
           updated_at: string;
+          weights: number[] | null;
         };
         Insert: { [_ in never]: never };
         Update: { [_ in never]: never };
@@ -1138,6 +1139,7 @@ export type Database = {
       revisar_plazos: { Args: { p_group: string }; Returns: number };
       anadir_miembro_sin_cuenta: { Args: { p_group: string; p_name: string }; Returns: string };
       adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
+      quitar_recibo: { Args: { p_expense: string }; Returns: string };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };
       borrar_recurrente: { Args: { p_id: string }; Returns: undefined };
@@ -1167,6 +1169,7 @@ export type Database = {
           p_members: string[];
           p_payer: string;
           p_start_on: string;
+          p_weights?: number[];
         };
         Returns: string;
       };

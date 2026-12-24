@@ -38,6 +38,8 @@ import type { Member } from '@/features/groups/types';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, touchTarget, useTheme } from '@/theme';
+import { awaitingMe } from '@/features/expenses/bulk';
+import { useStopped } from '@/features/expenses/useStopped';
 import { groupExpenses } from '@/features/expenses/groupExpenses';
 import { monthTitle } from '@/features/planning/format';
 import { OfflineNotice } from '@/components/OfflineNotice';
@@ -68,6 +70,7 @@ export default function GroupDetail() {
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const stopped = useStopped(id, group?.members);
 
   if (loading && !group) {
     return (
@@ -107,9 +110,12 @@ export default function GroupDetail() {
     }
   }
 
+  const waiting = archived ? 0 : awaitingMe(ledger.data.expenses, me?.id).length;
   const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
-  const go = (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar') => () =>
-    router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
+  const go =
+    (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar' | 'buscar' | 'revisar') =>
+    () =>
+      router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
   const addExpense = writer ? (
     <Button
@@ -187,6 +193,12 @@ export default function GroupDetail() {
         {ledger.error ? <Button label={t.common.retry} variant="ghost" onPress={() => void ledger.reload()} /> : null}
         {admin ? <JoinRequests group={group} onChange={reload} /> : null}
         <OutboxBanner groupId={group.id} />
+        {stopped && writer ? (
+          <View>
+            <Notice tone="info" message={t.expenses.list.stopped(stopped)} />
+            <Button label={t.expenses.list.stoppedSee} variant="ghost" onPress={go('recurrentes')} />
+          </View>
+        ) : null}
         <Section label={`${t.expenses.list.title} · ${ledger.data.expenses.length}`}>
           {ledger.loading && ledger.data.expenses.length === 0 ? (
             <SkeletonList rows={3} />
@@ -225,6 +237,9 @@ export default function GroupDetail() {
                     <Rule />
                   </MotionItem>
                 ))}
+                {block.key === 'mine' && waiting > 1 ? (
+                  <Button label={t.expenses.list.review(waiting)} variant="secondary" onPress={go('revisar')} />
+                ) : null}
               </View>
             ))
           )}
@@ -234,6 +249,9 @@ export default function GroupDetail() {
               variant="ghost"
               onPress={() => setShown(shown + STEP)}
             />
+          ) : null}
+          {ledger.data.expenses.length > PREVIEW ? (
+            <Button label={t.expenses.list.find} variant="ghost" onPress={go('buscar')} />
           ) : null}
         </Section>
 

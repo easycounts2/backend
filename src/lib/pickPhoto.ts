@@ -1,3 +1,4 @@
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
@@ -27,4 +28,11 @@ export async function pickPhoto(
     from === 'camera' ? await ImagePicker.launchCameraAsync(all) : await ImagePicker.launchImageLibraryAsync(all);
   const asset = result.canceled ? null : result.assets?.[0];
   return asset ? { uri: asset.uri, mime: asset.mimeType ?? 'image/jpeg' } : null;
+}
+
+/** Una factura en PDF. El servidor las admite igual que las fotos. */
+export async function pickPdf(): Promise<Picked | null> {
+  const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
+  const asset = result.canceled ? null : result.assets[0];
+  return asset ? { uri: asset.uri, mime: 'application/pdf' } : null;
 }

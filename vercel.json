@@ -79,6 +79,14 @@
       "destination": "/grupos/[id]/informe"
     },
     {
+      "source": "/grupos/:id/buscar",
+      "destination": "/grupos/[id]/buscar"
+    },
+    {
+      "source": "/grupos/:id/revisar",
+      "destination": "/grupos/[id]/revisar"
+    },
+    {
       "source": "/grupos/:id",
       "destination": "/grupos/[id]"
     }
