@@ -85,4 +85,4 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 - `pg_cron` de verdad: en local no existe y se prueba llamando a la función. Tras aplicar la migración hay que mirar `cron.job_run_details` a la mañana siguiente.
 - Cambiar el correo con mensajes reales, adjuntar y abrir un PDF en un iPhone real.
 - Sin conexión en un iPhone real con la web instalada: iOS puede borrar la copia si no se abre en semanas.
-- De la rama `infra-confianza`: las migraciones en Supabase, `cf-connecting-ip` real, el trabajador de la bandeja con la respuesta de Expo y un móvil, y restaurar una copia en un proyecto de Supabase. No la ha revisado nadie que no la haya escrito.
+- De la rama `infra-confianza`: las migraciones en Supabase, `cf-connecting-ip` real, el trabajador de la bandeja con un móvil (la respuesta de Expo se contrastó con su documentación el 24/12: un aviso suelto se habría leído como fallo y repetido), y restaurar una copia en un proyecto de Supabase. No la ha revisado nadie que no la haya escrito.

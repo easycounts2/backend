@@ -56,6 +56,20 @@ export function avisosDe(e: Encargo): Aviso[] {
   }));
 }
 
+/**
+ * El código de error de cada aviso, en el mismo orden (null = Expo lo ha recogido, no que haya llegado al móvil).
+ * Expo devuelve una lista, o un solo objeto cuando se manda un único aviso.
+ * https://docs.expo.dev/push-notifications/sending-notifications/
+ */
+export function billetes(respuesta: unknown, cuantos: number): (string | null)[] {
+  type Billete = { status: string; details?: { error?: string } };
+  const { data } = respuesta as { data?: Billete | Billete[] };
+  const lista = Array.isArray(data) ? data : data ? [data] : [];
+  return Array.from({ length: cuantos }, (_, i) =>
+    lista[i]?.status === 'ok' ? null : (lista[i]?.details?.error ?? 'expo'),
+  );
+}
+
 /** Qué es de verdad un archivo, por sus primeros bytes. El nombre y el tipo declarado los escribe quien lo sube. */
 export function tipoReal(b: Uint8Array): 'jpeg' | 'png' | 'webp' | 'heic' | 'pdf' | null {
   const texto = (de: number, a: number) => String.fromCharCode(...b.slice(de, a));

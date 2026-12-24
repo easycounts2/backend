@@ -2,10 +2,10 @@
 // La llama una tarea programada cada minuto con «Authorization: Bearer <BANDEJA_SECRETO>». Pasos en docs/OPERACION.md.
 // Secretos (los pone Sergio en Supabase, nunca en el repo): BANDEJA_SECRETO (al azar, 32 caracteres o más) y
 // EXPO_ACCESS_TOKEN. Responde 503 si public.salud() dice que algo va mal: así un vigilante externo puede avisar.
-// Falta por comprobar con un móvil real: la respuesta de Expo.
+// Falta: un móvil real, y leer los «receipts» de Expo, que dicen si Apple o Google aceptaron cada aviso.
 import { createClient } from 'npm:@supabase/supabase-js@^2';
 
-import { type Aviso, type Encargo, procesar } from './nucleo.ts';
+import { type Aviso, billetes, type Encargo, procesar } from './nucleo.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const secreto = Deno.env.get('BANDEJA_SECRETO') ?? '';
@@ -29,8 +29,7 @@ async function empujar(avisos: Aviso[]) {
     signal: AbortSignal.timeout(20000),
   });
   if (!r.ok) throw new Error(`http_${r.status}`);
-  const { data } = (await r.json()) as { data: { status: string; details?: { error?: string } }[] };
-  return avisos.map((_, i) => (data[i]?.status === 'ok' ? null : (data[i]?.details?.error ?? 'expo')));
+  return billetes(await r.json(), avisos.length);
 }
 
 Deno.serve(async (req) => {

@@ -1,5 +1,6 @@
 import {
   avisosDe,
+  billetes,
   codigo,
   type Encargo,
   type Manos,
@@ -69,6 +70,15 @@ describe('bandeja de salida', () => {
     });
     await procesar(m);
     expect(hecho).toEqual(['1 bien muerto']);
+  });
+
+  it('entiende la respuesta de Expo, venga en lista o suelta', () => {
+    const muerto = { status: 'error', message: '…', details: { error: 'DeviceNotRegistered' } };
+    expect(billetes({ data: [{ status: 'ok', id: '1' }, muerto] }, 2)).toEqual([null, 'DeviceNotRegistered']);
+    // Un solo aviso puede volver sin lista. Leerlo como fallo lo mandaría otra vez.
+    expect(billetes({ data: { status: 'ok', id: '1' } }, 1)).toEqual([null]);
+    expect(billetes({ data: [{ status: 'error', message: '…' }] }, 1)).toEqual(['expo']);
+    expect(billetes({ errors: [{ code: 'UNAUTHORIZED' }] }, 1)).toEqual(['expo']);
   });
 
   it('un archivo que no es una foto ni un PDF se retira del gasto y se borra; uno bueno, no', async () => {

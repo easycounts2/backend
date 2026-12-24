@@ -14,7 +14,8 @@ cifrar() { openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:COPIA_C
 
 crear() {
   [ ${#COPIA_CLAVE} -ge 20 ] || { echo "COPIA_CLAVE: 20 caracteres o más, y guardada fuera de aquí"; exit 2; }
-  case "$(realpath -m "$2")" in "$PWD"/*) echo "Dentro del repositorio (público), no"; exit 2 ;; esac
+  local carpeta; carpeta=$(cd "$(dirname "$2")" && pwd -P) || { echo "No existe la carpeta de $2"; exit 2; }
+  case "$carpeta/" in "$(pwd -P)"/*) echo "Dentro del repositorio (público), no"; exit 2 ;; esac
   # auth: sin las cuentas, los grupos no tienen dueño.
   pg_dump "$1" -Fc --no-owner --schema=public --schema=private --schema=auth | cifrar -out "$2"
   chmod 600 "$2"; echo "Copia creada: $(du -h "$2" | cut -f1)"

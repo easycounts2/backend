@@ -4,7 +4,7 @@
 
 Primero la base, después la web. Las consultas de la web publicada se han pasado contra la base ya migrada: 40 consultas y 64 llamadas, sin fallos.
 
-1. **Copia antes de nada** (§2). La migración `…103000` quita nombres del historial y eso no se deshace.
+1. **Copia antes de nada** (§2). La migración `…103000` quita nombres del historial y eso no se deshace. Comprobado el 24/12: hoy son 3 nombres, y los 3 siguen en la ficha de su grupo, así que en esta base no se pierde nada. Con datos reales la copia es obligatoria.
 2. **Hecho el 24/12 a las 09:01**, con el OK de Sergio: `20261224075917`, `075945`, `080042` y `080100`. **Faltan**, en orden: `20261224102000`, `103000`, `104000`, `105000`.
 3. Abrir la web, apuntar un gasto y aceptarlo con otra cuenta.
 4. `20261224106000`, **sola**: enciende los límites y afecta a todas las peticiones. Repetir el paso 3. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
@@ -18,7 +18,7 @@ Por comprobar allí, porque en local no se puede: que `cf-connecting-ip` llega a
 
 | Qué | Cómo |
 | --- | --- |
-| Hacer una copia cifrada | `COPIA_CLAVE=… scripts/copia.sh crear "<url de la base>" ~/copias/easycounts-AAAAMMDD.dump.enc`, desde tu ordenador. La clave, en un gestor de contraseñas y **no** junto a la copia |
+| Hacer una copia cifrada | `COPIA_CLAVE=… scripts/copia.sh crear "<url de la base>" ~/copias/easycounts-AAAAMMDD.dump.enc`, desde tu ordenador, con `pg_dump` 17 o posterior (producción es Postgres 17; uno anterior se niega). La URL, la de «Session pooler»: la directa solo va por IPv6. La clave, en un gestor de contraseñas y **no** junto a la copia |
 | Ensayar | `scripts/copia.sh ensayar`. 24/12: 40 cuentas, 20 grupos y 1.000 gastos; copia, base borrada y vuelta **idéntica** en 1 s: filas, dinero, registros, reglas y permisos |
 | Restaurar en Supabase | **Sin ensayar.** `auth` y `storage` los gestiona Supabase y no se restauran igual que en un Postgres normal. Hay que hacerlo una vez en un segundo proyecto y cronometrarlo |
 | Recibos y fotos | No van en la copia. Hace falta copiarlos aparte |
@@ -32,7 +32,7 @@ Avisos, borrado de archivos y revisión de recibos. Sin desplegar. Pasos de Serg
 1. Secretos en Supabase: `BANDEJA_SECRETO` (32 caracteres al azar) y `EXPO_ACCESS_TOKEN`.
 2. `npx supabase functions deploy bandeja --no-verify-jwt` (se protege con el secreto).
 3. Llamarla cada minuto con `pg_cron` + `pg_net` y el secreto en Vault.
-4. Probar un aviso en un móvil real. La respuesta de Expo está escrita de memoria: hay que contrastarla con su documentación.
+4. Probar un aviso en un móvil real. La respuesta de Expo se contrastó con su documentación el 24/12. **Falta** leer los «receipts» (15 minutos después dicen si Apple o Google aceptaron el aviso): sin eso, un certificado caducado pasaría sin que nadie lo vea.
 
 ## 4. Vigilar
 
