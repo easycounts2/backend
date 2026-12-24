@@ -48,15 +48,25 @@ export function useLedger(groupId: string | undefined, { glance = false } = {}) 
   /** Ya hay algo que enseñar: si no, reintentar vuelve a mostrar la carga. */
   const shown = useRef(Boolean(seen));
   const [error, setError] = useState<string | null>(null);
+  /** Una respuesta lenta no pisa lo que se pidió después. */
+  const turn = useRef(0);
 
   const reload = useCallback(async () => {
     if (!groupId) return;
+    const mine = ++turn.current;
+    const show = (d: Ledger, since: string | null) => {
+      if (mine !== turn.current) return;
+      shown.current = true;
+      setData(d);
+      rememberExpenses(d.expenses);
+      setOfflineSince(since);
+    };
     try {
       setError(null);
       if (!shown.current) setLoading(true);
       // Primero se apuntan los recurrentes que tocan, para que la lista y los saldos ya los incluyan.
       // Sin conexión se enseña la última copia de este dispositivo.
-      const r = await loadWithCache(`ledger.${groupId}`, async () => {
+      const load = async () => {
         await generateRecurring(groupId);
         // Después, los plazos vencidos (urgentes sin recibo y silencio pactado).
         await reviewDeadlines(groupId);
@@ -67,15 +77,13 @@ export function useLedger(groupId: string | undefined, { glance = false } = {}) 
           listPreapprovals(groupId),
         ]);
         return { expenses, balances, settlements, preapprovals };
-      });
-      shown.current = true;
-      setData(r.data);
-      rememberExpenses(r.data.expenses);
-      setOfflineSince(r.offlineSince);
+      };
+      const r = await loadWithCache<Ledger>(`ledger.${groupId}`, load, (d) => show(d, null));
+      show(r.data, r.offlineSince);
     } catch (e) {
-      setError(expenseErrorMessage(e));
+      if (mine === turn.current) setError(expenseErrorMessage(e));
     } finally {
-      setLoading(false);
+      if (mine === turn.current) setLoading(false);
     }
   }, [groupId]);
 

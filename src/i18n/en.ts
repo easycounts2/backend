@@ -1754,7 +1754,7 @@ export const en: Messages = {
       },
       {
         q: 'I have no connection',
-        a: 'You can add a new expense: it is kept on this device and sent when the connection is back. Accepting, editing and settling need a connection.',
+        a: 'You can see what you last opened and add a new expense: it is kept on this device and sent when the connection is back. Accepting, editing and settling need a connection.',
       },
       {
         q: 'I forgot my password',

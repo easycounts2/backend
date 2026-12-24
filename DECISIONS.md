@@ -156,3 +156,11 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Cambiar el idioma recarga la app.** Los textos se eligen al arrancar; cambiarlos en caliente obligaría a rehacer todas las pantallas.
 - **El día se calcula con la hora de Madrid**, no con UTC. La regla de plazos de aceptación se queda como estaba. Si algún día hay usuarios en otras zonas, habrá que guardar la zona del grupo.
 - **La base hace tareas cada noche** (`pg_cron`): recurrentes, plazos y limpieza. La limpieza borra enlaces de invitación caducados o anulados hace más de 90 días, métricas de más de 13 meses e invitados sin actividad en 90 días que no están en ningún grupo. Lo borrado no se recupera. Se para con `cron.unschedule`.
+
+## Sin conexión y datos propios (23/12/2026, propuesta de Claude; se decide al fusionar)
+
+- **La copia para abrir sin conexión guarda solo la app**, nunca datos de cuentas ni las páginas de invitación o de mediador. Los datos siguen en la copia que ya había, que se borra al salir. Se revierte quitando el registro de `/sw.js` en `src/app/_layout.tsx`.
+- **Con red que no contesta se enseña la copia a los 8 segundos**, con su aviso y su fecha. Antes la pantalla se quedaba girando.
+- **Abrir sin conexión con la sesión caducada deja leer, no escribir.** El servidor sigue pidiendo una sesión válida para todo.
+- **«Descargar mis datos» dice lo que no incluye**, en `not_in_this_file`, en lugar de callarlo.
+- **Las librerías con avisos no se tocan ahora.** `npm audit` da 29 (7 altos, 22 medios). `npm update` cambiaba 4.141 líneas y solo quitaba uno. Todos están en herramientas de desarrollo o en código de `react-native-svg` que no llega a la web publicada. Se vuelve a mirar con el próximo Expo SDK.

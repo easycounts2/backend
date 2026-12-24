@@ -58,7 +58,10 @@ function RootNavigator() {
 
   // Web: el lector de pantalla pronuncia según el idioma del documento (WCAG 3.1.1).
   useEffect(() => {
-    if (Platform.OS === 'web') document.documentElement.lang = lang;
+    if (Platform.OS !== 'web') return;
+    document.documentElement.lang = lang;
+    // Para abrir sin conexión (scripts/sw.js). Solo en la web exportada: en desarrollo serviría código viejo.
+    if (!__DEV__) void navigator.serviceWorker?.register('/sw.js').catch(() => undefined);
   }, []);
 
   if (loading) return null;
