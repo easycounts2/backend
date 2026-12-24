@@ -6,15 +6,15 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 ## Estado
 
-- `main` = producción: https://easycounts-web.vercel.app. PR 1–42 y 45 cerrados. Lo último publicado (24/12): PR 42, arranque sin bloqueos, salidas, ayuda, borrado de cuenta público y cabeceras de seguridad; PR 45, importar archivos de Splitwise en español y nombres con apellido (el PR 41 salió solo con documentos). Del 23/12: PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
-- Supabase: 33 migraciones aplicadas, comprobado el 24/12. Faltan las cinco de `infra-confianza`. Funciones de cobro sin desplegar y cobro apagado.
+- `main` = producción: https://easycounts-web.vercel.app. PR 1–46 cerrados. Lo último publicado (24/12): PR 44, la web abre sin conexión y «Descargar mis datos» sale completo; PR 43, buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y `docs/MARCHA_ATRAS.md`; PR 46, textos del informe; PR 42, arranque sin bloqueos, salidas, ayuda, borrado de cuenta público y cabeceras de seguridad; PR 45, importar archivos de Splitwise en español y nombres con apellido (el PR 41 salió solo con documentos). Del 23/12: PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
+- Supabase: 33 migraciones aplicadas, comprobado el 24/12; dos son de `infra-confianza` (PR 47) y su código aún no está fusionado. Faltan otras cinco de esa rama. `pg_cron` corre `easycounts-diarias` a las 03:15 UTC; falta ver su primera noche. Funciones de cobro sin desplegar y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
 - Falta de los PR 42 y 45: probarlos con sesión iniciada en producción, un iPhone real y archivos reales de Tricount y Splitwise.
-- **Aprobado por Sergio (23/12), sin publicar:** rama `uso-diario`: buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y guía de marcha atrás. Sus dos migraciones (`20261224075917`, `20261224075945`) **están aplicadas desde el 24/12**: ya se puede fusionar. Una corrige que no se podía borrar la cuenta de quien había creado un recurrente.
-- Encima, rama `robustez`: la web abre sin conexión y «Descargar mis datos» sale completo. Sin migraciones. Aprobado por Sergio; va después de `uso-diario`.
-- Encima, rama `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. **Aplicadas en producción el 24/12**, con el OK de Sergio: las dos que cierran disputas, observadores y dinero en la base. **Faltan cinco** (`20261224102000` a `106000`), después de una copia, y publicar la web (`docs/RIESGOS.md` dice qué sigue abierto).
+- Falta del PR 43: un móvil real, un cambio de correo de verdad y la primera noche de `pg_cron`.
+- Falta del PR 44: abrir la web instalada sin conexión en un iPhone real.
+- Rama `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. **Aplicadas en producción el 24/12**, con el OK de Sergio: las dos que cierran disputas, observadores y dinero en la base. **Faltan cinco** (`20261224102000` a `106000`), después de una copia, y publicar la web (`docs/RIESGOS.md` dice qué sigue abierto).
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - No hay ninguna compilación instalable: falta `eas init`.
 
