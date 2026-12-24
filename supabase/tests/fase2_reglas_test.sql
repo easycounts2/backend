@@ -138,7 +138,7 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000005a0';
 select set_config('t.e3', pg_temp.gasto('Urgencias pediatría', 'salud', 6000)::text, true);
 do $$ declare e public.expenses; begin
   select * into e from public.expenses where id = current_setting('t.e3')::uuid;
-  if e.status <> 'accepted' or e.approval_mode <> 'urgent' or e.doc_due <> current_date + 7 then
+  if e.status <> 'accepted' or e.approval_mode <> 'urgent' or e.doc_due <> (now() at time zone 'Europe/Madrid')::date + 7 then
     raise exception 'Urgente: cuenta ya y pide recibo en 7 días: % % %', e.status, e.approval_mode, e.doc_due; end if;
 end $$;
 reset role;
