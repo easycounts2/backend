@@ -2,7 +2,9 @@
 
 Auditoría del 23 y 24/12/2026. «Reproducido» = se ejecutó y pasó. Sustituye a cualquier lista anterior.
 
-## Encontrados y arreglados en la rama `infra-confianza` (sin publicar: **en producción siguen abiertos**)
+## Encontrados y arreglados en la rama `infra-confianza`
+
+**En producción desde el 24/12:** 1, 2, 3, 10 y 11. **Siguen abiertos allí:** el 4 (se cierra al publicar la web) y del 5 al 9, el 12 y el 13 (esperan a sus migraciones).
 
 | # | Gravedad | Qué pasaba | Prueba |
 | --- | --- | --- | --- |

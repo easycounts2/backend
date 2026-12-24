@@ -5,7 +5,7 @@
 Primero la base, después la web. Las consultas de la web publicada se han pasado contra la base ya migrada: 40 consultas y 64 llamadas, sin fallos.
 
 1. **Copia antes de nada** (§2). La migración `…103000` quita nombres del historial y eso no se deshace.
-2. En orden: `20261224090000` y `091000` (del PR 43) y después `100000`, `101000`, `102000`, `103000`, `104000`, `105000`.
+2. **Hecho el 24/12 a las 09:01**, con el OK de Sergio: `20261224075917`, `075945`, `080042` y `080100`. **Faltan**, en orden: `20261224102000`, `103000`, `104000`, `105000`.
 3. Abrir la web, apuntar un gasto y aceptarlo con otra cuenta.
 4. `20261224106000`, **sola**: enciende los límites y afecta a todas las peticiones. Repetir el paso 3. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
 5. A la mañana siguiente: `select public.salud();` tiene que decir `"bien": true`.
