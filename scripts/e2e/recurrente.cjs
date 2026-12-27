@@ -11,7 +11,7 @@ const check = (ok, what) => {
 const q = (sql) =>
   execSync('psql -h localhost -U postgres rest -At -v ON_ERROR_STOP=1', {
     input: sql,
-    env: { ...process.env, PGPASSWORD: 'postgres' },
+    env: { ...process.env, PGPASSWORD: 'postgres', PGTZ: 'Europe/Madrid' },
   })
     .toString()
     .trim();

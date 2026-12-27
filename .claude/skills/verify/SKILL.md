@@ -34,5 +34,6 @@ Móvil real, cámara leyendo el QR, vibración, 60 fps, lector de pantalla, corr
 - 23/12: `run.sh` reutilizaba `/tmp/e2e/dist` aunque el código hubiera cambiado. Corregido con el sello.
 - 23/12: Metro sirvió un módulo viejo desde su caché aun reexportando. `run.sh` exporta con `-c`; si exportas a mano, también.
 - 23/12: un aviso de error salía detrás de la barra de botones. El texto estaba en la página, así que solo se ve en la captura.
+- 27/12: la pantalla del acuerdo pedía datos sin parar y a quien entró sin cuenta le ofrecía un botón que el servidor rechazaba. El recorrido solo miraba textos y solo con cuentas. Hoy `acuerdo.cjs` cuenta las peticiones de las 15 pantallas del grupo en reposo y lleva una invitada.
 
 **Actualízala** cuando un fallo llegue a producción habiendo pasado esto: caso nuevo en el guion y una línea aquí.

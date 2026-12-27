@@ -1074,7 +1074,7 @@ export const es = {
     agreement: {
       title: 'Contar sin preguntar',
       intro:
-        'Estos gastos entrarían en el saldo al apuntarlos, sin que nadie los acepte antes. Solo pasa si decís que sí todas las personas con cuenta. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
+        'Estos gastos entrarían en el saldo al apuntarlos, sin que nadie los acepte antes. Solo pasa si decís que sí todas las personas del grupo. Quien entró sin cuenta tiene que crearla antes. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
       none: 'Aquí se pregunta cada gasto.',
       introOn:
         'Estos gastos entran en el saldo al apuntarlos, sin que nadie los acepte antes. Cualquiera puede retirarlo. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
@@ -1092,12 +1092,14 @@ export const es = {
       yes: 'Ha aceptado',
       notYet: 'Aún no',
       agree: 'Acepto que cuenten sin preguntar',
+      needsAccount: 'Para aceptarlo hace falta una cuenta. Mientras tanto se pregunta cada gasto, como hasta ahora.',
       later: 'Prefiero que se pregunte',
       agreed: 'Guardado. Puedes retirarlo cuando quieras.',
       withdraw: 'Retirar mi acuerdo',
       withdrawHint: 'Los gastos nuevos volverán a preguntarse. Los que ya cuentan no cambian.',
       withdrawn: 'Retirado. Desde ahora se pregunta cada gasto.',
-      proposed: 'Propuesto. Empezará cuando lo aceptéis todas las personas con cuenta.',
+      proposed:
+        'Propuesto. Empezará cuando lo aceptéis todas las personas. Quien entró sin cuenta tiene que crearla antes.',
       banner: 'En este grupo se propone que algunos gastos cuenten sin preguntar. Falta tu respuesta.',
       see: 'Ver qué cambia',
     },
