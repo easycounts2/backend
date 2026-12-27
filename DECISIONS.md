@@ -248,3 +248,11 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **easycounts nunca avisa a quien aparece sin cuenta.** Escribe el mensaje y lo manda quien quiera. «Ya lo sabe» y «No es seguro» dejan la misma marca, solo en el dispositivo: si se guardara cuál, delataría a quien lleva las cuentas a solas.
 - **Las denuncias contestadas se borran al año.** Plazo propuesto; lo confirma el abogado.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Marca nueva en azules (27/12/2026, Sergio)
+
+- **Se adopta el logo definitivo** (anillo abierto y dos barras) en toda la app: color, letra, formas, movimiento, iconos y película. Sustituye al círculo partido, al verde y al melocotón en `DISENO.md`, `TASTE.md` y las instrucciones del proyecto. Lo pidió Sergio: «con todos estos nuevos diseños, no con lo que tenemos hecho anticuado» y «la gama de colores debe irse hacia la gama de azules, no de verdes».
+- **Los azules exactos los eligió Claude** (`#113A78`, `#0D6AD7`, `#97C9FD`): misma escalera de claridad que los verdes de la lámina. Se cambian en `src/theme/tokens.ts`; las imágenes, volviendo a lanzar `scripts/marca/generar.cjs`.
+- **La película se dibuja en código.** El vídeo llevaba el logo viejo quemado. Se va `expo-video`. Volver: `git revert` de esta rama.
+- **El gesto pasa a ser horizontal:** la barra de abajo se desliza hasta quedar a ras. Sigue sin aceptar ni pagar nada.
+- **Los archivos del Drive siguen en verde.** Son de Jorge y no se tocan. El kit azul está aparte.

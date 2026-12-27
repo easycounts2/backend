@@ -1,4 +1,4 @@
-/** Lo que enseñan los círculos de Reglas y de Gastos recurrentes. Solo lee: no decide ni apunta nada. */
+/** Lo que enseñan los símbolos de Reglas y de Gastos recurrentes. Solo lee: no decide ni apunta nada. */
 import { expectedMode } from './approvalRules';
 import { recurringSplit } from './recurring';
 import type { ApprovalRule, RecurringExpense } from './types';

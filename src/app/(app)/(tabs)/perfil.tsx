@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
 import { Avatar, ChipGroup, ListRow, Notice, Screen, Section, Text, useToast } from '@/components/ui';
 import { t } from '@/i18n';
 import { type LangPreference, langPreference } from '@/i18n/preference';
@@ -30,7 +30,7 @@ export default function ProfileTab() {
   const metrics = useAnalyticsConsent();
   const catSuggest = useCategorySuggest();
   const discreet = useDiscreet();
-  const size = Math.min(useCircleSize(480), 300);
+  const size = Math.min(useMarkSize(480), 300);
   const lock = useAppLock();
   const push = usePush();
   const theme = useTheme();
@@ -106,7 +106,7 @@ export default function ProfileTab() {
 
       {/* La privacidad no es un interruptor perdido en una lista: es media pantalla que desaparece. */}
       <View style={styles.circle}>
-        <LivingCircle
+        <LivingMark
           size={size}
           open={0.3}
           veiled={discreet.hidden}
@@ -114,27 +114,13 @@ export default function ProfileTab() {
           top={{
             label: discreet.hidden ? t.design.veiled : t.design.visible,
             children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="top"
-                label={t.design.amounts}
-                word={discreet.hidden ? t.design.veiledWord : t.design.visibleWord}
-              />
+              <BarFace label={t.design.amounts} word={discreet.hidden ? t.design.veiledWord : t.design.visibleWord} />
             ),
           }}
           bottom={{
             label: t.design.discreetOff,
             onPress: discreet.toggle,
-            children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="bottom"
-                label={t.design.discreet}
-                word={t.design.discreetOff}
-              />
-            ),
+            children: <BarFace label={t.design.discreet} word={t.design.discreetOff} />,
           }}
         />
         <Text variant="caption" tone="muted" style={styles.center}>

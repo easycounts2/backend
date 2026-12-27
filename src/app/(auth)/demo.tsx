@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CircleFace, LivingCircle, pendingGap, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, pendingGap, useMarkSize } from '@/components/brand';
 import { Button, Columns, Rule, Screen, Section, Text } from '@/components/ui';
 import { formatCents, type Transfer } from '@/domain';
 import { acceptDemo, DEMO_EXPENSES, demoSummary } from '@/features/demo/data';
@@ -14,7 +14,7 @@ import { space } from '@/theme';
 
 /** Demo sin registro: un piso de ejemplo, siempre marcado como datos inventados. */
 export default function Demo() {
-  const size = useCircleSize(420);
+  const size = useMarkSize(420);
   const d = t.demo;
   // Simulación local: aceptar y pagar en la demo cambia los saldos con las mismas reglas de la app.
   const [expenses, setExpenses] = useState(DEMO_EXPENSES);
@@ -35,7 +35,7 @@ export default function Demo() {
     setPaid([]);
   }
   function pay(tr: Transfer) {
-    // El último pago lo hace notar el círculo al cerrarse.
+    // El último pago lo hace notar el símbolo al cuadrar.
     if (transfers.length > 1) haptic('sello');
     setPaid((list) => [...list, tr]);
   }
@@ -84,20 +84,18 @@ export default function Demo() {
                 {d.title}
               </Text>
             </View>
-            {/* La historia sin sonido: abierto, desalineado, entero. Aquí juntar las mitades sí decide: es de mentira. */}
+            {/* La historia sin sonido: fuera de línea, corrido, a ras. Aquí alinear las barras sí decide: es de mentira. */}
             <View style={styles.circle}>
-              <LivingCircle
+              <LivingMark
                 size={size}
+                hint={act ? c.joinDemo : null}
                 open={square ? 0 : Math.max(0.55, pendingGap(pendingTotal, total))}
                 shift={square ? 0 : pendingGap(owed, total - pendingTotal)}
                 onJoin={act}
                 top={{
                   label: square ? t.design.square : `${d.yourBalance}: ${formatCents(mine)}`,
                   children: (
-                    <CircleFace
-                      size={size}
-                      height={size / 2}
-                      side="top"
+                    <BarFace
                       label={
                         square ? c.allOfYou : mine > 0 ? t.design.inFavor : mine < 0 ? t.design.toPay : t.design.even
                       }
@@ -109,9 +107,7 @@ export default function Demo() {
                 bottom={{
                   label: [low.label, low.word, low.line].filter(Boolean).join('. '),
                   onPress: act,
-                  children: (
-                    <CircleFace size={size} height={size / 2} side="bottom" {...low} hint={act ? c.joinDemo : null} />
-                  ),
+                  children: <BarFace {...low} />,
                 }}
               />
             </View>

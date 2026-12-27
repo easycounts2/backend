@@ -87,7 +87,7 @@ export default function Onboarding() {
         <Text variant="label" tone="muted">
           {o.stepLabel(index + 1, STEPS.length)}
         </Text>
-        {/* Con cada respuesta las mitades se acercan. */}
+        {/* Con cada respuesta las barras se alinean un poco más. */}
         <FormHead title={copy.title} body={copy.body} left={1 - index / STEPS.length} />
       </View>
       <View>

@@ -3,14 +3,14 @@ import { type HostInstance, StyleSheet, View } from 'react-native';
 
 import { space } from '@/theme';
 
-import { SplitCircle } from './brand';
+import { Mark } from './brand';
 import { Text } from './ui';
 
 /**
- * Cabecera de un formulario: el título y el círculo, que se va cerrando con lo que ya está
- * bien rellenado. Entero = se puede enviar. `left` es la parte que falta, de 0 a 1.
+ * Cabecera de un formulario: el título y el símbolo, cuyas barras se alinean con lo que ya está
+ * bien rellenado. A ras = se puede enviar. `left` es la parte que falta, de 0 a 1.
  */
-export const HEAD_CIRCLE = 76;
+export const HEAD_MARK = 76;
 
 export function FormHead({
   title,
@@ -21,7 +21,7 @@ export function FormHead({
   title: string;
   body?: string;
   left?: number;
-  /** Para saber desde dónde sale el círculo cuando pasa a la pantalla siguiente. */
+  /** Para saber desde dónde sale el símbolo cuando pasa a la pantalla siguiente. */
   circleRef?: Ref<HostInstance>;
 }) {
   return (
@@ -31,7 +31,7 @@ export function FormHead({
           {title}
         </Text>
         <View ref={circleRef} collapsable={false}>
-          <SplitCircle size={HEAD_CIRCLE} apart={left} upright />
+          <Mark size={HEAD_MARK} apart={left} />
         </View>
       </View>
       {body ? <Text tone="muted">{body}</Text> : null}

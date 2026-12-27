@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { type HostInstance, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, ringSize, useMarkSize } from '@/components/brand';
 import { Button, ChipGroup, Columns, Notice, Screen, Text, TextField } from '@/components/ui';
 import { Film, type FilmOutcome, filmStore, greetingName } from '@/features/film';
 import { createGroup, groupErrorMessage } from '@/features/groups/api';
@@ -17,9 +17,9 @@ import { analytics, track } from '@/lib/analytics';
 import { TEMPLATE_OF } from '@/lib/analytics/mapping';
 import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
-import { livingCircle, motion, space } from '@/theme';
+import { motion, space, step as marks } from '@/theme';
 
-/** Abierto del todo al llegar: falta la otra mitad. Se acerca al elegir y se cierra al crear el grupo. */
+/** Fuera de línea al llegar: falta la otra persona. Se acerca al elegir y cuadra al crear el grupo. */
 const OPEN = 1;
 const CHOSEN = 0.35;
 
@@ -30,9 +30,9 @@ type Step = 'who' | 'name' | 'done';
  * sugerencia puesta). Lo demás (divisa, aprobación previa, reparto) tiene un valor sensato y se
  * cambia luego. Acaba en lo siguiente que da valor: invitar o apuntar el primer gasto.
  *
- * El círculo no se mueve de sitio en los tres pasos: arriba tú, abajo la otra persona. Nunca el grupo.
+ * El símbolo no se mueve de sitio en los tres pasos: arriba tú, abajo la otra persona. Nunca el grupo.
  *
- * La primera vez (`?pelicula=1`) la película va encima, y su círculo aterriza en el de esta pantalla: no
+ * La primera vez (`?pelicula=1`) la película va encima, y su símbolo aterriza en el de esta pantalla: no
  * hay cambio de ruta ni corte entre una cosa y la otra.
  */
 export default function FirstGroup() {
@@ -42,7 +42,7 @@ export default function FirstGroup() {
   const [playing, setPlaying] = useState(pelicula === '1');
   const { width, height } = useWindowDimensions();
   // En pantallas bajas se encoge: la pregunta y las opciones tienen que verse sin desplazar.
-  const size = Math.min(useCircleSize(440), width >= 1024 ? 440 : Math.max(168, Math.min(320, height * 0.35)));
+  const size = Math.min(useMarkSize(440), width >= 1024 ? 440 : Math.max(168, Math.min(320, height * 0.35)));
   const [kind, setKind] = useState<GroupKind | null>(null);
   const [step, setStep] = useState<Step>('who');
   const [name, setName] = useState('');
@@ -55,7 +55,7 @@ export default function FirstGroup() {
   const f = t.firstGroup;
   const userId = session?.user.id;
   const me = greetingName(profile?.display_name);
-  const target = useMemo(() => ({ ref: box, d: size, gap: livingCircle.closed + OPEN * livingCircle.open }), [size]);
+  const target = useMemo(() => ({ ref: box, d: ringSize(size), out: OPEN * marks.apart }), [size]);
 
   // Vista al empezar, no al terminar: si cierra la app a mitad, no se le repite.
   useEffect(() => {
@@ -130,20 +130,20 @@ export default function FirstGroup() {
   const other = kind ? f.others[kind] : f.choose;
   const groupName = name.trim() || (kind ? t.groups.new.suggested[kind] : '');
   const circle = (
-    // Alto fijo: al cerrarse el círculo, lo de debajo no salta. Hasta que aterriza el de la película,
+    // Alto fijo: al cuadrar las barras, lo de debajo no salta. Hasta que aterriza el de la película,
     // se le guarda el sitio.
     <View
       ref={box}
       collapsable={false}
-      style={{ width: size, height: size * 1.13, alignSelf: 'center', opacity: playing ? 0 : 1 }}>
-      <LivingCircle
+      style={{ width: size, height: ringSize(size), alignSelf: 'center', opacity: playing ? 0 : 1 }}>
+      <LivingMark
         size={size}
         open={done ? 0 : kind ? CHOSEN : OPEN}
         top={{
           label: me || f.you,
           children: (
             <Words shown={!playing}>
-              <CircleFace size={size} height={size / 2} side="top" label={me ? f.you : undefined} word={me || f.you} />
+              <BarFace label={me ? f.you : undefined} word={me || f.you} />
             </Words>
           ),
         }}
@@ -151,7 +151,7 @@ export default function FirstGroup() {
           label: `${f.and} ${other}`,
           children: (
             <Words shown={!playing}>
-              <CircleFace size={size} height={size / 2} side="bottom" label={f.and} word={other} />
+              <BarFace label={f.and} word={other} />
             </Words>
           ),
         }}
@@ -246,14 +246,14 @@ export default function FirstGroup() {
   );
 }
 
-/** El círculo de la película llega sin texto; el de cada mitad aparece cuando ya se ha posado. */
+/** El símbolo de la película llega sin texto; el de cada barra aparece cuando ya se ha posado. */
 function Words({ shown, children }: { shown: boolean; children: ReactNode }) {
   const p = useSharedValue(shown ? 1 : 0);
   useEffect(() => {
     p.set(withTiming(shown ? 1 : 0, { duration: motion.base }));
   }, [p, shown]);
   const style = useAnimatedStyle(() => ({ opacity: p.get() }));
-  return <Animated.View style={style}>{children}</Animated.View>;
+  return <Animated.View style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({

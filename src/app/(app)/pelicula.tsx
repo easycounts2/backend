@@ -3,14 +3,14 @@ import { View } from 'react-native';
 
 import { Film, greetingName } from '@/features/film';
 import { useProfile } from '@/lib/profile';
-import { film } from '@/theme';
+import { brand } from '@/theme';
 import { goBackOr } from '@/lib/upFrom';
 
 /** La película, otra vez, desde Perfil. Al terminar vuelve a donde estabas. */
 export default function FilmReplay() {
   const { profile } = useProfile();
   return (
-    <View style={{ flex: 1, backgroundColor: film.cream }}>
+    <View style={{ flex: 1, backgroundColor: brand.papel }}>
       <Film
         name={greetingName(profile?.display_name)}
         replay
