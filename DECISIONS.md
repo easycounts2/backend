@@ -224,3 +224,8 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Nace apagado y se enciende después de publicar la web** (`docs/OPERACION.md` §7). Por eso las pruebas anteriores, que son protegidas, siguen comprobando el modo apagado. Propuesta para Sergio: pasarlas al encendido cuando lleve un tiempo en producción.
 - **El silencio pactado sigue aparte.** Queda abierto que quien administra pueda acortar el plazo después de pactarlo (`docs/RIESGOS.md`).
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Proyecto de Expo (27/12/2026; lo pidió Sergio, los detalles son de Claude)
+
+- **En la organización `easycountss-team`, no en la cuenta personal.** Expo lo recomienda y permite dar acceso a Jorge sin compartir contraseña. Se puede transferir a otra cuenta desde los ajustes del proyecto en Expo; entonces hay que cambiar `owner` en `app.json`.
+- **Las variables públicas van en `eas.json`,** no en el panel de Expo: ya estaban publicadas en `.env.example` y así se revisan en un PR. Si se cambia la clave publicable, hay que cambiarla en los dos archivos.

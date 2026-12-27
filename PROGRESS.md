@@ -21,7 +21,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
-- No hay ninguna compilación instalable: falta `eas init`.
+- No hay ninguna compilación instalable. El proyecto de Expo existe desde el 27/12 (`@easycountss-team/easycounts`) y está enlazado en `app.json`; falta lanzar la primera compilación.
 
 ## Fallos
 
@@ -55,7 +55,7 @@ Arreglados y publicados con el PR 40 (23/12):
 | # | Qué | Terminado cuando | Fecha | Quién |
 | --- | --- | --- | --- | --- |
 | 1 | Checks de dinero, privacidad, invitación, aprobación y liquidación | Los tres fallos de arriba con prueba en CI y migración aplicada | 27/12 | Claude; Sergio da el OK a la migración |
-| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (`eas init`, `docs/MOVIL.md`) |
+| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (primera compilación, `docs/MOVIL.md`) |
 | 3 | Segunda persona sin ayuda en menos de 2 min | Rondas 1 y 2 de `docs/PRUEBA_DOS_PERSONAS.md`; cierre con 5 parejas | 04/01 | Sergio y Jorge |
 | 4 | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge |
 | 5 | Legal y privacidad | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional | 12/01 | Jorge |
@@ -70,7 +70,7 @@ Arreglados y publicados con el PR 40 (23/12):
 
 | Qué | Quién |
 | --- | --- |
-| `eas init`, variables de EAS y proyecto de Firebase para avisos en Android | Sergio |
+| Primera compilación de Android y proyecto de Firebase para sus avisos | Sergio |
 | Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
 | Apple Developer, 99 $/año | Sergio |
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
@@ -90,4 +90,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: `eas init`.
+Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: la primera compilación de Android (`docs/MOVIL.md`, paso 4).

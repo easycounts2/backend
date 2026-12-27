@@ -1,11 +1,11 @@
 # Móvil real: EAS y compilaciones internas
 
-Estado a 22/12/2026. Todo lo que se puede dejar listo en el código está en `eas.json`, `app.json` y `src/lib/push.ts`.
+Estado a 27/12/2026. Todo lo que se puede dejar listo en el código está en `eas.json`, `app.json` y `src/lib/push.ts`.
 Lo que falta son cuentas y credenciales que solo puede crear Sergio (nunca se escriben en el chat ni en el repo).
 
 ## Perfiles de `eas.json`
 
-| Perfil | Para qué | Distribución | Variables (entorno EAS) |
+| Perfil | Para qué | Distribución | `EXPO_PUBLIC_APP_ENV` |
 | --- | --- | --- | --- |
 | `development` | Probar con recarga en vivo (cliente de desarrollo) | Interna: APK en Android, ad hoc en iPhone | `development` |
 | `preview` | Probar como la app final, entre 2 y 50 personas | Interna: APK en Android, ad hoc en iPhone | `preview` |
@@ -16,10 +16,9 @@ El perfil `submit` está vacío a propósito: **no se envía nada a revisión si
 
 ## Pasos de Sergio (una vez)
 
-1. Crear cuenta en expo.dev (gratis). En la carpeta del repo, en tu ordenador: `npx eas-cli@latest login`.
-2. `npx eas-cli@latest init`. Escribe `extra.eas.projectId` en `app.json`; súbelo en un PR (no es secreto).
-3. En expo.dev › proyecto › Environment variables, crear en los tres entornos (visibilidad «Plain text», no son secretos):
-   `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (la clave publicable `sb_publishable_…`), `EXPO_PUBLIC_APP_ENV`.
+1. ~~Crear cuenta en expo.dev~~ y ~~`eas init`~~: hecho el 27/12. El proyecto es [`@easycountss-team/easycounts`](https://expo.dev/accounts/easycountss-team/projects/easycounts) y su identificador está en `app.json` (no es secreto).
+2. En la carpeta del repo, en tu ordenador: `npx eas-cli@latest login`.
+3. Variables: nada que hacer. La dirección y la clave publicable de Supabase son públicas y van en `eas.json`, en el perfil `base`. **Un secreto nunca va ahí.** Las tres compilaciones usan la base de datos de producción: no hay otra.
 4. Android: `npx eas-cli@latest build -p android --profile preview`. Gratis en la cola gratuita de EAS (puede tardar). Da un enlace para instalar el APK.
 5. iPhone: necesita **Apple Developer Program (99 $/año)**. Esto es gasto: decide tú cuándo. Después:
    `npx eas-cli@latest device:create` (registrar los iPhone de prueba) y `npx eas-cli@latest build -p ios --profile preview`.
@@ -30,7 +29,7 @@ El perfil `submit` está vacío a propósito: **no se envía nada a revisión si
 | --- | --- | --- | --- |
 | Vibración (paso, sello, al día) | `src/lib/haptics.ts` | Android e iPhone en cualquier compilación EAS | Nada; solo probar en un móvil real |
 | Leer recibos en el móvil (Apple Vision / ML Kit) | `src/features/expenses/ocr.ts` | Compilaciones EAS (no Expo Go ni web) | Nada; solo probar con 10 tickets reales |
-| Avisos push | `src/lib/push.ts`, migración `20261222073909_movil_push` | Activables en Perfil | **projectId** (`eas-cli init`); **Android:** proyecto de Firebase y `google-services.json` subido a EAS (gratis); **iPhone:** clave APNs de la cuenta Apple Developer; **envío:** función del servidor con un token de acceso de Expo guardado como secreto en Supabase (lo pone Sergio) |
+| Avisos push | `src/lib/push.ts`, migración `20261222073909_movil_push` | Activables en Perfil | **Android:** proyecto de Firebase y `google-services.json` subido a EAS (gratis); **iPhone:** clave APNs de la cuenta Apple Developer; **envío:** función del servidor con un token de acceso de Expo guardado como secreto en Supabase (lo pone Sergio) |
 | Widgets (saldo del grupo) | No empezado | — | iPhone: objetivo nativo de WidgetKit (plugin `@bacons/apple-targets`) y App Group, que exige la cuenta Apple Developer. Android: `react-native-android-widget`. Propuesta: dejarlo para después de la beta |
 | Entrar con Apple / Google | `src/lib/authActions.ts` | Botones ocultos hasta activarlos en Supabase | Apple: Services ID + clave en Apple Developer. Google: cliente OAuth en Google Cloud. Ambos se pegan en Supabase › Auth › Providers |
 | Desbloqueo con Face ID / huella | `src/lib/appLock.ts` | Compilaciones EAS | Nada |
