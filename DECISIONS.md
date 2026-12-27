@@ -196,6 +196,14 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Constancia en dos sitios:** el historial del gasto (marcado, cambiado, en pausa, parado) y `audit_log`, donde las reglas no entraban.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
 
+## Entrada nueva, «Elegir para qué» (27/12/2026)
+
+- **Se pregunta para qué, no con quién,** y se puede elegir más de uno (folios de Sergio). Cada elección crea su grupo.
+- **Fuera «Saltar» y las divisas** (folios de Sergio). Si falla la red sale «Ver mis grupos», para no encerrar a nadie (Claude). La divisa es la del perfil.
+- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). La cuarta, Finanzas personales, aparece cuando exista.
+- **Con varios grupos se acaba en la lista** y no invitando: invitar pide elegir a cuál (Claude). Con uno, todo sigue igual.
+- **Pendiente:** si el grupo se crea pero la respuesta se pierde, reintentar crea otro. Ya pasaba; se arregla con una clave de cliente, que pide migración.
+
 ## Vercel en el plan gratuito (27/12/2026)
 
 - **Pasar a Pro se valora más adelante** (Sergio, 27/12). Mientras, se optimiza el gratuito. Límites, medidas y cuándo deja de valer: `docs/VERCEL.md`.
