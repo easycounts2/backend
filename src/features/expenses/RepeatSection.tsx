@@ -9,11 +9,13 @@ import { t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
 import { space } from '@/theme';
 
+import { isRunning } from './agreement';
 import { deleteRecurring, makeRecurring } from './api';
 import { RepeatChoice } from './RepeatChoice';
 import { repeatBlock, stoppedBy } from './recurring';
 import { formatDateEs } from './rules';
 import type { Expense, Recurrence, RecurringExpense } from './types';
+import { useAgreement } from './useAgreement';
 
 interface Props {
   expense: Expense;
@@ -32,6 +34,7 @@ interface Props {
 export function RepeatSection({ expense, group, rule, canMake, canStop, fraction, busy, act }: Props) {
   const r = t.expenses.repeat;
   const money = useMoney();
+  const { agreement } = useAgreement(group.id);
   const [open, setOpen] = useState(false);
   const [askStop, setAskStop] = useState(false);
   const [frequency, setFrequency] = useState<Recurrence>('monthly');
@@ -113,7 +116,7 @@ export function RepeatSection({ expense, group, rule, canMake, canStop, fraction
             spentAt={expense.spent_at}
             fraction={fraction}
             closed={expense.status === 'accepted'}
-            autoAccept={Boolean(group.auto_accept)}
+            autoAccept={isRunning(agreement, null)}
             converted={expense.orig_currency ? money(expense.amount_cents, expense.currency) : null}
             disabled={busy}
           />

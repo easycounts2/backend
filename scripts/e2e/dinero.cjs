@@ -66,7 +66,10 @@ const sees = (p, text) =>
   );
   const m = (name) => q(`select id from group_members where group_id = '${g}' and display_name = '${name}'`);
   const [a, br] = [q(`select id from group_members where group_id = '${g}' and user_id = '${anaId}'`), m('Bruno')];
-  q(`update groups set auto_accept = true where id = '${g}'`);
+  // Contar sin preguntar pide el sí de las dos personas.
+  q(`update groups set auto_accept = true where id = '${g}';
+     insert into group_agreements (group_id, member_id, kind, terms)
+     select group_id, id, 'rules', private.group_terms(group_id) from group_members where group_id = '${g}'`);
   as(
     anaId,
     `select count(public.guardar_gasto(p_group => '${g}', p_description => 'Gasto ' || i, p_amount_cents => 1001,

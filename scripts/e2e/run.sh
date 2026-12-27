@@ -17,7 +17,7 @@ psql "$U/rest" -qc "do \$\$begin if not exists(select 1 from pg_roles where roln
 # La misma puerta única que en producción (supabase/migrations/20261227105628_encender_limites.sql).
 export PGRST_DB_PRE_REQUEST=private.antes_de_peticion
 # La edad se exige como en producción después de publicar la web (docs/OPERACION.md).
-psql "$U/rest" -qAtc "select private.exigir_edad(true)" >/dev/null
+psql "$U/rest" -qAtc "select private.exigir_edad(true), private.exigir_acuerdo(true)" >/dev/null
 PGRST_DB_URI=postgres://authenticator:auth@localhost:5432/rest PGRST_DB_SCHEMAS=public PGRST_DB_ANON_ROLE=anon \
   PGRST_JWT_SECRET='una-clave-local-de-pruebas-de-32-caracteres!!' PGRST_SERVER_PORT=3300 "$POSTGREST" > /tmp/e2e-postgrest.log 2>&1 &
 # La exportación se rehace si el código ha cambiado, y sin la caché de Metro (-c), que el 23/12 sirvió un módulo
@@ -32,6 +32,7 @@ node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
 node scripts/e2e/srv.cjs > /dev/null 2>&1 &
 sleep 2; mkdir -p "$SHOTS"; rm -f "$SHOTS"/*.png
 node scripts/e2e/flow.cjs || exit 1
+node scripts/e2e/toques.cjs || exit 1
 node scripts/e2e/segunda-persona.cjs || exit 1
 node scripts/e2e/edad.cjs || exit 1
 node scripts/e2e/registro.cjs || exit 1
@@ -39,8 +40,11 @@ node scripts/e2e/dinero.cjs || exit 1
 node scripts/e2e/pagos.cjs || exit 1
 node scripts/e2e/callejones.cjs || exit 1
 node scripts/e2e/uso-diario.cjs || exit 1
+node scripts/e2e/acuerdo.cjs || exit 1
 node scripts/e2e/recurrente.cjs || exit 1
 node scripts/e2e/banco.cjs || exit 1
+node scripts/e2e/recibos.cjs || exit 1
+node scripts/e2e/denuncias.cjs || exit 1
 node scripts/e2e/sin-conexion.cjs || exit 1
 node scripts/e2e/seguridad.cjs || exit 1
 node scripts/e2e/atacante.cjs || exit 1

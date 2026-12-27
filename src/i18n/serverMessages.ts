@@ -16,11 +16,36 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Ya no se repite.': 'It no longer repeats.',
   'Ha cambiado lo que se apuntará en las próximas fechas.': 'What will be added on the next dates has changed.',
   'Gasto corregido: vuelve a pedir permiso.': 'Expense corrected: it asks for approval again.',
+  'Ha borrado el recibo que subió.': 'Deleted the receipt they uploaded.',
+  'Solo puede borrar un recibo quien lo subió': 'Only whoever uploaded a receipt can delete it',
   'Venció el plazo para adjuntar el recibo: ahora pide permiso.':
     'The deadline to attach the receipt has passed: it now asks for approval.',
   'Aceptado por silencio pactado al vencer el plazo.': 'Accepted by agreed silence when the deadline passed.',
   'Se ha retirado un archivo adjunto que no era una foto ni un PDF.':
     "An attachment that wasn't a photo or a PDF has been removed.",
+  // Denuncias.
+  'easycounts ha retirado textos de este gasto que incumplían las condiciones. Los importes no cambian.':
+    "easycounts has removed text from this expense that broke the terms. The amounts don't change.",
+  'Contenido retirado': 'Content removed',
+  'Tu cuenta está bloqueada: puedes ver y descargar lo tuyo, pero no hacer cambios.':
+    "Your account is blocked: you can see and download what's yours, but not make changes.",
+  'Las denuncias todavía no están abiertas': "Reports aren't open yet",
+  'Indica qué quieres denunciar': 'Say what you want to report',
+  'Elige un motivo': 'Choose a reason',
+  'No encontramos lo que quieres denunciar': "We can't find what you want to report",
+  'Di dónde está: el grupo, la persona o el enlace': 'Say where it is: the group, the person or the link',
+  'Cuenta qué pasa, aunque sea en una frase': "Tell us what's wrong, even in one sentence",
+  'Ese correo no parece válido': "That email doesn't look valid",
+  'Una decisión no se cambia: se toma otra': "A decision isn't changed: another one is made",
+  'Hace falta un correo real que lea alguien': 'A real email that someone reads is needed',
+  'No hay ningún gasto ni persona con ese identificador': 'There is no expense or person with that identifier',
+  'Eso no está oculto': "That isn't hidden",
+  'No hay ninguna denuncia con esa referencia': 'There is no report with that reference',
+  'La acción es nada, ocultar, mostrar, bloquear o desbloquear':
+    'The action is nada, ocultar, mostrar, bloquear or desbloquear',
+  'Escribe por qué y quién lo decide': 'Write why and who decides',
+  'Di sobre qué gasto o persona': 'Say which expense or person',
+  'Esa persona no tiene cuenta': "That person doesn't have an account",
   // Edad.
   'Confirma que tienes 18 años o más para continuar.': 'Confirm that you are 18 or older to continue.',
   // Gastos que se repiten.
@@ -146,6 +171,8 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'No estás en este grupo': "You're not in this group",
   'No existe': "It doesn't exist",
   'No existe en este grupo': "It doesn't exist in this group",
+  'Las reglas han cambiado mientras las mirabas. Revísalas y vuelve a aceptar.':
+    'The rules changed while you were looking. Check them and accept again.',
   'No formas parte de este grupo': "You're not part of this group",
   'No perteneces a este grupo': "You don't belong to this group",
   'No puedes anular este pago': "You can't cancel this payment",

@@ -152,7 +152,7 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **«Aceptar varios» no trae nada marcado.** Aceptar es un sí de cada persona: se marca gasto a gasto o con «Marcar todos», y el botón dice cuántos y cuánto. Cada uno se acepta en la versión que se vio.
 - **Buscar mira dentro del grupo, con lo ya cargado.** No hay buscador global. El total de los resultados deja fuera los rechazados y lo dice.
 - **Un recurrente puede repartirse por porcentaje.** Los anteriores siguen a partes iguales. Si una regla se para porque alguien salió, el grupo lo ve y dice quién.
-- **Un recibo se quita solo mientras nadie más haya decidido.** Después es parte de lo que se aceptó: se puede cambiar, y el cambio vuelve a pedir el sí, pero no hacerlo desaparecer.
+- ~~Un recibo se quita solo mientras nadie más haya decidido.~~ Desde el 27/12 lo borra siempre quien lo subió (ver el final).
 - **Cambiar el idioma recarga la app.** Los textos se eligen al arrancar; cambiarlos en caliente obligaría a rehacer todas las pantallas.
 - **El día se calcula con la hora de Madrid**, no con UTC. La regla de plazos de aceptación se queda como estaba. Si algún día hay usuarios en otras zonas, habrá que guardar la zona del grupo.
 - **La base hace tareas cada noche** (`pg_cron`): recurrentes, plazos y limpieza. La limpieza borra enlaces de invitación caducados o anulados hace más de 90 días, métricas de más de 13 meses e invitados sin actividad en 90 días que no están en ningún grupo. Lo borrado no se recupera. Se para con `cron.unschedule`.
@@ -228,3 +228,39 @@ Lo que sigue es propuesta de Claude y se decide al fusionar:
 - **Tres años** es una propuesta. La cambia una línea de `private.tareas_diarias`; falta el criterio del abogado.
 - **En la invitación, la casilla va fija junto al botón.** En el formulario quedaba tapada en un iPhone normal.
 - El borde de todas las casillas pasa a un tono más oscuro: sin marcar casi no se veía.
+
+## Contar sin preguntar, con el sí de todos (27/12/2026; plan aprobado por Sergio, los detalles son de Claude)
+
+- **Hace falta el sí de todas las personas con cuenta,** en cualquier tipo de grupo. Vale para el interruptor y para toda regla que no pregunta: preaprobado, solo informar y urgente. Quien observa no decide. Si dependiera del tipo de grupo, bastaría con cambiarlo.
+- **Se aceptan reglas concretas, no «las reglas».** Subir un importe es otra regla. Quitar una que frenaba (pedir permiso, informar, urgente) también vuelve a preguntar, porque abre lo que antes no contaba. Proponer una nueva no para las ya acordadas.
+- **Mientras falta alguien se pregunta cada gasto,** que es lo de siempre. Nada se bloquea.
+- **Cualquiera lo retira al momento** sin administrar el grupo. Lo que ya contaba no cambia.
+- **Decir que no no insiste:** «Prefiero que se pregunte» quita el aviso hasta que las reglas cambien. Se recuerda solo en ese dispositivo y no se le cuenta a nadie; los demás ven que falta esa persona.
+- **Se comprueba en la base, no en la pantalla:** el interruptor es un `update` directo que también hacen las versiones anteriores.
+- **Nace apagado y se enciende después de publicar la web** (`docs/OPERACION.md` §7). Por eso las pruebas anteriores, que son protegidas, siguen comprobando el modo apagado. Propuesta para Sergio: pasarlas al encendido cuando lleve un tiempo en producción.
+- **El silencio pactado sigue aparte.** Queda abierto que quien administra pueda acortar el plazo después de pactarlo (`docs/RIESGOS.md`).
+- Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Recibos que se borran y descarga completa (27/12/2026; «recibos, borrables», Sergio; los detalles son de Claude)
+
+- **Quien subió un recibo lo borra siempre,** también aceptado, cambiado por otro o fuera del grupo. Sustituye a la decisión del 23/12 («solo mientras nadie más haya decidido»). Quien administra pero no lo subió sigue con la regla anterior.
+- **El gasto no cambia de estado.** Quien lo aceptó lo vio en su momento; el historial dice quién borró el recibo y cuándo, y puede ponerlo en disputa. Un gasto urgente sin recibo vuelve a pedir permiso al vencer el plazo, como siempre.
+- **Los recibos cambiados también se ofrecen,** porque seguían guardados sin que nadie los viera.
+- **Va por una función nueva** (`borrar_recibo`). `quitar_recibo` queda como estaba: la usan las versiones anteriores y la comprueba una prueba protegida.
+- **Al borrar la cuenta se pregunta por los recibos, sin marcar.** Borrarlos quita a los demás un justificante. Si falla el borrado, la cuenta no se toca.
+- **La descarga es un ZIP hecho en el dispositivo,** sin servidor ni dependencia nueva. Si pesa más de 80 MB sale en partes. Lo que no se ha podido leer se dice en la pantalla y dentro.
+- **De un grupo dejado solo sale la parte propia:** ni nombres ni repartos ajenos, y sin el texto de los informes, que sí los lleva.
+- **Los informes propios van enteros,** con datos de otras personas: se generaron teniendo acceso, y el LEEME lo avisa. Lo revisa el abogado.
+- Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Denuncias y personas sin cuenta (27/12/2026; plan aprobado por Sergio; los detalles son de Claude)
+
+- **Nace cerrado,** y no se abre sin un correo que no sea de ejemplo. Un formulario que nadie lee es peor que ninguno.
+- **Denunciar no deja rastro en el grupo:** ni mensaje, ni aviso, ni auditoría. La pantalla tampoco repite lo denunciado, por si alguien mira.
+- **La respuesta se consulta con una referencia,** no en una lista del perfil: quien abra ese móvil no debe encontrar las denuncias. Sí van en «Descargar mis datos», que es un derecho.
+- **Ocultar quita textos y recibo, nunca importes.** Los saldos no se mueven. Lo retirado deja de leerse también en el registro y en la auditoría; la cadena sigue íntegra. Se puede deshacer, salvo el recibo.
+- **Una cuenta bloqueada ve, descarga, recurre y se marcha.** No escribe nada más.
+- **Se decide desde el panel de Supabase,** con motivo y nombre obligatorios. No hay pantalla de administración: sería otra puerta que proteger para un volumen que hoy es cero.
+- **easycounts nunca avisa a quien aparece sin cuenta.** Escribe el mensaje y lo manda quien quiera. «Ya lo sabe» y «No es seguro» dejan la misma marca, solo en el dispositivo: si se guardara cuál, delataría a quien lleva las cuentas a solas.
+- **Las denuncias contestadas se borran al año.** Plazo propuesto; lo confirma el abogado.
+- Cómo revertirlo: `docs/MARCHA_ATRAS.md`.

@@ -26,6 +26,8 @@ import type { CurrencyCode } from '@/domain';
 import { groupCircleState, useCircleSize } from '@/components/brand';
 import { useDiscreet } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
+import { waitsForMe } from '@/features/expenses/agreement';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
@@ -35,6 +37,7 @@ import { JoinRequests } from '@/features/groups/JoinRequests';
 import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
 import type { Member } from '@/features/groups/types';
+import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, touchTarget, useTheme } from '@/theme';
@@ -61,10 +64,12 @@ export default function GroupDetail() {
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload, offlineSince } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
+  const { agreement, later } = useAgreement(id);
   const discreet = useDiscreet();
   const { colors } = useTheme();
   const size = useCircleSize(300);
   const wide = useWide();
+  const channel = useReportChannel();
   const [shown, setShown] = useState(PREVIEW);
   const [guest, setGuest] = useState(false);
   const [newName, setNewName] = useState('');
@@ -100,9 +105,12 @@ export default function GroupDetail() {
     setAdding(true);
     setNotice(null);
     try {
-      await addMemberWithoutAccount(group!.id, newName.trim());
+      const memberId = await addMemberWithoutAccount(group!.id, newName.trim());
       setNewName('');
       await Promise.all([reload(), ledger.reload()]);
+      // Su ficha explica que hay que decírselo, y trae el mensaje escrito.
+      if (channel?.open)
+        router.push({ pathname: '/grupos/[id]/miembro/[memberId]', params: { id: group!.id, memberId } });
     } catch (e) {
       setNotice(groupErrorMessage(e));
     } finally {
@@ -110,10 +118,23 @@ export default function GroupDetail() {
     }
   }
 
+  /** Quien solo mira también puede denunciar a alguien. */
+  const openable = writer || Boolean(channel?.open);
   const waiting = archived ? 0 : awaitingMe(ledger.data.expenses, me?.id).length;
   const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
   const go =
-    (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar' | 'buscar' | 'revisar') =>
+    (
+      to:
+        | 'saldos'
+        | 'liquidar'
+        | 'preaprobaciones'
+        | 'recurrentes'
+        | 'ajustes'
+        | 'invitar'
+        | 'buscar'
+        | 'revisar'
+        | 'acuerdo',
+    ) =>
     () =>
       router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
@@ -192,6 +213,12 @@ export default function GroupDetail() {
         <Notice message={ledger.error} />
         {ledger.error ? <Button label={t.common.retry} variant="ghost" onPress={() => void ledger.reload()} /> : null}
         {admin ? <JoinRequests group={group} onChange={reload} /> : null}
+        {!archived && !later && waitsForMe(agreement, me?.id) ? (
+          <View>
+            <Notice tone="info" message={t.expenses.agreement.banner} />
+            <Button label={t.expenses.agreement.see} variant="ghost" onPress={go('acuerdo')} />
+          </View>
+        ) : null}
         <OutboxBanner groupId={group.id} />
         {stopped && writer ? (
           <View>
@@ -260,9 +287,9 @@ export default function GroupDetail() {
             {members.map((m) => (
               <Pressable
                 key={m.id}
-                accessibilityRole={writer ? 'button' : undefined}
+                accessibilityRole={openable ? 'button' : undefined}
                 accessibilityLabel={`${m.display_name}. ${memberHint(m, me)}`}
-                disabled={!writer}
+                disabled={!openable}
                 onPress={() =>
                   router.push({
                     pathname: '/grupos/[id]/miembro/[memberId]',

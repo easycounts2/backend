@@ -24,11 +24,15 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | --- | --- | --- | --- |
 | Correo, contraseña (cifrada con hash), sesiones | `auth.*` | Nadie por la API | Hasta borrar la cuenta |
 | Que ha dicho tener 18 años o más, y cuándo (nunca la fecha de nacimiento) ⏳ | `profiles`, `consent_events` | Solo su dueño | Hasta borrar la cuenta |
+| Qué reglas para contar sin preguntar aceptó cada persona, y cuándo ⏳ | `group_agreements` (`rules`), `private.access_chain` | Las personas del grupo | Con el grupo. Al retirarlo se borra de la primera; en el registro encadenado queda, sin nombre |
 | Prueba de aceptación: qué, qué versión y cuándo, con la huella del correo ⏳ | `private.consent_proofs` | Nadie por la API; se busca con `private.buscar_prueba` | 3 años desde que se borra la cuenta (plazo propuesto, pendiente del abogado). De invitados sin correo, nada |
 | Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño ⏳. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
 | Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona ⏳ |
 | Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |
-| Recibos | `receipts` (privado) | El grupo | Lo que dure el grupo ⏳ (antes, para siempre) |
+| Recibos | `receipts` (privado) | El grupo, y quien lo subió aunque se vaya ⏳ | Hasta que lo borre quien lo subió ⏳, o lo que dure el grupo |
+| Denuncias: motivo, texto, correo si se da y copia de lo denunciado ⏳ | `private.reports`, `private.report_decisions` | Nadie por la API; quien las atiende, en el panel. La respuesta, quien tenga la referencia | Un año desde la respuesta. Sin responder, hasta que se responda |
+| Contenido retirado y cuentas bloqueadas ⏳ | `private.withdrawn`, `private.blocked_accounts` | Nadie por la API | Hasta que se deshaga, o lo que dure la cuenta |
+| Recibos cuyo borrado se ha pedido: solo la ruta ⏳ | `private.receipt_removals` | Nadie por la API | Hasta la noche siguiente a borrarse el archivo |
 | Historial | `audit_log`, `ledger_chain`, `access_chain` ⏳ | El grupo | Lo que dure el grupo. Sin nombres ⏳ |
 | Informes y cierres de mes | `legal_reports`, `month_closings` | El grupo | Lo que dure el grupo. **Conservan nombres**: son la prueba de cómo estaba ese día |
 | Enlaces de invitación y de mediación | Solo su huella SHA-256 | Quien administra / el grupo | Invitaciones, 90 días tras caducar |

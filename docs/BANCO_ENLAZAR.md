@@ -13,7 +13,7 @@
 
 | Pieza                          | Dónde                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| Tablas, interruptor y permisos | `supabase/migrations/20261227200500_banco_infraestructura.sql`                 |
+| Tablas, interruptor y permisos | `supabase/migrations/20261227233000_banco_infraestructura.sql`                 |
 | Reglas, cifrado e importes     | `supabase/functions/banco/nucleo.ts`                                           |
 | Proveedores                    | `supabase/functions/banco/proveedores/`                                        |
 | App                            | `src/features/bank/live.ts`, `movimientos/banco.tsx`, `movimientos/vuelta.tsx` |

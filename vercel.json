@@ -74,6 +74,10 @@
       "destination": "/mediador/[token]"
     },
     {
+      "source": "/grupos/:id/acuerdo",
+      "destination": "/grupos/[id]/acuerdo"
+    },
+    {
       "source": "/grupos/:id/reglas",
       "destination": "/grupos/[id]/reglas"
     },
