@@ -88,18 +88,21 @@ pasos que sobren. Invitar pasa a ser una sugerencia dentro de la app.
 | Con decisión previa | 6 y 7    | Tocan privacidad, base de datos y precio                   |
 
 La prueba cerrada empieza el 05/01 y las funciones se congelan el 25/01. Los pasos 6 y 7 pueden no llegar a esa fecha; si
-no llegan, «Finanzas personales» no se enseña en el paso 2. No se muestra una opción que no funciona.
+no llegan, «Finanzas personales» no se enseña en el paso 2, aunque sea una de las cuatro elegidas. No se muestra una opción que no funciona.
 
 ## Decide Sergio
 
-1. **Qué opciones salen en el paso 2.** El folio dibuja cuatro y hoy hay siete. Propuesta: Finanzas personales, Pareja,
-   Piso y Coparentalidad, con «Más opciones» para viaje, familia, amigos y otro.
-2. **«Intro iPhone».** Propuesta: leerlo como mantener la película actual antes del saludo.
-3. **Banco.** Hoy está fuera del lanzamiento (`DECISIONS.md`, 22/12). El folio no lo coloca en la entrada. Propuesta: no
-   ponerlo hasta que haya proveedor.
-4. **Estadísticas de Finanzas personales:** gratis o de pago.
-5. **Orden de los grupos:** solo en ese móvil o igual en todos.
+1. **«Intro iPhone».** Propuesta: leerlo como mantener la película actual antes del saludo.
+2. **Estadísticas de Finanzas personales:** gratis o de pago.
+3. **Orden de los grupos:** solo en ese móvil o igual en todos.
+4. **Dónde se ofrece conectar el banco.** Propuesta: después de crear el grupo, como sugerencia que se puede cerrar.
+
+## Decidido por Sergio (27/12)
+
+- **Opciones del paso 2:** Finanzas personales, Pareja, Piso y Coparentalidad, con «Más opciones» para viaje, familia,
+  amigos y otro.
+- **El banco entra en el lanzamiento.** Se deja montado y apagado hasta tener proveedor (rama `banco-infraestructura`).
 
 ## Fuera de este plan
 
-Banco real, resumen anual en vídeo y cualquier cambio de precios.
+La infraestructura del banco, resumen anual en vídeo y cualquier cambio de precios.
