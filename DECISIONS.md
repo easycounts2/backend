@@ -248,3 +248,9 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **easycounts nunca avisa a quien aparece sin cuenta.** Escribe el mensaje y lo manda quien quiera. «Ya lo sabe» y «No es seguro» dejan la misma marca, solo en el dispositivo: si se guardara cuál, delataría a quien lleva las cuentas a solas.
 - **Las denuncias contestadas se borran al año.** Plazo propuesto; lo confirma el abogado.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Infraestructura para 1.000 usuarios (27/12/2026; el criterio es de Sergio, los detalles son de Claude)
+
+- **Decide Sergio:** infraestructura aburrida, barata y desechable; un monolito, PostgreSQL, ampliar la máquina antes de partir servicios, y nada nuevo hasta que una medida lo pida por escrito.
+- **Interpretado sobre Supabase y Vercel,** no como una mudanza a un servidor propio con Nginx. Motivo y cifras en `docs/INFRAESTRUCTURA.md`. Los pagos siguen sin decidir.
+- **Los recibos se suben con `cacheControl: '0'`.** Supabase deja por defecto una hora de copia en el navegador. Las fotos de perfil siguen igual: su dirección ya vale una hora. Revertirlo: quitar esa opción en `uploadReceipt`.

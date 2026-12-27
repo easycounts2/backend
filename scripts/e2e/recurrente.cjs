@@ -80,7 +80,10 @@ async function look(p, name, target) {
       `select (select count(*) from expenses where group_id='${g}' and description='${what}' and deleted_at is null)
        || ' ' || (select count(*) from recurring_expenses where group_id='${g}' and description='${what}' and deleted_at is null)`,
     );
-  const month = q(`select to_char(private.recurring_date(current_date, 'monthly', 1), 'DD/MM/YYYY')`);
+  // El día de España, como la app: con el del servidor (UTC) fallaba de 00:00 a 01:00.
+  const month = q(
+    `select to_char(private.recurring_date((now() at time zone 'Europe/Madrid')::date, 'monthly', 1), 'DD/MM/YYYY')`,
+  );
   const b = await chromium.launch();
   const a = await open(b, 'ana@prueba.es');
   const form = async (p, what, amount) => {
