@@ -26,7 +26,7 @@ export function groupErrorMessage(e: unknown): string {
   if (e instanceof GroupError) return e.message;
   if (!err) return t.auth.errors.unknown;
   if (isNetworkError(e)) return t.auth.errors.network;
-  if (['42501', '22023', 'P0002'].includes(err.code ?? '') && err.message) return serverMessage(err.message);
+  if (['42501', '22023', 'P0002', 'cuenta_bloqueada', '429'].includes(err.code ?? '') && err.message) return serverMessage(err.message);
   return t.auth.errors.unknown;
 }
 

@@ -30,6 +30,8 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona ⏳ |
 | Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |
 | Recibos | `receipts` (privado) | El grupo, y quien lo subió aunque se vaya ⏳ | Hasta que lo borre quien lo subió ⏳, o lo que dure el grupo |
+| Denuncias: motivo, texto, correo si se da y copia de lo denunciado ⏳ | `private.reports`, `private.report_decisions` | Nadie por la API; quien las atiende, en el panel. La respuesta, quien tenga la referencia | Un año desde la respuesta. Sin responder, hasta que se responda |
+| Contenido retirado y cuentas bloqueadas ⏳ | `private.withdrawn`, `private.blocked_accounts` | Nadie por la API | Hasta que se deshaga, o lo que dure la cuenta |
 | Recibos cuyo borrado se ha pedido: solo la ruta ⏳ | `private.receipt_removals` | Nadie por la API | Hasta la noche siguiente a borrarse el archivo |
 | Historial | `audit_log`, `ledger_chain`, `access_chain` ⏳ | El grupo | Lo que dure el grupo. Sin nombres ⏳ |
 | Informes y cierres de mes | `legal_reports`, `month_closings` | El grupo | Lo que dure el grupo. **Conservan nombres**: son la prueba de cómo estaba ese día |

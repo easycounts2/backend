@@ -39,6 +39,8 @@ export interface MyDataInput {
   bankWaitlist: Row[];
   /** Los recibos que subiste, también los cambiados y los de grupos que has dejado. */
   receipts: Row[];
+  /** Las denuncias que enviaste y qué se respondió. */
+  denuncias: Row[];
   /** Móviles con avisos, y tu parte de los grupos que has dejado. */
   others: { devices: Row[]; groups_i_left: Row[] };
 }
@@ -87,6 +89,7 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
     my_referral_code: i.referralCodes,
     bank_waitlist: i.bankWaitlist,
     my_receipts: i.receipts.map((r) => ({ ...r, file: receiptFile(r.path as string) })),
+    reports_i_sent: i.denuncias,
     devices_with_notices: i.others.devices,
     groups_i_left: i.others.groups_i_left,
     kept_only_on_this_device: [
@@ -155,6 +158,7 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     referralCodes,
     bankWaitlist,
     receipts,
+    denuncias,
     elsewhere,
   ] = await Promise.all([
     db.from('profiles').select('*').eq('id', userId).maybeSingle(),
@@ -205,6 +209,7 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     allRows((a, b) => db.from('referral_codes').select('*').eq('user_id', userId).order('user_id').range(a, b)),
     allRows((a, b) => db.from('bank_waitlist').select('*').eq('user_id', userId).order('user_id').range(a, b)),
     allRows((a, b) => db.rpc('mis_recibos').range(a, b)),
+    allRows((a, b) => db.rpc('mis_denuncias').range(a, b)),
     db.rpc('mis_otros_datos'),
   ]);
   if (profile.error) throw profile.error;
@@ -247,6 +252,7 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     referralCodes,
     bankWaitlist,
     receipts,
+    denuncias,
     others: elsewhere.data as MyDataInput['others'],
   });
   return {

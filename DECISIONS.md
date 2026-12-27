@@ -236,3 +236,15 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **De un grupo dejado solo sale la parte propia:** ni nombres ni repartos ajenos, y sin el texto de los informes, que sí los lleva.
 - **Los informes propios van enteros,** con datos de otras personas: se generaron teniendo acceso, y el LEEME lo avisa. Lo revisa el abogado.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Denuncias y personas sin cuenta (27/12/2026; plan aprobado por Sergio; los detalles son de Claude)
+
+- **Nace cerrado,** y no se abre sin un correo que no sea de ejemplo. Un formulario que nadie lee es peor que ninguno.
+- **Denunciar no deja rastro en el grupo:** ni mensaje, ni aviso, ni auditoría. La pantalla tampoco repite lo denunciado, por si alguien mira.
+- **La respuesta se consulta con una referencia,** no en una lista del perfil: quien abra ese móvil no debe encontrar las denuncias. Sí van en «Descargar mis datos», que es un derecho.
+- **Ocultar quita textos y recibo, nunca importes.** Los saldos no se mueven. Lo retirado deja de leerse también en el registro y en la auditoría; la cadena sigue íntegra. Se puede deshacer, salvo el recibo.
+- **Una cuenta bloqueada ve, descarga, recurre y se marcha.** No escribe nada más.
+- **Se decide desde el panel de Supabase,** con motivo y nombre obligatorios. No hay pantalla de administración: sería otra puerta que proteger para un volumen que hoy es cero.
+- **easycounts nunca avisa a quien aparece sin cuenta.** Escribe el mensaje y lo manda quien quiera. «Ya lo sabe» y «No es seguro» dejan la misma marca, solo en el dispositivo: si se guardara cuál, delataría a quien lleva las cuentas a solas.
+- **Las denuncias contestadas se borran al año.** Plazo propuesto; lo confirma el abogado.
+- Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
