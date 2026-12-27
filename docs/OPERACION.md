@@ -10,7 +10,7 @@ Primero la base, después la web. Las consultas de la web publicada se han pasad
 4. **Hecho el 27/12**, con el OK de Sergio: `20261227105628_encender_limites` enciende los límites. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
 5. A la mañana siguiente: `select public.salud();` tiene que decir `"bien": true`.
 
-Comprobado en producción: `cf-connecting-ip` llega a la base (27/12: una escritura con sesión cuenta por persona y por conexión) y `pg_cron` corre cada noche desde el 25/12. **El paso 3 sigue sin hacerse.**
+Comprobado en producción: `cf-connecting-ip` llega a la base (27/12: una escritura con sesión cuenta por persona y por conexión) y `pg_cron` corre cada noche desde el 25/12. El paso 3 se hizo el 27/12 con una persona invitada (`QA.md`).
 
 ## 2. Copias y restauración
 
