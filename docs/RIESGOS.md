@@ -4,7 +4,7 @@ Auditoría del 23 y 24/12/2026. «Reproducido» = se ejecutó y pasó. Sustituye
 
 ## Encontrados y arreglados en la rama `infra-confianza`
 
-**En producción, en la base, desde el 24/12:** todos salvo tres. El 4 se cierra al publicar la web del PR 47. El 13 sigue abierto hasta encender los límites (`supabase/pendientes/`). Del 6, los nombres ya se borran, pero los archivos de los recibos quedan apuntados y no se borran hasta desplegar `bandeja`.
+**En producción, en la base, desde el 24/12:** todos salvo el 6. El 13 se cerró el 27/12, al encender los límites. Del 6, los nombres ya se borran, pero los archivos de los recibos quedan apuntados y no se borran hasta desplegar `bandeja`.
 
 | # | Gravedad | Qué pasaba | Prueba |
 | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ Auditoría del 23 y 24/12/2026. «Reproducido» = se ejecutó y pasó. Sustituye
 | J | Nit | `npm audit`: 24 avisos en dependencias de la app, 2 altos (`css-select`, `domutils`, por `react-native-svg`) | Aceptado: no procesamos CSS ni HTML de nadie. Actualizar con Expo | — | 25/01 |
 | K | Nit | Sin antivirus: se comprueba qué es el archivo, no qué lleva dentro un PDF | Aceptado | — | 30/03 |
 | L | Nit | `registro_encadenado_test.sql` falla entre las 00:00 y la 01:00 de España, también en `main` | Fijar la hora en la prueba, que está protegida | Sergio | — |
+| M | Nit | Un intento que acaba en error no cuenta para los límites: la base lo deshace entero, contador incluido. Quien prueba enlaces de mediador al azar no llega al tope de 120 por hora | Aceptado: el enlace lleva unos 180 bits de azar. Contarlos exigiría un servidor delante | — | 30/03 |
 
 ## Decisiones de producto que la seguridad no puede tomar
 

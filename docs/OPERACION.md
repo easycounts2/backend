@@ -7,10 +7,10 @@ Primero la base, después la web. Las consultas de la web publicada se han pasad
 1. **Copia antes de nada** (§2) con datos reales. El 24/12 no se hizo: solo se quitaban 3 nombres del historial y los 3 siguen en la ficha de su grupo.
 2. **Hecho el 24/12**, con el OK de Sergio: `20261224075917`, `075945`, `080042` y `080100` a las 09:01; `090941`, `091028`, `091054` y `091147` a las 10:11. Funciones, disparadores, reglas, restricciones, columnas y permisos, idénticos a los de la base de pruebas; integridad a cero.
 3. Abrir la web, apuntar un gasto y aceptarlo con otra cuenta.
-4. `supabase/pendientes/encender_limites.sql`, **sola** y con el OK de Sergio: enciende los límites y afecta a todas las peticiones. Repetir el paso 3. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
+4. **Hecho el 27/12**, con el OK de Sergio: `20261227105628_encender_limites` enciende los límites. Si algo va mal, en segundos: `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
 5. A la mañana siguiente: `select public.salud();` tiene que decir `"bien": true`.
 
-Por comprobar allí, porque en local no se puede: que `cf-connecting-ip` llega a la base (`select count(*) from private.request_usage` crece en 2 por escritura) y que `pg_cron` ha corrido.
+Comprobado en producción: `cf-connecting-ip` llega a la base (27/12: una escritura con sesión cuenta por persona y por conexión) y `pg_cron` corre cada noche desde el 25/12. **El paso 3 sigue sin hacerse.**
 
 ## 2. Copias y restauración
 

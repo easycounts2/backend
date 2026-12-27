@@ -7,7 +7,7 @@ Qué dato hay, dónde, quién lo ve, cuánto dura y quién lo trata. Se actualiz
 ```
 Móvil de Ana ──(TLS)──► Supabase, Irlanda ─────────────────────────────► Móvil de Bruno
   borrador local          1. PostgREST comprueba la sesión                lee con SU sesión:
-  clave de cliente        2. antes_de_peticion: límites, no-store ⏳       la base filtra por fila
+  clave de cliente        2. antes_de_peticion: límites, no-store         la base filtra por fila
                           3. guardar_gasto: permiso, reparto, clave
                           4. misma transacción: gasto + historial +
                              eslabón + encargo de aviso ⏳
@@ -32,7 +32,7 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Enlaces de invitación y de mediación | Solo su huella SHA-256 | Quien administra / el grupo | Invitaciones, 90 días tras caducar |
 | Identificador del móvil para avisos | `push_tokens` | Nadie por la API | Hasta cerrar sesión, borrar la cuenta o que deje de existir |
 | Encargos pendientes | `private.outbox` ⏳ | Nadie por la API | Se vacían al hacerse; la fila, 7 días |
-| Contador de peticiones | `private.request_usage` ⏳ | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
+| Contador de peticiones | `private.request_usage` | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
 | Métricas de uso | `product_events` | Nadie por la API | 13 meses. Solo con permiso, sin cuenta ni importes |
 | Movimientos del banco (hoy, demo) | **Solo en el dispositivo** | Su dueño | Hasta desconectar o cerrar sesión |
 | Copia para leer sin conexión, reglas, Bizum/IBAN | **Solo en el dispositivo** | Quien lo desbloquee | Hasta cerrar sesión o borrar la cuenta |
