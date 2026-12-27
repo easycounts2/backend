@@ -22,13 +22,15 @@ export interface Profile {
   privacy_accepted_at: string | null;
   consent_version: string | null;
   marketing_opt_in: boolean;
+  adult_confirmed_at: string | null;
+  must_confirm_age: boolean;
 }
 
 export type ProfileChanges = Partial<Pick<Profile, 'display_name' | 'default_currency' | 'locale'>>;
 
 const AVATAR_BUCKET = 'avatars';
 const COLUMNS =
-  'id, display_name, avatar_url, locale, default_currency, terms_accepted_at, privacy_accepted_at, consent_version, marketing_opt_in';
+  'id, display_name, avatar_url, locale, default_currency, terms_accepted_at, privacy_accepted_at, consent_version, marketing_opt_in, adult_confirmed_at, must_confirm_age';
 
 interface ProfileValue {
   profile: Profile | null;
@@ -40,7 +42,8 @@ interface ProfileValue {
   update: (changes: ProfileChanges) => Promise<void>;
   uploadAvatar: (file: { uri: string; mimeType?: string | null }) => Promise<void>;
   removeAvatar: () => Promise<void>;
-  acceptConsents: (marketing: boolean) => Promise<void>;
+  /** `adult`: ha marcado que tiene 18 años o más en esta pantalla. */
+  acceptConsents: (marketing: boolean, adult: boolean) => Promise<void>;
   setMarketing: (optIn: boolean) => Promise<void>;
   deleteAccount: () => Promise<void>;
 }
@@ -143,7 +146,12 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       if (e) throw e;
       await reload();
     },
-    async acceptConsents(marketing) {
+    async acceptConsents(marketing, adult) {
+      // Primero la edad: si se corta a medias, la pantalla sigue ahí y repetir no duplica nada.
+      if (adult) {
+        const { error: age } = await db().rpc('confirmar_edad', { p_version: CONSENT_VERSION });
+        if (age) throw age;
+      }
       const { error: e } = await db().rpc('registrar_consentimientos', {
         p_version: CONSENT_VERSION,
         p_marketing: marketing,

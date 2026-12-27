@@ -49,10 +49,18 @@ Avisos, borrado de archivos y revisión de recibos. Sin desplegar. Pasos de Serg
 | Entorno | Hoy | Falta |
 | --- | --- | --- |
 | Desarrollo | Postgres y PostgREST locales, datos inventados | — |
-| Pruebas | **No existe** | Segundo proyecto de Supabase y las vistas previas de Vercel apuntando a él |
+| Pruebas | **No existe** | Segundo proyecto de Supabase y las vistas previas de Vercel (ramas `vista-*`) apuntando a él |
 | Producción | Supabase + Vercel | Copias |
 
-## 6. Claves
+## 6. Edad y prueba de aceptación
+
+1. Aplicar `20261227200000_edad_y_prueba`. Nace apagada: la web anterior sigue dando altas.
+2. Publicar la web y comprobar un alta con la casilla.
+3. Encender: `select private.exigir_edad(true);`. Desde ahí, una cuenta nueva sin la edad confirmada recibe un 403 en todo menos en su perfil, confirmarla o borrarse. Quien tenga abierta la web vieja tiene que recargar.
+
+Si alguien reclama tras borrar su cuenta: `select * from private.buscar_prueba('su@correo');` dice qué aceptó y cuándo. La clave de las huellas está en `private.estado` (`clave_pruebas`): va en la copia y no se cambia, o las pruebas guardadas dejan de poder buscarse.
+
+## 7. Claves
 
 | Clave | Dónde vive | Cambiarla |
 | --- | --- | --- |

@@ -6,6 +6,7 @@ import { Button, Notice, Screen, Text } from '@/components/ui';
 import { revokeBeforeLeaving } from '@/features/bank/live';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
+import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 import { goBackOr } from '@/lib/upFrom';
 
@@ -15,6 +16,7 @@ import { goBackOr } from '@/lib/upFrom';
  * explica qué se borra y qué se queda, sin pedir que se escriba nada.
  */
 export default function DeleteAccount() {
+  const { session } = useAuth();
   const { deleteAccount } = useProfile();
   const size = Math.min(useCircleSize(460), 320);
   const d = t.deleteAccount;
@@ -29,7 +31,7 @@ export default function DeleteAccount() {
       await analytics.track('account_deleted', { reason: 'none' }).catch(() => null);
       await analytics.flush().catch(() => 0);
       // El permiso del banco se retira antes, mientras hay sesión. Si falla, la baja sigue: sin la cuenta nadie puede usarlo.
-      await revokeBeforeLeaving();
+      if (session) await revokeBeforeLeaving(session.user.id);
       await deleteAccount();
       await analytics.setConsent(false).catch(() => undefined);
     } catch {

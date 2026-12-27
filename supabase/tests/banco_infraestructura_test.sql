@@ -69,6 +69,9 @@ begin
   perform public.banco_guardar(ana, p2, 'simulado', 'Banco Uno', repeat('y', 40), now() + interval '180 days');
   assert not public.banco_anotar_lectura(ana, 2), 'reconectar se salta el tope';
 
+  update public.profiles set must_confirm_age = true where id = bruno;
+  assert public.banco_empezar(bruno, pg_temp.h('b0'), 'b1', 'Banco Uno', 'app') = 'sin_permiso', 'conecta sin confirmar la edad';
+  update public.profiles set must_confirm_age = false where id = bruno;
   for i in 1..20 loop perform public.banco_empezar(bruno, pg_temp.h('b' || i), 'b1', 'Banco Uno', 'app'); end loop;
   assert public.banco_empezar(bruno, pg_temp.h('b21'), 'b1', 'Banco Uno', 'app') = 'demasiadas', 'sin tope para empezar';
 

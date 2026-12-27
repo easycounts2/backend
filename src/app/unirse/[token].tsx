@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useCaptcha } from '@/components/captcha';
+import { AgeCheck } from '@/components/AgeCheck';
 import { LegalLine } from '@/components/LegalLine';
 import { Button, ChipGroup, Logo, Notice, Screen, Spinner, Text, TextField } from '@/components/ui';
 import { InvitationCard } from '@/features/groups/InvitationCard';
@@ -13,6 +14,7 @@ import { t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { signInAsGuest } from '@/lib/guest';
+import { AGE_PENDING } from '@/lib/legal';
 import { usePoll } from '@/lib/usePoll';
 import { motion, space } from '@/theme';
 
@@ -27,7 +29,7 @@ const plain = (s: string) => s.trim().normalize('NFD').replace(/\p{M}/gu, '').to
 
 /**
  * Enlace de invitación: https://…/unirse/<token> o easycounts://unirse/<token>.
- * Una pantalla, un campo y un botón: quien no tiene cuenta entra con su nombre y la crea después si
+ * Una pantalla, un campo, la edad y un botón: quien no tiene cuenta entra con su nombre y la crea después si
  * quiere. Con aprobación, espera aquí y entra solo en cuanto le dicen que sí.
  */
 export default function Join() {
@@ -45,6 +47,8 @@ export default function Join() {
   const [entered, setEntered] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
+  const [adult, setAdult] = useState(false);
+  const [ageMissing, setAgeMissing] = useState(false);
   /** No se pudo comprobar (sin red): se ofrece reintentar, no se da la invitación por mala. */
   const [unread, setUnread] = useState(false);
   const [again, setAgain] = useState(0);
@@ -110,8 +114,12 @@ export default function Join() {
   async function join() {
     if (!token || !preview) return;
     const who = name.trim();
-    if (!withAccount && claim === NEW && !who) return setNameError(t.join.askNameRequired);
-    setNameError(null);
+    // Lo que falte se dice todo a la vez, no de uno en uno.
+    const noName = !withAccount && claim === NEW && !who;
+    const noAge = !signedIn && !adult;
+    setNameError(noName ? t.join.askNameRequired : null);
+    setAgeMissing(noAge);
+    if (noName || noAge) return;
     setError(null);
     setJoining(true);
     working.current = true;
@@ -142,6 +150,11 @@ export default function Join() {
       track('invite_accepted');
       setEntered(groupId);
     } catch (e) {
+      if ((e as { code?: string } | null)?.code === AGE_PENDING) {
+        // Tiene sesión pero no ha dicho su edad: se pregunta al entrar, y la invitación espera guardada.
+        await pendingInvite.save(token);
+        return router.replace('/');
+      }
       setError(groupErrorMessage(e));
     } finally {
       working.current = false;
@@ -176,7 +189,16 @@ export default function Join() {
     <Screen
       dock={
         canJoin ? (
-          <Button label={label} loading={joining} disabled={!signedIn && !captcha.ready} onPress={() => void join()} />
+          <View style={styles.dock}>
+            {/* Junto al botón y siempre a la vista: más abajo quedaba tapada en un móvil normal. */}
+            {signedIn ? null : <AgeCheck checked={adult} onChange={setAdult} missing={ageMissing} />}
+            <Button
+              label={label}
+              loading={joining}
+              disabled={!signedIn && !captcha.ready}
+              onPress={() => void join()}
+            />
+          </View>
         ) : preview?.already_member && !inside ? (
           <Button
             label={t.join.open}
@@ -291,6 +313,7 @@ export default function Join() {
 
 const styles = StyleSheet.create({
   loading: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
+  dock: { gap: space.sm },
   form: { gap: space.lg },
   who: { gap: space.sm },
 });

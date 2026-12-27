@@ -5,7 +5,7 @@
 // RITMO=1 añade pausas de persona (leer, buscar el botón, escribir). Es una ESTIMACIÓN: el objetivo de
 // menos de 2 minutos solo se da por cumplido con personas reales en móviles reales (docs/PRUEBA_DOS_PERSONAS.md).
 // VIDEO=<carpeta> graba las dos pantallas. Se lanza después de flow.cjs (ver run.sh).
-const { chromium, devices, BASE, audit } = require('./lib.cjs');
+const { adult, chromium, devices, BASE, audit } = require('./lib.cjs');
 const { execSync } = require('child_process');
 
 const LIMIT = 120;
@@ -80,6 +80,7 @@ async function group(ana, kind, name) {
     .getByLabel(/contraseña/i)
     .first()
     .fill('Contrasena-segura-1');
+  await adult(ana).click();
   await button(ana, 'Crear cuenta').click();
   await ana.waitForURL(/primer-grupo/, { timeout: 30000 });
 
@@ -122,7 +123,15 @@ async function group(ana, kind, name) {
       );
       t = Date.now() - seen * 1000; // la auditoría no cuenta
     }
+    check(
+      await adult(guest).evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return e.contains(document.elementFromPoint(r.x + 12, r.y + r.height / 2));
+      }),
+      'la casilla de la edad se ve sin desplazar la pantalla y nada la tapa',
+    );
     await guest.write(guest.getByLabel('Tu nombre'), c.who);
+    await guest.tap(adult(guest));
     await guest.tap(act);
     if (c.approval) {
       await guest.getByText('Petición enviada').waitFor();

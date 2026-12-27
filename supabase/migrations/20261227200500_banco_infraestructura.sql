@@ -63,7 +63,8 @@ language sql stable security definer set search_path = '' as $$
   select enabled, provider from private.bank_settings
 $$;
 
--- «bien», «apagado» (se mira otra vez, por si se apaga entre medias) o «demasiadas»: cada ida cuesta una llamada al banco.
+-- «bien», «apagado» (se mira otra vez, por si se apaga entre medias), «demasiadas» (cada ida cuesta una llamada al banco)
+-- o «sin_permiso»: la función `banco` no pasa por la puerta única, así que la edad se comprueba también aquí.
 create or replace function public.banco_empezar(p_user uuid, p_estado text, p_banco text, p_nombre text, p_destino text)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
@@ -71,6 +72,7 @@ declare
 begin
   select * into s from private.bank_settings;
   if not s.enabled then return 'apagado'; end if;
+  if exists (select 1 from public.profiles p where p.id = p_user and p.must_confirm_age) then return 'sin_permiso'; end if;
   if not private.gastar('b:' || p_user, interval '1 hour', 20) then return 'demasiadas'; end if;
   insert into private.bank_pending (user_id, state_hash, provider, bank_id, bank_name, target)
   values (p_user, p_estado, s.provider, p_banco, p_nombre, p_destino)

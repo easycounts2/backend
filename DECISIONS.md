@@ -211,3 +211,20 @@ Lo que sigue es propuesta de Claude y se decide al fusionar:
 - **Sin categoría sugerida** en los movimientos reales: adivinarla queda para después.
 - **Tope de 40 lecturas al día por persona,** y la app no repite antes de 15 minutos salvo que se lo pidan.
 - **Falta decidir (Sergio y Jorge):** si el banco va en el pase. `docs/MONETIZACION.md` dice que es Premium, pero el pase es por grupo y el banco es de una persona. Hoy la infraestructura no cobra nada.
+
+## Vercel en el plan gratuito (27/12/2026)
+
+- **Pasar a Pro se valora más adelante** (Sergio, 27/12). Mientras, se optimiza el gratuito. Límites, medidas y cuándo deja de valer: `docs/VERCEL.md`.
+- **Solo se compilan `main` y las ramas `vista-*`** (Claude). Las vistas previas eran unas 4 de cada 5 compilaciones, y hacían cola con producción. El CI sigue exportando la web en cada PR. Revertir: quitar `git` de `vercel.json`.
+- **Código, letra y película se guardan 30 días en el navegador** (Claude). Llevan huella en el nombre. No un año: Vercel podría poner la misma cabecera a un «no encontrado», y así caduca. Revertir: quitar las dos reglas de `headers`.
+
+## Edad y prueba de aceptación (27/12/2026; plan aprobado por Sergio, los detalles son de Claude)
+
+- **18 años o más** (Sergio, 27/12). Una casilla sin marcar en el registro, al entrar con un enlace y con Apple o Google. Sin fecha de nacimiento: guardar menos es mejor.
+- **Lo comprueba el servidor, en la puerta única,** y no solo la pantalla. Se enciende con una orden después de publicar la web (`docs/OPERACION.md` §6): encenderlo antes dejaría sin altas a la versión publicada.
+- **A quien ya tenía cuenta no se le pregunta ahora.** Se hará una sola vez, con los textos definitivos: subir `OLDEST_VALID_VERSION` en `src/lib/legal.ts`. Mientras, cada alta guarda la versión exacta que leyó.
+- **La prueba que queda** lleva condiciones, privacidad y edad, no el permiso de publicidad. La huella del correo lleva clave: sin ella se adivinaría probando direcciones. Sigue siendo un dato personal seudonimizado, no anónimo.
+- **De un invitado no queda prueba:** sin correo no habría forma de saber de quién es.
+- **Tres años** es una propuesta. La cambia una línea de `private.tareas_diarias`; falta el criterio del abogado.
+- **En la invitación, la casilla va fija junto al botón.** En el formulario quedaba tapada en un iPhone normal.
+- El borde de todas las casillas pasa a un tono más oscuro: sin marcar casi no se veía.

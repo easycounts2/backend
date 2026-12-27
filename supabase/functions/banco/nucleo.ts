@@ -66,7 +66,7 @@ export interface Almacen {
     banco: string;
     nombre: string;
     destino: 'app' | 'web';
-  }): Promise<'bien' | 'apagado' | 'demasiadas'>;
+  }): Promise<'bien' | 'apagado' | 'demasiadas' | 'sin_permiso'>;
   destino(estado: string): Promise<'app' | 'web' | null>;
   canjear(usuario: string, estado: string): Promise<{ proveedor: string; banco: string; nombre: string } | null>;
   guardar(i: {

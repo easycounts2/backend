@@ -943,6 +943,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          adult_confirmed_at: string | null;
           avatar_url: string | null;
           consent_version: string | null;
           created_at: string;
@@ -952,11 +953,13 @@ export type Database = {
           locale: string;
           marketing_opt_in: boolean;
           marketing_updated_at: string | null;
+          must_confirm_age: boolean;
           privacy_accepted_at: string | null;
           terms_accepted_at: string | null;
           updated_at: string;
         };
         Insert: {
+          adult_confirmed_at?: string | null;
           avatar_url?: string | null;
           consent_version?: string | null;
           created_at?: string;
@@ -966,11 +969,13 @@ export type Database = {
           locale?: string;
           marketing_opt_in?: boolean;
           marketing_updated_at?: string | null;
+          must_confirm_age?: boolean;
           privacy_accepted_at?: string | null;
           terms_accepted_at?: string | null;
           updated_at?: string;
         };
         Update: {
+          adult_confirmed_at?: string | null;
           avatar_url?: string | null;
           consent_version?: string | null;
           created_at?: string;
@@ -980,6 +985,7 @@ export type Database = {
           locale?: string;
           marketing_opt_in?: boolean;
           marketing_updated_at?: string | null;
+          must_confirm_age?: boolean;
           privacy_accepted_at?: string | null;
           terms_accepted_at?: string | null;
           updated_at?: string;
@@ -1224,6 +1230,7 @@ export type Database = {
         Args: { p_member: string; p_role: Database['public']['Enums']['member_role'] };
         Returns: undefined;
       };
+      confirmar_edad: { Args: { p_version: string }; Returns: undefined };
       confirmar_liquidacion: { Args: { p_settlement: string }; Returns: undefined };
       crear_grupo: {
         Args: {

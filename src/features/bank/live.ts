@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
+import { bankStore } from './store';
 import type { BankGrant, BankProvider, BankTransaction } from './types';
 
 export interface Institution {
@@ -40,6 +41,12 @@ async function call<T>(accion: string, datos: Record<string, unknown> = {}): Pro
   throw new BankError(bankErrorCode(cuerpo?.fallo));
 }
 
+async function isLive(): Promise<boolean> {
+  if (!supabase) return false;
+  const { data } = await supabase.rpc('banco_disponible');
+  return data === true;
+}
+
 /** ¿Se ofrece el banco real? Ante la duda, no. */
 export function useLiveBank(): boolean {
   const { session, isGuest } = useAuth();
@@ -47,9 +54,7 @@ export function useLiveBank(): boolean {
   const [on, setOn] = useState(false);
   useFocusLoad(
     useCallback(async () => {
-      if (!supabase || !userId) return setOn(false);
-      const { data } = await supabase.rpc('banco_disponible');
-      setOn(data === true);
+      setOn(Boolean(userId) && (await isLive()));
     }, [userId]),
   );
   return on;
@@ -149,8 +154,10 @@ export async function revokeLive(permit?: string): Promise<boolean> {
   return confirmado;
 }
 
-/** Al borrar la cuenta: retira el permiso si lo hay. Sin banco real, no hace nada. */
-export async function revokeBeforeLeaving(): Promise<void> {
+/** Al borrar la cuenta: retira el permiso si lo hay. Con el banco apagado y sin conexión en este móvil, no llama a nadie. */
+export async function revokeBeforeLeaving(userId: string): Promise<void> {
+  const mine = (await bankStore.getConnection(userId))?.mode === 'live';
+  if (!mine && !(await isLive())) return;
   // Como mucho 5 segundos: un banco que no contesta no puede retener a nadie.
   await Promise.race([revokeLive(), new Promise((done) => setTimeout(done, 5000))]).catch(() => undefined);
 }

@@ -1,7 +1,10 @@
-import { bankErrorCode, finishConnection, liveProvider } from '../live';
+import { bankErrorCode, finishConnection, liveProvider, revokeBeforeLeaving } from '../live';
 
 const mockInvoke = jest.fn();
-jest.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke: (...a: unknown[]) => mockInvoke(...a) } } }));
+let mockOn: boolean | null = null;
+jest.mock('@/lib/supabase', () => ({
+  supabase: { rpc: async () => ({ data: mockOn }), functions: { invoke: (...a: unknown[]) => mockInvoke(...a) } },
+}));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({}) }));
 
 const movimiento = { id: 'm1', cuenta: 'c1', fecha: '2027-01-02', concepto: 'LUZ', centimos: -6350, divisa: 'EUR' };
@@ -44,4 +47,15 @@ it('un fallo no se recuerda y llega con su código', async () => {
 it('un código que no se conoce se cuenta como un fallo del banco', () => {
   expect(bankErrorCode('lo que sea')).toBe('proveedor');
   expect(bankErrorCode(new Error('IBAN ES12'))).toBe('proveedor');
+});
+
+it('al borrar la cuenta solo se llama al banco si está encendido', async () => {
+  mockInvoke.mockReturnValue(bien({ confirmado: true }));
+  await revokeBeforeLeaving('ana'); // sin migrar, la consulta no devuelve nada
+  mockOn = false;
+  await revokeBeforeLeaving('ana');
+  expect(mockInvoke).not.toHaveBeenCalled();
+  mockOn = true;
+  await revokeBeforeLeaving('ana');
+  expect(mockInvoke).toHaveBeenCalledTimes(1);
 });
