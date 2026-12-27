@@ -146,7 +146,13 @@ export function SplitDial({
   return (
     <View style={styles.wrap}>
       <GestureHandlerRootView style={{ width: d, height: d + gap }}>
-        <View style={StyleSheet.absoluteFill} aria-hidden importantForAccessibility="no-hide-descendants">
+        {/* Cada mitad es una ventana del círculo entero, que asoma por arriba sin verse: no debe recibir toques,
+            o tapa los campos de encima (27/12, «Concepto» no respondía en el centro). */}
+        <View
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+          aria-hidden
+          importantForAccessibility="no-hide-descendants">
           <Animated.View style={[styles.window, box, topWindow]}>
             <Animated.View style={[disc(colors.symbolTop), topDisc]} />
             <View style={[styles.face, { bottom: 0 }]}>
