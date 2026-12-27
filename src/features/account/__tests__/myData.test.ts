@@ -46,6 +46,7 @@ const base = {
   permissions: [{ group_id: 'g1', intact: true, list: [] }],
   referralCodes: [],
   bankWaitlist: [],
+  denuncias: [{ reference: 'A1B2C-3D4E5', status: 'recibida' }],
   receipts: [{ path: 'g1/e1/uno.jpg', expense_id: 'e1' }],
   others: { devices: [{ platform: 'ios' }], groups_i_left: [{ group: { id: 'g9' } }] },
 };
@@ -97,6 +98,7 @@ describe('buildMyData', () => {
     const d = buildMyData(base);
     expect(d.devices_with_notices).toHaveLength(1);
     expect(d.groups_i_left).toHaveLength(1);
+    expect(d.reports_i_sent).toHaveLength(1);
     expect(d.my_receipts[0]!.file).toBe('recibos/e1/uno.jpg');
     expect(JSON.stringify(d.reports_i_created)).not.toContain('Bruno');
   });

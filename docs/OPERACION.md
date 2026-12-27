@@ -73,7 +73,27 @@ Si alguien reclama tras borrar su cuenta: `select * from private.buscar_prueba('
 
 Si la app no pudo borrar un archivo, la tarea diaria se lo encarga a la bandeja, que no está desplegada (§3): hasta entonces `cola.pendientes` puede subir. El gasto ya no lo enseña.
 
-## 9. Claves
+## 9. Denuncias
+
+**Publicar:** migración `20261227230000_denuncias_y_avisos`, después la web. Nace cerrado y nadie nota nada.
+
+**Abrir,** solo con un buzón que lea alguien: `select private.abrir_denuncias(true, 'el-correo-real');`. Después, enviar una de prueba y contestarla. Cerrar: `select private.abrir_denuncias(false);`.
+
+**Atender,** en el editor SQL de Supabase. No llega ningún correo al recibir una: hay que mirar cada día. `salud()` deja de estar «bien» si una lleva tres días sin respuesta.
+
+```sql
+select * from private.denuncias_pendientes();  -- lo urgente, primero
+-- nada, ocultar, mostrar, bloquear o desbloquear · por qué (interno) · quién decide · respuesta que leerá quien denunció
+select private.resolver_denuncia('A1B2C-3D4E5', 'ocultar', 'Insulto en el concepto', 'Nombre', 'Hemos quitado el texto.');
+```
+
+- Si llegó por el formulario público, el último argumento es el gasto o la persona: `p_sobre => '…'`.
+- **Antes de ocultar o bloquear, piensa en quien denunció:** el grupo ve que algo se ha retirado y puede imaginar quién fue. Si hay miedo, pregúntale antes.
+- Una imagen de un menor no se contesta y ya está: se denuncia a la policía. El procedimiento lo tiene que fijar el abogado.
+- Ocultar un recibo deja de enseñarlo al momento; el archivo lo borra la bandeja (§3), que no está desplegada. Los informes ya generados no cambian.
+- Quitar el nombre de alguien sin cuenta: `ocultar` con su ficha.
+
+## 10. Claves
 
 | Clave | Dónde vive | Cambiarla |
 | --- | --- | --- |

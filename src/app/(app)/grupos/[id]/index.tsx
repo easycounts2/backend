@@ -37,6 +37,7 @@ import { JoinRequests } from '@/features/groups/JoinRequests';
 import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
 import type { Member } from '@/features/groups/types';
+import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, touchTarget, useTheme } from '@/theme';
@@ -68,6 +69,7 @@ export default function GroupDetail() {
   const { colors } = useTheme();
   const size = useCircleSize(300);
   const wide = useWide();
+  const channel = useReportChannel();
   const [shown, setShown] = useState(PREVIEW);
   const [guest, setGuest] = useState(false);
   const [newName, setNewName] = useState('');
@@ -103,9 +105,12 @@ export default function GroupDetail() {
     setAdding(true);
     setNotice(null);
     try {
-      await addMemberWithoutAccount(group!.id, newName.trim());
+      const memberId = await addMemberWithoutAccount(group!.id, newName.trim());
       setNewName('');
       await Promise.all([reload(), ledger.reload()]);
+      // Su ficha explica que hay que decírselo, y trae el mensaje escrito.
+      if (channel?.open)
+        router.push({ pathname: '/grupos/[id]/miembro/[memberId]', params: { id: group!.id, memberId } });
     } catch (e) {
       setNotice(groupErrorMessage(e));
     } finally {
@@ -113,6 +118,8 @@ export default function GroupDetail() {
     }
   }
 
+  /** Quien solo mira también puede denunciar a alguien. */
+  const openable = writer || Boolean(channel?.open);
   const waiting = archived ? 0 : awaitingMe(ledger.data.expenses, me?.id).length;
   const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
   const go =
@@ -280,9 +287,9 @@ export default function GroupDetail() {
             {members.map((m) => (
               <Pressable
                 key={m.id}
-                accessibilityRole={writer ? 'button' : undefined}
+                accessibilityRole={openable ? 'button' : undefined}
                 accessibilityLabel={`${m.display_name}. ${memberHint(m, me)}`}
-                disabled={!writer}
+                disabled={!openable}
                 onPress={() =>
                   router.push({
                     pathname: '/grupos/[id]/miembro/[memberId]',

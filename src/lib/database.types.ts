@@ -1164,6 +1164,17 @@ export type Database = {
           uploaded_at: string;
         }[];
       };
+      canal_de_denuncias: { Args: Record<string, never>; Returns: Json };
+      consultar_denuncia: { Args: { p_code: string }; Returns: Json };
+      denunciar: {
+        Args: { p_reason: string; p_client_key: string; p_expense?: string; p_member?: string; p_description?: string };
+        Returns: string;
+      };
+      denunciar_sin_cuenta: {
+        Args: { p_reason: string; p_label: string; p_description: string; p_client_key: string; p_note?: string };
+        Returns: string;
+      };
+      mis_denuncias: { Args: Record<string, never>; Returns: Record<string, Json>[] };
       mis_otros_datos: { Args: Record<string, never>; Returns: Json };
       quitar_recibo: { Args: { p_expense: string }; Returns: string };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };

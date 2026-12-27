@@ -48,6 +48,7 @@ import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
 import { useNoMessages } from '@/features/safety/api';
 import { PhrasePicker } from '@/features/safety/PhrasePicker';
+import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { serverMessage } from '@/i18n/serverMessages';
 import { analytics, track } from '@/lib/analytics';
@@ -70,6 +71,7 @@ export default function ExpenseDetail() {
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { on: quiet } = useNoMessages(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
+  const channel = useReportChannel();
   const { rule: repeats, reload: reloadRule } = useRepeat(expense);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
@@ -596,6 +598,14 @@ export default function ExpenseDetail() {
               </View>
             </View>
           </Section>
+        ) : null}
+
+        {channel?.open && mode === 'idle' ? (
+          <Button
+            label={t.reports.titleExpense}
+            variant="ghost"
+            onPress={() => router.push({ pathname: '/denunciar', params: { gasto: expense.id } })}
+          />
         ) : null}
       </Columns>
     </Screen>

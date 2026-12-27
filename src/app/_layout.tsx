@@ -92,6 +92,9 @@ function RootNavigator() {
         {/* Comprobar un informe y ayuda de seguridad: para cualquiera, con o sin cuenta */}
         <Stack.Screen name="verificar" options={{ headerShown: true }} />
         <Stack.Screen name="seguridad" options={{ headerShown: true }} />
+        {/* Denunciar, y qué se guarda de quien aparece sin cuenta: también para quien no usa easycounts */}
+        <Stack.Screen name="denunciar" options={{ headerShown: true }} />
+        <Stack.Screen name="sin-cuenta" options={{ headerShown: true }} />
         {/* Ayuda, y cómo borrar la cuenta (Google Play pide una dirección pública) */}
         <Stack.Screen name="ayuda" options={{ headerShown: true }} />
         <Stack.Screen name="borrar-cuenta" options={{ headerShown: true }} />
