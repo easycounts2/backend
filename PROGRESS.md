@@ -17,6 +17,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 47, `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. Base aplicada el 24/12 con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción (`docs/RIESGOS.md` dice qué sigue abierto).
 - PR 50, marcar un gasto como recurrente al apuntarlo o desde su ficha: base aplicada el 24/12 (`20261224141500_repetir_un_gasto`) con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción y en un móvil real.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
+- Rama `banco-infraestructura`: todo lo del banco menos el proveedor, apagado. Sin migrar ni desplegar; pide el OK de Sergio.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - No hay ninguna compilación instalable: falta `eas init`.
 
@@ -75,11 +76,11 @@ Arreglados y publicados con el PR 40 (23/12):
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
 | Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
 | **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas | Sergio y Jorge |
-| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`), para después del lanzamiento | Jorge |
+| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`): el banco entra en el lanzamiento (Sergio, 27/12). Con el acceso confirmado, `docs/BANCO_ENLAZAR.md` | Jorge |
 
 ## Pendiente de código, después de la ruta
 
-Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 29 avisos de `npm audit`, ninguno en la web publicada (`DECISIONS.md`) · 8 parches de Expo SDK 58 · banco real · widgets.
+Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 29 avisos de `npm audit`, ninguno en la web publicada (`DECISIONS.md`) · 8 parches de Expo SDK 58 · widgets.
 
 ## Pendiente de probar en un móvil real
 

@@ -1,0 +1,285 @@
+/**
+ * Banco conectado, sin nada de Deno ni de red para poder probarlo (src/features/bank/__tests__/servidor.test.ts).
+ *
+ * Lo que entra y sale del banco pasa por aquí y no se guarda: ni movimientos, ni saldos, ni cuentas. Solo queda
+ * el permiso, cifrado. Un proveedor nuevo es un archivo que cumple `Proveedor`: ver docs/BANCO_ENLAZAR.md.
+ */
+export interface Banco {
+  id: string;
+  nombre: string;
+}
+
+export interface Cuenta {
+  id: string;
+  nombre: string;
+  /** Solo los 4 últimos. El IBAN completo no sale de la función. */
+  ultimos4: string;
+  divisa: string;
+}
+
+export interface Movimiento {
+  /** El mismo movimiento, siempre el mismo id, también tras renovar: con él se evita apuntar dos veces un gasto. */
+  id: string;
+  /** Fecha contable, AAAA-MM-DD. */
+  fecha: string;
+  concepto: string;
+  /** Céntimos enteros. Negativo = cargo. */
+  centimos: number;
+  divisa: string;
+}
+
+export interface Proveedor {
+  id: string;
+  bancos(): Promise<Banco[]>;
+  /** La página del banco donde la persona da permiso. Al acabar vuelve a `vuelta` con `state` y `code`. */
+  empezar(i: { banco: string; estado: string; vuelta: string }): Promise<{ url: string }>;
+  terminar(i: { banco: string; codigo: string }): Promise<{ sesion: string; cuentas: Cuenta[]; caduca: string }>;
+  /** Solo movimientos ya contabilizados. */
+  movimientos(i: { sesion: string; cuenta: string; desde: string }): Promise<Movimiento[]>;
+  revocar(sesion: string): Promise<void>;
+}
+
+/** Lo único que se le dice a la app cuando algo va mal. El detalle puede llevar datos del banco: no sale. */
+export type Codigo = 'apagado' | 'peticion' | 'sin_permiso' | 'caducado' | 'demasiadas' | 'proveedor';
+export class Fallo extends Error {
+  codigo: Codigo;
+  constructor(codigo: Codigo) {
+    super(codigo);
+    this.codigo = codigo;
+  }
+}
+export const ESTADO_HTTP: Record<Codigo, number> = {
+  peticion: 400,
+  sin_permiso: 403,
+  caducado: 410,
+  demasiadas: 429,
+  proveedor: 502,
+  apagado: 503,
+};
+
+export interface Almacen {
+  ajustes(): Promise<{ encendido: boolean; proveedor: string | null }>;
+  empezar(i: {
+    usuario: string;
+    estado: string;
+    banco: string;
+    nombre: string;
+    destino: 'app' | 'web';
+  }): Promise<boolean>;
+  destino(estado: string): Promise<'app' | 'web' | null>;
+  canjear(usuario: string, estado: string): Promise<{ proveedor: string; banco: string; nombre: string } | null>;
+  guardar(i: { usuario: string; proveedor: string; nombre: string; sobre: string; caduca: string }): Promise<void>;
+  leer(usuario: string): Promise<{ proveedor: string; nombre: string; sobre: string; caduca: string } | null>;
+  anotarLectura(usuario: string): Promise<boolean>;
+  borrar(usuario: string): Promise<void>;
+}
+
+export interface Manos {
+  almacen: Almacen;
+  proveedor(id: string | null): Proveedor | null;
+  /** 32 bytes en base64 (secreto BANCO_CLAVE). */
+  clave: string;
+  /** La dirección pública de esta función: es la que se registra en el proveedor. */
+  vuelta: string;
+  web: string;
+  ahora(): Date;
+}
+
+// ---------- Importes ----------
+
+/**
+ * «-12.34» → -1234, sin pasar por decimales. Los proveedores dan texto con punto. Lo que no se entiende es un
+ * fallo, no un cero: un importe adivinado acaba en la cuenta de otra persona.
+ */
+export function aCentimos(texto: string): number {
+  const m = /^([+-]?)(\d{1,12})(?:\.(\d+))?$/.exec(texto.trim());
+  const decimales = m?.[3] ?? '';
+  if (!m || /[1-9]/.test(decimales.slice(2))) throw new Fallo('proveedor');
+  const n = Number(m[2]) * 100 + Number(decimales.slice(0, 2).padEnd(2, '0'));
+  return m[1] === '-' && n ? -n : n;
+}
+
+// ---------- Cifrado (AES-256-GCM) ----------
+
+const aB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join(''));
+const deB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const texto = (s: string) => new Uint8Array(new TextEncoder().encode(s));
+
+async function llave(clave: string) {
+  const bytes = deB64(clave);
+  if (bytes.length !== 32) throw new Error('BANCO_CLAVE tiene que ser de 32 bytes en base64');
+  return crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+
+/** Va atado a su dueño: el sobre de una persona copiado en la fila de otra no se abre. */
+export async function cifrar(clave: string, usuario: string, dato: unknown): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: texto(usuario) },
+    await llave(clave),
+    texto(JSON.stringify(dato)),
+  );
+  return `1.${aB64(iv)}.${aB64(new Uint8Array(c))}`;
+}
+
+export async function descifrar<T>(clave: string, usuario: string, sobre: string): Promise<T> {
+  const [version, iv, c] = sobre.split('.');
+  if (version !== '1') throw new Error('sobre desconocido');
+  const claro = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: deB64(iv), additionalData: texto(usuario) },
+    await llave(clave),
+    deB64(c),
+  );
+  return JSON.parse(new TextDecoder().decode(claro)) as T;
+}
+
+export async function huella(s: string): Promise<string> {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', texto(s)));
+  return Array.from(h, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- Peticiones de la app ----------
+
+type Permiso = { sesion: string; cuentas: string[] };
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+/** Cuánto hacia atrás se puede pedir. La app usa 60 días. */
+const DIAS = 90;
+
+/** Lo que falle del proveedor sale como «proveedor», sin su mensaje. */
+async function pedir<T>(f: () => Promise<T>): Promise<T> {
+  try {
+    return await f();
+  } catch (e) {
+    throw e instanceof Fallo ? e : new Fallo('proveedor');
+  }
+}
+
+const cadena = (v: unknown, max: number) => {
+  if (typeof v !== 'string' || !v || v.length > max) throw new Fallo('peticion');
+  return v;
+};
+
+function movimientoValido(m: Movimiento) {
+  return (
+    Boolean(m.id) &&
+    FECHA.test(m.fecha) &&
+    Number.isSafeInteger(m.centimos) &&
+    /^[A-Z]{3}$/.test(m.divisa) &&
+    typeof m.concepto === 'string'
+  );
+}
+
+export async function atender(usuario: string, cuerpo: Record<string, unknown>, h: Manos): Promise<unknown> {
+  const { almacen } = h;
+  const accion = cuerpo.accion;
+
+  async function permiso() {
+    const c = await almacen.leer(usuario);
+    if (!c) return null;
+    const p = h.proveedor(c.proveedor);
+    if (!p) throw new Fallo('apagado');
+    return { ...c, p, dentro: await descifrar<Permiso>(h.clave, usuario, c.sobre) };
+  }
+
+  // Desconectar funciona siempre, también con el banco apagado.
+  if (accion === 'desconectar') {
+    const c = await permiso();
+    // Si el proveedor no confirma, no se borra ni se dice que está hecho: se puede reintentar.
+    if (c && new Date(c.caduca) > h.ahora()) await pedir(() => c.p.revocar(c.dentro.sesion));
+    await almacen.borrar(usuario);
+    return { hecho: true };
+  }
+
+  const ajustes = await almacen.ajustes();
+  const p = ajustes.encendido ? h.proveedor(ajustes.proveedor) : null;
+  if (!p) throw new Fallo('apagado');
+
+  if (accion === 'bancos') return { bancos: await pedir(() => p.bancos()) };
+
+  if (accion === 'empezar') {
+    const banco = cadena(cuerpo.banco, 120);
+    const destino = cuerpo.destino === 'web' ? 'web' : 'app';
+    // El nombre sale de la lista del proveedor, no de lo que mande la app.
+    const elegido = (await pedir(() => p.bancos())).find((b) => b.id === banco);
+    if (!elegido) throw new Fallo('peticion');
+    const estado = aB64(crypto.getRandomValues(new Uint8Array(32)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const ida = { usuario, estado: await huella(estado), banco, nombre: elegido.nombre, destino } as const;
+    if (!(await almacen.empezar(ida))) throw new Fallo('apagado');
+    const { url } = await pedir(() => p.empezar({ banco, estado, vuelta: h.vuelta }));
+    if (!url.startsWith('https://')) throw new Fallo('proveedor');
+    return { url };
+  }
+
+  if (accion === 'terminar') {
+    const estado = cadena(cuerpo.estado, 200);
+    const codigo = cadena(cuerpo.codigo, 4000);
+    const ida = await almacen.canjear(usuario, await huella(estado));
+    if (!ida) throw new Fallo('sin_permiso');
+    if (ida.proveedor !== p.id) throw new Fallo('caducado');
+    const anterior = await permiso().catch(() => null);
+    const r = await pedir(() => p.terminar({ banco: ida.banco, codigo }));
+    if (!r.cuentas.length || !(new Date(r.caduca) > h.ahora())) throw new Fallo('proveedor');
+    const dentro: Permiso = { sesion: r.sesion, cuentas: r.cuentas.map((c) => c.id) };
+    await almacen.guardar({
+      usuario,
+      proveedor: p.id,
+      nombre: ida.nombre,
+      sobre: await cifrar(h.clave, usuario, dentro),
+      caduca: r.caduca,
+    });
+    // El permiso viejo ya no hace falta. Si no se puede retirar, caduca solo.
+    if (anterior) await anterior.p.revocar(anterior.dentro.sesion).catch(() => undefined);
+    return {
+      banco: ida.nombre,
+      caduca: r.caduca,
+      cuentas: r.cuentas.map((c) => ({ ...c, ultimos4: c.ultimos4.slice(-4) })),
+    };
+  }
+
+  if (accion === 'movimientos') {
+    const cuentas = cuerpo.cuentas;
+    const desde = cadena(cuerpo.desde, 10);
+    if (!Array.isArray(cuentas) || !cuentas.length || cuentas.length > 20 || !FECHA.test(desde))
+      throw new Fallo('peticion');
+    if (h.ahora().getTime() - Date.parse(desde) > (DIAS + 1) * 86400000) throw new Fallo('peticion');
+    const c = await permiso();
+    if (!c || !(new Date(c.caduca) > h.ahora())) throw new Fallo('caducado');
+    if (cuentas.some((id) => !c.dentro.cuentas.includes(id))) throw new Fallo('sin_permiso');
+    if (!(await almacen.anotarLectura(usuario))) throw new Fallo('demasiadas');
+    const listas = await pedir(() =>
+      Promise.all(
+        [...new Set(cuentas as string[])].map(async (cuenta) =>
+          (await c.p.movimientos({ sesion: c.dentro.sesion, cuenta, desde })).map((m) => ({ ...m, cuenta })),
+        ),
+      ),
+    );
+    const todos = listas.flat();
+    // Uno que no se entiende para la lectura entera: una lista a medias engaña.
+    if (!todos.every(movimientoValido)) throw new Fallo('proveedor');
+    return { movimientos: todos.filter((m) => m.fecha >= desde).sort((a, b) => b.fecha.localeCompare(a.fecha)) };
+  }
+
+  throw new Fallo('peticion');
+}
+
+/**
+ * La vuelta del banco. Es pública y no conecta nada: solo devuelve a la persona a donde empezó. Quien conecta es la
+ * app, con su sesión. Un estado que no se conoce va a la web, sin arrastrar lo que traiga.
+ */
+export async function volver(params: URLSearchParams, h: Manos): Promise<string> {
+  const estado = params.get('state') ?? '';
+  const destino = estado ? await h.almacen.destino(await huella(estado)) : null;
+  const q = new URLSearchParams();
+  if (!destino) q.set('fallo', 'caducado');
+  else {
+    q.set('estado', estado);
+    const codigo = params.get('code');
+    if (codigo) q.set('codigo', codigo);
+    else q.set('fallo', 'cancelado');
+  }
+  const base = destino === 'app' ? 'easycounts://' : `${h.web.replace(/\/$/, '')}/`;
+  return `${base}movimientos/vuelta?${q}`;
+}

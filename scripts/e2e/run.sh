@@ -37,6 +37,7 @@ node scripts/e2e/pagos.cjs || exit 1
 node scripts/e2e/callejones.cjs || exit 1
 node scripts/e2e/uso-diario.cjs || exit 1
 node scripts/e2e/recurrente.cjs || exit 1
+node scripts/e2e/banco.cjs || exit 1
 node scripts/e2e/sin-conexion.cjs || exit 1
 node scripts/e2e/seguridad.cjs || exit 1
 node scripts/e2e/atacante.cjs || exit 1

@@ -18,7 +18,7 @@ Cada decisión con su fecha y quién la tomó. Si una nueva contradice a otra, m
 
 - **Fecha de lanzamiento:** 30/01/2027. Funcionalidades congeladas el 25/01.
 - **Monetización** (aprobada por Sergio, falta Jorge): núcleo gratis; pase de grupo 4,99 €/mes o 39,99 €/año por grupo; 30 días de prueba sin tarjeta; beta con 3 meses gratis; referidos con 1 mes por grupo activado. RevenueCat en tiendas y Stripe en la web. El cobro está apagado con un interruptor (`billing_config`).
-- **Banco real fuera del lanzamiento:** lista de espera y comparativo de agregadores AISP (docs/BANCO_AGREGADORES.md).
+- ~~**Banco real fuera del lanzamiento**~~ (sustituida el 27/12, ver «Banco en el lanzamiento»): lista de espera y comparativo de agregadores AISP (docs/BANCO_AGREGADORES.md).
 - **Diseño «Objeto vivo»:** el círculo partido es la interfaz (DISENO.md §8). Lema: «Tus cuentas, claras. Sin discutir.».
 - **Lectura de tickets en el móvil**, sin enviar fotos a terceros.
 - **Versión para el móvil mientras no hay EAS:** la web instalable en la pantalla de inicio (PWA), desde https://easycounts-web.vercel.app.
@@ -195,3 +195,17 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **El céntimo que sobra va por el orden de la regla,** no por el identificador interno: así toca siempre a la misma persona que en el gasto de origen. En reglas ya creadas puede cambiar a quién le toca ese céntimo; el total no cambia.
 - **Constancia en dos sitios:** el historial del gasto (marcado, cambiado, en pausa, parado) y `audit_log`, donde las reglas no entraban.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Banco en el lanzamiento (27/12/2026)
+
+- **El banco real entra en el lanzamiento** (Sergio, 27/12). Se deja montado todo menos el proveedor, para que al confirmarse el acceso solo haya que enlazarlo.
+
+Lo que sigue es propuesta de Claude y se decide al fusionar:
+
+- **Apagado en el servidor,** no en la app: se enciende y se apaga con una orden, sin publicar otra versión. Desconectar funciona también apagado.
+- **Los movimientos no se guardan.** Se piden al banco, pasan por la función y viven en la memoria de la app. Cuesta más lecturas; a cambio no hay una base con los gastos de nadie.
+- **El permiso va cifrado** con una clave que no está en la base, y atado a su dueño.
+- **Un banco por persona,** de momento: la bandeja está hecha para una conexión. Conectar otro sustituye al anterior.
+- **Sin categoría sugerida** en los movimientos reales: adivinarla queda para después.
+- **Tope de 40 lecturas al día por persona,** y la app no repite antes de 15 minutos salvo que se lo pidan.
+- **Falta decidir (Sergio y Jorge):** si el banco va en el pase. `docs/MONETIZACION.md` dice que es Premium, pero el pase es por grupo y el banco es de una persona. Hoy la infraestructura no cobra nada.

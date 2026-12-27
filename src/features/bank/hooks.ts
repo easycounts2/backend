@@ -3,15 +3,15 @@ import { useCallback, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 
 import { createDemoProvider } from './demoProvider';
-import { consentExpiry, emptyInbox, type InboxState } from './rules';
+import { BankError, liveProvider } from './live';
+import { emptyInbox, type InboxState } from './rules';
 import type { ShareRule } from './shareRules';
 import { bankStore } from './store';
-import type { BankConnection, BankProvider, BankTransaction } from './types';
+import type { BankConnection, BankGrant, BankProvider, BankTransaction, ProviderMode } from './types';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
-/** Proveedor activo. Hoy solo hay demo; aquí se enchufará el proveedor AISP real (ver PROGRESS.md). */
-export function getProvider(): BankProvider {
-  return createDemoProvider();
+function providerOf(mode: ProviderMode, userId: string): BankProvider {
+  return mode === 'live' ? liveProvider(userId) : createDemoProvider();
 }
 
 const SYNC_DAYS = 60;
@@ -34,18 +34,22 @@ export function useBank() {
   const [syncing, setSyncing] = useState(false);
 
   const sync = useCallback(
-    async (c: BankConnection | null) => {
+    async (c: BankConnection | null, fresh = false) => {
       if (!userId || !c) return;
       setSyncing(true);
       try {
-        const txs = await getProvider().fetchTransactions(c.selectedAccountIds, since(SYNC_DAYS));
+        const txs = await providerOf(c.mode, userId).fetchTransactions(c.selectedAccountIds, since(SYNC_DAYS), fresh);
         const next = { ...c, lastSyncAt: new Date().toISOString(), lastError: null };
         await bankStore.setConnection(userId, next);
         setConnection(next);
         setTransactions(txs);
       } catch (e) {
         // Si falla, se dice y se conserva todo: la bandeja y el alta manual siguen funcionando.
-        const next = { ...c, lastError: e instanceof Error ? e.message : String(e) };
+        // Permiso retirado o caducado en el servidor: lo que toca es renovar, no reintentar.
+        const gone = e instanceof BankError && e.code === 'caducado';
+        const next = gone
+          ? { ...c, consentExpiresAt: new Date().toISOString(), lastError: null }
+          : { ...c, lastError: e instanceof Error ? e.message : String(e) };
         await bankStore.setConnection(userId, next);
         setConnection(next);
       } finally {
@@ -75,28 +79,27 @@ export function useBank() {
 
   useFocusLoad(load);
 
-  async function connect(selectedAccountIds: string[]) {
+  async function connect(grant: BankGrant, selectedAccountIds: string[]) {
     if (!userId) return;
-    const p = getProvider();
-    const now = new Date();
     const c: BankConnection = {
-      mode: p.mode,
-      institutionName: p.institutionName,
-      accounts: await p.listAccounts(),
+      mode: grant.mode,
+      institutionName: grant.institutionName,
+      accounts: grant.accounts,
       selectedAccountIds,
-      consentGrantedAt: now.toISOString(),
-      consentExpiresAt: consentExpiry(now).toISOString(),
+      consentGrantedAt: new Date().toISOString(),
+      consentExpiresAt: grant.expiresAt,
       lastSyncAt: null,
       lastError: null,
     };
     await bankStore.setConnection(userId, c);
     setConnection(c);
-    await sync(c);
+    await sync(c, true);
   }
 
+  /** Si el banco no confirma la baja, falla y no se borra nada: decir «desconectado» sería mentira. */
   async function disconnect() {
-    if (!userId) return;
-    await getProvider().revoke();
+    if (!userId || !connection) return;
+    await providerOf(connection.mode, userId).revoke();
     await bankStore.clear(userId);
     setConnection(null);
     setTransactions([]);
@@ -127,7 +130,7 @@ export function useBank() {
     syncing,
     connect,
     disconnect,
-    sync: () => sync(connection),
+    sync: () => sync(connection, true),
     saveInbox,
   };
 }

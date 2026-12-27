@@ -1,7 +1,7 @@
 /**
  * Estado de la conexión y de la bandeja, guardado SOLO en este dispositivo.
- * En modo demo los movimientos no salen nunca del dispositivo. Con un proveedor real, los movimientos
- * vivirán en el servidor con acceso solo para su dueño (pendiente de proveedor; ver PROGRESS.md).
+ * Los movimientos no se guardan en ningún sitio: los de demo se generan aquí y los reales se piden al banco cada vez,
+ * pasan por la función `banco` sin guardarse y viven en memoria.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 

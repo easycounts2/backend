@@ -38,3 +38,7 @@ enabled = false
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 skip_nonce_check = false
+
+# La vuelta desde la web del banco llega sin sesión: la función comprueba ella misma a quien llama con POST.
+[functions.banco]
+verify_jwt = false

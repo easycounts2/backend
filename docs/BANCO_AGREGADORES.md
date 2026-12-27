@@ -1,6 +1,6 @@
 # Banco conectado: comparativa de agregadores AISP para España
 
-Actualizado el 22/12/2026. **El banco queda fuera del lanzamiento del 30/01.** En la app hay una lista de espera (Movimientos › «Apuntarme»).
+Actualizado el 22/12/2026. **Desde el 27/12 el banco entra en el lanzamiento** (Sergio), cuando un proveedor confirme el acceso. Mientras, en la app hay una lista de espera (Movimientos › «Apuntarme»). Cómo enlazarlo: `BANCO_ENLAZAR.md`.
 
 **Aviso:** casi ningún proveedor publica precios. Las cifras de abajo proceden de terceros, a menudo competidores, y valen solo como orden de magnitud. Hay que pedir presupuesto por escrito a 3 o 4 de ellos (tarea de Jorge).
 

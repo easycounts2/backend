@@ -34,7 +34,8 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Encargos pendientes | `private.outbox` ⏳ | Nadie por la API | Se vacían al hacerse; la fila, 7 días |
 | Contador de peticiones | `private.request_usage` | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
 | Métricas de uso | `product_events` | Nadie por la API | 13 meses. Solo con permiso, sin cuenta ni importes |
-| Movimientos del banco (hoy, demo) | **Solo en el dispositivo** | Su dueño | Hasta desconectar o cerrar sesión |
+| Movimientos del banco | **En ningún sitio.** Demo: se generan en el dispositivo. Real (apagado): pasan por la función `banco` sin guardarse y viven en la memoria de la app | Su dueño | Hasta cerrar la app |
+| Permiso del banco real (apagado) | `private.bank_connections`, cifrado con una clave que no está en la base. La app no lo lee | Nadie | Hasta desconectar, borrar la cuenta o volver a conectar. Al caducar deja de servir |
 | Copia para leer sin conexión, reglas, Bizum/IBAN | **Solo en el dispositivo** | Quien lo desbloquee | Hasta cerrar sesión o borrar la cuenta |
 
 ## Quién trata los datos
@@ -56,4 +57,4 @@ Frankfurter (tipos de cambio) recibe dos monedas y una fecha: ningún dato perso
 | Acceso y portabilidad | Perfil › «Descargar mis datos»; grupo: CSV, PDF e informe con todas las versiones | `myData.test.ts`, `dinero.cjs`, `registro_encadenado_test.sql` |
 | Supresión | Perfil › «Borrar mi cuenta» | `privacidad_y_borrado_test.sql`: busca el nombre y el id en **todas** las tablas. Los archivos los borra el trabajador, sin desplegar |
 | Retirar permisos | Métricas y novedades en Perfil; enlaces en el grupo; sesiones, una o todas | `fase1_cuentas_test.sql`, `seguridad.cjs` |
-| Desconectar el banco | Movimientos › desconectar (demo) | Con banco real habrá que repetirlo |
+| Desconectar el banco | Movimientos › desconectar | Con el banco real se retira primero en el proveedor; si no lo confirma, no se dice que está hecho |

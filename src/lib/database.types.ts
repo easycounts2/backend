@@ -1154,6 +1154,7 @@ export type Database = {
       canjear_referido: { Args: { p_group: string; p_code: string }; Returns: undefined };
       usar_dias_referido: { Args: { p_group: string }; Returns: string };
       apuntarme_lista_banco: { Args: { p_bank?: string }; Returns: undefined };
+      banco_disponible: { Args: Record<PropertyKey, never>; Returns: boolean };
       salir_lista_banco: { Args: Record<PropertyKey, never>; Returns: undefined };
       guardar_avisos: {
         Args: { p_group: string; p_muted: boolean; p_muted_kinds: Database['public']['Enums']['notice_kind'][] };
