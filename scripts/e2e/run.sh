@@ -30,6 +30,7 @@ node scripts/e2e/gateway.cjs > /tmp/e2e-gateway.log 2>&1 &
 node scripts/e2e/srv.cjs > /dev/null 2>&1 &
 sleep 2; mkdir -p "$SHOTS"; rm -f "$SHOTS"/*.png
 node scripts/e2e/flow.cjs || exit 1
+node scripts/e2e/toques.cjs || exit 1
 node scripts/e2e/segunda-persona.cjs || exit 1
 node scripts/e2e/registro.cjs || exit 1
 node scripts/e2e/dinero.cjs || exit 1
