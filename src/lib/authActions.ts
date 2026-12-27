@@ -25,6 +25,7 @@ function client() {
   return supabase;
 }
 
+/** Quien llama ya ha comprobado la casilla de los 18 años (`AgeCheck`): viaja con el alta. */
 export async function signUpWithEmail(input: {
   name: string;
   email: string;
@@ -43,6 +44,7 @@ export async function signUpWithEmail(input: {
         display_name: input.name.trim(),
         consent_version: CONSENT_VERSION,
         terms_accepted: true,
+        adult_confirmed: true,
         marketing_opt_in: input.marketing,
       },
     },

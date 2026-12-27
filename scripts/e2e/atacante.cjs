@@ -33,7 +33,7 @@ const call = (token, path, body, method = body ? 'POST' : 'GET') =>
 const person = (name) => {
   const id = crypto.randomUUID();
   q(
-    `insert into auth.users (id, email, raw_user_meta_data) values ('${id}', '${id}@prueba.es', '{"display_name":"${name}"}')`,
+    `insert into auth.users (id, email, raw_user_meta_data) values ('${id}', '${id}@prueba.es', '{"display_name":"${name}","consent_version":"v1","terms_accepted":true,"adult_confirmed":true}')`,
   );
   return { id, t: jwt(id) };
 };

@@ -56,6 +56,7 @@ const ok = (n, c, x = '') => {
     await i.nth(0).fill(name);
     await i.nth(1).fill('s@example.com');
     await i.nth(2).fill('contrasena123');
+    await p.getByRole('checkbox', { name: 'Tengo 18 años o más' }).click();
   }
   for (const o of [{ k: 'm-' }, { k: 's-', w: 320, h: 568 }, { k: 'o-', dark: 1 }]) {
     console.log('==', o.k);
@@ -80,6 +81,7 @@ const ok = (n, c, x = '') => {
     await i.nth(0).fill('Sergio');
     await i.nth(1).fill('s@example.com');
     await i.nth(2).fill('contrasena123');
+    await p.getByRole('checkbox', { name: 'Tengo 18 años o más' }).click();
     await p.waitForTimeout(400);
     const t = Date.now();
     await B.click();

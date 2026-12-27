@@ -23,6 +23,8 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Dato | Dónde | Quién lo ve | Cuánto dura |
 | --- | --- | --- | --- |
 | Correo, contraseña (cifrada con hash), sesiones | `auth.*` | Nadie por la API | Hasta borrar la cuenta |
+| Que ha dicho tener 18 años o más, y cuándo (nunca la fecha de nacimiento) ⏳ | `profiles`, `consent_events` | Solo su dueño | Hasta borrar la cuenta |
+| Prueba de aceptación: qué, qué versión y cuándo, con la huella del correo ⏳ | `private.consent_proofs` | Nadie por la API; se busca con `private.buscar_prueba` | 3 años desde que se borra la cuenta (plazo propuesto, pendiente del abogado). De invitados sin correo, nada |
 | Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño ⏳. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
 | Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona ⏳ |
 | Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |

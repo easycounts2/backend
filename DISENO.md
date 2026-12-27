@@ -549,3 +549,7 @@ La franja de la hora es parte de la pantalla: mismo color que lo que tiene debaj
 - **El botón dice lo que hace:** «Guardar y repetir cada mes», no un «Guardar» igual para todo.
 - El interruptor va a la vista, pegado al reparto, no dentro de «Fecha, categoría y más».
 - Con los importes ocultos, el rastro enseña el corte del logo, no el reparto.
+
+## 15. La edad (27/12/2026)
+
+`AgeCheck`: casilla, y al intentarlo sin marcar, borde rojo y una frase que dice por qué. En el registro cuenta como cuarto paso del círculo: se cierra al marcarla. En la invitación va en la barra fija, pegada al botón. Sin fecha de nacimiento, sin pantalla aparte y sin tono de reproche.

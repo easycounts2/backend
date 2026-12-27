@@ -2,7 +2,7 @@
 // gasto, saca el informe (PDF, CSV y archivo de datos) y alguien SIN cuenta lo comprueba. Luego se
 // cambia un dato por detrás y tiene que notarse. Al final, un grupo «sin mensajes» entre dos personas.
 // Se lanza después de flow.cjs (ver run.sh).
-const { chromium, devices, BASE, audit } = require('./lib.cjs');
+const { adult, chromium, devices, BASE, audit } = require('./lib.cjs');
 const { execSync } = require('child_process');
 const { createHash } = require('crypto');
 const fs = require('fs');
@@ -46,6 +46,7 @@ async function register(p, name, email) {
     .getByLabel(/contraseña/i)
     .first()
     .fill('Contrasena-segura-1');
+  await adult(p).click();
   await button(p, 'Crear cuenta').click();
   await p.waitForURL(/primer-grupo/, { timeout: 30000 });
 }

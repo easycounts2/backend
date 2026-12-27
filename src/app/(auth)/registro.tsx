@@ -3,6 +3,7 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { type HostInstance, StyleSheet, type TextInput, View } from 'react-native';
 
 import { useCaptcha } from '@/components/captcha';
+import { AgeCheck } from '@/components/AgeCheck';
 import { FormHead, HEAD_CIRCLE } from '@/components/FormHead';
 import { LegalLine } from '@/components/LegalLine';
 import { PasswordField } from '@/components/PasswordField';
@@ -21,13 +22,15 @@ import { circle, space } from '@/theme';
 type Field = 'name' | 'email' | 'password';
 
 /**
- * Tres campos y un botón. Lo opcional (novedades, métricas) se pregunta después, con el primer grupo
+ * Tres campos, la edad y un botón. Lo opcional (novedades, métricas) se pregunta después, con el primer grupo
  * ya creado (`ConsentCard`). El círculo de la cabecera sigue su camino hasta la película.
  */
 export default function SignUp() {
   const [values, setValues] = useState<Record<Field, string>>({ name: '', email: '', password: '' });
   // Cada campo avisa al salir de él, no antes: nadie se equivoca mientras escribe.
   const [seen, setSeen] = useState<Partial<Record<Field, boolean>>>({});
+  const [adult, setAdult] = useState(false);
+  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const captcha = useCaptcha();
@@ -47,7 +50,7 @@ export default function SignUp() {
     email: validateEmail(values.email),
     password: validatePassword(values.password),
   };
-  const missing = Object.values(errors).filter(Boolean).length;
+  const missing = Object.values(errors).filter(Boolean).length + (adult ? 0 : 1);
 
   const field = (f: Field) => ({
     value: values[f],
@@ -60,6 +63,7 @@ export default function SignUp() {
 
   async function submit() {
     setSeen({ name: true, email: true, password: true });
+    setTried(true);
     setError(null);
     if (missing) return;
     setBusy(true);
@@ -84,7 +88,7 @@ export default function SignUp() {
 
   return (
     <Screen>
-      <FormHead title={t.auth.signUp.title} left={missing / 3} circleRef={head} />
+      <FormHead title={t.auth.signUp.title} left={missing / 4} circleRef={head} />
       <SocialSignIn onError={setError} />
       <View style={styles.form}>
         <TextField
@@ -121,6 +125,7 @@ export default function SignUp() {
           returnKeyType="done"
           onSubmitEditing={() => void submit()}
         />
+        <AgeCheck checked={adult} onChange={setAdult} missing={tried} />
         {captcha.node}
         <View style={styles.action}>
           <Button label={t.auth.signUp.submit} loading={busy} disabled={!captcha.ready} onPress={() => void submit()} />

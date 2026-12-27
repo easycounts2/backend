@@ -21,6 +21,8 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Aceptado por silencio pactado al vencer el plazo.': 'Accepted by agreed silence when the deadline passed.',
   'Se ha retirado un archivo adjunto que no era una foto ni un PDF.':
     "An attachment that wasn't a photo or a PDF has been removed.",
+  // Edad.
+  'Confirma que tienes 18 años o más para continuar.': 'Confirm that you are 18 or older to continue.',
   // Gastos que se repiten.
   'Ese envío ya se usó para otro gasto recurrente': 'That submission was already used for another recurring expense',
   'Solo quien lo apuntó o un administrador puede hacer que se repita':

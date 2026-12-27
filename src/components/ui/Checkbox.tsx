@@ -9,11 +9,13 @@ interface Props {
   label: string;
   checked: boolean;
   onChange: (value: boolean) => void;
+  /** Falta marcarla: el borde lo dice, y quien la usa explica por qué al lado. */
+  invalid?: boolean;
   /** Enlace opcional a la derecha (p. ej. "Leer"). */
   action?: { label: string; onPress: () => void };
 }
 
-export function Checkbox({ label, checked, onChange, action }: Props) {
+export function Checkbox({ label, checked, onChange, invalid, action }: Props) {
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
@@ -29,7 +31,7 @@ export function Checkbox({ label, checked, onChange, action }: Props) {
           style={[
             styles.box,
             {
-              borderColor: checked ? colors.primary : colors.border,
+              borderColor: checked ? colors.primary : invalid ? colors.danger : colors.textMuted,
               backgroundColor: checked ? colors.primary : colors.surface,
             },
           ]}>
