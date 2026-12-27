@@ -1,6 +1,6 @@
 // Recorrido completo con dos personas: registro, grupo, invitación, gasto, aceptación y liquidación.
 // Falla (exit 1) si alguna comprobación no se cumple. Se lanza con scripts/e2e/run.sh.
-const { chromium, BASE, person, shot, text } = require('./lib.cjs');
+const { adult, chromium, BASE, person, shot, text } = require('./lib.cjs');
 const { execSync } = require('child_process');
 const fails = [];
 function check(ok, what) {
@@ -17,6 +17,7 @@ async function register(p, name, email) {
     .getByLabel(/contraseña/i)
     .first()
     .fill('Contrasena-segura-1');
+  await adult(p).click();
   await shot(p, 'registro');
   await p.getByRole('button', { name: 'Crear cuenta' }).click();
   await p.waitForTimeout(2500);
@@ -61,6 +62,7 @@ async function register(p, name, email) {
     await bruno.locator('input[aria-label="Nombre"]').last().fill('Bruno');
     await bruno.locator('input[aria-label*="mail"]').last().fill('bruno@prueba.es');
     await bruno.locator('input[aria-label^="Contraseña"]').last().fill('Contrasena-segura-1');
+    await adult(bruno).click();
     await bruno.getByRole('button', { name: 'Crear cuenta' }).click();
     await bruno.waitForTimeout(3000);
     await shot(bruno, 'invitacion-con-cuenta');

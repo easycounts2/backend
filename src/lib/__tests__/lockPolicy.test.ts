@@ -1,4 +1,4 @@
-import { CONSENT_VERSION, needsConsent } from '../legal';
+import { CONSENT_VERSION, needsConsent, OLDEST_VALID_VERSION } from '../legal';
 import { LOCK_AFTER_MS, shouldLock } from '../lockPolicy';
 
 describe('bloqueo con Face ID / huella', () => {
@@ -27,5 +27,16 @@ describe('consentimientos', () => {
     expect(needsConsent({ terms_accepted_at: '2026-12-20T10:00:00Z', consent_version: '2020-01-01' })).toBe(true);
     expect(needsConsent({ terms_accepted_at: '2026-12-20T10:00:00Z', consent_version: CONSENT_VERSION })).toBe(false);
     expect(needsConsent(null)).toBe(false);
+    // Un texto más claro no obliga a nadie a volver a aceptar; subir OLDEST_VALID_VERSION, sí.
+    expect(needsConsent({ terms_accepted_at: '2026-12-22T10:00:00Z', consent_version: OLDEST_VALID_VERSION })).toBe(
+      false,
+    );
+    expect(
+      needsConsent({
+        terms_accepted_at: '2026-12-20T10:00:00Z',
+        consent_version: CONSENT_VERSION,
+        must_confirm_age: true,
+      }),
+    ).toBe(true);
   });
 });

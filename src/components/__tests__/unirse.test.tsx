@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import Join from '@/app/unirse/[token]';
+import { pendingInvite } from '@/features/groups/invites';
 import { t } from '@/i18n';
+import { AGE_PENDING } from '@/lib/legal';
 import { ThemeProvider } from '@/theme';
 
 const TOKEN = 'Ab3_-xYz0123456789ABCDEFghijklmn';
@@ -61,12 +63,15 @@ describe('unirse con un enlace', () => {
   const typeName = async (n: string) => fireEvent.changeText(await screen.findByLabelText(t.join.askName), n);
   const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
 
-  it('sin cuenta entra con su nombre y un solo toque', async () => {
+  const adult = async () => fireEvent.press(await screen.findByRole('checkbox', { name: t.consent.age }));
+
+  it('sin cuenta entra con su nombre, la edad y un botón', async () => {
     mockSession = null;
     mockPreview.mockResolvedValue({ ...preview, unclaimed: [] });
     await renderScreen();
     expect(await screen.findByText(t.join.invite('Piso Malasaña'))).toBeTruthy();
     await typeName(' Bruno ');
+    await adult();
     await press(t.join.submit);
     expect(mockGuestIn).toHaveBeenCalledWith('Bruno', undefined);
     expect(mockJoin).toHaveBeenCalledWith(TOKEN, null, 'Bruno');
@@ -82,11 +87,32 @@ describe('unirse con un enlace', () => {
     expect(mockGuestIn).not.toHaveBeenCalled();
   });
 
+  it('sin decir que tiene 18 años o más no crea nada, y dice qué falta', async () => {
+    mockSession = null;
+    await renderScreen();
+    await typeName('Bruno');
+    await press(t.join.submit);
+    expect(screen.getByText(t.consent.ageRequired)).toBeTruthy();
+    expect(mockGuestIn).not.toHaveBeenCalled();
+  });
+
+  it('con sesión pero sin haber dicho la edad, guarda la invitación y va a preguntarla', async () => {
+    mockSession = { user: { id: 'u-bruno' } };
+    mockJoin.mockRejectedValueOnce({ code: AGE_PENDING, message: 'x' });
+    await renderScreen();
+    expect(await screen.findByRole('button', { name: t.join.submit })).toBeTruthy();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    await press(t.join.submit);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
+    expect(await pendingInvite.take()).toBe(TOKEN);
+  });
+
   it('si ya le habían apuntado, se lo propone pero no lo da por hecho', async () => {
     mockSession = null;
     mockPreview.mockResolvedValueOnce({ ...preview, unclaimed: [] });
     await renderScreen();
     await typeName('bruno');
+    await adult();
     await press(t.join.submit);
     expect((await screen.findByRole('radio', { name: 'Bruno' })).props.accessibilityState).toMatchObject({
       checked: true,
@@ -102,6 +128,7 @@ describe('unirse con un enlace', () => {
     mockJoin.mockRejectedValueOnce(new Error('Sin red'));
     await renderScreen();
     await typeName('Bruno');
+    await adult();
     await press(t.join.submit);
     expect(await screen.findByText('Sin red')).toBeTruthy();
     await press(t.join.submit);

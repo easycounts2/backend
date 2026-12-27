@@ -114,6 +114,7 @@ http
               return res.end('RECIBO DE PRUEBA');
             }
             // adjuntar_recibo comprueba que el archivo existe, y el almacén quita la fila al borrarlo.
+            if (path.startsWith('/storage/v1/object/list/')) return send(res, 200, []);
             const upload = path.match(/^\/storage\/v1\/object\/(\w+)\/(.+)$/);
             if (upload && req.method === 'POST')
               sql(

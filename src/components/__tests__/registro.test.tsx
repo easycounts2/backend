@@ -23,15 +23,18 @@ function renderScreen() {
   );
 }
 
+const age = () => screen.getByRole('checkbox', { name: t.consent.age });
+
 describe('registro', () => {
   beforeEach(() => {
     mockReplace.mockReset();
     mockSignUp.mockReset();
   });
 
-  it('no pide permisos opcionales ni enseña datos de ejemplo; las condiciones van en una línea con enlaces', async () => {
+  it('la única casilla es la de la edad, sin marcar; ni permisos opcionales ni datos de ejemplo', async () => {
     await renderScreen();
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(age().props.accessibilityState).toMatchObject({ checked: false });
     expect(screen.queryByPlaceholderText(/.+/)).toBeNull();
     expect(screen.getByText(t.consent.termsLink)).toBeTruthy();
     expect(screen.getByText(t.consent.privacyLink)).toBeTruthy();
@@ -55,6 +58,7 @@ describe('registro', () => {
     await fireEvent.changeText(screen.getByLabelText(t.auth.name), 'Lucía');
     await fireEvent.changeText(screen.getByLabelText(t.auth.email), 'lucia@example.com');
     await fireEvent.changeText(screen.getByLabelText(t.auth.password), 'cuentasclaras26');
+    await fireEvent.press(age());
     await fireEvent.press(screen.getByRole('button', { name: t.auth.signUp.submit }));
     await waitFor(() =>
       expect(mockSignUp).toHaveBeenCalledWith({
@@ -70,12 +74,26 @@ describe('registro', () => {
     });
   });
 
+  it('sin decir que tiene 18 años o más no se crea nada, y dice por qué', async () => {
+    await renderScreen();
+    await fireEvent.changeText(screen.getByLabelText(t.auth.name), 'Lucía');
+    await fireEvent.changeText(screen.getByLabelText(t.auth.email), 'lucia@example.com');
+    await fireEvent.changeText(screen.getByLabelText(t.auth.password), 'cuentasclaras26');
+    expect(screen.queryByText(t.consent.ageRequired)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t.auth.signUp.submit }));
+    expect(screen.getByText(t.consent.ageRequired)).toBeTruthy();
+    expect(mockSignUp).not.toHaveBeenCalled();
+    await fireEvent.press(age());
+    expect(screen.queryByText(t.consent.ageRequired)).toBeNull();
+  });
+
   it('muestra el error de Supabase en castellano', async () => {
     mockSignUp.mockRejectedValue({ code: 'user_already_exists' });
     await renderScreen();
     await fireEvent.changeText(screen.getByLabelText(t.auth.name), 'Lucía');
     await fireEvent.changeText(screen.getByLabelText(t.auth.email), 'lucia@example.com');
     await fireEvent.changeText(screen.getByLabelText(t.auth.password), 'cuentasclaras26');
+    await fireEvent.press(age());
     await fireEvent.press(screen.getByRole('button', { name: t.auth.signUp.submit }));
     expect(await screen.findByText(t.auth.errors.userExists)).toBeTruthy();
   });

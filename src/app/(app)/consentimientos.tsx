@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AgeCheck } from '@/components/AgeCheck';
 import { LegalLine } from '@/components/LegalLine';
 import { Button, Logo, Notice, Screen, Text } from '@/components/ui';
 import { preloadFilm } from '@/features/film/source';
@@ -11,22 +12,29 @@ import { space } from '@/theme';
 
 /**
  * Condiciones y privacidad para quien entra con Apple/Google o cuando cambian los textos legales.
+ * Quien aún no ha dicho que tiene 18 años o más lo marca aquí: con Apple y Google no hay otro sitio.
  * Lo opcional se pregunta después (`ConsentCard`) y lo que ya estuviera dado se respeta.
  */
 export default function Consents() {
   const { acceptConsents, profile } = useProfile();
   const { signOut } = useAuth();
+  const [adult, setAdult] = useState(false);
+  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Con Apple o Google no se pasa por el formulario de registro: se precarga aquí.
   useEffect(() => preloadFilm(), []);
 
+  const askAge = !profile?.adult_confirmed_at;
+
   async function submit() {
+    setTried(true);
+    if (askAge && !adult) return;
     setBusy(true);
     setError(null);
     try {
-      await acceptConsents(profile?.marketing_opt_in ?? false);
+      await acceptConsents(profile?.marketing_opt_in ?? false, askAge);
     } catch {
       setError(t.auth.errors.unknown);
     } finally {
@@ -43,6 +51,7 @@ export default function Consents() {
         </Text>
         <Text tone="muted">{t.consent.body}</Text>
       </View>
+      {askAge ? <AgeCheck checked={adult} onChange={setAdult} missing={tried} /> : null}
       <Notice message={error} />
       <Button label={t.consent.submit} loading={busy} onPress={submit} />
       <LegalLine action={t.consent.submit} />
