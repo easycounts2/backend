@@ -49,7 +49,7 @@ Avisos, borrado de archivos y revisión de recibos. Sin desplegar. Pasos de Serg
 | Entorno | Hoy | Falta |
 | --- | --- | --- |
 | Desarrollo | Postgres y PostgREST locales, datos inventados | — |
-| Pruebas | **No existe** | Segundo proyecto de Supabase y las vistas previas de Vercel apuntando a él |
+| Pruebas | **No existe** | Segundo proyecto de Supabase y las vistas previas de Vercel (ramas `vista-*`) apuntando a él |
 | Producción | Supabase + Vercel | Copias |
 
 ## 6. Claves

@@ -27,7 +27,7 @@ Punto de partida: `main` en `967dbed`. Durante el trabajo se fusionó el PR 31 (
 2. **Nada impedía publicar sin que nadie lo decidiera.** `main` despliega a producción, no está protegida, y la cuenta que abre los PR es la misma que los fusiona, con permiso de administración. Hooks y reglas reducen el riesgo; solo la protección de la rama lo cierra.
 3. **El 30 de enero depende de cosas que aún no han empezado.** Sin `eas init` no hay compilación el 28, y la prueba de Google deja unos 4 días de margen. Además, Google exige cuenta de **organización** a quien ofrece servicios financieros. easycounts no mueve dinero, pero va en Finanzas: confirmarlo con Google **antes** de crear la cuenta personal.
 
-También: la web está en el plan Hobby de Vercel, pensado para uso no comercial. Revisar sus condiciones antes de encender el cobro.
+También: la web está en el plan gratuito de Vercel (Hobby), que sus condiciones limitan a uso personal o no comercial (revisado el 27/12). Hay que pasar a Pro, o a otro alojamiento, antes de abrir como negocio. Ver `docs/VERCEL.md`.
 
 ## Dónde vive cada cosa
 
