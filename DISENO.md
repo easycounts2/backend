@@ -553,3 +553,7 @@ La franja de la hora es parte de la pantalla: mismo color que lo que tiene debaj
 ## 15. La edad (27/12/2026)
 
 `AgeCheck`: casilla, y al intentarlo sin marcar, borde rojo y una frase que dice por qué. En el registro cuenta como cuarto paso del círculo: se cierra al marcarla. En la invitación va en la barra fija, pegada al botón. Sin fecha de nacimiento, sin pantalla aparte y sin tono de reproche.
+
+## 16. Contar sin preguntar (27/12/2026)
+
+`grupos/[id]/acuerdo`: el círculo partido es el acuerdo. Las mitades se separan según cuántas personas faltan y se juntan con el sí de todas; debajo, «Falta 1 de 2». Después, qué contaría y quién ha dicho que sí. Los dos botones van fijos y juntos: aceptar, o «Prefiero que se pregunte», que no riñe ni insiste. En el grupo solo sale un aviso a quien falta, y desaparece si prefiere que no.

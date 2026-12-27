@@ -1,11 +1,12 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DuoCircle } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
-import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, Section, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
 import { centsToInput, formatCents, parseAmount } from '@/domain';
+import { isRunning, missingMembers, rulesInForce } from '@/features/expenses/agreement';
 import {
   agreeSilence,
   deleteRule,
@@ -20,6 +21,7 @@ import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
 import { missingRules, templatesFor, type RuleTemplate } from '@/features/expenses/ruleTemplates';
 import { generalFreedom } from '@/features/expenses/summaries';
 import type { ApprovalMode, ApprovalRule } from '@/features/expenses/types';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
@@ -47,6 +49,7 @@ function GroupRules() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, error: groupError, reload: reloadGroup } = useGroup(id);
+  const { agreement, reload: reloadAgreement } = useAgreement(id);
   const [rules, setRules] = useState<ApprovalRule[] | null>(null);
   const [agreed, setAgreed] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -87,6 +90,10 @@ function GroupRules() {
   const admin = isAdminRole(me?.role) && !group.archived_at;
   const decisionDays = group.decision_days ?? 3;
   const missing = silenceMissing(activeMembers(group), agreed);
+  const waitingIds = missingMembers(agreement);
+  const waiting = activeMembers(group)
+    .filter((m) => waitingIds.includes(m.id))
+    .map((m) => (m.id === me?.id ? t.groups.you : m.display_name));
   const iAgreed = !!me && agreed.includes(me.id);
   const canAgree = !!me && me.role !== 'observer' && !group.archived_at;
 
@@ -96,7 +103,7 @@ function GroupRules() {
   ];
   const modeOptions = MODES.map((m) => ({ value: m, label: r.modes[m].title }));
 
-  const freedom = generalFreedom(rules, Boolean(group.auto_accept));
+  const freedom = generalFreedom(rulesInForce(rules, agreement), isRunning(agreement, null));
   const word =
     freedom.kind === 'all'
       ? r.all
@@ -148,7 +155,7 @@ function GroupRules() {
       await fn();
       after?.();
       setNotice({ message: done, tone: 'info' });
-      await load();
+      await Promise.all([load(), reloadAgreement()]);
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
     } finally {
@@ -176,8 +183,19 @@ function GroupRules() {
       {!admin ? <Notice tone="info" message={r.adminOnly} /> : null}
       <Notice message={notice?.message} tone={notice?.tone} />
 
+      {agreement?.items.length ? (
+        <Section>
+          <ListRow
+            icon="acuerdo"
+            label={t.expenses.agreement.title}
+            hint={waiting.length ? t.expenses.agreement.missing(waiting.join(', ')) : t.expenses.agreement.running}
+            onPress={() => router.push({ pathname: '/grupos/[id]/acuerdo', params: { id: group.id } })}
+          />
+        </Section>
+      ) : null}
+
       <Section inset>
-        {rules.length === 0 ? <Text tone="muted">{group.auto_accept ? r.noneAuto : r.none}</Text> : null}
+        {rules.length === 0 ? <Text tone="muted">{isRunning(agreement, null) ? r.noneAuto : r.none}</Text> : null}
         {rules.map((rule) => (
           <View key={rule.id} style={styles.ruleRow}>
             <View>
@@ -187,6 +205,9 @@ function GroupRules() {
               <Text variant="caption" tone="muted">
                 {r.modes[rule.mode].body}
               </Text>
+              {rule.mode !== 'ask' && agreement && !isRunning(agreement, rule.id) ? (
+                <Text variant="caption">{t.expenses.agreement.held}</Text>
+              ) : null}
             </View>
             {admin ? (
               <View style={styles.ruleActions}>

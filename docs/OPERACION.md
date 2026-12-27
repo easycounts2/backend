@@ -60,7 +60,13 @@ Avisos, borrado de archivos y revisión de recibos. Sin desplegar. Pasos de Serg
 
 Si alguien reclama tras borrar su cuenta: `select * from private.buscar_prueba('su@correo');` dice qué aceptó y cuándo. La clave de las huellas está en `private.estado` (`clave_pruebas`): va en la copia y no se cambia, o las pruebas guardadas dejan de poder buscarse.
 
-## 7. Claves
+## 7. Contar sin preguntar, con el sí de todos
+
+1. Aplicar `20261227210000_acuerdo_de_todos`. Nace apagada: todo sigue igual.
+2. Publicar la web, que es la que explica qué se propone y deja aceptarlo.
+3. Encender: `select private.exigir_acuerdo(true);`. Los grupos que ya contaban sin preguntar se paran hasta que lo acepten todas las personas con cuenta (el 27/12 no había ninguno: comprobarlo antes con `select count(*) from groups where auto_accept;` y `select count(*) from approval_rules where mode <> 'ask';`).
+
+## 8. Claves
 
 | Clave | Dónde vive | Cambiarla |
 | --- | --- | --- |

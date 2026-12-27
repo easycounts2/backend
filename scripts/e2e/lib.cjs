@@ -31,6 +31,7 @@ const SCREENS = [
   ['estadisticas', '/estadisticas'],
   ['ajustes', '/ajustes'],
   ['reglas', '/reglas'],
+  ['acuerdo', '/acuerdo'],
   ['preaprobaciones', '/preaprobaciones'],
   ['presupuesto', '/presupuesto'],
   ['recurrentes', '/recurrentes'],

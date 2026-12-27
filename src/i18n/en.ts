@@ -720,7 +720,7 @@ export const en: Messages = {
         "Decide together which expenses count without asking and which need permission. The category's rule wins; within it, the lowest amount that covers the expense.",
       adminOnly: 'Only group admins can change the rules. Everyone can see them.',
       none: 'No rules: every expense asks the other people involved for permission.',
-      noneAuto: 'No rules: expenses count when added (accept automatically is on).',
+      noneAuto: 'No rules: expenses count when added, because you all accepted it.',
       modes: {
         preapproved: { title: 'Pre-approved', body: 'Counts when added, without asking.' },
         ask: { title: 'Ask for permission', body: "Doesn't count until the others accept it." },
@@ -748,7 +748,7 @@ export const en: Messages = {
       docDays: 'Days to attach the receipt',
       mode: 'What happens',
       save: 'Save rule',
-      saved: 'Rule saved.',
+      saved: 'Rule saved. If it counts without asking, it starts when everyone with an account accepts it.',
       delete: 'Remove',
       deleted: 'Rule removed.',
       cancel: 'Cancel',
@@ -1056,7 +1056,37 @@ export const en: Messages = {
     },
     autoAccept: 'Accept expenses automatically',
     autoAcceptHint:
-      'If on, expenses count in the balance as soon as they are added, without the others accepting them.',
+      'Expenses would count as soon as they are added. It starts when everyone with an account accepts; until then each expense is asked.',
+    agreement: {
+      title: 'Count without asking',
+      intro:
+        'These expenses would enter the balance when added, with nobody accepting them first. It only happens if everyone with an account says yes. If the rules change or someone joins, everyone is asked again.',
+      none: 'Every expense is asked here.',
+      introOn:
+        'These expenses enter the balance when added, with nobody accepting them first. Anyone can withdraw it. If the rules change or someone joins, everyone is asked again.',
+      rulesHint: 'All the rules of the group, including those that ask.',
+      running: 'Accepted by everyone',
+      waiting: (n: number, of: number) => `${n} of ${of} to go`,
+      missing: (names: string) => `On hold. Still to accept: ${names}.`,
+      what: 'What would count',
+      auto: 'Every expense',
+      urgent: (days: number) =>
+        `Counts when added. Without the receipt in ${days} ${days === 1 ? 'day' : 'days'}, it asks for permission.`,
+      on: 'Running',
+      held: 'On hold: for now it asks.',
+      who: 'Who has accepted',
+      yes: 'Accepted',
+      notYet: 'Not yet',
+      agree: 'I accept counting without asking',
+      later: 'I prefer to be asked',
+      agreed: 'Saved. You can withdraw it at any time.',
+      withdraw: 'Withdraw my agreement',
+      withdrawHint: 'New expenses will be asked again. Those that already count do not change.',
+      withdrawn: 'Withdrawn. From now on every expense is asked.',
+      proposed: 'Proposed. It starts when everyone with an account accepts.',
+      banner: 'Someone proposes that some expenses count without asking in this group. Your answer is missing.',
+      see: 'See what changes',
+    },
     export: {
       title: 'Export',
       hint: "Download the group's expenses, payments and balances for your accountant, a lawyer or your records.",
@@ -1775,7 +1805,7 @@ export const en: Messages = {
     items: [
       {
         q: 'When does an expense count towards the balance?',
-        a: 'When the people with an account who are part of it accept it. Until then it shows as pending and does not move the balance. A group can set rules so that some expenses count without asking: see “Approval rules”.',
+        a: 'When the people with an account who are part of it accept it. Until then it shows as pending and does not move the balance. A group can agree that some expenses count without asking: everyone with an account has to say yes, and anyone can withdraw it.',
       },
       {
         q: 'I added someone without an account. Do they have to accept?',

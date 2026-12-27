@@ -720,7 +720,7 @@ export const es = {
         'Decidid juntos qué gastos cuentan sin preguntar y cuáles necesitan permiso. Manda la regla de la categoría; dentro de ella, la de importe más bajo que cubre el gasto.',
       adminOnly: 'Solo quien administra el grupo puede cambiar las reglas. Todos las veis.',
       none: 'Sin reglas: todos los gastos piden permiso a las demás personas implicadas.',
-      noneAuto: 'Sin reglas: los gastos cuentan al apuntarlos (aceptar automáticamente está activado).',
+      noneAuto: 'Sin reglas: los gastos cuentan al apuntarlos, porque lo habéis aceptado todos.',
       modes: {
         preapproved: { title: 'Preaprobado', body: 'Cuenta al apuntarlo, sin preguntar.' },
         ask: { title: 'Pedir permiso', body: 'No cuenta hasta que lo aceptan las demás personas.' },
@@ -748,7 +748,7 @@ export const es = {
       docDays: 'Días para adjuntar el recibo',
       mode: 'Qué pasa',
       save: 'Guardar regla',
-      saved: 'Regla guardada.',
+      saved: 'Regla guardada. Si cuenta sin preguntar, empieza cuando la aceptéis todas las personas con cuenta.',
       delete: 'Quitar',
       deleted: 'Regla quitada.',
       cancel: 'Cancelar',
@@ -1060,7 +1060,38 @@ export const es = {
       saved: 'Reparto acordado guardado.',
     },
     autoAccept: 'Aceptar gastos automáticamente',
-    autoAcceptHint: 'Si lo activas, los gastos cuentan en el saldo nada más apuntarlos, sin que los demás los acepten.',
+    autoAcceptHint:
+      'Los gastos contarían nada más apuntarlos. Empieza cuando lo aceptáis todas las personas con cuenta; hasta entonces se pregunta cada gasto.',
+    agreement: {
+      title: 'Contar sin preguntar',
+      intro:
+        'Estos gastos entrarían en el saldo al apuntarlos, sin que nadie los acepte antes. Solo pasa si decís que sí todas las personas con cuenta. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
+      none: 'Aquí se pregunta cada gasto.',
+      introOn:
+        'Estos gastos entran en el saldo al apuntarlos, sin que nadie los acepte antes. Cualquiera puede retirarlo. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
+      rulesHint: 'Todas las del grupo, también las que piden permiso.',
+      running: 'Aceptado por todos',
+      waiting: (n: number, of: number) => (n === 1 ? `Falta 1 de ${of}` : `Faltan ${n} de ${of}`),
+      missing: (names: string) => `En espera. Falta por aceptar: ${names}.`,
+      what: 'Qué contaría',
+      auto: 'Todos los gastos',
+      urgent: (days: number) =>
+        `Cuenta al apuntarlo. Sin el recibo en ${days} ${days === 1 ? 'día' : 'días'}, pasa a pedir permiso.`,
+      on: 'En marcha',
+      held: 'En espera: de momento se pregunta.',
+      who: 'Quién lo ha aceptado',
+      yes: 'Ha aceptado',
+      notYet: 'Aún no',
+      agree: 'Acepto que cuenten sin preguntar',
+      later: 'Prefiero que se pregunte',
+      agreed: 'Guardado. Puedes retirarlo cuando quieras.',
+      withdraw: 'Retirar mi acuerdo',
+      withdrawHint: 'Los gastos nuevos volverán a preguntarse. Los que ya cuentan no cambian.',
+      withdrawn: 'Retirado. Desde ahora se pregunta cada gasto.',
+      proposed: 'Propuesto. Empezará cuando lo aceptéis todas las personas con cuenta.',
+      banner: 'En este grupo se propone que algunos gastos cuenten sin preguntar. Falta tu respuesta.',
+      see: 'Ver qué cambia',
+    },
     export: {
       title: 'Exportar',
       hint: 'Descarga los gastos, pagos y saldos del grupo para tu gestoría, un abogado o tu archivo.',
@@ -1782,7 +1813,7 @@ export const es = {
     items: [
       {
         q: '¿Cuándo cuenta un gasto en el saldo?',
-        a: 'Cuando lo aceptan las personas con cuenta a las que toca. Hasta entonces sale como pendiente y no mueve el saldo. Un grupo puede poner reglas para que algunos gastos cuenten sin preguntar: están en «Reglas de aprobación».',
+        a: 'Cuando lo aceptan las personas con cuenta a las que toca. Hasta entonces sale como pendiente y no mueve el saldo. Un grupo puede acordar que algunos gastos cuenten sin preguntar: hace falta el sí de todas las personas con cuenta, y cualquiera puede retirarlo.',
       },
       {
         q: 'He añadido a alguien sin cuenta, ¿tiene que aceptar?',

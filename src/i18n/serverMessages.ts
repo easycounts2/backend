@@ -146,6 +146,8 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'No estás en este grupo': "You're not in this group",
   'No existe': "It doesn't exist",
   'No existe en este grupo': "It doesn't exist in this group",
+  'Las reglas han cambiado mientras las mirabas. Revísalas y vuelve a aceptar.':
+    'The rules changed while you were looking. Check them and accept again.',
   'No formas parte de este grupo': "You're not part of this group",
   'No perteneces a este grupo': "You don't belong to this group",
   'No puedes anular este pago': "You can't cancel this payment",
