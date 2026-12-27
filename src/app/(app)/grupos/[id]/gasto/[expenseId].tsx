@@ -27,6 +27,7 @@ import {
   decideExpense,
   deleteExpense,
   disputeExpense,
+  eraseReceipt,
   expenseErrorMessage,
   listExpenses,
   receiptUrl,
@@ -36,7 +37,7 @@ import {
 } from '@/features/expenses/api';
 import { canDispute, hasOpenQuestion } from '@/features/expenses/approvalRules';
 import { categoryLabel } from '@/features/expenses/categories';
-import { useExpense } from '@/features/expenses/hooks';
+import { useExpense, useMyReceipts } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
 import { RepeatSection } from '@/features/expenses/RepeatSection';
@@ -72,7 +73,9 @@ export default function ExpenseDetail() {
   const { rule: repeats, reload: reloadRule } = useRepeat(expense);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
-  const [askRemove, setAskRemove] = useState(false);
+  /** El recibo que se va a quitar o borrar, a la espera del segundo toque. */
+  const [askRemove, setAskRemove] = useState<string | null>(null);
+  const { mine: myOwn, reload: reloadOwn } = useMyReceipts(expenseId);
   const [busy, setBusy] = useState(false);
   /** Recién decidido: el siguiente que te toca, o null si ya no queda ninguno. */
   const [next, setNext] = useState<Expense | null | undefined>(undefined);
@@ -126,6 +129,7 @@ export default function ExpenseDetail() {
         body,
         mime: asset.mime,
       });
+      await reloadOwn();
     }, r.added);
   }
 
@@ -139,9 +143,10 @@ export default function ExpenseDetail() {
   }
 
   const manage = canManageExpense(expense, userId, me?.role) && !group.archived_at;
-  // Igual que en el servidor (receipt_seen): lo que otra persona ya ha aceptado no se quita.
+  // Quien no lo subió pero administra lo puede quitar, igual que en el servidor (receipt_seen), hasta que alguien decida.
   const removable =
     manage &&
+    !myOwn.some((x) => x.current) &&
     Boolean(expense.receipt_path) &&
     !group.members.some(
       (m) =>
@@ -483,21 +488,21 @@ export default function ExpenseDetail() {
               <Rule />
               <ListRow
                 icon="ticket"
-                label={askRemove ? r.removeSure : r.remove}
+                label={askRemove === 'quitar' ? r.removeSure : r.remove}
                 hint={r.removeHint}
                 danger
                 disabled={busy}
                 onPress={() =>
-                  askRemove
+                  askRemove === 'quitar'
                     ? void act(
                         () => removeReceipt(expense.id),
                         r.removed,
                         () => {
-                          setAskRemove(false);
+                          setAskRemove(null);
                           void reload();
                         },
                       )
-                    : setAskRemove(true)
+                    : setAskRemove('quitar')
                 }
               />
             </>
@@ -508,6 +513,33 @@ export default function ExpenseDetail() {
               <ListRow icon="ticket" label={r.camera} disabled={busy} onPress={() => void pickReceipt('camera')} />
             </>
           ) : null}
+          {myOwn.map((x) => {
+            const sure = askRemove === x.path;
+            return (
+              <Fragment key={x.path}>
+                {writer || expense.receipt_path ? <Rule /> : null}
+                <ListRow
+                  icon="ticket"
+                  label={sure ? r.eraseSure : x.current ? r.erase : r.eraseOld(localDate(x.uploaded_at))}
+                  hint={x.current ? (sure ? r.eraseSureHint : r.eraseHint) : sure ? r.eraseOldSureHint : r.eraseOldHint}
+                  danger
+                  disabled={busy}
+                  onPress={() =>
+                    sure
+                      ? void act(
+                          () => eraseReceipt(expense.id, x.path),
+                          r.erased,
+                          () => {
+                            setAskRemove(null);
+                            void Promise.all([reload(), reloadOwn()]);
+                          },
+                        )
+                      : setAskRemove(x.path)
+                  }
+                />
+              </Fragment>
+            );
+          })}
         </Section>
 
         <Text variant="caption" tone="muted">

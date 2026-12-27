@@ -29,7 +29,8 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño ⏳. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
 | Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona ⏳ |
 | Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |
-| Recibos | `receipts` (privado) | El grupo | Lo que dure el grupo ⏳ (antes, para siempre) |
+| Recibos | `receipts` (privado) | El grupo, y quien lo subió aunque se vaya ⏳ | Hasta que lo borre quien lo subió ⏳, o lo que dure el grupo |
+| Recibos cuyo borrado se ha pedido: solo la ruta ⏳ | `private.receipt_removals` | Nadie por la API | Hasta la noche siguiente a borrarse el archivo |
 | Historial | `audit_log`, `ledger_chain`, `access_chain` ⏳ | El grupo | Lo que dure el grupo. Sin nombres ⏳ |
 | Informes y cierres de mes | `legal_reports`, `month_closings` | El grupo | Lo que dure el grupo. **Conservan nombres**: son la prueba de cómo estaba ese día |
 | Enlaces de invitación y de mediación | Solo su huella SHA-256 | Quien administra / el grupo | Invitaciones, 90 días tras caducar |

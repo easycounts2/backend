@@ -66,7 +66,14 @@ Si alguien reclama tras borrar su cuenta: `select * from private.buscar_prueba('
 2. Publicar la web, que es la que explica qué se propone y deja aceptarlo.
 3. Encender: `select private.exigir_acuerdo(true);`. Los grupos que ya contaban sin preguntar se paran hasta que lo acepten todas las personas con cuenta (el 27/12 no había ninguno: comprobarlo antes con `select count(*) from groups where auto_accept;` y `select count(*) from approval_rules where mode <> 'ask';`).
 
-## 8. Claves
+## 8. Recibos y descarga
+
+1. Aplicar `20261227220000_recibos_y_descarga`. Sin interruptor: la web anterior no usa nada de esto.
+2. Publicar la web. Al revés, la pantalla del gasto no ofrecería borrar y la descarga fallaría.
+
+Si la app no pudo borrar un archivo, la tarea diaria se lo encarga a la bandeja, que no está desplegada (§3): hasta entonces `cola.pendientes` puede subir. El gasto ya no lo enseña.
+
+## 9. Claves
 
 | Clave | Dónde vive | Cambiarla |
 | --- | --- | --- |

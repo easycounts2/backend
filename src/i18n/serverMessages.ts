@@ -16,6 +16,8 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Ya no se repite.': 'It no longer repeats.',
   'Ha cambiado lo que se apuntará en las próximas fechas.': 'What will be added on the next dates has changed.',
   'Gasto corregido: vuelve a pedir permiso.': 'Expense corrected: it asks for approval again.',
+  'Ha borrado el recibo que subió.': 'Deleted the receipt they uploaded.',
+  'Solo puede borrar un recibo quien lo subió': 'Only whoever uploaded a receipt can delete it',
   'Venció el plazo para adjuntar el recibo: ahora pide permiso.':
     'The deadline to attach the receipt has passed: it now asks for approval.',
   'Aceptado por silencio pactado al vencer el plazo.': 'Accepted by agreed silence when the deadline passed.',

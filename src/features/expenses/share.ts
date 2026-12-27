@@ -9,10 +9,11 @@ import { Platform } from 'react-native';
 
 import { printHtml } from '@/lib/printHtml';
 
-/** Entrega un archivo de texto: descarga en la web, hoja de compartir en el móvil. */
-export async function shareTextFile(fileName: string, text: string, mimeType: string, uti: string): Promise<void> {
+/** Entrega un archivo: descarga en la web, hoja de compartir en el móvil. */
+async function shareFile(fileName: string, data: string | Uint8Array, mimeType: string, uti: string): Promise<void> {
   if (Platform.OS === 'web') {
-    const blob = new Blob([text], { type: `${mimeType};charset=utf-8` });
+    const type = typeof data === 'string' ? `${mimeType};charset=utf-8` : mimeType;
+    const blob = new Blob([data as BlobPart], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -26,15 +27,21 @@ export async function shareTextFile(fileName: string, text: string, mimeType: st
   }
   const file = new File(Paths.cache, fileName);
   file.create({ overwrite: true });
-  file.write(text);
+  file.write(data);
   await Sharing.shareAsync(file.uri, { mimeType, UTI: uti });
 }
+
+export const shareTextFile = (fileName: string, text: string, mimeType: string, uti: string) =>
+  shareFile(fileName, text, mimeType, uti);
 
 export const shareCsv = (fileName: string, csv: string) =>
   shareTextFile(fileName, csv, 'text/csv', 'public.comma-separated-values-text');
 
 export const shareJson = (fileName: string, json: string) =>
-  shareTextFile(fileName, json, 'application/json', 'public.json');
+  shareFile(fileName, json, 'application/json', 'public.json');
+
+export const shareZip = (fileName: string, data: Uint8Array) =>
+  shareFile(fileName, data, 'application/zip', 'public.zip-archive');
 
 export async function sharePdf(html: string): Promise<void> {
   if (Platform.OS === 'web') {

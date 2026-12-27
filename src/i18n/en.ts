@@ -814,14 +814,23 @@ export const en: Messages = {
       add: 'Attach receipt photo',
       pdf: 'Attach a PDF',
       remove: 'Remove receipt',
-      removeHint: 'You can until someone else decides. After that you can only replace it.',
+      removeHint: 'You can until someone else decides. After that, only whoever uploaded it can delete it.',
       removeSure: 'Tap again to remove it',
       removed: 'Receipt removed.',
+      erase: 'Delete receipt',
+      eraseHint: 'You uploaded it. The expense stays as it is.',
+      eraseOld: (date: string) => `Delete the previous receipt, from ${date}`,
+      eraseOldHint: 'The expense already shows another one. This one is only still stored.',
+      eraseSure: 'Tap again to delete it',
+      eraseSureHint:
+        "This can't be undone. The history will say you deleted it, and anyone who accepted the expense can dispute it.",
+      eraseOldSureHint: "This can't be undone.",
+      erased: 'Receipt deleted. The expense stays as it was.',
       replace: 'Change receipt',
       view: 'View receipt',
       uploading: 'Uploading…',
       added: 'Receipt attached. People in the group can see it.',
-      hint: 'Photo or PDF up to 10 MB. Only people in this group can see it, and it stays in the history.',
+      hint: 'Photo or PDF up to 10 MB. Only people in this group can see it. You can delete it whenever you want.',
       badType: "That format won't work. Use a photo (JPG, PNG, WebP, HEIC) or a PDF.",
       heic: "This browser can't open HEIC photos. Save it as JPG and choose it again.",
       broken: "The photo is damaged and wasn't uploaded. Try another one.",
@@ -1906,8 +1915,28 @@ export const en: Messages = {
     legalTerms: 'Terms of use',
     legalPrivacy: 'Privacy Policy',
     myData: 'Download my data',
-    myDataHint: 'A JSON file with your profile, consents, groups, expenses, payments and decisions. Free.',
+    myDataHint:
+      'A ZIP with your profile, groups, expenses, payments and decisions, your photo and the receipts you uploaded. Free.',
     myDataDone: 'Done: your data is in the file.',
+    myDataParts: (n: number) => `Done: your data is in ${n} files.`,
+    myDataMissing: (n: number) =>
+      n === 1
+        ? "Your data is in the file, but one photo or receipt couldn't be read. Try again later."
+        : `Your data is in the file, but ${n} photos or receipts couldn't be read. Try again later.`,
+    myDataReadme: {
+      file: 'README.txt',
+      intro: [
+        'Your easycounts data.',
+        '',
+        'mis-datos.json: everything we keep about you, in a format other apps can read.',
+        "recibos: the receipts you uploaded, one folder per expense. The folder name is the expense's id in mis-datos.json.",
+        'informes: the reports you made. They include data about other people in the group: think about who you show them to.',
+        'foto: your profile photo, if you have one.',
+        '',
+        'If it is large, it comes in several parts. The last one has mis-datos.json.',
+      ].join('\n'),
+      missing: "\nThese files couldn't be read. Download your data again later:",
+    },
     myDataFailed: "Your data couldn't be prepared. Please try again.",
     deleteAccount: 'Delete my account',
     version: (v: string) => `Version ${v}`,
@@ -1920,6 +1949,12 @@ export const en: Messages = {
     staysHow: 'without your name',
     title: 'Delete your account',
     body: "Your profile, photo, permissions and access will be deleted. The expenses you shared stay in each group, without your name, so everyone else's accounts still add up. Groups where nobody else has an account are deleted entirely. For three years, proof that you accepted the terms is kept separately, without your name or your email. This can't be undone.",
+    receipts: 'Also delete my receipts',
+    receiptsHint: (n: number) =>
+      n === 1
+        ? "You uploaded one. If you don't delete it, it stays with its expense for the group."
+        : `You uploaded ${n}. If you don't delete them, they stay with their expenses for the group.`,
+    receiptsFailed: "Your receipts couldn't be deleted, so your account is still here. Please try again.",
     submit: 'Delete my account forever',
     cancel: 'Cancel',
   },

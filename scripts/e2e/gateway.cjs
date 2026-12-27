@@ -113,7 +113,8 @@ http
               res.writeHead(200, { ...cors, 'Content-Type': 'text/plain' });
               return res.end('RECIBO DE PRUEBA');
             }
-            // adjuntar_recibo comprueba que el archivo existe, y el almacén quita la fila al borrarlo.
+            // adjuntar_recibo comprueba que el archivo existe, y el almacén quita la fila al borrarlo, con los permisos
+            // de quien lo pide: aquí se prueban de verdad las políticas de borrado.
             if (path.startsWith('/storage/v1/object/list/')) return send(res, 200, []);
             const upload = path.match(/^\/storage\/v1\/object\/(\w+)\/(.+)$/);
             if (upload && req.method === 'POST')
@@ -122,7 +123,9 @@ http
               );
             if (req.method === 'DELETE')
               for (const name of JSON.parse(body || '{}').prefixes ?? [])
-                sql(`delete from storage.objects where name = ${lit(name)}`);
+                sql(
+                  `grant delete on storage.objects to authenticated; set role authenticated; set request.jwt.claim.sub = ${lit(claims?.sub ?? '')}; delete from storage.objects where name = ${lit(name)}`,
+                );
             return send(res, 200, req.method === 'DELETE' ? [] : { Key: path, Id: crypto.randomUUID() });
           }
           const headers = { ...req.headers };

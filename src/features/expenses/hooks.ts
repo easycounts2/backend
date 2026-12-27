@@ -8,6 +8,8 @@ import {
   listExpenses,
   listPreapprovals,
   listSettlements,
+  type MyReceipt,
+  myReceipts,
   reviewDeadlines,
 } from './api';
 import type { BalanceRow, Expense, Preapproval, Settlement } from './types';
@@ -90,6 +92,17 @@ export function useLedger(groupId: string | undefined, { glance = false } = {}) 
   useFocusLoad(reload);
 
   return { data, loading, error, offlineSince, reload };
+}
+
+/** Los recibos que subí yo a este gasto. Si no se pueden leer no hay nada que ofrecer: el resto de la pantalla sigue. */
+export function useMyReceipts(expenseId: string | undefined) {
+  const [mine, setMine] = useState<MyReceipt[]>([]);
+  const reload = useCallback(async () => {
+    if (!expenseId) return;
+    setMine(await myReceipts(expenseId).catch(() => []));
+  }, [expenseId]);
+  useFocusLoad(reload);
+  return { mine, reload };
 }
 
 export function useExpense(id: string | undefined) {

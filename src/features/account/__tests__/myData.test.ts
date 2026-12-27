@@ -1,4 +1,4 @@
-import { allRows, buildMyData, myDataFileName } from '../myData';
+import { allRows, buildMyData } from '../myData';
 
 const base = {
   userId: 'u1',
@@ -39,13 +39,15 @@ const base = {
     { id: 'c2', group_id: 'g2' },
   ],
   reports: [
-    { id: 'i1', created_by: 'u1' },
+    { id: 'i1', created_by: 'u1', content: { members: ['Bruno'] } },
     { id: 'i2', created_by: 'u2' },
   ],
   agreements: [{ member_id: 'm1' }, { member_id: 'm2' }],
   permissions: [{ group_id: 'g1', intact: true, list: [] }],
   referralCodes: [],
   bankWaitlist: [],
+  receipts: [{ path: 'g1/e1/uno.jpg', expense_id: 'e1' }],
+  others: { devices: [{ platform: 'ios' }], groups_i_left: [{ group: { id: 'g9' } }] },
 };
 
 describe('buildMyData', () => {
@@ -91,7 +93,11 @@ describe('buildMyData', () => {
     expect(buildMyData(base).kept_only_on_this_device.length).toBeGreaterThan(0);
   });
 
-  it('nombra el archivo con la fecha', () => {
-    expect(myDataFileName(new Date('2026-12-21T10:00:00Z'))).toBe('easycounts-mis-datos-2026-12-21.json');
+  it('lleva dispositivos, grupos dejados y dónde está cada recibo; el texto de los informes va en su archivo', () => {
+    const d = buildMyData(base);
+    expect(d.devices_with_notices).toHaveLength(1);
+    expect(d.groups_i_left).toHaveLength(1);
+    expect(d.my_receipts[0]!.file).toBe('recibos/e1/uno.jpg');
+    expect(JSON.stringify(d.reports_i_created)).not.toContain('Bruno');
   });
 });

@@ -1,6 +1,6 @@
 /**
  * «Descargar mis datos» (RGPD, artículos 15 y 20): un JSON con lo que la base guarda de ti,
- * legible y reutilizable en otra app. Gratis, desde Perfil, en segundos.
+ * legible y reutilizable en otra app. Gratis, desde Perfil. Los archivos que lo acompañan, en myDataFiles.ts.
  *
  * Solo se incluye lo que la base asocia a tu cuenta o a tus altas como miembro. Los gastos de
  * otras personas en los que no participas no son datos tuyos y no se exportan; las cuentas
@@ -8,7 +8,9 @@
  */
 import { supabase } from '@/lib/supabase';
 
-export const MY_DATA_VERSION = 3;
+import { type MyFiles, receiptFile } from './myDataFiles';
+
+export const MY_DATA_VERSION = 4;
 
 type Row = Record<string, unknown>;
 
@@ -35,7 +37,13 @@ export interface MyDataInput {
   permissions: Row[];
   referralCodes: Row[];
   bankWaitlist: Row[];
+  /** Los recibos que subiste, también los cambiados y los de grupos que has dejado. */
+  receipts: Row[];
+  /** Móviles con avisos, y tu parte de los grupos que has dejado. */
+  others: { devices: Row[]; groups_i_left: Row[] };
 }
+
+export type MyData = ReturnType<typeof buildMyData>;
 
 /** Arma el documento final. Pura, para poder probarla sin red. */
 export function buildMyData(i: MyDataInput, now = new Date()) {
@@ -73,11 +81,14 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
     children: i.children.filter((c) =>
       i.memberships.some((m) => m.group_id === c.group_id && !m.left_at && m.role !== 'observer'),
     ),
-    reports_i_created: i.reports.filter((r) => r.created_by === i.userId),
+    reports_i_created: i.reports.filter((r) => r.created_by === i.userId).map((r) => ({ ...r, content: undefined })),
     permission_history: i.permissions,
     my_agreements: i.agreements.filter((a) => memberIds.has(a.member_id as string)),
     my_referral_code: i.referralCodes,
     bank_waitlist: i.bankWaitlist,
+    my_receipts: i.receipts.map((r) => ({ ...r, file: receiptFile(r.path as string) })),
+    devices_with_notices: i.others.devices,
+    groups_i_left: i.others.groups_i_left,
     kept_only_on_this_device: [
       'Reglas para compartir desde el banco',
       'Datos de cobro (Bizum o IBAN) para liquidar',
@@ -85,9 +96,8 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
       'Gastos pendientes de enviar sin conexión',
     ],
     not_in_this_file: [
-      'Los archivos de los recibos: se abren desde cada gasto (aquí va su ruta)',
-      'Los grupos de los que ya has salido: escríbenos y te lo enviamos',
-      'El texto completo de los informes, que incluye datos de otras personas: se descarga desde Informe',
+      'Los recibos que subieron otras personas: se abren desde cada gasto',
+      'El texto de los informes de grupos que ya has dejado: escríbenos y te lo enviamos',
     ],
   };
 }
@@ -114,7 +124,7 @@ const EXPENSE =
   'id, group_id, description, amount_cents, currency, category, spent_at, status, note, is_extraordinary, receipt_path, created_at, deleted_at, orig_amount_cents, orig_currency, fx_rate, fx_date, fx_source';
 
 /** Lee tus datos con tu propia sesión: las reglas de la base solo dejan ver lo tuyo y lo de tus grupos. */
-export async function fetchMyData(userId: string, email: string | null) {
+export async function fetchMyData(userId: string, email: string | null): Promise<{ data: MyData; files: MyFiles }> {
   const db = supabase!;
   const memberships = await allRows((a, b) =>
     db
@@ -144,6 +154,8 @@ export async function fetchMyData(userId: string, email: string | null) {
     agreements,
     referralCodes,
     bankWaitlist,
+    receipts,
+    elsewhere,
   ] = await Promise.all([
     db.from('profiles').select('*').eq('id', userId).maybeSingle(),
     allRows((a, b) => db.from('consent_events').select('*').eq('user_id', userId).order('id').range(a, b)),
@@ -175,7 +187,7 @@ export async function fetchMyData(userId: string, email: string | null) {
     allRows((a, b) =>
       db
         .from('legal_reports')
-        .select('id, group_id, period_from, period_to, created_by, created_at, hash')
+        .select('id, group_id, period_from, period_to, created_by, created_at, hash, content')
         .eq('created_by', userId)
         .order('id')
         .range(a, b),
@@ -192,8 +204,11 @@ export async function fetchMyData(userId: string, email: string | null) {
     ),
     allRows((a, b) => db.from('referral_codes').select('*').eq('user_id', userId).order('user_id').range(a, b)),
     allRows((a, b) => db.from('bank_waitlist').select('*').eq('user_id', userId).order('user_id').range(a, b)),
+    allRows((a, b) => db.rpc('mis_recibos').range(a, b)),
+    db.rpc('mis_otros_datos'),
   ]);
   if (profile.error) throw profile.error;
+  if (elsewhere.error) throw elsewhere.error;
   const permissions: Row[] = [];
   for (const m of memberships.filter((x) => !x.left_at)) {
     const { data, error } = await db.rpc('historial_permisos', { p_group: m.group_id as string });
@@ -209,7 +224,7 @@ export async function fetchMyData(userId: string, email: string | null) {
       ...(await allRows((a, b) => db.from('expenses').select(EXPENSE).in('id', batch).order('id').range(a, b))),
     );
   }
-  return buildMyData({
+  const data = buildMyData({
     userId,
     email,
     profile: (profile.data as Row | null) ?? null,
@@ -231,9 +246,15 @@ export async function fetchMyData(userId: string, email: string | null) {
     permissions,
     referralCodes,
     bankWaitlist,
+    receipts,
+    others: elsewhere.data as MyDataInput['others'],
   });
-}
-
-export function myDataFileName(now = new Date()) {
-  return `easycounts-mis-datos-${now.toISOString().slice(0, 10)}.json`;
+  return {
+    data,
+    files: {
+      photo: ((profile.data as Row | null)?.avatar_url as string | null) ?? null,
+      receipts: receipts as unknown as MyFiles['receipts'],
+      reports: reports as unknown as MyFiles['reports'],
+    },
+  };
 }
