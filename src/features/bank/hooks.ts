@@ -7,11 +7,11 @@ import { BankError, liveProvider } from './live';
 import { emptyInbox, type InboxState } from './rules';
 import type { ShareRule } from './shareRules';
 import { bankStore } from './store';
-import type { BankConnection, BankGrant, BankProvider, BankTransaction, ProviderMode } from './types';
+import type { BankConnection, BankGrant, BankProvider, BankTransaction } from './types';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 
-function providerOf(mode: ProviderMode, userId: string): BankProvider {
-  return mode === 'live' ? liveProvider(userId) : createDemoProvider();
+function providerOf(c: BankConnection, userId: string): BankProvider {
+  return c.mode === 'live' ? liveProvider(userId, c.permit) : createDemoProvider();
 }
 
 const SYNC_DAYS = 60;
@@ -37,13 +37,17 @@ export function useBank() {
     async (c: BankConnection | null, fresh = false) => {
       if (!userId || !c) return;
       setSyncing(true);
+      // Si mientras tanto se desconecta o se conecta otro banco, esta respuesta ya no cuenta.
+      const epoch = bankStore.epoch();
       try {
-        const txs = await providerOf(c.mode, userId).fetchTransactions(c.selectedAccountIds, since(SYNC_DAYS), fresh);
+        const txs = await providerOf(c, userId).fetchTransactions(c.selectedAccountIds, since(SYNC_DAYS), fresh);
+        if (epoch !== bankStore.epoch()) return;
         const next = { ...c, lastSyncAt: new Date().toISOString(), lastError: null };
         await bankStore.setConnection(userId, next);
         setConnection(next);
         setTransactions(txs);
       } catch (e) {
+        if (epoch !== bankStore.epoch()) return;
         // Si falla, se dice y se conserva todo: la bandeja y el alta manual siguen funcionando.
         // Permiso retirado o caducado en el servidor: lo que toca es renovar, no reintentar.
         const gone = e instanceof BankError && e.code === 'caducado';
@@ -82,6 +86,7 @@ export function useBank() {
   async function connect(grant: BankGrant, selectedAccountIds: string[]) {
     if (!userId) return;
     const c: BankConnection = {
+      permit: grant.permit,
       mode: grant.mode,
       institutionName: grant.institutionName,
       accounts: grant.accounts,
@@ -91,20 +96,22 @@ export function useBank() {
       lastSyncAt: null,
       lastError: null,
     };
+    bankStore.newEpoch();
     await bankStore.setConnection(userId, c);
     setConnection(c);
     await sync(c, true);
   }
 
   /** Si el banco no confirma la baja, falla y no se borra nada: decir «desconectado» sería mentira. */
-  async function disconnect() {
-    if (!userId || !connection) return;
-    await providerOf(connection.mode, userId).revoke();
+  async function disconnect(): Promise<boolean> {
+    if (!userId || !connection) return true;
+    const confirmed = await providerOf(connection, userId).revoke();
     await bankStore.clear(userId);
     setConnection(null);
     setTransactions([]);
     setInbox(emptyInbox);
     setRules([]);
+    return confirmed;
   }
 
   async function saveInbox(next: InboxState) {

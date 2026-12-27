@@ -30,6 +30,8 @@ export interface BankTransaction {
 export type ConnectionStatus = 'none' | 'connected' | 'expiring' | 'expired' | 'error';
 
 export interface BankConnection {
+  /** El permiso del servidor con el que se conectó este móvil. Solo en el banco real. */
+  permit?: string;
   mode: ProviderMode;
   institutionName: string;
   accounts: BankAccount[];
@@ -44,6 +46,7 @@ export interface BankConnection {
 
 /** Lo que da el banco al volver de dar permiso. Con esto se eligen las cuentas. */
 export interface BankGrant {
+  permit?: string;
   mode: ProviderMode;
   institutionName: string;
   accounts: BankAccount[];
@@ -54,6 +57,6 @@ export interface BankProvider {
   mode: ProviderMode;
   /** Movimientos de las cuentas elegidas desde una fecha. `fresh` = lo ha pedido la persona: no vale lo ya leído. */
   fetchTransactions(accountIds: readonly string[], since: string, fresh?: boolean): Promise<BankTransaction[]>;
-  /** Revocar el acceso en el proveedor. */
-  revoke(): Promise<void>;
+  /** Retira el acceso. Falso si se ha borrado aquí pero no se ha podido confirmar con el banco. */
+  revoke(): Promise<boolean>;
 }

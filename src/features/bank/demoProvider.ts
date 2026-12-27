@@ -67,6 +67,8 @@ export function createDemoProvider(today: () => Date = () => new Date()): BankPr
     async fetchTransactions(accountIds, since) {
       return demoTransactions(today()).filter((tx) => accountIds.includes(tx.accountId) && tx.date >= since);
     },
-    async revoke() {},
+    async revoke() {
+      return true;
+    },
   };
 }

@@ -1594,6 +1594,12 @@ export const en: Messages = {
       noPasswords: "You grant permission on your bank's website. easycounts never sees or asks for your credentials.",
       returning: 'Finishing the connection with your bank…',
       retry: 'Try again',
+      resume: {
+        title: (bank: string) => `You already gave permission to ${bank}`,
+        body: "It is still valid, but this device isn't using it. Choose the accounts to see them here, or withdraw it.",
+        pick: 'Choose accounts',
+        withdraw: 'Withdraw permission',
+      },
       errors: {
         cancelado: 'Permission was not granted. Nothing has been connected.',
         caducado: 'The permission has expired. Start again from Transactions.',
@@ -1628,6 +1634,8 @@ export const en: Messages = {
         'We revoke access and delete the transactions and inbox from this device. Expenses you already shared stay in their groups.',
       disconnectConfirm: 'Yes, disconnect',
       disconnected: 'Bank disconnected. Nothing from it is left on this device.',
+      disconnectedUnsure:
+        "We've deleted the permission in easycounts, but couldn't confirm it with your bank. Check it on their website, under third-party access.",
       disconnectFailed: "We couldn't withdraw the permission, so your bank is still connected. Please try again.",
     },
     inbox: {
@@ -1666,6 +1674,8 @@ export const en: Messages = {
       seeExpense: 'See the expense',
       notFound: "That transaction isn't in your inbox anymore.",
       already: 'You already shared this transaction.',
+      otherCurrency: (code: string) =>
+        `This charge is in ${code} and none of your groups use that currency. Add it by hand in the group, where it gets converted.`,
     },
     shareRules: {
       title: 'Sharing rules',

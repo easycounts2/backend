@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
 import { Button, Notice, Screen, Text } from '@/components/ui';
-import { revokeLiveBank } from '@/features/bank/live';
+import { revokeBeforeLeaving } from '@/features/bank/live';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useProfile } from '@/lib/profile';
@@ -29,7 +29,7 @@ export default function DeleteAccount() {
       await analytics.track('account_deleted', { reason: 'none' }).catch(() => null);
       await analytics.flush().catch(() => 0);
       // El permiso del banco se retira antes, mientras hay sesión. Si falla, la baja sigue: sin la cuenta nadie puede usarlo.
-      await revokeLiveBank().catch(() => undefined);
+      await revokeBeforeLeaving();
       await deleteAccount();
       await analytics.setConsent(false).catch(() => undefined);
     } catch {

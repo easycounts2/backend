@@ -5,7 +5,7 @@ import type { Group } from '@/features/groups/types';
 import { t } from '@/i18n';
 
 import type { useBank } from './hooks';
-import { shareTransaction, unshareTransaction } from './share';
+import { sameCurrency, shareTransaction, unshareTransaction } from './share';
 import { autoShareCandidates } from './shareRules';
 
 type Bank = ReturnType<typeof useBank>;
@@ -34,7 +34,14 @@ export function useAutoShare(bank: Bank, groups: readonly Group[], undoSeconds: 
       rules,
       inbox,
       allowed.map((g) => g.id),
-    ).filter((c) => !failed.current.has(c.tx.id));
+    ).filter(
+      (c) =>
+        !failed.current.has(c.tx.id) &&
+        sameCurrency(
+          c.tx,
+          allowed.find((g) => g.id === c.rule.groupId)!,
+        ),
+    );
     if (todo.length === 0) return;
     running.current = true;
     void (async () => {
@@ -45,7 +52,8 @@ export function useAutoShare(bank: Bank, groups: readonly Group[], undoSeconds: 
         try {
           const r = await shareTransaction({ tx, group, userId });
           latest = r.inbox;
-          done.push({ txId: tx.id, expenseId: r.expenseId, groupId: group.id });
+          // Ya estaba en el grupo: no es nuevo, y «Deshacer» no puede borrarlo.
+          if (!r.already) done.push({ txId: tx.id, expenseId: r.expenseId, groupId: group.id });
         } catch {
           failed.current.add(tx.id);
           setError(t.movements.autoShare.failed);

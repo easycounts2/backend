@@ -205,6 +205,8 @@ Lo que sigue es propuesta de Claude y se decide al fusionar:
 - **Apagado en el servidor,** no en la app: se enciende y se apaga con una orden, sin publicar otra versión. Desconectar funciona también apagado.
 - **Los movimientos no se guardan.** Se piden al banco, pasan por la función y viven en la memoria de la app. Cuesta más lecturas; a cambio no hay una base con los gastos de nadie.
 - **El permiso va cifrado** con una clave que no está en la base, y atado a su dueño.
+- **Un cargo solo se comparte con grupos de su misma divisa.** Antes se copiaba el número sin cambiarlo. En otra divisa se apunta a mano, donde ya se hace el cambio.
+- **El mismo cargo no entra dos veces en un grupo,** aunque se cambie de móvil: lo sabe el servidor. Lo deshecho sí se puede volver a compartir.
 - **Un banco por persona,** de momento: la bandeja está hecha para una conexión. Conectar otro sustituye al anterior.
 - **Sin categoría sugerida** en los movimientos reales: adivinarla queda para después.
 - **Tope de 40 lecturas al día por persona,** y la app no repite antes de 15 minutos salvo que se lo pidan.

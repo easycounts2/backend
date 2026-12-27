@@ -35,7 +35,7 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Contador de peticiones | `private.request_usage` | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
 | Métricas de uso | `product_events` | Nadie por la API | 13 meses. Solo con permiso, sin cuenta ni importes |
 | Movimientos del banco | **En ningún sitio.** Demo: se generan en el dispositivo. Real (apagado): pasan por la función `banco` sin guardarse y viven en la memoria de la app | Su dueño | Hasta cerrar la app |
-| Permiso del banco real (apagado) | `private.bank_connections`, cifrado con una clave que no está en la base. La app no lo lee | Nadie | Hasta desconectar, borrar la cuenta o volver a conectar. Al caducar deja de servir |
+| Permiso del banco real (apagado), con nombre y 4 últimos de cada cuenta | `private.bank_connections`, cifrado con una clave que no está en la base. La app no lee la tabla | Su dueño | Hasta desconectar, borrar la cuenta o volver a conectar. Al caducar deja de servir |
 | Copia para leer sin conexión, reglas, Bizum/IBAN | **Solo en el dispositivo** | Quien lo desbloquee | Hasta cerrar sesión o borrar la cuenta |
 
 ## Quién trata los datos

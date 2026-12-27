@@ -20,7 +20,12 @@ async function read<T>(k: string, fallback: T): Promise<T> {
   }
 }
 
+// Sube cada vez que se conecta o se borra. Una lectura del banco que empezó antes ya no escribe nada.
+let epoch = 0;
+
 export const bankStore = {
+  epoch: () => epoch,
+  newEpoch: () => void epoch++,
   getConnection: (userId: string) => read<BankConnection | null>(key(userId, 'connection'), null),
   setConnection: (userId: string, c: BankConnection) =>
     AsyncStorage.setItem(key(userId, 'connection'), JSON.stringify(c)),
@@ -30,7 +35,17 @@ export const bankStore = {
   setRules: (userId: string, r: ShareRule[]) => AsyncStorage.setItem(key(userId, 'rules'), JSON.stringify(r)),
   /** Desconectar borra del dispositivo la conexión, la bandeja y las reglas. Los gastos ya compartidos siguen en sus grupos. */
   async clear(userId: string) {
+    epoch++;
     await AsyncStorage.multiRemove([key(userId, 'connection'), key(userId, 'inbox'), key(userId, 'rules')]);
+  },
+  /**
+   * Al cerrar sesión: el banco, las cuentas y sus 4 cifras no se quedan en un dispositivo que puede ser compartido.
+   * El permiso sigue en el servidor y al volver a entrar se retoma. Las reglas se quedan, como hasta ahora.
+   */
+  async signedOut(userId: string) {
+    if ((await bankStore.getConnection(userId))?.mode !== 'live') return;
+    epoch++;
+    await AsyncStorage.removeItem(key(userId, 'connection'));
   },
 };
 

@@ -19,6 +19,8 @@ import { suggestionFor } from '@/features/bank/shareRules';
 import { useAutoShare } from '@/features/bank/useAutoShare';
 import { useBank } from '@/features/bank/hooks';
 import { useLiveBank } from '@/features/bank/live';
+import { ResumeBank } from '@/features/bank/ResumeBank';
+import { sameCurrency } from '@/features/bank/share';
 import { updateInbox } from '@/features/bank/store';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroups } from '@/features/groups/hooks';
@@ -68,6 +70,7 @@ export default function Movements() {
           {m.intro.title}
         </Text>
         <Notice tone="info" message={notice} />
+        {live ? <ResumeBank onDone={setNotice} /> : null}
         {/* Arriba, lo tuyo. Abajo, solo el contorno: lo que ve el grupo mientras no compartas nada. */}
         <View style={styles.circle}>
           <LivingCircle
@@ -113,7 +116,7 @@ export default function Movements() {
   const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? '—';
   const items = visibleInbox(bank.transactions, bank.inbox, showHidden);
   const hiddenCount = bank.transactions.filter((x) => bank.inbox.hidden.includes(x.id)).length;
-  const allowed = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role)).map((g) => g.id);
+  const allowed = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role));
   const recentGroups = [...new Set(auto.recent?.items.map((i) => i.groupId) ?? [])];
 
   async function dismiss(id: string) {
@@ -133,8 +136,7 @@ export default function Movements() {
 
   async function disconnect() {
     try {
-      await bank.disconnect();
-      setNotice(m.status.disconnected);
+      setNotice((await bank.disconnect()) ? m.status.disconnected : m.status.disconnectedUnsure);
     } catch {
       setNotice(m.status.disconnectFailed);
     }
@@ -186,7 +188,13 @@ export default function Movements() {
               const shared = bank.inbox.shared[tx.id];
               const hidden = bank.inbox.hidden.includes(tx.id);
               const shareable = isShareable(tx) && !shared && !hidden;
-              const suggestion = suggestionFor(tx, bank.rules, bank.inbox, bank.transactions, allowed);
+              const suggestion = suggestionFor(
+                tx,
+                bank.rules,
+                bank.inbox,
+                bank.transactions,
+                allowed.filter((g) => sameCurrency(tx, g)).map((g) => g.id),
+              );
               const concept = previewForGroup(tx).description;
               const line = shared
                 ? m.inbox.sharedWith(groupName(shared.groupId))

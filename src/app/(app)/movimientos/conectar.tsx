@@ -2,7 +2,6 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 
 import { DemoBanner } from '@/components/DemoBanner';
-import { FormHead } from '@/components/FormHead';
 import { Screen } from '@/components/ui';
 import { AccountPicker } from '@/features/bank/AccountPicker';
 import { demoGrant } from '@/features/bank/demoProvider';
@@ -17,9 +16,9 @@ export default function ConnectDemo() {
   return (
     <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
-      <FormHead title={s.title} body={s.body} left={bank.connection ? 0 : 1} />
-      <DemoBanner />
-      <AccountPicker bank={bank} grant={grant} />
+      <AccountPicker bank={bank} grant={grant}>
+        <DemoBanner />
+      </AccountPicker>
     </Screen>
   );
 }

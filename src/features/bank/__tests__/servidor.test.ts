@@ -23,12 +23,15 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     string,
     { estado: string; proveedor: string; banco: string; nombre: string; destino: 'app' | 'web' }
   >();
-  const permisos = new Map<string, { proveedor: string; nombre: string; sobre: string; caduca: string }>();
+  const permisos = new Map<
+    string,
+    { permiso: string; proveedor: string; nombre: string; sobre: string; caduca: string }
+  >();
   const ajustes = { encendido, proveedor: 'simulado' as string | null };
   let quedan = 5;
   const almacen: Almacen = {
     ajustes: async () => ajustes,
-    empezar: async ({ usuario, ...i }) => Boolean(idas.set(usuario, { ...i, proveedor: p.id })),
+    empezar: async ({ usuario, ...i }) => (idas.set(usuario, { ...i, proveedor: p.id }), 'bien'),
     destino: async (e) => [...idas.values()].find((i) => i.estado === e)?.destino ?? null,
     canjear: async (u, e) => {
       const i = idas.get(u);
@@ -39,7 +42,7 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     guardar: async ({ usuario, ...c }) => void permisos.set(usuario, c),
     leer: async (u) => permisos.get(u) ?? null,
     anotarLectura: async () => quedan-- > 0,
-    borrar: async (u) => void permisos.delete(u),
+    borrar: async (u, permiso) => void (permisos.get(u)?.permiso === permiso && permisos.delete(u)),
   };
   const h: Manos = {
     almacen,
@@ -49,7 +52,12 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     web: 'https://web.test/',
     ahora: () => HOY,
   };
-  const pide = (u: string, accion: string, resto = {}) => atender(u, { accion, ...resto }, h) as Promise<any>;
+  const pide = (u: string, accion: string, resto = {}) =>
+    atender(
+      u,
+      { accion, permiso: accion === 'movimientos' ? permisos.get(u)?.permiso : undefined, ...resto },
+      h,
+    ) as Promise<any>;
   /** Hasta que la app recibe la vuelta. */
   async function ir(u: string, destino = 'app') {
     const { url } = await pide(u, 'empezar', { banco: 'uno', destino });
@@ -61,7 +69,7 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     const { estado, codigo } = await ir(u);
     return pide(u, 'terminar', { estado, codigo });
   };
-  return { h, pide, ir, conectar, permisos, ajustes };
+  return { h, pide, ir, conectar, permisos, ajustes, sinProveedor: () => void (h.proveedor = () => null) };
 }
 
 describe('importes del banco', () => {
@@ -94,7 +102,7 @@ describe('conectar, leer y desconectar', () => {
   it('recorre el camino entero sin guardar movimientos ni cuentas a la vista', async () => {
     const s = montar();
     expect((await s.pide('ana', 'bancos')).bancos).toHaveLength(2);
-    const c = await s.conectar('ana');
+    const { conexion: c } = await s.conectar('ana');
     expect(c).toMatchObject({ banco: 'Banco simulado Uno', cuentas: [{ ultimos4: '1111' }, { ultimos4: '2222' }] });
     expect(JSON.stringify([...s.permisos])).not.toMatch(/nomina|sesion-uno|1111/);
     const { movimientos } = await s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: DESDE });
@@ -141,7 +149,7 @@ describe('conectar, leer y desconectar', () => {
     s.ajustes.encendido = false;
     await expect(s.pide('ana', 'bancos')).rejects.toThrow('apagado');
     await expect(s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: DESDE })).rejects.toThrow('apagado');
-    expect(await s.pide('ana', 'desconectar')).toEqual({ hecho: true });
+    expect(await s.pide('ana', 'desconectar')).toEqual({ confirmado: true });
   });
 
   it('si el proveedor no confirma la baja, no se dice que está hecha', async () => {
@@ -163,12 +171,82 @@ describe('conectar, leer y desconectar', () => {
     );
   });
 
-  it('renovar retira el permiso anterior', async () => {
+  it('renovar retira el permiso anterior, salvo que el banco siga con la misma sesión', async () => {
     const fuera: string[] = [];
-    const s = montar({ revocar: async (x) => void fuera.push(x) });
+    let n = 0;
+    const revocar = async (x: string) => void fuera.push(x);
+    const base = simulado(() => HOY);
+    const s = montar({
+      revocar,
+      terminar: async (i) => ({ ...(await base.terminar(i)), sesion: `sesion-${n++}` }),
+    });
     await s.conectar('ana');
     await s.conectar('ana');
-    expect(fuera).toEqual(['sesion-uno']);
+    expect(fuera).toEqual(['sesion-0']);
+    fuera.length = 0;
+    const igual = montar({ revocar });
+    await igual.conectar('ana');
+    await igual.conectar('ana');
+    expect(fuera).toEqual([]);
+  });
+
+  it('desconectar no se atasca: caducado, sin la clave o sin el proveedor', async () => {
+    const caducado = montar({ revocar: async () => Promise.reject(new Error('ya no existe')) });
+    await caducado.conectar('ana');
+    caducado.permisos.get('ana')!.caduca = '2027-01-09T00:00:00Z';
+    expect(await caducado.pide('ana', 'desconectar')).toEqual({ confirmado: true });
+    const sinClave = montar();
+    await sinClave.conectar('ana');
+    sinClave.h.clave = btoa('fedcba9876543210fedcba9876543210');
+    expect(await sinClave.pide('ana', 'desconectar')).toEqual({ confirmado: false });
+    const quitado = montar();
+    await quitado.conectar('ana');
+    quitado.sinProveedor();
+    expect(await quitado.pide('ana', 'desconectar')).toEqual({ confirmado: false });
+    for (const s of [caducado, sinClave, quitado]) expect(s.permisos.size).toBe(0);
+  });
+
+  it('con dos móviles, el del permiso viejo ni lee ni retira el nuevo', async () => {
+    const s = montar();
+    const viejo = (await s.conectar('ana')).conexion.permiso;
+    const nuevo = (await s.conectar('ana')).conexion.permiso;
+    const pedido = { cuentas: ['uno-nomina'], desde: DESDE };
+    await expect(s.pide('ana', 'movimientos', { ...pedido, permiso: viejo })).rejects.toThrow('caducado');
+    await s.pide('ana', 'desconectar', { permiso: viejo });
+    expect(s.permisos.get('ana')!.permiso).toBe(nuevo);
+    await expect(s.pide('ana', 'movimientos', { ...pedido, permiso: nuevo })).resolves.toBeTruthy();
+  });
+
+  it('un permiso dado y sin usar se puede ver, retomar y retirar', async () => {
+    const s = montar();
+    expect(await s.pide('ana', 'estado')).toEqual({ conexion: null });
+    const { conexion } = await s.conectar('ana');
+    expect(await s.pide('ana', 'estado')).toEqual({ conexion });
+    expect(await s.pide('bruno', 'estado')).toEqual({ conexion: null });
+    await s.pide('ana', 'desconectar');
+    expect(await s.pide('ana', 'estado')).toEqual({ conexion: null });
+  });
+
+  it('una fecha imposible no se salta el límite, y dos movimientos no comparten id', async () => {
+    const s = montar({
+      movimientos: async () => [{ id: 'x', fecha: '2027-01-02', concepto: 'A', centimos: -1, divisa: 'EUR' }],
+    });
+    await s.conectar('ana');
+    await expect(s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: '2020-99-99' })).rejects.toThrow(
+      'peticion',
+    );
+    await expect(s.pide('ana', 'movimientos', { cuentas: ['uno-nomina', 'uno-comun'], desde: DESDE })).rejects.toThrow(
+      'proveedor',
+    );
+  });
+
+  it('la lista de bancos se pide una vez, no una por persona', async () => {
+    let n = 0;
+    const s = montar({ bancos: async () => (n++, [{ id: 'uno', nombre: 'Uno' }]) });
+    await s.pide('ana', 'bancos');
+    await s.pide('bruno', 'bancos');
+    await s.ir('ana');
+    expect(n).toBe(1);
   });
 });
 

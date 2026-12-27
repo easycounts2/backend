@@ -17,12 +17,22 @@ async function rpc(fn: string, args: Record<string, unknown> = {}): Promise<any>
   return data;
 }
 
+// Uno solo mientras viva la función: así la lista de bancos se guarda entre llamadas.
+const vistos = new Map<string | null, ReturnType<typeof buscarProveedor>>();
+
 const manos: Manos = {
   clave: Deno.env.get('BANCO_CLAVE') ?? '',
   vuelta: `${url}/functions/v1/banco`,
   web: Deno.env.get('BANCO_WEB_URL') ?? 'https://easycounts-web.vercel.app',
   ahora: () => new Date(),
-  proveedor: (id) => buscarProveedor(id, (n) => Deno.env.get(n)),
+  proveedor: (id) => {
+    if (!vistos.has(id))
+      vistos.set(
+        id,
+        buscarProveedor(id, (n) => Deno.env.get(n)),
+      );
+    return vistos.get(id) ?? null;
+  },
   almacen: {
     ajustes: async () => (await rpc('banco_ajustes'))[0],
     empezar: (i) =>
@@ -38,6 +48,7 @@ const manos: Manos = {
     guardar: (i) =>
       rpc('banco_guardar', {
         p_user: i.usuario,
+        p_permiso: i.permiso,
         p_proveedor: i.proveedor,
         p_nombre: i.nombre,
         p_sobre: i.sobre,
@@ -45,7 +56,7 @@ const manos: Manos = {
       }),
     leer: async (usuario) => (await rpc('banco_leer', { p_user: usuario }))[0] ?? null,
     anotarLectura: (usuario) => rpc('banco_anotar_lectura', { p_user: usuario }),
-    borrar: (usuario) => rpc('banco_borrar', { p_user: usuario }),
+    borrar: (usuario, permiso) => rpc('banco_borrar', { p_user: usuario, p_permiso: permiso }),
   },
 };
 

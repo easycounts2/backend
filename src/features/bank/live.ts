@@ -73,31 +73,42 @@ export async function goToBank(institutionId: string): Promise<string | null> {
 // En Android la vuelta llega dos veces, por el navegador y por el enlace. El permiso es de un solo uso: se pide una.
 let finishing: { estado: string; grant: Promise<BankGrant> } | null = null;
 
+interface Conexion {
+  permiso: string;
+  banco: string;
+  caduca: string;
+  cuentas: { id: string; nombre: string; ultimos4: string; divisa: string }[];
+}
+const toGrant = (c: Conexion): BankGrant => ({
+  mode: 'live',
+  permit: c.permiso,
+  institutionName: c.banco,
+  expiresAt: c.caduca,
+  accounts: c.cuentas.map((x) => ({ id: x.id, name: x.nombre, last4: x.ultimos4, currency: x.divisa })),
+});
+
 export function finishConnection(estado: string, codigo: string): Promise<BankGrant> {
   if (finishing?.estado === estado) return finishing.grant;
-  const grant = call<{
-    banco: string;
-    caduca: string;
-    cuentas: { id: string; nombre: string; ultimos4: string; divisa: string }[];
-  }>('terminar', { estado, codigo }).then((r): BankGrant => ({
-    mode: 'live',
-    institutionName: r.banco,
-    expiresAt: r.caduca,
-    accounts: r.cuentas.map((c) => ({ id: c.id, name: c.nombre, last4: c.ultimos4, currency: c.divisa })),
-  }));
+  const grant = call<{ conexion: Conexion }>('terminar', { estado, codigo }).then((r) => toGrant(r.conexion));
   finishing = { estado, grant };
   return grant;
+}
+
+/** Un permiso ya dado y en vigor: desde otro móvil, o si se cerró la app antes de elegir cuentas. */
+export async function currentGrant(): Promise<BankGrant | null> {
+  const { conexion } = await call<{ conexion: Conexion | null }>('estado');
+  return conexion ? toGrant(conexion) : null;
 }
 
 // Los bancos limitan cuántas veces se les pregunta al día, y cada pantalla de Movimientos carga por su cuenta.
 const FRESH_MS = 15 * 60 * 1000;
 let last: { key: string; at: number; txs: Promise<BankTransaction[]> } | null = null;
 
-export function liveProvider(userId: string): BankProvider {
+export function liveProvider(userId: string, permit?: string): BankProvider {
   return {
     mode: 'live',
     async fetchTransactions(accountIds, since, fresh) {
-      const key = [userId, since, ...accountIds].join('|');
+      const key = [userId, permit, since, ...accountIds].join('|');
       if (!fresh && last?.key === key && Date.now() - last.at < FRESH_MS) return last.txs;
       const txs = call<{
         movimientos: {
@@ -108,7 +119,7 @@ export function liveProvider(userId: string): BankProvider {
           centimos: number;
           divisa: string;
         }[];
-      }>('movimientos', { cuentas: accountIds, desde: since }).then((r) =>
+      }>('movimientos', { permiso: permit, cuentas: accountIds, desde: since }).then((r) =>
         r.movimientos.map((m) => ({
           id: m.id,
           accountId: m.cuenta,
@@ -127,16 +138,19 @@ export function liveProvider(userId: string): BankProvider {
       });
       return txs;
     },
-    async revoke() {
-      await call('desconectar');
-      last = null;
-    },
+    revoke: () => revokeLive(permit),
   };
 }
 
-/** Al borrar la cuenta: retira el permiso si lo hay. Sin banco real, no hace nada. */
-export async function revokeLiveBank(): Promise<void> {
+/** Sin `permit`, el que haya. */
+export async function revokeLive(permit?: string): Promise<boolean> {
+  const { confirmado } = await call<{ confirmado: boolean }>('desconectar', permit ? { permiso: permit } : {});
   last = null;
-  // Como mucho 5 segundos: un proveedor que no contesta no puede retener a nadie.
-  await Promise.race([call('desconectar'), new Promise((done) => setTimeout(done, 5000))]);
+  return confirmado;
+}
+
+/** Al borrar la cuenta: retira el permiso si lo hay. Sin banco real, no hace nada. */
+export async function revokeBeforeLeaving(): Promise<void> {
+  // Como mucho 5 segundos: un banco que no contesta no puede retener a nadie.
+  await Promise.race([revokeLive(), new Promise((done) => setTimeout(done, 5000))]).catch(() => undefined);
 }

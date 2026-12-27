@@ -31,9 +31,11 @@ create table private.bank_pending (
   expires_at timestamptz not null default now() + interval '30 minutes'
 );
 
--- El permiso. `envelope` = sesión del proveedor y cuentas, cifradas.
+-- El permiso. `envelope` = sesión del proveedor y cuentas (nombre y 4 últimos), cifradas. `permit` cambia cada vez que
+-- se conecta: un móvil con el permiso viejo no lee ni retira el nuevo.
 create table private.bank_connections (
   user_id uuid primary key references auth.users (id) on delete cascade,
+  permit uuid not null,
   provider text not null,
   bank_name text not null,
   envelope text not null check (char_length(envelope) between 20 and 20000),
@@ -61,19 +63,20 @@ language sql stable security definer set search_path = '' as $$
   select enabled, provider from private.bank_settings
 $$;
 
--- Falso si está apagado: se mira aquí otra vez, por si se apaga entre medias.
+-- «bien», «apagado» (se mira otra vez, por si se apaga entre medias) o «demasiadas»: cada ida cuesta una llamada al banco.
 create or replace function public.banco_empezar(p_user uuid, p_estado text, p_banco text, p_nombre text, p_destino text)
-returns boolean language plpgsql security definer set search_path = '' as $$
+returns text language plpgsql security definer set search_path = '' as $$
 declare
   s private.bank_settings;
 begin
   select * into s from private.bank_settings;
-  if not s.enabled then return false; end if;
+  if not s.enabled then return 'apagado'; end if;
+  if not private.gastar('b:' || p_user, interval '1 hour', 20) then return 'demasiadas'; end if;
   insert into private.bank_pending (user_id, state_hash, provider, bank_id, bank_name, target)
   values (p_user, p_estado, s.provider, p_banco, p_nombre, p_destino)
   on conflict (user_id) do update set state_hash = excluded.state_hash, provider = excluded.provider,
     bank_id = excluded.bank_id, bank_name = excluded.bank_name, target = excluded.target, expires_at = excluded.expires_at;
-  return true;
+  return 'bien';
 end;
 $$;
 
@@ -92,18 +95,18 @@ language sql security definer set search_path = '' as $$
   returning provider, bank_id, bank_name
 $$;
 
-create or replace function public.banco_guardar(p_user uuid, p_proveedor text, p_nombre text, p_sobre text, p_caduca timestamptz)
+create or replace function public.banco_guardar(p_user uuid, p_permiso uuid, p_proveedor text, p_nombre text, p_sobre text, p_caduca timestamptz)
 returns void language sql security definer set search_path = '' as $$
-  insert into private.bank_connections (user_id, provider, bank_name, envelope, expires_at)
-  values (p_user, p_proveedor, p_nombre, p_sobre, p_caduca)
-  on conflict (user_id) do update set provider = excluded.provider, bank_name = excluded.bank_name,
+  insert into private.bank_connections (user_id, permit, provider, bank_name, envelope, expires_at)
+  values (p_user, p_permiso, p_proveedor, p_nombre, p_sobre, p_caduca)
+  on conflict (user_id) do update set permit = excluded.permit, provider = excluded.provider, bank_name = excluded.bank_name,
     envelope = excluded.envelope, expires_at = excluded.expires_at, created_at = now()
 $$;
 
 create or replace function public.banco_leer(p_user uuid)
-returns table (proveedor text, nombre text, sobre text, caduca timestamptz)
+returns table (permiso uuid, proveedor text, nombre text, sobre text, caduca timestamptz)
 language sql stable security definer set search_path = '' as $$
-  select provider, bank_name, envelope, expires_at from private.bank_connections where user_id = p_user
+  select permit, provider, bank_name, envelope, expires_at from private.bank_connections where user_id = p_user
 $$;
 
 -- Una lectura más hoy, si cabe. Cuenta y comprueba en la misma orden: dos a la vez no se cuelan.
@@ -117,21 +120,21 @@ begin
 end;
 $$;
 
-create or replace function public.banco_borrar(p_user uuid)
+-- Solo ese permiso: si entre medias se ha conectado otro, el nuevo se queda.
+create or replace function public.banco_borrar(p_user uuid, p_permiso uuid)
 returns void language sql security definer set search_path = '' as $$
-  delete from private.bank_pending where user_id = p_user;
-  delete from private.bank_connections where user_id = p_user;
+  delete from private.bank_connections where user_id = p_user and permit = p_permiso
 $$;
 
 revoke execute on function public.banco_disponible() from public, anon;
 grant execute on function public.banco_disponible() to authenticated;
 revoke execute on function public.banco_ajustes(), public.banco_empezar(uuid, text, text, text, text),
   public.banco_destino(text), public.banco_canjear(uuid, text),
-  public.banco_guardar(uuid, text, text, text, timestamptz), public.banco_leer(uuid),
-  public.banco_anotar_lectura(uuid, integer), public.banco_borrar(uuid)
+  public.banco_guardar(uuid, uuid, text, text, text, timestamptz), public.banco_leer(uuid),
+  public.banco_anotar_lectura(uuid, integer), public.banco_borrar(uuid, uuid)
   from public, anon, authenticated;
 grant execute on function public.banco_ajustes(), public.banco_empezar(uuid, text, text, text, text),
   public.banco_destino(text), public.banco_canjear(uuid, text),
-  public.banco_guardar(uuid, text, text, text, timestamptz), public.banco_leer(uuid),
-  public.banco_anotar_lectura(uuid, integer), public.banco_borrar(uuid)
+  public.banco_guardar(uuid, uuid, text, text, text, timestamptz), public.banco_leer(uuid),
+  public.banco_anotar_lectura(uuid, integer), public.banco_borrar(uuid, uuid)
   to service_role;

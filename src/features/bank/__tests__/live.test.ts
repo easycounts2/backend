@@ -11,7 +11,9 @@ const mal = (fallo: string) => Promise.resolve({ data: null, error: { context: {
 beforeEach(() => mockInvoke.mockReset());
 
 it('la vuelta duplicada de Android canjea el permiso una sola vez', async () => {
-  mockInvoke.mockReturnValue(bien({ banco: 'B', caduca: '2027-07-01T00:00:00Z', cuentas: [] }));
+  mockInvoke.mockReturnValue(
+    bien({ conexion: { permiso: 'p', banco: 'B', caduca: '2027-07-01T00:00:00Z', cuentas: [] } }),
+  );
   const [a, b] = await Promise.all([finishConnection('e1', 'c'), finishConnection('e1', 'c')]);
   expect(a).toBe(b);
   expect(mockInvoke).toHaveBeenCalledTimes(1);

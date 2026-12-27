@@ -42,19 +42,20 @@ const FUNCION = 'https://funcion.test/banco';
     vuelta: FUNCION,
     web: BASE,
     ahora: () => new Date(),
-    proveedor: (id) => (id === 'simulado' ? simulado() : null),
+    proveedor: (id) => (id === 'simulado' ? proveedor : null),
     almacen: {
       ajustes: async () => rpc('banco_ajustes')[0],
       empezar: async (i) => rpc('banco_empezar', i.usuario, i.estado, i.banco, i.nombre, i.destino)[0],
       destino: async (e) => rpc('banco_destino', e)[0] ?? null,
       canjear: async (u, e) => rpc('banco_canjear', u, e)[0] ?? null,
-      guardar: async (i) => void rpc('banco_guardar', i.usuario, i.proveedor, i.nombre, i.sobre, i.caduca),
+      guardar: async (i) => void rpc('banco_guardar', i.usuario, i.permiso, i.proveedor, i.nombre, i.sobre, i.caduca),
       leer: async (u) => rpc('banco_leer', u)[0] ?? null,
       anotarLectura: async (u) => rpc('banco_anotar_lectura', u)[0],
-      borrar: async (u) => void rpc('banco_borrar', u),
+      borrar: async (u, permiso) => void rpc('banco_borrar', u, permiso),
     },
   };
 
+  const proveedor = simulado();
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   ctx.setDefaultTimeout(12000);
@@ -121,6 +122,12 @@ const FUNCION = 'https://funcion.test/banco';
     check(await sees(p, /Cuenta nómina \(simulada\) ·· 1111/), 'vuelve y enseña las cuentas, solo con 4 cifras');
     check(await button(p, 'Dar acceso de solo lectura').isDisabled(), 'ninguna cuenta viene marcada');
     await look('cuentas');
+    // Cerrar aquí dejaba un permiso en vigor que nadie veía.
+    await p.goto(BASE + '/movimientos');
+    check(await sees(p, 'Ya diste permiso a Banco simulado Uno'), 'si se cierra antes de elegir, el permiso se ve');
+    await look('retomar');
+    await button(p, 'Elegir cuentas').click();
+    check(await sees(p, /Cuenta nómina \(simulada\) ·· 1111/), 'y se retoma sin volver al banco');
     await visible(p.getByRole('checkbox', { name: /Cuenta nómina/ }))
       .last()
       .click();
@@ -134,8 +141,6 @@ const FUNCION = 'https://funcion.test/banco';
     const guardado = q('select row_to_json(c) from private.bank_connections c');
     check(!/n[oó]mina|1111|sesion-uno|SUPERMERCADO/i.test(guardado), 'el permiso está cifrado y no hay movimientos');
     check(q('select count(*) from private.bank_pending') === '0', 'la ida y vuelta se ha gastado');
-    const usada = p.url();
-    await p.goto(usada);
 
     console.log('\n== Compartir');
     const antes = q('select count(*) from expenses');
@@ -147,6 +152,31 @@ const FUNCION = 'https://funcion.test/banco';
     const lecturas = pedidas.filter((x) => x === 'movimientos').length;
     check(lecturas <= 2, `cambiar de pantalla no gasta lecturas del banco (${lecturas})`);
     await look('compartir');
+    const mios = () =>
+      q(`select count(*) from expenses where description = 'Supermercado simulado' and deleted_at is null`);
+    const comparte = async () => {
+      await visible(p.getByRole('radio', { name: 'Casa', exact: true }))
+        .last()
+        .click();
+      await button(p, 'Compartir con el grupo').click();
+    };
+    await comparte();
+    check((await sees(p, 'Compartido.')) && mios() === '1', 'al confirmar se apunta un gasto');
+    // Como en otro móvil: el dispositivo no recuerda lo que ya compartió.
+    await p.evaluate(() =>
+      Object.keys(localStorage)
+        .filter((k) => /bank.*inbox/.test(k))
+        .forEach((k) => localStorage.removeItem(k)),
+    );
+    await p.goto(BASE + '/movimientos');
+    await visible(p.getByRole('button', { name: /^Compartir\. Supermercado simulado/i }))
+      .first()
+      .click();
+    await comparte();
+    check(
+      (await sees(p, 'Ya compartiste este movimiento.')) && mios() === '1',
+      'el mismo cargo no se apunta dos veces',
+    );
 
     console.log('\n== Apagar con gente conectada, y desconectar');
     q('update private.bank_settings set enabled = false');

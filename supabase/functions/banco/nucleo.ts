@@ -18,7 +18,7 @@ export interface Cuenta {
 }
 
 export interface Movimiento {
-  /** El mismo movimiento, siempre el mismo id, también tras renovar: con él se evita apuntar dos veces un gasto. */
+  /** El mismo movimiento, siempre el mismo id, también tras renovar, y distinto en cada cuenta: evita apuntar dos veces un gasto. */
   id: string;
   /** Fecha contable, AAAA-MM-DD. */
   fecha: string;
@@ -36,6 +36,7 @@ export interface Proveedor {
   terminar(i: { banco: string; codigo: string }): Promise<{ sesion: string; cuentas: Cuenta[]; caduca: string }>;
   /** Solo movimientos ya contabilizados. */
   movimientos(i: { sesion: string; cuenta: string; desde: string }): Promise<Movimiento[]>;
+  /** Retirar algo que el banco ya había retirado cuenta como hecho. Solo falla si puede seguir en vigor. */
   revocar(sesion: string): Promise<void>;
 }
 
@@ -65,13 +66,22 @@ export interface Almacen {
     banco: string;
     nombre: string;
     destino: 'app' | 'web';
-  }): Promise<boolean>;
+  }): Promise<'bien' | 'apagado' | 'demasiadas'>;
   destino(estado: string): Promise<'app' | 'web' | null>;
   canjear(usuario: string, estado: string): Promise<{ proveedor: string; banco: string; nombre: string } | null>;
-  guardar(i: { usuario: string; proveedor: string; nombre: string; sobre: string; caduca: string }): Promise<void>;
-  leer(usuario: string): Promise<{ proveedor: string; nombre: string; sobre: string; caduca: string } | null>;
+  guardar(i: {
+    usuario: string;
+    permiso: string;
+    proveedor: string;
+    nombre: string;
+    sobre: string;
+    caduca: string;
+  }): Promise<void>;
+  leer(
+    usuario: string,
+  ): Promise<{ permiso: string; proveedor: string; nombre: string; sobre: string; caduca: string } | null>;
   anotarLectura(usuario: string): Promise<boolean>;
-  borrar(usuario: string): Promise<void>;
+  borrar(usuario: string, permiso: string): Promise<void>;
 }
 
 export interface Manos {
@@ -140,10 +150,13 @@ export async function huella(s: string): Promise<string> {
 
 // ---------- Peticiones de la app ----------
 
-type Permiso = { sesion: string; cuentas: string[] };
+type Permiso = { sesion: string; cuentas: Cuenta[] };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 /** Cuánto hacia atrás se puede pedir. La app usa 60 días. */
 const DIAS = 90;
+/** La lista de bancos cambia poco: una llamada por hora, no una por persona. */
+const LISTA_MS = 60 * 60 * 1000;
+const listas = new WeakMap<Proveedor, { a: number; bancos: Banco[] }>();
 
 /** Lo que falle del proveedor sale como «proveedor», sin su mensaje. */
 async function pedir<T>(f: () => Promise<T>): Promise<T> {
@@ -173,41 +186,65 @@ export async function atender(usuario: string, cuerpo: Record<string, unknown>, 
   const { almacen } = h;
   const accion = cuerpo.accion;
 
-  async function permiso() {
-    const c = await almacen.leer(usuario);
-    if (!c) return null;
+  /** Abre un permiso guardado. Null si ya no se puede: se perdió la clave o se quitó el proveedor. */
+  async function abrir(c: { proveedor: string; sobre: string }) {
     const p = h.proveedor(c.proveedor);
-    if (!p) throw new Fallo('apagado');
-    return { ...c, p, dentro: await descifrar<Permiso>(h.clave, usuario, c.sobre) };
+    const dentro = await descifrar<Permiso>(h.clave, usuario, c.sobre).catch(() => null);
+    return p && dentro ? { p, dentro } : null;
   }
+  const vigente = (c: { caduca: string }) => new Date(c.caduca) > h.ahora();
 
-  // Desconectar funciona siempre, también con el banco apagado.
+  // Desconectar funciona siempre: también apagado, caducado, sin la clave o sin el proveedor.
   if (accion === 'desconectar') {
-    const c = await permiso();
-    // Si el proveedor no confirma, no se borra ni se dice que está hecho: se puede reintentar.
-    if (c && new Date(c.caduca) > h.ahora()) await pedir(() => c.p.revocar(c.dentro.sesion));
-    await almacen.borrar(usuario);
-    return { hecho: true };
+    const c = await almacen.leer(usuario);
+    // Otro móvil ha conectado después: ese permiso no es el que se quiere retirar.
+    if (!c || (cuerpo.permiso && cuerpo.permiso !== c.permiso)) return { confirmado: true };
+    let confirmado = true;
+    if (vigente(c)) {
+      const a = await abrir(c);
+      // Si el proveedor falla, no se borra ni se dice que está hecho: se puede reintentar.
+      if (a) await pedir(() => a.p.revocar(a.dentro.sesion));
+      else confirmado = false;
+    }
+    await almacen.borrar(usuario, c.permiso);
+    return { confirmado };
   }
 
   const ajustes = await almacen.ajustes();
   const p = ajustes.encendido ? h.proveedor(ajustes.proveedor) : null;
   if (!p) throw new Fallo('apagado');
 
-  if (accion === 'bancos') return { bancos: await pedir(() => p.bancos()) };
+  async function bancos() {
+    const ya = listas.get(p!);
+    if (ya && h.ahora().getTime() - ya.a < LISTA_MS) return ya.bancos;
+    const lista = await pedir(() => p!.bancos());
+    listas.set(p!, { a: h.ahora().getTime(), bancos: lista });
+    return lista;
+  }
+  if (accion === 'bancos') return { bancos: await bancos() };
+
+  // Lo que ya está autorizado, para seguir desde otro móvil o si se cerró la app antes de elegir cuentas.
+  if (accion === 'estado') {
+    const c = await almacen.leer(usuario);
+    const a = c && vigente(c) ? await abrir(c) : null;
+    return {
+      conexion: c && a ? { permiso: c.permiso, banco: c.nombre, caduca: c.caduca, cuentas: a.dentro.cuentas } : null,
+    };
+  }
 
   if (accion === 'empezar') {
     const banco = cadena(cuerpo.banco, 120);
     const destino = cuerpo.destino === 'web' ? 'web' : 'app';
     // El nombre sale de la lista del proveedor, no de lo que mande la app.
-    const elegido = (await pedir(() => p.bancos())).find((b) => b.id === banco);
+    const elegido = (await bancos()).find((b) => b.id === banco);
     if (!elegido) throw new Fallo('peticion');
     const estado = aB64(crypto.getRandomValues(new Uint8Array(32)))
       .replace(/\+/g, '-')
       .replace(/\//g, '_')
       .replace(/=+$/, '');
     const ida = { usuario, estado: await huella(estado), banco, nombre: elegido.nombre, destino } as const;
-    if (!(await almacen.empezar(ida))) throw new Fallo('apagado');
+    const abierto = await almacen.empezar(ida);
+    if (abierto !== 'bien') throw new Fallo(abierto);
     const { url } = await pedir(() => p.empezar({ banco, estado, vuelta: h.vuelta }));
     if (!url.startsWith('https://')) throw new Fallo('proveedor');
     return { url };
@@ -219,24 +256,32 @@ export async function atender(usuario: string, cuerpo: Record<string, unknown>, 
     const ida = await almacen.canjear(usuario, await huella(estado));
     if (!ida) throw new Fallo('sin_permiso');
     if (ida.proveedor !== p.id) throw new Fallo('caducado');
-    const anterior = await permiso().catch(() => null);
+    const c = await almacen.leer(usuario);
+    const anterior = c && vigente(c) ? await abrir(c) : null;
     const r = await pedir(() => p.terminar({ banco: ida.banco, codigo }));
-    if (!r.cuentas.length || !(new Date(r.caduca) > h.ahora())) throw new Fallo('proveedor');
-    const dentro: Permiso = { sesion: r.sesion, cuentas: r.cuentas.map((c) => c.id) };
+    if (!r.cuentas.length || !vigente(r)) throw new Fallo('proveedor');
+    const dentro: Permiso = {
+      sesion: r.sesion,
+      cuentas: r.cuentas.map((x) => ({ ...x, ultimos4: x.ultimos4.slice(-4) })),
+    };
+    const conexion = {
+      permiso: crypto.randomUUID() as string,
+      banco: ida.nombre,
+      caduca: r.caduca,
+      cuentas: dentro.cuentas,
+    };
     await almacen.guardar({
       usuario,
+      permiso: conexion.permiso,
       proveedor: p.id,
       nombre: ida.nombre,
       sobre: await cifrar(h.clave, usuario, dentro),
       caduca: r.caduca,
     });
-    // El permiso viejo ya no hace falta. Si no se puede retirar, caduca solo.
-    if (anterior) await anterior.p.revocar(anterior.dentro.sesion).catch(() => undefined);
-    return {
-      banco: ida.nombre,
-      caduca: r.caduca,
-      cuentas: r.cuentas.map((c) => ({ ...c, ultimos4: c.ultimos4.slice(-4) })),
-    };
+    // El permiso viejo ya no hace falta. Hay proveedores que renuevan la misma sesión: esa no se toca.
+    if (anterior && anterior.dentro.sesion !== r.sesion)
+      await anterior.p.revocar(anterior.dentro.sesion).catch(() => undefined);
+    return { conexion };
   }
 
   if (accion === 'movimientos') {
@@ -244,21 +289,25 @@ export async function atender(usuario: string, cuerpo: Record<string, unknown>, 
     const desde = cadena(cuerpo.desde, 10);
     if (!Array.isArray(cuentas) || !cuentas.length || cuentas.length > 20 || !FECHA.test(desde))
       throw new Fallo('peticion');
-    if (h.ahora().getTime() - Date.parse(desde) > (DIAS + 1) * 86400000) throw new Fallo('peticion');
-    const c = await permiso();
-    if (!c || !(new Date(c.caduca) > h.ahora())) throw new Fallo('caducado');
-    if (cuentas.some((id) => !c.dentro.cuentas.includes(id))) throw new Fallo('sin_permiso');
+    // Una fecha imposible da NaN, que no es ni mayor ni menor: por eso se pregunta si cabe.
+    if (!(h.ahora().getTime() - Date.parse(desde) <= (DIAS + 1) * 86400000)) throw new Fallo('peticion');
+    const c = await almacen.leer(usuario);
+    if (!c || !vigente(c) || cuerpo.permiso !== c.permiso) throw new Fallo('caducado');
+    const a = await abrir(c);
+    if (!a) throw new Fallo('caducado');
+    if (cuentas.some((id) => !a.dentro.cuentas.some((x) => x.id === id))) throw new Fallo('sin_permiso');
     if (!(await almacen.anotarLectura(usuario))) throw new Fallo('demasiadas');
-    const listas = await pedir(() =>
+    const porCuenta = await pedir(() =>
       Promise.all(
         [...new Set(cuentas as string[])].map(async (cuenta) =>
-          (await c.p.movimientos({ sesion: c.dentro.sesion, cuenta, desde })).map((m) => ({ ...m, cuenta })),
+          (await a.p.movimientos({ sesion: a.dentro.sesion, cuenta, desde })).map((m) => ({ ...m, cuenta })),
         ),
       ),
     );
-    const todos = listas.flat();
+    const todos = porCuenta.flat();
     // Uno que no se entiende para la lectura entera: una lista a medias engaña.
-    if (!todos.every(movimientoValido)) throw new Fallo('proveedor');
+    if (!todos.every(movimientoValido) || new Set(todos.map((m) => m.id)).size !== todos.length)
+      throw new Fallo('proveedor');
     return { movimientos: todos.filter((m) => m.fecha >= desde).sort((a, b) => b.fecha.localeCompare(a.fecha)) };
   }
 
