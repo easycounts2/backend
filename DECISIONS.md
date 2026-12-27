@@ -195,3 +195,9 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **El céntimo que sobra va por el orden de la regla,** no por el identificador interno: así toca siempre a la misma persona que en el gasto de origen. En reglas ya creadas puede cambiar a quién le toca ese céntimo; el total no cambia.
 - **Constancia en dos sitios:** el historial del gasto (marcado, cambiado, en pausa, parado) y `audit_log`, donde las reglas no entraban.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Vercel en el plan gratuito (27/12/2026)
+
+- **Pasar a Pro se valora más adelante** (Sergio, 27/12). Mientras, se optimiza el gratuito. Límites, medidas y cuándo deja de valer: `docs/VERCEL.md`.
+- **Solo se compilan `main` y las ramas `vista-*`** (Claude). Las vistas previas eran unas 4 de cada 5 compilaciones, y hacían cola con producción. El CI sigue exportando la web en cada PR. Revertir: quitar `git` de `vercel.json`.
+- **Código, letra y película se guardan 30 días en el navegador** (Claude). Llevan huella en el nombre. No un año: Vercel podría poner la misma cabecera a un «no encontrado», y así caduca. Revertir: quitar las dos reglas de `headers`.

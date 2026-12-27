@@ -18,6 +18,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 50, marcar un gasto como recurrente al apuntarlo o desde su ficha: base aplicada el 24/12 (`20261224141500_repetir_un_gasto`) con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción y en un móvil real.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
+- Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
 - No hay ninguna compilación instalable: falta `eas init`.
 
 ## Fallos

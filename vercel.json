@@ -4,6 +4,13 @@
   "installCommand": "npm ci",
   "buildCommand": "npx expo export -p web && node scripts/tras-exportar.mjs dist && cp \"dist/+not-found.html\" dist/404.html",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "vista-*": true
+    }
+  },
   "cleanUrls": true,
   "rewrites": [
     {
@@ -118,6 +125,24 @@
         {
           "key": "Strict-Transport-Security",
           "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/_expo/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
         }
       ]
     },
