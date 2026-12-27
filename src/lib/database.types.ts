@@ -762,9 +762,9 @@ export type Database = {
         ];
       };
       group_agreements: {
-        Row: { agreed_at: string; group_id: string; kind: string; member_id: string };
-        Insert: { agreed_at?: string; group_id: string; kind: string; member_id: string };
-        Update: { agreed_at?: string; group_id?: string; kind?: string; member_id?: string };
+        Row: { agreed_at: string; group_id: string; kind: string; member_id: string; terms: string[] };
+        Insert: { agreed_at?: string; group_id: string; kind: string; member_id: string; terms?: string[] };
+        Update: { agreed_at?: string; group_id?: string; kind?: string; member_id?: string; terms?: string[] };
         Relationships: [];
       };
       group_join_requests: {
@@ -1102,6 +1102,8 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      acordar_reglas: { Args: { p_group: string; p_agree: boolean; p_hash: string }; Returns: Json };
+      acuerdo_reglas: { Args: { p_group: string }; Returns: Json };
       guardar_regla: {
         Args: {
           p_group: string;

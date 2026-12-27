@@ -21,9 +21,11 @@ import { type CurrencyCode, splitExpense } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
 import { sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
+import { isRunning } from '@/features/expenses/agreement';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
 import { formatDateEs } from '@/features/expenses/rules';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
@@ -56,6 +58,11 @@ export default function ShareMovement() {
     return () => clearInterval(id);
   }, [done]);
 
+  const userId = bank.userId;
+  const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
+  const group = writable.find((g) => g.id === (groupId ?? (writable.length === 1 ? writable[0].id : null)));
+  const { agreement } = useAgreement(group?.id);
+
   const tx = bank.transactions.find((x) => x.id === txId);
   if (bank.loading || bank.syncing || loadingGroups) {
     return (
@@ -64,10 +71,6 @@ export default function ShareMovement() {
       </Screen>
     );
   }
-
-  const userId = bank.userId;
-  const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
-  const group = writable.find((g) => g.id === (groupId ?? (writable.length === 1 ? writable[0].id : null)));
 
   if (done) {
     const left = Math.max(0, Math.ceil((done.until - now) / 1000));
@@ -238,7 +241,7 @@ export default function ShareMovement() {
             </Fragment>
           ))}
           <Text variant="caption" tone="muted" style={styles.foot}>
-            {`${s.splitHint} ${group.auto_accept ? s.autoAccept : s.approval}`}
+            {`${s.splitHint} ${isRunning(agreement, null) ? s.autoAccept : s.approval}`}
           </Text>
         </Section>
       ) : null}

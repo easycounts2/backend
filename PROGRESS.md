@@ -17,6 +17,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 47, `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. Base aplicada el 24/12 con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción (`docs/RIESGOS.md` dice qué sigue abierto).
 - PR 50, marcar un gasto como recurrente al apuntarlo o desde su ficha: base aplicada el 24/12 (`20261224141500_repetir_un_gasto`) con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción y en un móvil real.
 - Rama `edad-y-prueba` (27/12), **sin publicar**: casilla de 18 años en las tres entradas, comprobada en el servidor, y prueba de aceptación que sobrevive a la cuenta. Falta el OK de Sergio para migrar, publicar y encender (`docs/OPERACION.md` §6). Es el primero de los cuatro bloques de arreglos legales.
+- Rama `aceptacion-de-todos` (27/12), **sin publicar**, encima de la anterior: contar sin preguntar pide el sí de todas las personas con cuenta. Mismo orden al publicar (`docs/OPERACION.md` §7). Segundo bloque.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
@@ -47,7 +48,7 @@ Arreglados y publicados con el PR 40 (23/12):
 - Decide Sergio: un gasto preaprobado se puede editar después (otro concepto, otro reparto, hasta el importe máximo) y sigue aceptado sin volver a preguntar.
 - ~~Quitar la preaprobación al editar un gasto la dejaba gastada~~ y ~~el error al cargar un grupo no ofrecía «Reintentar»~~: arreglados en el PR 38, con la migración `20261223182655` aplicada el 23/12 (OK de Sergio). Falta verlos en un móvil real.
 - Decide Sergio: un gasto antiguo en que participa alguien que ya salió no se puede editar. Permitirlo cambiaría lo que debe una persona que ya no puede aceptarlo ni verlo.
-- Decide Sergio: quien administra puede activar solo la aceptación automática, también en coparentalidad.
+- ~~Quien administra puede activar solo la aceptación automática~~: arreglado en la rama `aceptacion-de-todos`, sin publicar.
 
 ## Ruta a enero
 

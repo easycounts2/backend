@@ -23,6 +23,7 @@ import type {
   SettlementMethod,
   SplitKind,
 } from './types';
+import type { RulesAgreement } from './agreement';
 
 export { groupErrorMessage as expenseErrorMessage };
 
@@ -238,9 +239,6 @@ export const decidePreapproval = (id: string, accept: boolean | null, reason?: s
 
 export const setAgreedPercents = (groupId: string, values: Record<string, number>) =>
   run(db().rpc('fijar_porcentajes', { p_group: groupId, p_values: values }));
-
-export const setAutoAccept = (groupId: string, value: boolean) =>
-  run(db().from('groups').update({ auto_accept: value }).eq('id', groupId));
 
 export interface InboxItem {
   kind: 'expense' | 'preapproval' | 'payment';
@@ -550,6 +548,14 @@ export const deleteRule = (id: string) => run(db().rpc('borrar_regla', { p_rule:
 
 export const setDecisionDays = (groupId: string, days: number) =>
   run(db().from('groups').update({ decision_days: days }).eq('id', groupId));
+
+/** Qué cuenta sin preguntar y quién falta por aceptarlo. */
+export const getAgreement = (groupId: string) =>
+  run(db().rpc('acuerdo_reglas', { p_group: groupId })) as unknown as Promise<RulesAgreement>;
+
+/** Se acepta lo que se ha visto (`hash`): si ha cambiado entre medias, el servidor lo dice. */
+export const agreeRules = (groupId: string, agree: boolean, hash: string) =>
+  run(db().rpc('acordar_reglas', { p_group: groupId, p_agree: agree, p_hash: hash }));
 
 /** Miembros que han aceptado el silencio pactado. */
 export async function listSilenceAgreements(groupId: string): Promise<string[]> {

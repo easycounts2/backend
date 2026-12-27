@@ -31,7 +31,9 @@ import {
   saveExpense,
   uploadReceipt,
 } from '@/features/expenses/api';
+import { isRunning, rulesInForce } from '@/features/expenses/agreement';
 import { expectedMode } from '@/features/expenses/approvalRules';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
 import { RepeatChoice } from '@/features/expenses/RepeatChoice';
 import { ocrAvailable } from '@/features/expenses/ocr';
@@ -88,6 +90,8 @@ export default function ExpenseForm() {
   const [edited, setDraft] = useState<ExpenseDraft | null>(null);
   const [date, setDate] = useState(formatDateEs(isoDate()));
   const [note, setNote] = useState('');
+  const { agreement } = useAgreement(id);
+  const auto = isRunning(agreement, null);
   const { on: quiet } = useNoMessages(id);
   const [extraordinary, setExtraordinary] = useState(false);
   const [preapprovalId, setPreapprovalId] = useState<string | null>(null);
@@ -511,7 +515,7 @@ export default function ExpenseForm() {
         t.expenses.detail.modes[
           extraordinary && preapprovalId
             ? 'preapproved'
-            : expectedMode(rules, draft.category, result.total, Boolean(group.auto_accept))
+            : expectedMode(rulesInForce(rules, agreement), draft.category, result.total, auto)
         ],
       )
     : null;
@@ -757,7 +761,7 @@ export default function ExpenseForm() {
                 onChange={setRepeat}
                 spentAt={spentAt}
                 fraction={result.total && !result.error ? shareFraction(myShare, result.total) : 0.5}
-                autoAccept={Boolean(group.auto_accept)}
+                autoAccept={auto}
                 converted={fx && result.total ? formatCents(result.total, currency) : null}
               />
             ) : null}
@@ -927,7 +931,7 @@ export default function ExpenseForm() {
         )}
 
         <Text variant="caption" tone="muted">
-          {[mode, group.auto_accept ? f.autoNote : f.approvalNote].filter(Boolean).join(' ')}
+          {[mode, auto ? f.autoNote : f.approvalNote].filter(Boolean).join(' ')}
         </Text>
       </Columns>
     </Screen>

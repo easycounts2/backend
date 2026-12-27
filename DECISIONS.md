@@ -212,3 +212,15 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Tres años** es una propuesta. La cambia una línea de `private.tareas_diarias`; falta el criterio del abogado.
 - **En la invitación, la casilla va fija junto al botón.** En el formulario quedaba tapada en un iPhone normal.
 - El borde de todas las casillas pasa a un tono más oscuro: sin marcar casi no se veía.
+
+## Contar sin preguntar, con el sí de todos (27/12/2026; plan aprobado por Sergio, los detalles son de Claude)
+
+- **Hace falta el sí de todas las personas con cuenta,** en cualquier tipo de grupo. Vale para el interruptor y para toda regla que no pregunta: preaprobado, solo informar y urgente. Quien observa no decide. Si dependiera del tipo de grupo, bastaría con cambiarlo.
+- **Se aceptan reglas concretas, no «las reglas».** Subir un importe es otra regla. Quitar una que frenaba (pedir permiso, informar, urgente) también vuelve a preguntar, porque abre lo que antes no contaba. Proponer una nueva no para las ya acordadas.
+- **Mientras falta alguien se pregunta cada gasto,** que es lo de siempre. Nada se bloquea.
+- **Cualquiera lo retira al momento** sin administrar el grupo. Lo que ya contaba no cambia.
+- **Decir que no no insiste:** «Prefiero que se pregunte» quita el aviso hasta que las reglas cambien. Se recuerda solo en ese dispositivo y no se le cuenta a nadie; los demás ven que falta esa persona.
+- **Se comprueba en la base, no en la pantalla:** el interruptor es un `update` directo que también hacen las versiones anteriores.
+- **Nace apagado y se enciende después de publicar la web** (`docs/OPERACION.md` §7). Por eso las pruebas anteriores, que son protegidas, siguen comprobando el modo apagado. Propuesta para Sergio: pasarlas al encendido cuando lleve un tiempo en producción.
+- **El silencio pactado sigue aparte.** Queda abierto que quien administra pueda acortar el plazo después de pactarlo (`docs/RIESGOS.md`).
+- Cómo revertirlo: `docs/MARCHA_ATRAS.md`.

@@ -20,7 +20,9 @@ const button = (p, name) => p.getByRole('button', { name, exact: true }).filter(
   const [ana, bruno] = [uid('ana@prueba.es'), uid('bruno@prueba.es')];
   const g = q(`set request.jwt.claim.sub = '${ana}'; select public.crear_grupo('Pagos', 'pareja')`).split('\n').pop();
   q(`insert into group_members (group_id, user_id, display_name, role) values ('${g}', '${bruno}', 'Bruno', 'member');
-     update groups set auto_accept = true where id = '${g}'`);
+     update groups set auto_accept = true where id = '${g}';
+     insert into group_agreements (group_id, member_id, kind, terms)
+     select group_id, id, 'rules', private.group_terms(group_id) from group_members where group_id = '${g}'`);
   const m = (u) => q(`select id from group_members where group_id = '${g}' and user_id = '${u}'`);
   // Bruno debe 80 €: cabe pagar 26,75 € dos veces por error.
   q(`set request.jwt.claim.sub = '${ana}'; select public.guardar_gasto('${g}', 'Compra', 8000,

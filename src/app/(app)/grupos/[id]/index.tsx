@@ -26,6 +26,8 @@ import type { CurrencyCode } from '@/domain';
 import { groupCircleState, useCircleSize } from '@/components/brand';
 import { useDiscreet } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
+import { waitsForMe } from '@/features/expenses/agreement';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
@@ -61,6 +63,7 @@ export default function GroupDetail() {
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload, offlineSince } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
+  const { agreement, later } = useAgreement(id);
   const discreet = useDiscreet();
   const { colors } = useTheme();
   const size = useCircleSize(300);
@@ -113,7 +116,18 @@ export default function GroupDetail() {
   const waiting = archived ? 0 : awaitingMe(ledger.data.expenses, me?.id).length;
   const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
   const go =
-    (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar' | 'buscar' | 'revisar') =>
+    (
+      to:
+        | 'saldos'
+        | 'liquidar'
+        | 'preaprobaciones'
+        | 'recurrentes'
+        | 'ajustes'
+        | 'invitar'
+        | 'buscar'
+        | 'revisar'
+        | 'acuerdo',
+    ) =>
     () =>
       router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
@@ -192,6 +206,12 @@ export default function GroupDetail() {
         <Notice message={ledger.error} />
         {ledger.error ? <Button label={t.common.retry} variant="ghost" onPress={() => void ledger.reload()} /> : null}
         {admin ? <JoinRequests group={group} onChange={reload} /> : null}
+        {!archived && !later && waitsForMe(agreement, me?.id) ? (
+          <View>
+            <Notice tone="info" message={t.expenses.agreement.banner} />
+            <Button label={t.expenses.agreement.see} variant="ghost" onPress={go('acuerdo')} />
+          </View>
+        ) : null}
         <OutboxBanner groupId={group.id} />
         {stopped && writer ? (
           <View>
