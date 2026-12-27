@@ -2,12 +2,12 @@
 
 Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en [QA.md](QA.md), historial hasta el 22/12 en `git show 967dbed:PROGRESS.md`.
 
-**Actualizado:** 24/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
+**Actualizado:** 27/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
 
 ## Estado
 
 - `main` = producción: https://easycounts-web.vercel.app. PR 1–50 cerrados. Lo último publicado (24/12): PR 50, marcar un gasto como recurrente; PR 44, la web abre sin conexión y «Descargar mis datos» sale completo; PR 43, buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y `docs/MARCHA_ATRAS.md`; PR 46, textos del informe; PR 42, arranque sin bloqueos, salidas, ayuda, borrado de cuenta público y cabeceras de seguridad; PR 45, importar archivos de Splitwise en español y nombres con apellido (el PR 41 salió solo con documentos). Del 23/12: PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
-- Supabase: 38 migraciones aplicadas, comprobado el 24/12, las mismas que hay en el repo. Falta encender los límites (`supabase/pendientes/`). `pg_cron` corre `easycounts-diarias` a las 03:15 UTC; falta ver su primera noche. Funciones de cobro y `bandeja` sin desplegar, y cobro apagado.
+- Supabase: 39 migraciones aplicadas, comprobado el 27/12, las mismas que hay en el repo. Límites de uso encendidos el 27/12. `pg_cron` corre `easycounts-diarias` a las 03:15 UTC, sin fallos desde el 25/12. **Nadie ha aceptado aún un gasto con otra cuenta ni registrado un pago en producción.** Funciones de cobro y `bandeja` sin desplegar, y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
