@@ -428,6 +428,36 @@ export async function removeReceipt(expenseId: string) {
   await db().storage.from(RECEIPTS).remove([path]);
 }
 
+export interface MyReceipt {
+  path: string;
+  expense_id: string;
+  current: boolean;
+  uploaded_at: string;
+}
+
+/** Los recibos que subí yo a un gasto (o todos): el que se ve ahora y los que cambié después. */
+export async function myReceipts(expenseId?: string) {
+  return (await run(db().rpc('mis_recibos', expenseId ? { p_expense: expenseId } : {}))) as unknown as MyReceipt[];
+}
+
+/** Borra un recibo mío, aunque el gasto ya esté aceptado. El gasto no cambia y queda escrito quién lo borró. */
+export async function eraseReceipt(expenseId: string, path: string) {
+  await run(db().rpc('borrar_recibo', { p_expense: expenseId, p_path: path }));
+  // Si el archivo no se borra ahora, la tarea diaria lo encarga: el gasto ya no lo enseña.
+  await db().storage.from(RECEIPTS).remove([path]);
+}
+
+/** Todos los míos, de una vez: antes de borrar la cuenta, que es cuando todavía se puede. */
+export async function eraseMyReceipts() {
+  const paths = (await run(db().rpc('borrar_mis_recibos'))) as string[];
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await db()
+      .storage.from(RECEIPTS)
+      .remove(paths.slice(i, i + 100));
+    if (error) throw error;
+  }
+}
+
 /** Enlace temporal (10 minutos) para ver un recibo. Solo funciona para miembros del grupo. */
 export async function receiptUrl(path: string): Promise<string> {
   const { data, error } = await db().storage.from(RECEIPTS).createSignedUrl(path, 600);

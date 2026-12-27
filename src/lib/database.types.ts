@@ -1151,6 +1151,20 @@ export type Database = {
       revisar_plazos: { Args: { p_group: string }; Returns: number };
       anadir_miembro_sin_cuenta: { Args: { p_group: string; p_name: string }; Returns: string };
       adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
+      borrar_recibo: { Args: { p_expense: string; p_path: string }; Returns: string };
+      borrar_mis_recibos: { Args: Record<string, never>; Returns: string[] };
+      mis_recibos: {
+        Args: { p_expense?: string };
+        Returns: {
+          path: string;
+          expense_id: string;
+          group_id: string;
+          current: boolean;
+          bytes: number | null;
+          uploaded_at: string;
+        }[];
+      };
+      mis_otros_datos: { Args: Record<string, never>; Returns: Json };
       quitar_recibo: { Args: { p_expense: string }; Returns: string };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };

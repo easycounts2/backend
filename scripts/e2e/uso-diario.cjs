@@ -179,15 +179,13 @@ async function look(p, name) {
   await tab.waitForURL(/sign/);
   check(/RECIBO DE PRUEBA/.test(await tab.content()), 'el recibo se abre en otra pestaña');
   await tab.close();
-  const remove = visible(a.getByText(/Quitar/)).last();
+  const remove = visible(a.getByText('Borrar recibo', { exact: true })).last();
   await remove.click();
   await a.waitForTimeout(700);
   check(q(`select receipt_path is not null from expenses where id='${compra}'`) === 't', 'el primer toque solo avisa');
-  await visible(a.getByText(/Quitar|quitar/))
-    .last()
-    .click();
+  await visible(a.getByText('Pulsa otra vez para borrarlo')).last().click();
   await a.waitForTimeout(1500);
-  check(q(`select receipt_path is null from expenses where id='${compra}'`) === 't', 'el segundo lo quita');
+  check(q(`select receipt_path is null from expenses where id='${compra}'`) === 't', 'el segundo lo borra');
 
   console.log('\n== Correo e idioma');
   await a.goto(`${BASE}/perfil`);

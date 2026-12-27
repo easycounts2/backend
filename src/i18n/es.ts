@@ -146,7 +146,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Para usarla tienes que tener 18 años o más. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Te pedimos que confirmes que tienes 18 años o más; no guardamos tu fecha de nacimiento. Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde easycounts); la foto solo se sube si la adjuntas al gasto, y antes se le quitan la ubicación y los datos del móvil. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tu nombre; los informes y cierres de mes ya hechos sí lo conservan, y los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años guardamos aparte, por si hay una reclamación, qué versión de estos textos aceptaste, cuándo y que dijiste ser mayor de edad, con una huella cifrada de tu correo en lugar del correo y sin tu nombre; después se borra solo. Si entraste como invitado, sin correo, no queda nada. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
+      'Responsables: Sergio y Jorge (easycounts). Te pedimos que confirmes que tienes 18 años o más; no guardamos tu fecha de nacimiento. Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde easycounts); la foto solo se sube si la adjuntas al gasto, y antes se le quitan la ubicación y los datos del móvil. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, borrar los recibos que hayas subido, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tu nombre, y los recibos que subiste, si no eliges borrarlos; los informes y cierres de mes ya hechos sí lo conservan, y los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años guardamos aparte, por si hay una reclamación, qué versión de estos textos aceptaste, cuándo y que dijiste ser mayor de edad, con una huella cifrada de tu correo en lugar del correo y sin tu nombre; después se borra solo. Si entraste como invitado, sin correo, no queda nada. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
   demo: {
@@ -814,14 +814,23 @@ export const es = {
       add: 'Adjuntar foto del tique',
       pdf: 'Adjuntar un PDF',
       remove: 'Quitar recibo',
-      removeHint: 'Se puede hasta que otra persona decida. Después solo se puede cambiar.',
+      removeHint: 'Se puede hasta que otra persona decida. Después solo lo borra quien lo subió.',
       removeSure: 'Pulsa otra vez para quitarlo',
       removed: 'Recibo quitado.',
+      erase: 'Borrar recibo',
+      eraseHint: 'Lo subiste tú. El gasto sigue como está.',
+      eraseOld: (date: string) => `Borrar el recibo anterior, del ${date}`,
+      eraseOldHint: 'El gasto ya enseña otro. Este solo sigue guardado.',
+      eraseSure: 'Pulsa otra vez para borrarlo',
+      eraseSureHint:
+        'No se puede deshacer. El historial dirá que lo has borrado y quien aceptó el gasto podrá ponerlo en disputa.',
+      eraseOldSureHint: 'No se puede deshacer.',
+      erased: 'Recibo borrado. El gasto sigue como estaba.',
       replace: 'Cambiar recibo',
       view: 'Ver recibo',
       uploading: 'Subiendo…',
       added: 'Recibo adjuntado. Lo ven las personas del grupo.',
-      hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo y queda en el historial.',
+      hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo. Puedes borrarlo cuando quieras.',
       badType: 'Ese formato no vale. Usa una foto (JPG, PNG, WebP, HEIC) o un PDF.',
       heic: 'Este navegador no puede abrir fotos HEIC. Guárdala como JPG y vuelve a elegirla.',
       broken: 'La foto está dañada y no se ha subido. Prueba con otra.',
@@ -1861,7 +1870,7 @@ export const es = {
     goesBody: 'Tu perfil, tu foto, tus permisos y tu acceso.',
     stays: 'Se queda',
     staysBody:
-      'Los gastos y pagos que compartiste, en cada grupo, para que las cuentas de los demás sigan cuadrando, sin tu nombre. Los informes y los cierres de mes que ya se hicieron sí lo conservan, porque muestran cómo estaban las cuentas ese día. Los grupos en los que no queda nadie más con cuenta se borran enteros, con sus recibos. Durante tres años queda aparte la prueba de que aceptaste las condiciones, sin tu nombre ni tu correo.',
+      'Los gastos y pagos que compartiste, en cada grupo, para que las cuentas de los demás sigan cuadrando, sin tu nombre. Los recibos que subiste, salvo que marques que se borren. Los informes y los cierres de mes que ya se hicieron sí lo conservan, porque muestran cómo estaban las cuentas ese día. Los grupos en los que no queda nadie más con cuenta se borran enteros, con sus recibos. Durante tres años queda aparte la prueba de que aceptaste las condiciones, sin tu nombre ni tu correo.',
     signIn: 'Entrar para borrarla',
     now: 'Ir a borrar mi cuenta',
     cannot: '¿No puedes entrar? Escríbenos desde el correo de la cuenta.',
@@ -1913,8 +1922,28 @@ export const es = {
     legalTerms: 'Condiciones de uso',
     legalPrivacy: 'Política de privacidad',
     myData: 'Descargar mis datos',
-    myDataHint: 'Un archivo JSON con tu perfil, consentimientos, grupos, gastos, pagos y decisiones. Gratis.',
+    myDataHint:
+      'Un ZIP con tu perfil, tus grupos, gastos, pagos y decisiones, tu foto y los recibos que subiste. Gratis.',
     myDataDone: 'Listo: tus datos están en el archivo.',
+    myDataParts: (n: number) => `Listo: tus datos están en ${n} archivos.`,
+    myDataMissing: (n: number) =>
+      n === 1
+        ? 'Tus datos están en el archivo, pero falta una foto o un recibo que no se ha podido leer. Prueba otra vez más tarde.'
+        : `Tus datos están en el archivo, pero faltan ${n} fotos o recibos que no se han podido leer. Prueba otra vez más tarde.`,
+    myDataReadme: {
+      file: 'LEEME.txt',
+      intro: [
+        'Tus datos en easycounts.',
+        '',
+        'mis-datos.json: todo lo que guardamos de ti, en un formato que otras aplicaciones pueden leer.',
+        'recibos: los que subiste tú, en una carpeta por gasto. El nombre de la carpeta es el identificador del gasto en mis-datos.json.',
+        'informes: los que generaste. Incluyen datos de las otras personas del grupo: piensa a quién se los enseñas.',
+        'foto: la de tu perfil, si tienes.',
+        '',
+        'Si pesa mucho, sale en varias partes. La última lleva mis-datos.json.',
+      ].join('\n'),
+      missing: '\nEstos archivos no se han podido leer. Descarga tus datos otra vez más tarde:',
+    },
     myDataFailed: 'No se han podido preparar tus datos. Inténtalo de nuevo.',
     deleteAccount: 'Borrar mi cuenta',
     version: (v: string) => `Versión ${v}`,
@@ -1927,6 +1956,12 @@ export const es = {
     staysHow: 'sin tu nombre',
     title: 'Borrar tu cuenta',
     body: 'Se borrarán tu perfil, tu foto, tus permisos y tu acceso. Los gastos que compartiste se quedan en cada grupo, sin tu nombre, para que las cuentas de los demás sigan cuadrando. Los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años queda aparte la prueba de que aceptaste las condiciones, sin tu nombre ni tu correo. No se puede deshacer.',
+    receipts: 'Borrar también mis recibos',
+    receiptsHint: (n: number) =>
+      n === 1
+        ? 'Subiste uno. Si no lo borras, se queda en su gasto para el grupo.'
+        : `Subiste ${n}. Si no los borras, se quedan en sus gastos para el grupo.`,
+    receiptsFailed: 'No se han podido borrar tus recibos, así que tu cuenta sigue aquí. Inténtalo de nuevo.',
     submit: 'Borrar mi cuenta para siempre',
     cancel: 'Cancelar',
   },
