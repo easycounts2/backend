@@ -17,7 +17,7 @@ El perfil `submit` está vacío a propósito: **no se envía nada a revisión si
 ## Pasos de Sergio (una vez)
 
 1. ~~Crear cuenta en expo.dev~~ y ~~`eas init`~~: hecho el 27/12. El proyecto es [`@easycountss-team/easycounts`](https://expo.dev/accounts/easycountss-team/projects/easycounts) y su identificador está en `app.json` (no es secreto).
-2. En la carpeta del repo, en tu ordenador: `npx eas-cli@latest login`.
+2. ~~Iniciar sesión con `eas-cli`~~: hecho el 27/12 en el ordenador de Sergio. La clave de firma de Android la guarda Expo: **no borrarla**, sin ella las versiones nuevas no actualizan la instalada. GitHub está conectado al proyecto.
 3. Variables: nada que hacer. La dirección y la clave publicable de Supabase son públicas y van en `eas.json`, en el perfil `base`. **Un secreto nunca va ahí.** Las tres compilaciones usan la base de datos de producción: no hay otra.
 4. Android: `npx eas-cli@latest build -p android --profile preview`. Gratis en la cola gratuita de EAS (puede tardar). Da un enlace para instalar el APK.
 5. iPhone: necesita **Apple Developer Program (99 $/año)**. Esto es gasto: decide tú cuándo. Después:
