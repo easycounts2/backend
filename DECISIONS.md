@@ -288,6 +288,14 @@ Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama 
 - **El pase no anuncia el banco ni enseña un botón que no paga.** Vuelve a la lista (`INCLUDED_NOW`) cuando haya proveedor.
 - **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
 
+## Enterarse de los fallos de la app (28/12/2026)
+
+Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
+
+- **Registro propio y mínimo, no un servicio externo.** Un recuento por día en nuestra base: sin otro proveedor que tratar en la privacidad ni coste. El mensaje del error no se guarda, porque puede llevar un nombre o un importe; a cambio, algunos fallos costará más reproducirlos.
+- **Solo con la sesión iniciada.** Abrirlo sin sesión sería otra función pública, y su número está limitado por una prueba. Un fallo en la bienvenida o el registro no se ve.
+- **Alarma a partir de 10 fallos entre hoy y ayer.** Es una suposición: ajustarla con el uso real.
+
 ## Hábito: apuntar sin buscar dónde (28/12/2026; lo aprobó Sergio, los detalles son de Claude)
 
 - **Decide Sergio:** «Añadir gasto» es el botón principal del inicio, por delante de «Crear grupo»; el concepto es opcional fuera de coparentalidad; «grupos vivos» es la medida principal y la definición de la meta de 100.000 usuarios.

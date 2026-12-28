@@ -43,6 +43,7 @@ node scripts/e2e/callejones.cjs || exit 1
 node scripts/e2e/uso-diario.cjs || exit 1
 node scripts/e2e/habito.cjs || exit 1
 node scripts/e2e/sin-banco.cjs || exit 1
+node scripts/e2e/fallos.cjs || exit 1
 node scripts/e2e/acuerdo.cjs || exit 1
 node scripts/e2e/recurrente.cjs || exit 1
 node scripts/e2e/recibos.cjs || exit 1

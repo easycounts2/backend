@@ -43,6 +43,7 @@ Avisos, borrado de archivos y revisión de recibos. Sin desplegar. Pasos de Serg
 | `diaria_parada` | La tarea nocturna lleva 26 h sin correr | `select * from cron.job_run_details order by start_time desc limit 5` |
 | `cola.apartados` > 0 | Encargos que han fallado 8 veces | `select kind, last_error, count(*) from private.outbox where dead_at is not null group by 1, 2` |
 | `integridad` distinto de 0 | Un registro roto o dinero que no cuadra | **Parar y avisar a Sergio y Jorge.** No corregir a mano: antes, copia |
+| `errores.ultimos_dos_dias` ≥ 10 | Hay una pantalla que se cae | `select * from private.app_errors order by ultima desc limit 20`. Dice pantalla, versión y línea del código. Si empezó con una publicación, volver a la anterior: `docs/MARCHA_ATRAS.md` |
 
 Hasta desplegar la bandeja (§3), `salud()` deja de estar «bien» una hora después de subir un recibo: su encargo se queda esperando. Vigilar la web y la API, que no dependen de eso: `docs/INFRAESTRUCTURA.md`.
 
