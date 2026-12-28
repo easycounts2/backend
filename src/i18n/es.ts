@@ -154,8 +154,6 @@ export const es = {
     open: 'Ver una demo sin registrarte',
     banner: 'DEMO · Datos de ejemplo inventados. Nada de esto es real ni se guarda.',
     title: 'Piso de ejemplo',
-    promise:
-      'Conecta tu banco si quieres. Comparte solo lo que elijas. Aprueba antes de que cuente. Liquida sin discutir.',
     members: { me: 'Tú', lucia: 'Lucía', marco: 'Marco' },
     expenses: {
       dinner: 'Cena de bienvenida',
@@ -1818,7 +1816,6 @@ export const es = {
     monthly: (price: string) => `${price} al mes`,
     yearly: (price: string, saving: number) => `${price} al año (ahorras un ${saving} %)`,
     perGroup: 'Lo paga una persona y vale para todo el grupo.',
-    buy: 'Activar el pase',
     buySoon: 'Los pagos se activan con el lanzamiento en las tiendas.',
     included: 'Incluye',
     features: {

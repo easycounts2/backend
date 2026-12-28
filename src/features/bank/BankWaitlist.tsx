@@ -8,8 +8,11 @@ import { supabase } from '@/lib/supabase';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 import { space } from '@/theme';
 
-/** Lista de espera del banco conectado: apuntarse o salir con un toque. */
-export function BankWaitlist() {
+/**
+ * Lista de espera del banco conectado: apuntarse o salir con un toque.
+ * `onlyJoined`: solo para quien ya está dentro, que siempre tiene que poder salir.
+ */
+export function BankWaitlist({ onlyJoined }: { onlyJoined?: boolean }) {
   const w = t.movements.waitlist;
   const [joined, setJoined] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,7 +25,7 @@ export function BankWaitlist() {
   }, []);
   useFocusLoad(load);
 
-  if (!supabase || joined === null) return null;
+  if (!supabase || joined === null || (onlyJoined && !joined)) return null;
 
   async function toggle() {
     if (!supabase || busy) return;

@@ -18,7 +18,7 @@ import { space, useTheme } from '@/theme';
 
 type Option = { value: string; label: string; hint: string };
 
-/** Tres preguntas, todas saltables. Al terminar abre «Nuevo grupo» ya preparado. */
+/** Unas pocas preguntas, todas saltables. Al terminar abre «Nuevo grupo» ya preparado. */
 export default function Onboarding() {
   const { session } = useAuth();
   const { colors } = useTheme();
