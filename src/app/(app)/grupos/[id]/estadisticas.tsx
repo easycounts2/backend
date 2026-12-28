@@ -21,7 +21,7 @@ import type { CurrencyCode } from '@/domain';
 import { percentText, t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { useDiscreet, useMoney } from '@/lib/discreet';
-import { chordHeight, CircleFace, FACE_MIN, LivingCircle, shareFraction, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, shareFraction, useMarkSize } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { PremiumGate } from '@/features/billing/PremiumGate';
 
@@ -36,7 +36,7 @@ function GroupStats() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const { hidden } = useDiscreet();
-  const size = Math.min(useCircleSize(440), 320);
+  const size = Math.min(useMarkSize(440), 320);
   // Tarjeta y botones comparten ancho: en el móvil, el de la columna.
   const cardSize = Math.min(useWindowDimensions().width - 2 * space.xl, 360);
   const [sharing, setSharing] = useState(false);
@@ -86,7 +86,6 @@ function GroupStats() {
 
   const main = stats.byCategory[0];
   const rest = main ? stats.totalCents - main.cents : 0;
-  const topHeight = chordHeight(size, hidden ? 0.5 : shareFraction(rest, stats.totalCents));
 
   return (
     <Screen title={s.title}>
@@ -124,40 +123,22 @@ function GroupStats() {
         </Text>
       </View>
 
-      {/* En qué se va más, con su área exacta dentro del total del mes. */}
+      {/* En qué se va más, con su proporción exacta frente al resto del mes. */}
       {main ? (
         <View style={styles.circle}>
-          <LivingCircle
+          <LivingMark
             size={size}
             fraction={hidden ? 0.5 : shareFraction(rest, stats.totalCents)}
             open={0}
             top={{
               label: `${s.rest}: ${money(rest, currency)}`,
-              children:
-                topHeight >= FACE_MIN ? (
-                  <CircleFace
-                    size={size}
-                    height={topHeight}
-                    side="top"
-                    label={s.rest}
-                    cents={rest}
-                    currency={currency as CurrencyCode}
-                  />
-                ) : null,
+              children: <BarFace label={s.rest} cents={rest} currency={currency as CurrencyCode} />,
             }}
             bottom={{
               label: `${s.main}: ${categoryLabel(main.category)}, ${money(main.cents, currency)}`,
-              children:
-                size - topHeight >= FACE_MIN ? (
-                  <CircleFace
-                    size={size}
-                    height={size - topHeight}
-                    side="bottom"
-                    label={s.main}
-                    word={categoryLabel(main.category)}
-                    line={money(main.cents, currency)}
-                  />
-                ) : null,
+              children: (
+                <BarFace label={s.main} word={categoryLabel(main.category)} line={money(main.cents, currency)} />
+              ),
             }}
           />
         </View>
@@ -213,7 +194,7 @@ function GroupStats() {
                 style={[styles.track, styles.flex, { backgroundColor: colors.surfaceMuted }]}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants">
-                <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.primary : colors.accent} />
+                <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.accent : colors.barSoft} />
               </View>
               <Text variant="caption" style={styles.trendAmount}>
                 {money(m.cents, currency)}

@@ -3,7 +3,7 @@ import { Fragment, useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SplitCircle } from '@/components/brand';
+import { Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
@@ -92,7 +92,7 @@ export default function Activity() {
             {toDecide.length ? a.toDecide(toDecide.length) : a.title}
           </Text>
           {/* Abierto mientras algo te espera; entero cuando no. */}
-          <SplitCircle size={76} apart={toDecide.length ? 0.8 : 0} />
+          <Mark size={76} apart={toDecide.length ? 0.8 : 0} />
         </View>
         <Notice message={error} />
         {loading && !toDecide.length && !recent.length ? <SkeletonList rows={2} /> : null}

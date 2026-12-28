@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { SplitCircle } from '@/components/brand';
+import { Mark } from '@/components/brand';
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { t } from '@/i18n';
 import { space } from '@/theme';
@@ -30,7 +30,7 @@ export function PremiumGate({
     <Screen>
       <Stack.Screen options={{ title: p.title }} />
       <Card style={styles.card}>
-        <SplitCircle size={56} fraction={0.5} />
+        <Mark size={56} fraction={0.5} />
         <Text variant="title" style={styles.center}>
           {p.features[feature]}
         </Text>

@@ -11,7 +11,7 @@ const check = (ok, what) => {
 const q = (sql) =>
   execSync('psql -h localhost -U postgres rest -At -v ON_ERROR_STOP=1', {
     input: sql,
-    env: { ...process.env, PGPASSWORD: 'postgres' },
+    env: { ...process.env, PGPASSWORD: 'postgres', PGTZ: 'Europe/Madrid' },
   })
     .toString()
     .trim();
@@ -80,7 +80,7 @@ async function look(p, name, target) {
       `select (select count(*) from expenses where group_id='${g}' and description='${what}' and deleted_at is null)
        || ' ' || (select count(*) from recurring_expenses where group_id='${g}' and description='${what}' and deleted_at is null)`,
     );
-  // El día de España, como la app: con el del servidor (UTC) fallaba de 00:00 a 01:00.
+  // El día es el del móvil (Madrid), no el de la base (UTC): de 00:00 a 01:00 no coinciden.
   const month = q(
     `select to_char(private.recurring_date((now() at time zone 'Europe/Madrid')::date, 'monthly', 1), 'DD/MM/YYYY')`,
   );

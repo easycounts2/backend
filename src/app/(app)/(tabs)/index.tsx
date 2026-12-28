@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { type Pose, RowCircle, takeOff } from '@/components/brand';
+import { type Pose, RowMark, takeOff } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { ConsentCard } from '@/components/ConsentCard';
@@ -55,12 +55,12 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
       accessibilityRole="button"
       accessibilityLabel={[group.name, now?.line, net && `${side}: ${net}`, about].filter(Boolean).join('. ')}
       onPress={() => {
-        // El círculo de la fila crece hasta ser el del grupo.
+        // El símbolo de la fila crece hasta ser el del grupo.
         if (ok && !hidden && state) takeOff(pose.current?.() ?? null, `group:${group.id}`);
         router.push({ pathname: '/grupos/[id]', params: { id: group.id } });
       }}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : archived ? 0.6 : 1 }]}>
-      <RowCircle
+      <RowMark
         id={`row:${group.id}`}
         poseRef={pose}
         size={76}
@@ -145,7 +145,7 @@ export default function Groups() {
         !isNewAccount(createdAt) ||
         (await filmStore.isSeen(userId)) ||
         (await onboardingStore.isDone(userId));
-      if (known) filmBridge.clear(); // no va a salir la película: el círculo del registro se retira
+      if (known) filmBridge.clear(); // no va a salir la película: el símbolo del registro se retira
       if (alive) setFirst(known ? 'no' : 'film');
     });
     return () => {

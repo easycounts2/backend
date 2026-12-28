@@ -1,29 +1,30 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
+import { barsBox, ringPath } from '@/components/brand/geometry';
 import { env } from '@/lib/env';
 import { TOP_EDGE_ID } from '@/lib/topEdge';
-import { circle, palettes, THEME_KEY } from '@/theme/tokens';
+import { markShape, palettes, THEME_KEY } from '@/theme/tokens';
 
 /**
- * Lo primero que se ve, antes de que llegue la app: el círculo, con el color del tema del móvil. Con
+ * Lo primero que se ve, antes de que llegue la app: el símbolo, con el color del tema del móvil. Con
  * 4G lenta la app tarda varios segundos y una pantalla en blanco parece rota. Lo quita `_layout`.
  */
 const SIZE = 72;
-const DARK = `--fondo:${palettes.dark.background};--arriba:${palettes.dark.symbolTop}`;
+const BARS = barsBox(SIZE, markShape.logo);
+const DARK = `--fondo:${palettes.dark.background};--anillo:${palettes.dark.ring};--barra:${palettes.dark.bar}`;
 const BOOT = `
-html{--fondo:${palettes.light.background};--arriba:${palettes.light.symbolTop}}
+html{--fondo:${palettes.light.background};--anillo:${palettes.light.ring};--barra:${palettes.light.bar}}
 @media (prefers-color-scheme:dark){html:not([data-tema=light]){${DARK}}}
 html[data-tema=dark]{${DARK}}
 html,body{background-color:var(--fondo)}
 #${TOP_EDGE_ID}{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--fondo);-webkit-background-clip:text;background-clip:text}
 #arranque{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--fondo)}
-#arranque div{width:${SIZE}px;height:${SIZE * (1 + circle.gap)}px;display:flex;flex-direction:column;justify-content:space-between}
-#arranque i{display:block;height:${SIZE / 2}px;animation:arranque 1.1s ease-in-out infinite alternate}
-#arranque i:first-child{background:var(--arriba);border-radius:${SIZE}px ${SIZE}px 0 0;--y:-3px}
-#arranque i:last-child{background:${palettes.light.accent};border-radius:0 0 ${SIZE}px ${SIZE}px;--y:3px}
-@keyframes arranque{to{transform:translateY(var(--y))}}
-@media (prefers-reduced-motion:reduce){#arranque i{animation:none}}`;
+#arranque path{fill:var(--anillo)}
+#arranque rect{fill:var(--barra);animation:arranque .9s cubic-bezier(.65,0,.35,1) infinite alternate}
+#arranque rect:last-child{--x:6px}
+@keyframes arranque{from{transform:translateX(0)}to{transform:translateX(var(--x,-4px))}}
+@media (prefers-reduced-motion:reduce){#arranque rect{animation:none}}`;
 
 /** El tema elegido en Perfil manda sobre el del móvil desde el primer fotograma, antes de que llegue la app. */
 const THEME = `try{var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.tema=t}catch(e){}`;
@@ -60,15 +61,12 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:image" content={`${env.EXPO_PUBLIC_WEB_URL}/og.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta
-          property="og:image:alt"
-          content="El círculo partido de easycounts, con las dos mitades a punto de encajar"
-        />
+        <meta property="og:image:alt" content="El símbolo de easycounts: una C abierta con dos barras iguales dentro" />
         <meta name="twitter:card" content="summary_large_image" />
         {/* Instalable en la pantalla de inicio (iPhone y Android) sin tienda. */}
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-        <meta name="theme-color" content="#FAFAF7" />
+        <meta name="theme-color" content={palettes.light.background} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -83,10 +81,12 @@ export default function Root({ children }: PropsWithChildren) {
         {/* Sin él, iPhone difumina el borde superior de la app instalada (src/lib/topEdge.ts). */}
         <div id={TOP_EDGE_ID} aria-hidden="true" />
         <div id="arranque" role="status" aria-label="easycounts">
-          <div>
-            <i />
-            <i />
-          </div>
+          <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} overflow="visible">
+            <path d={ringPath(SIZE, markShape.logo)} />
+            {[BARS.top, BARS.bottom].map((y) => (
+              <rect key={y} x={BARS.x} y={y} width={BARS.width} height={BARS.h} rx={BARS.h / 2} />
+            ))}
+          </svg>
         </div>
         {bodyNodes}
       </body>

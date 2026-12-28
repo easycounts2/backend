@@ -7,7 +7,7 @@ import type { Messages } from './types';
 export const en: Messages = {
   brand: { name: 'easycounts', claim: 'Your shared costs, clear. No arguments.' },
   welcome: {
-    join: 'Join to continue',
+    join: 'Line up the bars to continue',
     circle: [
       { topLabel: '', top: '', bottomLabel: '', bottom: '' },
       { topLabel: 'Lucía suggests', top: 'Groceries', bottomLabel: 'Up to you', bottom: 'Decide' },
@@ -1069,7 +1069,7 @@ export const en: Messages = {
     agreement: {
       title: 'Count without asking',
       intro:
-        'These expenses would enter the balance when added, with nobody accepting them first. It only happens if everyone with an account says yes. If the rules change or someone joins, everyone is asked again.',
+        'These expenses would enter the balance when added, with nobody accepting them first. It only happens if everyone in the group says yes. Anyone who joined without an account has to create one first. If the rules change or someone joins, everyone is asked again.',
       none: 'Every expense is asked here.',
       introOn:
         'These expenses enter the balance when added, with nobody accepting them first. Anyone can withdraw it. If the rules change or someone joins, everyone is asked again.',
@@ -1087,12 +1087,14 @@ export const en: Messages = {
       yes: 'Accepted',
       notYet: 'Not yet',
       agree: 'I accept counting without asking',
+      needsAccount: 'You need an account to accept this. Until then every expense is asked, as before.',
       later: 'I prefer to be asked',
       agreed: 'Saved. You can withdraw it at any time.',
       withdraw: 'Withdraw my agreement',
       withdrawHint: 'New expenses will be asked again. Those that already count do not change.',
       withdrawn: 'Withdrawn. From now on every expense is asked.',
-      proposed: 'Proposed. It starts when everyone with an account accepts.',
+      proposed:
+        'Proposed. It starts when everyone accepts. Anyone who joined without an account has to create one first.',
       banner: 'Someone proposes that some expenses count without asking in this group. Your answer is missing.',
       see: 'See what changes',
     },
@@ -2105,7 +2107,7 @@ export const en: Messages = {
     },
   },
   circle: {
-    joinDemo: 'Join to simulate',
+    joinDemo: 'Line up the bars to simulate',
     pays: (name: string) => `${name} pays`,
     paid: (name: string) => `${name} paid`,
     gets: 'Receives',
@@ -2113,7 +2115,7 @@ export const en: Messages = {
     owedSide: 'Owed money',
     owesSide: 'Owe money',
     dial: 'Your share of the expense',
-    dialHint: 'Drag the line to split',
+    dialHint: 'Move the dot to split',
     dialNow: (pct: string, mine: string, rest: string) => `${pct}% for you · ${mine} and ${rest}`,
     part: 'Your share',
     rest: (n: number) => (n === 1 ? 'The other person' : `The other ${n}`),
@@ -2134,8 +2136,8 @@ export const en: Messages = {
     allOfYou: 'The whole group',
     squareLabel: 'All settled',
     squareTitle: 'Nobody owes a thing',
-    joinDecide: 'Join to review',
-    joinSettle: 'Join to settle',
+    joinDecide: 'Line up the bars to review',
+    joinSettle: 'Line up the bars to settle',
   },
   design: {
     inFavor: 'In your favour',

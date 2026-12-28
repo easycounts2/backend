@@ -4,7 +4,7 @@ import { useColorScheme } from 'react-native';
 
 import { useTopEdge } from '@/lib/topEdge';
 
-import { Field, FieldName, fields, Palette, palettes, THEME_KEY } from './tokens';
+import { Palette, palettes, THEME_KEY } from './tokens';
 
 /** Lo que elige la persona en Perfil: seguir al sistema o forzar claro/oscuro. */
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -12,7 +12,6 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 interface ThemeValue {
   scheme: 'light' | 'dark';
   colors: Palette;
-  fields: Record<FieldName, Field>;
   preference: ThemePreference;
   setPreference: (p: ThemePreference) => void;
 }
@@ -20,7 +19,6 @@ interface ThemeValue {
 const ThemeContext = createContext<ThemeValue>({
   scheme: 'light',
   colors: palettes.light,
-  fields: fields.light,
   preference: 'system',
   setPreference: () => {},
 });
@@ -54,8 +52,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const scheme = resolveScheme(preference, system);
   useTopEdge('theme', palettes[scheme].background);
   return (
-    <ThemeContext.Provider
-      value={{ scheme, colors: palettes[scheme], fields: fields[scheme], preference, setPreference }}>
+    <ThemeContext.Provider value={{ scheme, colors: palettes[scheme], preference, setPreference }}>
       {children}
     </ThemeContext.Provider>
   );

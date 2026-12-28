@@ -10,7 +10,7 @@ const W = 52;
 const H = 32;
 const KNOB = 26;
 const TRAVEL = W - KNOB - 6;
-/** Física suave: llega con un único rebote corto, como el encaje del círculo. */
+/** Física suave: llega con un único rebote corto, como las barras al alinearse. */
 const SPRING = { damping: 15, stiffness: 260, mass: 0.6 } as const;
 
 /**

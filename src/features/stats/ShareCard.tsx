@@ -1,14 +1,14 @@
 import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SplitCircle } from '@/components/brand';
+import { Mark } from '@/components/brand';
 import { Text } from '@/components/ui';
 import { brand } from '@/theme/tokens';
 
 import { CARD_FONTS } from './drawShareCard';
 import type { ShareCardText } from './shareCard';
 
-/** Tarjeta cuadrada con la marca. Colores fijos (Tiza y Pino) para que salga igual en modo claro y oscuro. */
+/** Tarjeta cuadrada con la marca. Colores fijos (Noche, Papel y Cielo) para que salga igual en modo claro y oscuro. */
 export type ShareCardRef = ComponentRef<typeof View>;
 
 export function ShareCard({ text, size = 320, ref }: { text: ShareCardText; size?: number; ref?: Ref<ShareCardRef> }) {
@@ -23,9 +23,11 @@ export function ShareCard({ text, size = 320, ref }: { text: ShareCardText; size
       style={[styles.card, { width: size, height: size, padding: 24 * k, borderRadius: 22 * k }]}>
       <View style={styles.head}>
         <Text style={[styles.month, { fontSize: 15 * k }]}>{text.month}</Text>
-        <SplitCircle size={40 * k} fraction={0.5} top={brand.pino} bottom={brand.alba} />
+        <Mark size={56 * k} ring={brand.papel} bar={brand.cielo} />
       </View>
-      <Text style={[styles.count, { fontSize: 28 * k, lineHeight: 34 * k }]}>{text.count}</Text>
+      <Text style={[styles.count, { fontSize: 40 * k, lineHeight: 46 * k, letterSpacing: -1.2 * k }]}>
+        {text.count}
+      </Text>
       <View style={{ gap: 6 * k }}>
         {text.top.map((line) => (
           <Text key={line} style={[styles.line, { fontSize: 16 * k }]}>
@@ -42,12 +44,12 @@ export function ShareCard({ text, size = 320, ref }: { text: ShareCardText; size
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: brand.tiza, justifyContent: 'space-between', overflow: 'hidden' },
+  card: { backgroundColor: brand.noche, justifyContent: 'space-between', overflow: 'hidden' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  month: { color: brand.tinta, textTransform: 'capitalize' },
-  count: { color: brand.pino, fontFamily: CARD_FONTS.bold },
-  line: { color: brand.tinta },
+  month: { color: brand.papel, textTransform: 'capitalize' },
+  count: { color: brand.papel, fontFamily: CARD_FONTS.bold },
+  line: { color: brand.papel },
   foot: { gap: 4 },
-  closing: { color: brand.tinta },
-  brand: { color: brand.pino, fontFamily: CARD_FONTS.bold },
+  closing: { color: brand.papel },
+  brand: { color: brand.cielo, fontFamily: CARD_FONTS.bold },
 });

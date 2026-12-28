@@ -23,7 +23,7 @@ const PATHS: Record<BrandIconName, string> = {
   informe: 'M7 3h7l4 4v14H7zM14 3v4h4M10 13h5M10 17h5',
   privado: 'M8 10V7a4 4 0 0 1 8 0v3',
   recurrente: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4',
-  reparto: 'M4 11a8 8 0 0 1 16 0zM4 14a8 8 0 0 0 16 0z',
+  reparto: 'M18.6 6.2a8.8 8.8 0 1 0 0 11.6M11 10.2h9.4M11 13.8h9.4',
   ver: 'M2.5 12c2.4-4.2 5.6-6.3 9.5-6.3s7.1 2.1 9.5 6.3c-2.4 4.2-5.6 6.3-9.5 6.3S4.9 16.2 2.5 12z',
   ticket: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
 };

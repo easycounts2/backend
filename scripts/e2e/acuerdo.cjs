@@ -1,6 +1,6 @@
 // Contar sin preguntar pide el sí de todos: lo propone Ana, a Bruno se le explica, y hasta que acepta se pregunta.
 const { execSync } = require('child_process');
-const { audit, BASE, chromium, person } = require('./lib.cjs');
+const { adult, audit, BASE, chromium, person, SCREENS } = require('./lib.cjs');
 const SHOTS = process.env.SHOTS;
 const fails = [];
 const check = (ok, what) => {
@@ -94,7 +94,51 @@ async function look(p, name) {
   check(await seen(bruno.getByText(/^Retirado\./)), 'lo retira cuando quiere, sin administrar el grupo');
   check(spend() === 'pending', 'y se vuelve a preguntar');
 
-  const errors = [...ana.errors, ...bruno.errors].filter((e) => !/status of 400/.test(e));
+  console.log('\n== Marta entró sin cuenta');
+  const piso = as(anaId, "select public.crear_grupo('Piso de prueba', 'piso')");
+  await ana.goto(`${BASE}/grupos/${piso}/invitar`);
+  await button(ana, 'Crear enlace').click();
+  await ana.getByRole('img', { name: /Código QR/ }).waitFor();
+  const token = (await ana.content()).match(/\/unirse\/([\w-]+)/)[1];
+  as(anaId, `update public.groups set auto_accept = true where id = '${piso}'`);
+  const marta = await person(b, 'marta');
+  await marta.goto(`${BASE}/unirse/${token}`);
+  await marta.getByLabel('Tu nombre').fill('Marta');
+  await adult(marta).click();
+  await button(marta, 'Unirme al grupo').click();
+  await marta.waitForURL(new RegExp(`/grupos/${piso}`));
+  await button(marta, 'Ver qué cambia').click();
+  check(await seen(marta.getByText(/hace falta una cuenta/)), 'se le dice por qué no puede aceptarlo');
+  check(
+    (await button(marta, 'Acepto que cuenten sin preguntar').count()) === 0,
+    'sin un botón que el servidor le rechazaría',
+  );
+  await look(marta, 'invitada');
+  await button(marta, 'Crear mi cuenta').click();
+  check(
+    await marta.waitForURL(/crear-cuenta/).then(
+      () => true,
+      () => false,
+    ),
+    'y puede crearla desde ahí',
+  );
+
+  console.log('\n== Ninguna pantalla pide datos sin parar');
+  const busy = await Promise.all(
+    SCREENS.map(async ([name, path]) => {
+      const p = await ana.context().newPage();
+      await p.goto(`${BASE}/grupos/${g}${path}`);
+      await p.waitForTimeout(6000);
+      let n = 0;
+      p.on('request', (q) => (n += /\/rest\/v1\//.test(q.url()) ? 1 : 0));
+      await p.waitForTimeout(3000);
+      await p.close();
+      return n > 3 ? `${name}: ${n} en 3 s` : null;
+    }),
+  );
+  check(!busy.some(Boolean), `las ${SCREENS.length} del grupo se quedan quietas ${busy.filter(Boolean).join(', ')}`);
+
+  const errors = [...ana.errors, ...bruno.errors, ...marta.errors].filter((e) => !/status of 400/.test(e));
   check(!errors.length, `sin errores en consola ${errors.join(' / ')}`);
   await b.close();
   if (fails.length) {

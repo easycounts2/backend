@@ -1,41 +1,50 @@
+import type { MarkShape } from '@/theme/tokens';
+
 /**
- * Geometría del círculo partido. La línea que separa las mitades se coloca de forma que el
- * ÁREA de cada mitad sea exactamente su parte del reparto: 70/30 se ve 70/30, no «más o menos».
+ * Geometría del símbolo: un anillo abierto («C») con dos barras dentro («=»). Las barras miden lo
+ * que cada parte: la mayor llega entera y la otra es exactamente su proporción. Iguales = «=».
  * Puro y sin dependencias para poder probarlo.
  */
 
-/** Área del segmento circular de altura h (0..2r) en un círculo de radio r. */
-export function segmentArea(r: number, h: number): number {
-  'worklet';
-  const hh = Math.min(Math.max(h, 0), 2 * r);
-  return r * r * Math.acos((r - hh) / r) - (r - hh) * Math.sqrt(2 * r * hh - hh * hh);
+/** Trazado del anillo abierto, con el corte recto hacia el centro, en una caja de lado `d`. */
+export function ringPath(d: number, shape: Pick<MarkShape, 'stroke' | 'mouth'>): string {
+  const [R, r, c] = [d / 2, d / 2 - shape.stroke * d, d / 2];
+  const a = (shape.mouth * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(a), Math.sin(a)];
+  const n = (v: number) => Number(v.toFixed(3));
+  return (
+    `M${n(c + R * cos)} ${n(c - R * sin)}A${n(R)} ${n(R)} 0 1 0 ${n(c + R * cos)} ${n(c + R * sin)}` +
+    `L${n(c + r * cos)} ${n(c + r * sin)}A${n(r)} ${n(r)} 0 1 1 ${n(c + r * cos)} ${n(c - r * sin)}Z`
+  );
 }
 
-/** Al revés que `chordHeight`: qué parte del área queda por encima de una línea a `h` del borde. */
-export function fractionAt(diameter: number, h: number): number {
-  'worklet';
-  const r = diameter / 2;
-  return segmentArea(r, h) / (Math.PI * r * r);
+/** Dónde van las barras en un anillo de diámetro `d`. Terminan a ras del anillo, como en el logo. */
+export function barsBox(d: number, shape: MarkShape) {
+  const h = shape.bar * d;
+  const gap = shape.gap * d;
+  const top = (d - 2 * h - gap) / 2;
+  return { x: shape.x * d, width: d - shape.x * d, h, gap, top, bottom: top + h + gap };
 }
 
-/**
- * Altura desde arriba de la línea de corte para que la mitad superior ocupe `fraction`
- * (0..1) del área. 0,5 → justo el centro, como el logo.
- */
-export function chordHeight(diameter: number, fraction: number): number {
+/** Largo de cada barra, 0..1. La mayor mide 1; la otra, su proporción exacta frente a ella. */
+export function barLengths(fraction: number): { top: number; bottom: number } {
+  'worklet';
   const f = Math.min(Math.max(Number.isFinite(fraction) ? fraction : 0.5, 0), 1);
-  if (f === 0) return 0;
-  if (f === 1) return diameter;
-  const r = diameter / 2;
-  const target = f * Math.PI * r * r;
-  let lo = 0;
-  let hi = diameter;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    if (segmentArea(r, mid) < target) lo = mid;
-    else hi = mid;
-  }
-  return (lo + hi) / 2;
+  return f >= 0.5 ? { top: 1, bottom: (1 - f) / f } : { top: f / (1 - f), bottom: 1 };
+}
+
+/** Cómo se dibuja un largo en una barra de `width`×`h`: cuánto se desliza y, si es menor que su alto, cuánto encoge. */
+export function barDrawn(length: number, width: number, h: number): { x: number; scale: number } {
+  'worklet';
+  const long = Math.min(1, Math.max(0, length)) * width;
+  return { x: Math.max(long, h) - width, scale: Math.min(1, long / h) };
+}
+
+/** Media anchura del hueco del anillo a la altura `y`, medida desde arriba. */
+export function innerChord(d: number, stroke: number, y: number): number {
+  const r = d / 2 - stroke * d;
+  const dy = y - d / 2;
+  return Math.sqrt(Math.max(0, r * r - dy * dy));
 }
 
 /**
@@ -47,16 +56,10 @@ export function shareFraction(partCents: number, totalCents: number): number {
   return Math.min(Math.max(partCents / totalCents, 0), 1);
 }
 
-/** Cuánto se separan las mitades según lo pendiente frente a lo total (0 = al día). */
+/** Cuánto se salen las barras según lo pendiente frente a lo total (0 = al día). */
 export function pendingGap(pendingCents: number, totalCents: number): number {
   if (pendingCents <= 0) return 0;
   if (!totalCents || totalCents <= 0) return 1;
   // Raíz: lo poco pendiente ya se nota, lo mucho no desborda.
   return Math.min(1, Math.sqrt(pendingCents / totalCents));
-}
-
-/** Ancho del círculo a `y` puntos de su centro. */
-export function chordAt(diameter: number, y: number): number {
-  const r = diameter / 2;
-  return 2 * Math.sqrt(Math.max(0, r * r - y * y));
 }
