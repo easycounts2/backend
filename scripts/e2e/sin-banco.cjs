@@ -1,0 +1,70 @@
+// Sin proveedor de banco, la app no lo ofrece (src/features/bank/available.ts). Usa la cuenta de Ana que deja flow.cjs.
+const { execSync } = require('child_process');
+const { chromium, devices, BASE, audit, shot, text } = require('./lib.cjs');
+const q = (sql) => execSync(`PGPASSWORD=postgres psql -h localhost -U postgres rest -Atc "${sql}"`).toString().trim();
+const fails = [];
+const check = (ok, what) => {
+  console.log((ok ? 'OK   ' : 'FALLA') + ' ' + what);
+  if (!ok) fails.push(what);
+};
+
+(async () => {
+  const b = await chromium.launch();
+  const ana = "(select id from auth.users where email = 'ana@prueba.es')";
+  q(`insert into public.bank_waitlist (user_id) values (${ana}) on conflict do nothing`);
+  for (const [name, profile] of [
+    ['movil', { ...devices['iPhone 13'] }],
+    ['escritorio', { viewport: { width: 1280, height: 820 } }],
+  ]) {
+    const ctx = await b.newContext({ ...profile, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.label = name;
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(BASE + '/acceso');
+    await p.getByLabel('Email').first().fill('ana@prueba.es');
+    await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
+    await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
+    const tabs = p.getByRole('tab');
+    await tabs.first().waitFor();
+    const names = (await tabs.allInnerTexts()).map((x) => x.trim().split('\n').pop());
+    check(names.join() === 'Grupos,Actividad,Perfil', `${name}: tres pestañas (${names.join(', ')})`);
+    await p.waitForTimeout(1500);
+    await shot(p, `sin-banco-${name}-inicio`);
+    const issues = await audit(p);
+    check(!issues.length, `${name}: accesibilidad AA sin incidencias ${JSON.stringify(issues)}`);
+    await p.goto(BASE + '/empezar');
+    await p.getByText('Pregunta 1 de 2').waitFor();
+    await p.getByRole('button', { name: /^Piso/ }).click();
+    await p.getByRole('button', { name: /^A partes iguales/ }).click();
+    await p.waitForURL(/grupos\/nuevo/);
+    check(!/banco/i.test(await text(p)), `${name}: dos preguntas y directo a «Nuevo grupo», sin banco`);
+    await p.goto(BASE + '/perfil');
+    const leave = p.getByRole('button', { name: 'Salir de la lista' });
+    if (name === 'movil') {
+      await leave.waitFor();
+      await leave.scrollIntoViewIfNeeded();
+      await shot(p, 'sin-banco-movil-perfil');
+      await leave.click();
+      await leave.waitFor({ state: 'detached' });
+      check(
+        q(`select count(*) from public.bank_waitlist where user_id = ${ana}`) === '0',
+        'desde Perfil se sale de la lista',
+      );
+    } else {
+      await p.waitForTimeout(2500);
+      check(
+        !(await leave.count()) && !/llegue mi banco/.test(await text(p)),
+        'a quien no está en la lista no se le ofrece',
+      );
+    }
+    check(!errors.length, `${name}: sin errores de página ${errors.join('; ')}`);
+    await ctx.close();
+  }
+  await b.close();
+  console.log(fails.length ? `\n${fails.length} FALLOS` : '\nTODO OK');
+  process.exit(fails.length ? 1 : 0);
+})().catch((e) => {
+  console.error('FALLA', e);
+  process.exit(1);
+});

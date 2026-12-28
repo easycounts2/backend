@@ -1,16 +1,17 @@
 /**
- * Onboarding de tres preguntas, todas saltables (prompt, 4.3):
+ * Onboarding de dos preguntas, todas saltables (prompt, 4.3); la tercera, solo cuando haya banco:
  * ¿con quién compartes?, ¿qué reparto por defecto?, ¿empiezas a mano o conectas el banco?
  * Lo que se responde precarga el grupo nuevo con reglas sensatas; nada se guarda en el servidor.
  */
+import { BANK_READY } from '@/features/bank/available';
 import { GROUP_KINDS } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 
 export type SplitChoice = 'equal' | 'percent';
 export type StartChoice = 'manual' | 'bank';
 export type Answers = { who: GroupKind | null; split: SplitChoice | null; start: StartChoice | null };
-export const STEPS = ['who', 'split', 'start'] as const;
-export type Step = (typeof STEPS)[number];
+export type Step = keyof Answers;
+export const STEPS: readonly Step[] = BANK_READY ? ['who', 'split', 'start'] : ['who', 'split'];
 
 export const emptyAnswers: Answers = { who: null, split: null, start: null };
 
