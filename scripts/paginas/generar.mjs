@@ -56,8 +56,25 @@ ${filas}
 </div></section>`;
 }
 
-function pagina(p, { web }) {
+function lista(caso, api, clave) {
+  if (!api || !clave) return '';
+  return `<section class="lista" data-lista data-api="${escapa(api)}" data-clave="${escapa(clave)}" data-caso="${caso}" hidden><div class="ancho">
+<h2>Te avisamos cuando salga</h2>
+<form novalidate>
+<label for="correo">Tu correo</label>
+<input id="correo" name="correo" type="email" autocomplete="email" required>
+<label class="marcar"><input type="checkbox" name="reserva"><span>Quiero reservar una plaza de las primeras. No se paga nada ahora.</span></label>
+<div><button class="boton" type="submit">Avisadme</button></div>
+<p data-estado role="status"></p>
+</form>
+<p class="letra">Guardamos tu correo, este caso y si quieres plaza, solo para avisarte del lanzamiento. Lo borramos a los 12 meses como mucho. Responsables: Sergio y Jorge (easycounts). <a href="/legal/privacidad">Privacidad</a></p>
+<button class="enlace" type="button" data-quitar>Quitar mi correo de la lista</button>
+</div></section>`;
+}
+
+function pagina(p, { web, api, clave }) {
   const url = `${web}/${p.ruta}`;
+  const caso = p.ruta.startsWith('para/') ? p.ruta.slice(5) : p.ver[0].startsWith('para/') ? p.ver[0].slice(5) : 'otro';
   const enlace = (ruta) => PAGINAS.find((x) => x.ruta === ruta);
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,6 +97,7 @@ ${p.bloques.map(([t, ps]) => `<section class="bloque"><h2>${escapa(t)}</h2><div>
 <section class="bloque"><h2>Sigue leyendo</h2><div>${p.ver.map((r) => `<p><a href="/${r}">${escapa(enlace(r).titulo)}</a></p>`).join('')}</div></section>
 </div>
 <div class="ancho paso"><a class="boton" href="/demo">Probar la demo</a><span>Un piso inventado, sin registrarte.</span></div>
+${lista(caso, api, clave)}
 </main>
 <footer class="ancho pie">${PAGINAS.filter((x) => x.menu)
     .map((x) => `<a href="/${x.ruta}">${x.menu}</a>`)
