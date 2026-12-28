@@ -12,6 +12,8 @@ import { changeLanguage } from '@/lib/language';
 import { useDiscreet } from '@/lib/discreet';
 import { fetchMyData } from '@/features/account/myData';
 import { deliverMyData, readMyFile } from '@/features/account/myDataFiles';
+import { BANK_READY } from '@/features/bank/available';
+import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { pendingCount } from '@/features/expenses/outboxStore';
 import { shareZip } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
@@ -219,6 +221,8 @@ export default function ProfileTab() {
           <ListRow label={t.profile.deleteAccount} danger onPress={() => router.push('/perfil/borrar-cuenta')} />
         ) : null}
       </Section>
+
+      {BANK_READY ? null : <BankWaitlist onlyJoined />}
 
       <Section label="easycounts">
         <ListRow label={t.help.open} hint={t.help.openHint} onPress={() => router.push('/ayuda')} />

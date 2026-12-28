@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon } from '@/components/TabIcon';
 import { Logo } from '@/components/ui';
+import { BANK_READY } from '@/features/bank/available';
 import { useAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { fonts, space, useTheme } from '@/theme';
@@ -59,6 +60,7 @@ export default function TabsLayout() {
         name="movimientos"
         options={{
           title: t.tabs.movements,
+          href: BANK_READY ? undefined : null,
           tabBarIcon: ({ color }) => <TabIcon name="movements" color={String(color)} />,
         }}
       />
