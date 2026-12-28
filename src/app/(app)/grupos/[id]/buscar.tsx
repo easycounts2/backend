@@ -5,15 +5,17 @@ import { StyleSheet, View } from 'react-native';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { LoadState } from '@/components/LoadState';
 import { OfflineNotice } from '@/components/OfflineNotice';
-import { Button, ChipGroup, Notice, Rule, Screen, SkeletonList, Text, TextField } from '@/components/ui';
+import { Button, ChipGroup, Notice, Rule, Screen, Section, SkeletonList, Text, TextField } from '@/components/ui';
 import { CATEGORY_IDS, categoryLabel, type CategoryId } from '@/features/expenses/categories';
 import { type ExpenseFilter, findExpenses, monthsOf, NO_FILTER } from '@/features/expenses/find';
+import { openExpense } from '@/features/expenses/entry';
 import { useLedger } from '@/features/expenses/hooks';
 import { needsMyDecision } from '@/features/expenses/rules';
-import type { ExpenseStatus } from '@/features/expenses/types';
+import type { Expense, ExpenseStatus } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
-import { myMember, sortMembers } from '@/features/groups/rules';
+import { canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { monthTitle } from '@/features/planning/format';
+import { parseAmount } from '@/domain';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useMoney } from '@/lib/discreet';
@@ -25,7 +27,7 @@ const STATUSES: readonly ExpenseStatus[] = ['accepted', 'pending', 'rejected', '
 /** Buscar entre los gastos del grupo. Lo que se elige se suma: persona y mes, por ejemplo. */
 export default function FindExpenses() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading, error, reload } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
   const money = useMoney();
@@ -55,6 +57,29 @@ export default function FindExpenses() {
   const chosen = [filter.person, filter.category, filter.status, filter.month].filter(Boolean).length;
   const total = found.reduce((sum, e) => sum + (e.status === 'rejected' ? 0 : e.amount_cents), 0);
   const any = { value: '', label: f.any };
+  // Buscar algo que no está suele querer decir que falta por apuntar.
+  const typed = asked.text.trim();
+  const cents = parseAmount(typed);
+  const missing = !found.length && typed && canWrite(me?.role, isGuest) && !group.archived_at;
+  const latest = found.length ? [] : findExpenses(expenses, NO_FILTER).slice(0, 3);
+  const row = (e: Expense) => (
+    <Fragment key={e.id}>
+      <ExpenseRow
+        expense={e}
+        payerName={names.get(e.payers[0]?.member_id ?? '') ?? '?'}
+        paidByMe={!!me && e.payers[0]?.member_id === me.id}
+        needsMe={needsMyDecision(e, me?.id)}
+        place={monthTitle(`${e.spent_at.slice(0, 7)}-01`)}
+        onPress={() =>
+          router.push({
+            pathname: '/grupos/[id]/gasto/[expenseId]',
+            params: { id: group.id, expenseId: e.id },
+          })
+        }
+      />
+      <Rule />
+    </Fragment>
+  );
 
   return (
     <Screen title={f.title}>
@@ -141,24 +166,19 @@ export default function FindExpenses() {
                 : f.none}
             </Text>
           </View>
-          {found.slice(0, shown).map((e) => (
-            <Fragment key={e.id}>
-              <ExpenseRow
-                expense={e}
-                payerName={names.get(e.payers[0]?.member_id ?? '') ?? '?'}
-                paidByMe={!!me && e.payers[0]?.member_id === me.id}
-                needsMe={needsMyDecision(e, me?.id)}
-                place={monthTitle(`${e.spent_at.slice(0, 7)}-01`)}
+          {missing ? (
+            <View style={styles.missing}>
+              <Text tone="muted">{f.missing}</Text>
+              <Button
+                label={cents ? f.addAmount(money(cents, group.currency)) : f.add(typed)}
                 onPress={() =>
-                  router.push({
-                    pathname: '/grupos/[id]/gasto/[expenseId]',
-                    params: { id: group.id, expenseId: e.id },
-                  })
+                  openExpense(group.id, 'search', cents ? { amount: typed } : { description: typed.slice(0, 120) })
                 }
               />
-              <Rule />
-            </Fragment>
-          ))}
+            </View>
+          ) : null}
+          {latest.length ? <Section label={f.latest}>{latest.map(row)}</Section> : null}
+          {found.slice(0, shown).map(row)}
           {found.length > shown ? (
             <Button label={t.expenses.list.seeMore} variant="ghost" onPress={() => setShown(shown + STEP)} />
           ) : null}
@@ -172,4 +192,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },
   filters: { gap: space.lg },
+  missing: { gap: space.md, paddingVertical: space.lg },
 });

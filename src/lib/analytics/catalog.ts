@@ -47,6 +47,8 @@ export const EVENTS = {
     split: ['equal', 'percent', 'shares', 'exact'],
     payers: ['one', 'many'],
     source: ['manual', 'bank', 'recurring', 'import'],
+    /** Desde qué pantalla se empezó a apuntar a mano. */
+    from: ['group', 'home', 'search', 'activity', 'shortcut'],
     receipt: 'bool',
     duration: 'duration',
   },

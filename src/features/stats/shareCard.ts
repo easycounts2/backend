@@ -3,6 +3,7 @@ import { monthLabel } from '@/features/planning/format';
 import { percentText, t } from '@/i18n';
 
 import type { ShareableSummary } from './stats';
+import type { YearStats } from './year';
 
 /** Textos de la tarjeta para compartir. Sin importes, nombres ni conceptos, igual que el resumen en texto. */
 export interface ShareCardText {
@@ -20,6 +21,18 @@ export function shareCardText(sum: ShareableSummary): ShareCardText {
     count: c.count(sum.count),
     top: sum.top.map((x) => `${categoryLabel(x.category)} · ${percentText(x.percent)}`),
     closing: sum.settled ? c.settled : c.clear,
+    brand: 'easycounts',
+  };
+}
+
+/** La misma tarjeta, con un año entero. */
+export function yearCardText(y: YearStats): ShareCardText {
+  const c = t.stats;
+  return {
+    month: c.year.title(y.year),
+    count: c.year.count(y.count),
+    top: y.top.map((x) => `${categoryLabel(x.category)} · ${percentText(x.percent)}`),
+    closing: y.squareMonths ? c.year.square(y.squareMonths) : c.card.clear,
     brand: 'easycounts',
   };
 }
