@@ -252,5 +252,6 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 ## Infraestructura para 1.000 usuarios (27/12/2026; el criterio es de Sergio, los detalles son de Claude)
 
 - **Decide Sergio:** infraestructura aburrida, barata y desechable; un monolito, PostgreSQL, ampliar la máquina antes de partir servicios, y nada nuevo hasta que una medida lo pida por escrito.
-- **Interpretado sobre Supabase y Vercel,** no como una mudanza a un servidor propio con Nginx. Motivo y cifras en `docs/INFRAESTRUCTURA.md`. Los pagos siguen sin decidir.
+- **Interpretado sobre Supabase y Vercel,** no como una mudanza a un servidor propio con Nginx. Motivo y cifras en `docs/INFRAESTRUCTURA.md`. Vercel Pro sigue sin decidir.
+- **Decide Sergio (28/12):** activar Supabase Pro (25 $ al mes) el 05/01/2027, para tener copias tres semanas antes del lanzamiento. El pago lo hace él. Descartado: esperar al 25/01 o seguir gratis con copias manuales.
 - **Los recibos se suben con `cacheControl: '0'`.** Supabase deja por defecto una hora de copia en el navegador. Las fotos de perfil siguen igual: su dirección ya vale una hora. Revertirlo: quitar esa opción en `uploadReceipt`.

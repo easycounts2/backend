@@ -91,7 +91,7 @@ Pro enciende solo el «Smart CDN». Según su documentación, una dirección fir
 ## Orden propuesto
 
 1. Vigilantes externos: gratis, 10 minutos de Sergio.
-2. Supabase Pro, y la prueba del recibo de arriba.
+2. Supabase Pro el 05/01/2027 (decidido por Sergio el 28/12), y la prueba del recibo de arriba.
 3. Restaurar una copia en un segundo proyecto y cronometrarlo. Ahí se ve si el montaje es reproducible.
 4. Desplegar la bandeja y conectar `salud()`.
 5. Copia aparte de los archivos, antes del primer recibo real.
