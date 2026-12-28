@@ -490,9 +490,9 @@ manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento r
 **Excepción a las reglas de la marca.** Es el único sitio con brillos, partículas y movimiento de más de 900 ms. Los tonos
 `film` de `tokens.ts` están medidos en el metraje y no se usan fuera.
 
-**Llegada: el primer grupo** (`/primer-grupo`). Una decisión por pantalla: con quién → cómo se llama (sugerencia ya escrita)
-→ listo, con «Invitar ahora» y «Apuntar el primer gasto». El círculo no se mueve de sitio en los tres pasos y nada se pinta
-encima de nada. Los botones secundarios dicen adónde van: «Saltar e ir a Grupos», «Elegir también reparto y divisa».
+**Llegada: el primer grupo** (`/primer-grupo`). Una decisión por pantalla: para qué, uno o varios → cómo se llama
+cada grupo (sugerencia ya escrita) → listo. Con uno, «Invitar ahora» y «Apuntar el primer gasto»; con varios, «Ver mis grupos». El círculo no se mueve de sitio en los tres pasos y nada se pinta
+encima de nada. No hay «Saltar» ni divisas (Sergio, 27/12); si falla la red, sale «Ver mis grupos». «Más opciones» abre el resto de tipos.
 
 ### 9.3 Registro e invitación
 
@@ -634,3 +634,7 @@ En el gasto, dentro de «Recibo», una fila por cada recibo que subiste tú: el 
 ## 18. Denunciar y aparecer sin cuenta (27/12/2026)
 
 «Denunciar» va al final del gasto y de la ficha de cada persona, como texto y sin rojo: está cuando se busca y no acusa a nadie. Al enviarla, las mitades encajan («Denuncia» y «Recibida»), con la referencia por encima del círculo. En `/sin-cuenta` la mitad de abajo es solo un contorno: esa persona aún no ha dicho nada.
+
+## 19. Ordenar «Tus grupos» (28/12/2026)
+
+La fila deja el símbolo y se queda en el nombre: al ordenar no se leen saldos. La que llevas en la mano pasa a la superficie blanca (elevada en oscuro) y va pegada al dedo; las demás le hacen sitio con `flightSpring`. Con movimiento reducido saltan a su puesto. Dos flechas de tamaño táctil completo hacen lo mismo con teclado y lector de pantalla, que oye el puesto nuevo. Fila de alto fijo, letra ampliable hasta 1,4.

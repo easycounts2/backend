@@ -196,6 +196,15 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Constancia en dos sitios:** el historial del gasto (marcado, cambiado, en pausa, parado) y `audit_log`, donde las reglas no entraban.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
 
+## Entrada nueva, «Elegir para qué» (27/12/2026)
+
+- **Se pregunta para qué, no con quién,** y se puede elegir más de uno (folios de Sergio). Cada elección crea su grupo.
+- **Fuera «Saltar» y las divisas** (folios de Sergio). Si falla la red sale «Ver mis grupos», para no encerrar a nadie (Claude). La divisa es la del perfil.
+- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). La cuarta, Finanzas personales, aparece cuando exista.
+- **El botón dice qué falta** («Elige al menos una opción») y cada opción lleva su icono (Claude, 28/12, del prototipo de Lovable que pidió Sergio). Los iconos son los del kit, no los de barras del prototipo: dos barras iguales ya significan «al día» (`DISENO.md` §0.2). Revertir: `pickOne` e `icon` en `primer-grupo.tsx`.
+- **Con varios grupos se acaba en la lista** y no invitando: invitar pide elegir a cuál (Claude). Con uno, todo sigue igual.
+- **Pendiente:** si el grupo se crea pero la respuesta se pierde, reintentar crea otro. Ya pasaba; se arregla con una clave de cliente, que pide migración.
+
 ## Vercel en el plan gratuito (27/12/2026)
 
 - **Pasar a Pro se valora más adelante** (Sergio, 27/12). Mientras, se optimiza el gratuito. Límites, medidas y cuándo deja de valer: `docs/VERCEL.md`.
@@ -297,3 +306,10 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **«Vuestro año» no lleva importes, nombres ni conceptos,** y no existe en coparentalidad. Queda gratis, fuera del pase del grupo: lo propuso Claude y Sergio lo deja así de momento (28/12). Para revertirlo, ponerlo detrás del pase.
 - **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
 - **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
+
+## Ordenar «Tus grupos» (28/12/2026; los detalles son de Claude)
+
+- **El orden es de cada persona y vive en su dispositivo,** sin migración y sin enviarlo a nadie. Si Sergio lo quiere igual en todos sus dispositivos, hará falta guardarlo en Supabase. Para revertirlo, quitar `src/features/groups/order.ts` y `GroupSorter.tsx`.
+- **Sin orden propio, todo sigue igual:** primero donde te toca hacer algo. Con orden propio manda la persona: lo pendiente se marca en su fila, pero no la mueve. Un grupo nuevo sale arriba. «Volver al orden automático» lo deshace.
+- **Ordenar es un modo aparte,** con «Listo»: en la lista normal, tocar abre el grupo y arrastrar desplaza la página. Se arrastra por el asa o se usan las flechas.
+- **El nombre lo cambia quien administra el grupo,** como en Ajustes, con la misma comprobación en el servidor.
