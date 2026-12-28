@@ -36,6 +36,7 @@ node scripts/e2e/toques.cjs || exit 1
 node scripts/e2e/segunda-persona.cjs || exit 1
 node scripts/e2e/edad.cjs || exit 1
 node scripts/e2e/registro.cjs || exit 1
+node scripts/e2e/entrada.cjs || exit 1
 node scripts/e2e/dinero.cjs || exit 1
 node scripts/e2e/pagos.cjs || exit 1
 node scripts/e2e/callejones.cjs || exit 1
