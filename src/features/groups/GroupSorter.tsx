@@ -144,6 +144,7 @@ function Row({
       zIndex: mine ? 1 : 0,
       // La que llevas en la mano se despega del papel.
       backgroundColor: mine ? colors.surface : colors.background,
+      borderRadius: mine ? radius.md : 0,
       transform: [{ translateY: mine ? y.get() : ok ? withSpring(at, flightSpring) : at }],
     };
   });
