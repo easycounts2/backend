@@ -1,6 +1,6 @@
 /**
- * Capa bancaria intercambiable (solo lectura). Hoy solo existe el proveedor de demostración;
- * un proveedor AISP autorizado (Europa) o un agregador (EEUU) implementará la misma interfaz.
+ * Capa bancaria intercambiable (solo lectura): el banco de demostración, en el dispositivo, y el real, a través de la
+ * función `banco` del servidor. Quién es el proveedor solo lo sabe el servidor (docs/BANCO_ENLAZAR.md).
  * La app nunca pide claves bancarias: el consentimiento se da en la web del banco o del proveedor.
  */
 export type ProviderMode = 'demo' | 'live';
@@ -30,6 +30,8 @@ export interface BankTransaction {
 export type ConnectionStatus = 'none' | 'connected' | 'expiring' | 'expired' | 'error';
 
 export interface BankConnection {
+  /** El permiso del servidor con el que se conectó este móvil. Solo en el banco real. */
+  permit?: string;
   mode: ProviderMode;
   institutionName: string;
   accounts: BankAccount[];
@@ -42,13 +44,19 @@ export interface BankConnection {
   lastError: string | null;
 }
 
-export interface BankProvider {
+/** Lo que da el banco al volver de dar permiso. Con esto se eligen las cuentas. */
+export interface BankGrant {
+  permit?: string;
   mode: ProviderMode;
   institutionName: string;
-  /** Cuentas que ofrece el banco tras el consentimiento (en real, tras volver de la web del banco). */
-  listAccounts(): Promise<BankAccount[]>;
-  /** Movimientos de las cuentas elegidas desde una fecha. */
-  fetchTransactions(accountIds: readonly string[], since: string): Promise<BankTransaction[]>;
-  /** Revocar el acceso en el proveedor. */
-  revoke(): Promise<void>;
+  accounts: BankAccount[];
+  expiresAt: string;
+}
+
+export interface BankProvider {
+  mode: ProviderMode;
+  /** Movimientos de las cuentas elegidas desde una fecha. `fresh` = lo ha pedido la persona: no vale lo ya leído. */
+  fetchTransactions(accountIds: readonly string[], since: string, fresh?: boolean): Promise<BankTransaction[]>;
+  /** Retira el acceso. Falso si se ha borrado aquí pero no se ha podido confirmar con el banco. */
+  revoke(): Promise<boolean>;
 }

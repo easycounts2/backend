@@ -11,6 +11,8 @@ import { ThemeProvider } from '@/theme';
 
 const mockTabs: Record<string, { href?: string | null }> = {};
 let mockJoined = false;
+let mockOn = false;
+let mockConnection: { mode: string } | null = null;
 
 jest.mock('expo-router', () => {
   function Tabs({ children }: { children: ReactNode }) {
@@ -25,8 +27,11 @@ jest.mock('expo-router', () => {
 jest.mock('expo-router/tabs', () => ({ BottomTabBar: () => null }));
 jest.mock('@/features/ledger/attention', () => ({ useAttention: () => false }));
 jest.mock('@/lib/guest', () => ({ isGuestSession: async () => false }));
+jest.mock('@/lib/auth', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } }, isGuest: false }) }));
+jest.mock('@/features/bank/store', () => ({ bankStore: { getConnection: async () => mockConnection } }));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
+    rpc: async () => ({ data: mockOn }),
     from: () => ({
       select: () => ({ maybeSingle: async () => ({ data: mockJoined ? { user_id: 'u1' } : null }) }),
     }),
@@ -43,6 +48,28 @@ describe('sin proveedor de banco, la app no lo ofrece', () => {
     await show(<TabsLayout />);
     expect(mockTabs.movimientos.href).toBeNull();
     for (const name of ['index', 'actividad', 'perfil']) expect(mockTabs[name].href).toBeUndefined();
+  });
+
+  it('una conexión de demostración no la enseña', async () => {
+    mockConnection = { mode: 'demo' };
+    await show(<TabsLayout />);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(mockTabs.movimientos.href).toBeNull();
+    mockConnection = null;
+  });
+
+  it('al encender el banco en el servidor aparece, sin publicar otra versión', async () => {
+    mockOn = true;
+    await show(<TabsLayout />);
+    await waitFor(() => expect(mockTabs.movimientos.href).toBeUndefined());
+    mockOn = false;
+  });
+
+  it('si se apaga, quien tenía un banco conectado la sigue viendo para poder desconectarlo', async () => {
+    mockConnection = { mode: 'live' };
+    await show(<TabsLayout />);
+    await waitFor(() => expect(mockTabs.movimientos.href).toBeUndefined());
+    mockConnection = null;
   });
 
   it('al empezar no se pregunta por el banco, ni el pase lo anuncia', () => {

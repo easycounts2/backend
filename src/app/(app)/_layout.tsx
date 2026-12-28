@@ -64,6 +64,8 @@ function AppNavigator() {
           <Stack.Screen name="gasto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/banco" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/vuelta" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="movimientos/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />

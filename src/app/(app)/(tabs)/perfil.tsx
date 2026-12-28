@@ -12,7 +12,6 @@ import { changeLanguage } from '@/lib/language';
 import { useDiscreet } from '@/lib/discreet';
 import { fetchMyData } from '@/features/account/myData';
 import { deliverMyData, readMyFile } from '@/features/account/myDataFiles';
-import { BANK_READY } from '@/features/bank/available';
 import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { pendingCount } from '@/features/expenses/outboxStore';
 import { shareZip } from '@/features/expenses/share';
@@ -222,7 +221,7 @@ export default function ProfileTab() {
         ) : null}
       </Section>
 
-      {BANK_READY ? null : <BankWaitlist onlyJoined />}
+      <BankWaitlist onlyJoined />
 
       <Section label="easycounts">
         <ListRow label={t.help.open} hint={t.help.openHint} onPress={() => router.push('/ayuda')} />

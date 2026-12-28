@@ -45,6 +45,7 @@ node scripts/e2e/habito.cjs || exit 1
 node scripts/e2e/sin-banco.cjs || exit 1
 node scripts/e2e/acuerdo.cjs || exit 1
 node scripts/e2e/recurrente.cjs || exit 1
+node scripts/e2e/banco.cjs || exit 1
 node scripts/e2e/recibos.cjs || exit 1
 node scripts/e2e/ordenar.cjs || exit 1
 node scripts/e2e/denuncias.cjs || exit 1

@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from 'react';
 
+import { bankStore } from '@/features/bank/store';
 import { clearOutbox } from '@/features/expenses/outboxStore';
 
 import { supabase } from './supabase';
@@ -77,7 +78,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     // De este dispositivo se sale siempre, aunque no haya red. De todos, solo si el servidor lo confirma.
     const { error } = (await supabase?.auth.signOut({ scope })) ?? {};
     if (error && scope === 'global') return false;
-    if (userId) await clearOutbox(userId);
+    if (userId) {
+      await clearOutbox(userId);
+      await bankStore.signedOut(userId).catch(() => undefined);
+    }
     setLocalPreview(false);
     setPasswordRecovery(false);
     return true;

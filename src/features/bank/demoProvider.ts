@@ -4,7 +4,8 @@
  */
 import { t } from '@/i18n';
 
-import type { BankAccount, BankProvider, BankTransaction } from './types';
+import { consentExpiry } from './rules';
+import type { BankAccount, BankGrant, BankProvider, BankTransaction } from './types';
 
 const ACCOUNTS: BankAccount[] = [
   { id: 'demo-corriente', name: 'Cuenta corriente (demo)', last4: '0042', currency: 'EUR' },
@@ -50,16 +51,24 @@ export function demoTransactions(today: Date = new Date(), days = 60): BankTrans
   return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id.localeCompare(b.id)));
 }
 
-export function createDemoProvider(today: () => Date = () => new Date()): BankProvider {
+/** El permiso de mentira: las cuentas de ejemplo, sin salir de la app. */
+export function demoGrant(now: Date = new Date()): BankGrant {
   return {
     mode: 'demo',
     institutionName: t.movements.demoBank,
-    async listAccounts() {
-      return ACCOUNTS;
-    },
+    accounts: ACCOUNTS,
+    expiresAt: consentExpiry(now).toISOString(),
+  };
+}
+
+export function createDemoProvider(today: () => Date = () => new Date()): BankProvider {
+  return {
+    mode: 'demo',
     async fetchTransactions(accountIds, since) {
       return demoTransactions(today()).filter((tx) => accountIds.includes(tx.accountId) && tx.date >= since);
     },
-    async revoke() {},
+    async revoke() {
+      return true;
+    },
   };
 }

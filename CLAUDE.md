@@ -10,7 +10,7 @@ Lanzamiento: 30/01/2027. Solo castellano de España en la app, los documentos y 
 - **Toda escritura va por funciones SQL que comprueban permisos.** Las tablas son de solo lectura para la app; si no, el control de acceso dependería del móvil.
 - **Un gasto no cuenta hasta que lo aceptan las personas implicadas.** Es la promesa del producto. Un gesto nunca acepta ni paga: abre el paso siguiente.
 - **Cada escritura que mueve dinero lleva clave de cliente.** La red falla y la gente toca dos veces.
-- **Los movimientos del banco no salen del dispositivo hasta que su dueño los comparte.** Banco real: fuera del lanzamiento.
+- **Los movimientos del banco no salen del dispositivo hasta que su dueño los comparte.** Banco real: entra en el lanzamiento, apagado hasta tener proveedor (`docs/BANCO_ENLAZAR.md`).
 - **Nada de datos reales en el repo** (es público), en pruebas ni en capturas: ni nombres de hijos, ni importes, ni correos.
 
 ## Comprobar

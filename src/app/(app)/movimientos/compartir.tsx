@@ -1,4 +1,3 @@
-import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -20,7 +19,7 @@ import {
 import { type CurrencyCode, splitExpense } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
-import { sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
+import { sameCurrency, sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
 import { isRunning } from '@/features/expenses/agreement';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
@@ -48,8 +47,6 @@ export default function ShareMovement() {
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
   const [done, setDone] = useState<{ expenseId: string; groupId: string; until: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  // Una clave por movimiento y visita: tocar dos veces «Compartir» crea un solo gasto.
-  const [clientKey] = useState(() => Crypto.randomUUID());
   const s = t.movements.shareFlow;
 
   useEffect(() => {
@@ -59,11 +56,12 @@ export default function ShareMovement() {
   }, [done]);
 
   const userId = bank.userId;
-  const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
+  const tx = bank.transactions.find((x) => x.id === txId);
+  const canAdd = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
+  const writable = canAdd.filter((g) => !tx || sameCurrency(tx, g));
   const group = writable.find((g) => g.id === (groupId ?? (writable.length === 1 ? writable[0].id : null)));
   const { agreement } = useAgreement(group?.id);
 
-  const tx = bank.transactions.find((x) => x.id === txId);
   if (bank.loading || bank.syncing || loadingGroups) {
     return (
       <Screen>
@@ -142,8 +140,10 @@ export default function ShareMovement() {
     setBusy(true);
     setNotice(null);
     try {
-      const { expenseId, inbox } = await shareTransaction({ tx, group, userId, description, clientKey });
+      const { expenseId, inbox, already } = await shareTransaction({ tx, group, userId, description });
       await bank.saveInbox(inbox);
+      // Ya estaba en el grupo: se dice, y «Deshacer» no puede borrarlo.
+      if (already) return;
       setDone({ expenseId, groupId: group.id, until: clock() + UNDO_SECONDS * 1000 });
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
@@ -184,7 +184,7 @@ export default function ShareMovement() {
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 
       {writable.length === 0 ? (
-        <Notice message={s.noGroups} />
+        <Notice message={canAdd.length ? s.otherCurrency(tx.currency) : s.noGroups} />
       ) : (
         <ChipGroup
           label={s.group}

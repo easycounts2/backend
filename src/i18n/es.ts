@@ -1677,6 +1677,32 @@ export const es = {
       realNotYet:
         'La conexión con bancos reales llegará cuando tengamos un proveedor autorizado. Hoy puedes probarla con datos de ejemplo o apuntar los gastos a mano.',
       tryDemo: 'Probar con datos de ejemplo',
+      connect: 'Conectar mi banco',
+    },
+    /** Banco real: elegir, ir a su web y volver. */
+    live: {
+      title: 'Elige tu banco',
+      body: 'Te llevamos a la web de tu banco para que des permiso. Es de solo lectura y lo puedes retirar cuando quieras.',
+      search: 'Buscar tu banco',
+      none: 'No encontramos ese banco. Mientras tanto, puedes apuntar los gastos a mano.',
+      noPasswords: 'El permiso lo das en la web de tu banco. easycounts no ve ni te pide tus claves.',
+      returning: 'Terminando la conexión con tu banco…',
+      retry: 'Volver a intentarlo',
+      /** Permiso en vigor que este móvil no usa. */
+      resume: {
+        title: (bank: string) => `Ya diste permiso a ${bank}`,
+        body: 'Sigue en vigor, pero este dispositivo no lo está usando. Elige las cuentas para verlas aquí o retíralo.',
+        pick: 'Elegir cuentas',
+        withdraw: 'Retirar el permiso',
+      },
+      errors: {
+        cancelado: 'No se ha dado el permiso. No hemos conectado nada.',
+        caducado: 'El permiso ha caducado. Empieza otra vez desde Movimientos.',
+        sin_permiso: 'Este permiso no se puede usar. Empieza otra vez desde Movimientos.',
+        demasiadas: 'Hoy ya hemos consultado tu banco muchas veces. Vuelve a probar mañana.',
+        apagado: 'La conexión con bancos no está disponible ahora mismo. Puedes apuntar los gastos a mano.',
+        proveedor: 'Tu banco no responde. Prueba dentro de un rato.',
+      },
     },
     consent: {
       title: 'Elige las cuentas',
@@ -1702,6 +1728,9 @@ export const es = {
         'Revocamos el acceso y borramos de este dispositivo los movimientos y la bandeja. Los gastos que ya compartiste siguen en sus grupos.',
       disconnectConfirm: 'Sí, desconectar',
       disconnected: 'Banco desconectado. No queda nada de él en este dispositivo.',
+      disconnectedUnsure:
+        'Hemos borrado el permiso en easycounts, pero no hemos podido confirmarlo con tu banco. Compruébalo en su web, en los accesos de terceros.',
+      disconnectFailed: 'No hemos podido retirar el permiso, así que tu banco sigue conectado. Vuelve a intentarlo.',
     },
     inbox: {
       title: 'Tu bandeja privada',
@@ -1739,6 +1768,8 @@ export const es = {
       seeExpense: 'Ver el gasto',
       notFound: 'Ese movimiento ya no está en tu bandeja.',
       already: 'Ya compartiste este movimiento.',
+      otherCurrency: (code: string) =>
+        `Este cargo está en ${code} y ninguno de tus grupos usa esa divisa. Apúntalo a mano en el grupo: ahí se hace el cambio.`,
     },
     shareRules: {
       title: 'Reglas para compartir',

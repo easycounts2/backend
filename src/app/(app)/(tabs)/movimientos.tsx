@@ -18,6 +18,9 @@ import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { suggestionFor } from '@/features/bank/shareRules';
 import { useAutoShare } from '@/features/bank/useAutoShare';
 import { useBank } from '@/features/bank/hooks';
+import { useLiveBank } from '@/features/bank/live';
+import { ResumeBank } from '@/features/bank/ResumeBank';
+import { sameCurrency } from '@/features/bank/share';
 import { updateInbox } from '@/features/bank/store';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useGroups } from '@/features/groups/hooks';
@@ -26,9 +29,10 @@ import { locale, t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
 import { space, touchTarget, useTheme } from '@/theme';
 
-/** Bandeja privada de movimientos sobre la capa bancaria intercambiable (hoy, solo modo demo). */
+/** Bandeja privada de movimientos: banco de demostración o, si está encendido en el servidor, el de verdad. */
 export default function Movements() {
   const bank = useBank();
+  const live = useLiveBank();
   const money = useMoney();
   const { colors } = useTheme();
   const size = Math.min(useMarkSize(420), 320);
@@ -66,6 +70,7 @@ export default function Movements() {
           {m.intro.title}
         </Text>
         <Notice tone="info" message={notice} />
+        {live ? <ResumeBank onDone={setNotice} /> : null}
         {/* Arriba, lo tuyo. Abajo, solo el contorno: lo que ve el grupo mientras no compartas nada. */}
         <View style={styles.circle}>
           <LivingMark
@@ -81,7 +86,12 @@ export default function Movements() {
           />
         </View>
         <Text>{m.intro.body}</Text>
-        <Button label={m.intro.tryDemo} onPress={() => router.push('/movimientos/conectar')} />
+        {live ? <Button label={m.intro.connect} onPress={() => router.push('/movimientos/banco')} /> : null}
+        <Button
+          label={m.intro.tryDemo}
+          variant={live ? 'ghost' : 'primary'}
+          onPress={() => router.push('/movimientos/conectar')}
+        />
         <View>
           {m.intro.points.map((p) => (
             <Fragment key={p}>
@@ -91,10 +101,14 @@ export default function Movements() {
           ))}
           <Rule />
         </View>
-        <Text variant="caption" tone="muted">
-          {m.intro.realNotYet}
-        </Text>
-        <BankWaitlist />
+        {live ? null : (
+          <>
+            <Text variant="caption" tone="muted">
+              {m.intro.realNotYet}
+            </Text>
+            <BankWaitlist />
+          </>
+        )}
       </Screen>
     );
   }
@@ -102,7 +116,7 @@ export default function Movements() {
   const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? '—';
   const items = visibleInbox(bank.transactions, bank.inbox, showHidden);
   const hiddenCount = bank.transactions.filter((x) => bank.inbox.hidden.includes(x.id)).length;
-  const allowed = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role)).map((g) => g.id);
+  const allowed = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role));
   const recentGroups = [...new Set(auto.recent?.items.map((i) => i.groupId) ?? [])];
 
   async function dismiss(id: string) {
@@ -121,9 +135,12 @@ export default function Movements() {
   }
 
   async function disconnect() {
-    await bank.disconnect();
+    try {
+      setNotice((await bank.disconnect()) ? m.status.disconnected : m.status.disconnectedUnsure);
+    } catch {
+      setNotice(m.status.disconnectFailed);
+    }
     setConfirmOff(false);
-    setNotice(m.status.disconnected);
   }
 
   return (
@@ -137,7 +154,10 @@ export default function Movements() {
       {status === 'expired' ? <Notice message={m.status.expired} /> : null}
       {status === 'error' ? <Notice message={m.status.error} /> : null}
       {status === 'expiring' || status === 'expired' ? (
-        <Button label={m.status.renew} onPress={() => router.push('/movimientos/conectar')} />
+        <Button
+          label={m.status.renew}
+          onPress={() => router.push(c.mode === 'live' ? '/movimientos/banco' : '/movimientos/conectar')}
+        />
       ) : null}
 
       {status !== 'expired' ? (
@@ -168,7 +188,13 @@ export default function Movements() {
               const shared = bank.inbox.shared[tx.id];
               const hidden = bank.inbox.hidden.includes(tx.id);
               const shareable = isShareable(tx) && !shared && !hidden;
-              const suggestion = suggestionFor(tx, bank.rules, bank.inbox, bank.transactions, allowed);
+              const suggestion = suggestionFor(
+                tx,
+                bank.rules,
+                bank.inbox,
+                bank.transactions,
+                allowed.filter((g) => sameCurrency(tx, g)).map((g) => g.id),
+              );
               const concept = previewForGroup(tx).description;
               const line = shared
                 ? m.inbox.sharedWith(groupName(shared.groupId))

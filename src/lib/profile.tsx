@@ -4,6 +4,8 @@
  */
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react';
 
+import { bankStore } from '@/features/bank/store';
+
 import { useAuth } from './auth';
 import { CONSENT_VERSION } from './legal';
 import { loadWithCache } from './offlineCache';
@@ -173,6 +175,7 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       const guest = (await db().auth.getSession()).data.session?.user.is_anonymous;
       const { error: e } = await db().rpc(guest ? 'borrar_mi_cuenta_invitado' : 'borrar_mi_cuenta');
       if (e) throw e;
+      await bankStore.clear(userId).catch(() => undefined);
       await signOut();
     },
   };
