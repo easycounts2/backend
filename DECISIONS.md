@@ -307,6 +307,12 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
 - **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
 
+## Reglas de producto (28/12/2026, Sergio)
+
+- **`docs/REGLAS_PRODUCTO.md` se aplica siempre.** Las cambia Sergio.
+- **El resumen para compartir pasa a ser gratis.** Sustituye esa parte de la monetización del 22/12: es como otra persona conoce la app.
+- **El banco, cuando llegue, solo con pase o prueba y con tope semanal de consultas.** Cada consulta cuesta dinero.
+
 ## Ordenar «Tus grupos» (28/12/2026; los detalles son de Claude)
 
 - **El orden es de cada persona y vive en su dispositivo,** sin migración y sin enviarlo a nadie. Si Sergio lo quiere igual en todos sus dispositivos, hará falta guardarlo en Supabase. Para revertirlo, quitar `src/features/groups/order.ts` y `GroupSorter.tsx`.
