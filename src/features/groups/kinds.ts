@@ -9,6 +9,12 @@ export const GROUP_KINDS: GroupKind[] = ['pareja', 'piso', 'viaje', 'coparentali
 
 export const kindOptions = GROUP_KINDS.map((k) => ({ value: k, label: t.groups.kinds[k] }));
 
+/**
+ * Lo que se ofrece al empezar; el resto, en «Más opciones» (Sergio, 27/12). Falta «Finanzas personales», la primera de
+ * las cuatro: entra aquí cuando exista. No se enseña una opción que no funciona.
+ */
+export const FIRST_KINDS: readonly GroupKind[] = ['pareja', 'piso', 'coparentalidad'];
+
 export const roleLabel = (r: MemberRole) => t.groups.roles[r];
 
 /** Formato corto de fecha para caducidades: «28 dic». */
