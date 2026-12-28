@@ -490,9 +490,9 @@ manifiesto, tres ideas contadas con el círculo y mismo cierre. Con movimiento r
 **Excepción a las reglas de la marca.** Es el único sitio con brillos, partículas y movimiento de más de 900 ms. Los tonos
 `film` de `tokens.ts` están medidos en el metraje y no se usan fuera.
 
-**Llegada: el primer grupo** (`/primer-grupo`). Una decisión por pantalla: con quién → cómo se llama (sugerencia ya escrita)
-→ listo, con «Invitar ahora» y «Apuntar el primer gasto». El círculo no se mueve de sitio en los tres pasos y nada se pinta
-encima de nada. Los botones secundarios dicen adónde van: «Saltar e ir a Grupos», «Elegir también reparto y divisa».
+**Llegada: el primer grupo** (`/primer-grupo`). Una decisión por pantalla: para qué, uno o varios → cómo se llama
+cada grupo (sugerencia ya escrita) → listo. Con uno, «Invitar ahora» y «Apuntar el primer gasto»; con varios, «Ver mis grupos». El círculo no se mueve de sitio en los tres pasos y nada se pinta
+encima de nada. No hay «Saltar» ni divisas (Sergio, 27/12); si falla la red, sale «Ver mis grupos». «Más opciones» abre el resto de tipos.
 
 ### 9.3 Registro e invitación
 
