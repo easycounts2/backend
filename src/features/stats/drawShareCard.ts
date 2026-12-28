@@ -1,6 +1,9 @@
+import { barsBox } from '@/components/brand/geometry';
+import { markShape } from '@/theme/tokens';
+
 import type { ShareCardText } from './shareCard';
 
-type Palette = { pino: string; alba: string; tinta: string; tiza: string };
+type Palette = { noche: string; cielo: string; papel: string };
 
 /** Mínimo 2D que necesitamos del canvas; permite probarlo sin navegador. */
 export interface Ctx2D {
@@ -11,7 +14,7 @@ export interface Ctx2D {
   fillText(text: string, x: number, y: number): void;
   measureText(text: string): { width: number };
   beginPath(): void;
-  arc(x: number, y: number, r: number, a0: number, a1: number): void;
+  arc(x: number, y: number, r: number, a0: number, a1: number, back?: boolean): void;
   fill(): void;
 }
 
@@ -20,46 +23,51 @@ export const CARD_FONTS = { regular: 'Onest_400Regular', bold: 'Onest_700Bold' }
 const REGULAR = `${CARD_FONTS.regular}, system-ui, sans-serif`;
 const BOLD = `${CARD_FONTS.bold}, system-ui, sans-serif`;
 
-/** Dibuja la misma tarjeta que ShareCard: fondo Tiza, círculo partido, recuento en Pino y marca. */
+/** Dibuja la misma tarjeta que ShareCard: fondo Noche, símbolo invertido, recuento en Papel y marca. */
 export function drawShareCard(ctx: Ctx2D, text: ShareCardText, size: number, c: Palette) {
   const k = size / 320;
   const pad = 24 * k;
-  ctx.fillStyle = c.tiza;
+  ctx.fillStyle = c.noche;
   ctx.fillRect(0, 0, size, size);
   ctx.textBaseline = 'top';
 
-  ctx.fillStyle = c.tinta;
+  ctx.fillStyle = c.papel;
   ctx.font = `${15 * k}px ${REGULAR}`;
   ctx.fillText(text.month.charAt(0).toUpperCase() + text.month.slice(1), pad, pad + 10 * k);
 
-  // Círculo partido: dos semicírculos con un hueco horizontal.
-  const r = 20 * k;
-  const cx = size - pad - r;
-  const cy = pad + r;
-  const gap = 2 * k;
-  ctx.fillStyle = c.pino;
+  // El símbolo: el anillo abierto y sus dos barras.
+  const d = 56 * k;
+  const [left, top, r] = [size - pad - d, pad, d / 2];
+  const mouth = (markShape.logo.mouth * Math.PI) / 180;
+  ctx.fillStyle = c.papel;
   ctx.beginPath();
-  ctx.arc(cx, cy - gap / 2, r, Math.PI, 2 * Math.PI);
+  ctx.arc(left + r, top + r, r, mouth, -mouth);
+  ctx.arc(left + r, top + r, r - markShape.logo.stroke * d, -mouth, mouth, true);
   ctx.fill();
-  ctx.fillStyle = c.alba;
-  ctx.beginPath();
-  ctx.arc(cx, cy + gap / 2, r, 0, Math.PI);
-  ctx.fill();
+  const bars = barsBox(d, markShape.logo);
+  ctx.fillStyle = c.cielo;
+  for (const y of [bars.top, bars.bottom]) {
+    const cap = bars.h / 2;
+    ctx.beginPath();
+    ctx.arc(left + bars.x + cap, top + y + cap, cap, Math.PI / 2, -Math.PI / 2);
+    ctx.arc(left + bars.x + bars.width - cap, top + y + cap, cap, -Math.PI / 2, Math.PI / 2);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = c.pino;
-  ctx.font = `${28 * k}px ${BOLD}`;
+  ctx.fillStyle = c.papel;
+  ctx.font = `${40 * k}px ${BOLD}`;
   // Con muchos gastos («128 gastos aceptados») se encoge para no salirse del margen.
   const fit = Math.min(1, (size - 2 * pad) / Math.max(1, ctx.measureText(text.count).width));
-  if (fit < 1) ctx.font = `${28 * k * fit}px ${BOLD}`;
-  ctx.fillText(text.count, pad, 110 * k);
+  if (fit < 1) ctx.font = `${40 * k * fit}px ${BOLD}`;
+  ctx.fillText(text.count, pad, 104 * k);
 
-  ctx.fillStyle = c.tinta;
+  ctx.fillStyle = c.papel;
   ctx.font = `${16 * k}px ${REGULAR}`;
-  text.top.forEach((line, i) => ctx.fillText(line, pad, (160 + i * 24) * k));
+  text.top.forEach((line, i) => ctx.fillText(line, pad, (166 + i * 24) * k));
 
   ctx.font = `${14 * k}px ${REGULAR}`;
   ctx.fillText(text.closing, pad, size - pad - 44 * k);
-  ctx.fillStyle = c.pino;
+  ctx.fillStyle = c.cielo;
   ctx.font = `${16 * k}px ${BOLD}`;
   ctx.fillText(text.brand, pad, size - pad - 20 * k);
 }

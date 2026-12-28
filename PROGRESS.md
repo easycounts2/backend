@@ -17,13 +17,14 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 47, `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. Base aplicada el 24/12 con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción (`docs/RIESGOS.md` dice qué sigue abierto).
 - PR 50, marcar un gasto como recurrente al apuntarlo o desde su ficha: base aplicada el 24/12 (`20261224141500_repetir_un_gasto`) con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción y en un móvil real.
 - PR 54, edad y prueba de aceptación: base, web y exigencia encendida el 27/12 con el OK de Sergio. Falta un alta hecha por una persona en producción. Es el primero de los cuatro bloques de arreglos legales.
-- PR 56, contar sin preguntar pide el sí de todas las personas con cuenta: base, web y exigencia encendida el 27/12 con el OK de Sergio (`docs/OPERACION.md` §7). Falta que dos personas lo acuerden en producción. Segundo bloque.
+- PR 56, contar sin preguntar pide el sí de todas las personas con cuenta: base, web y exigencia encendida el 27/12 con el OK de Sergio (`docs/OPERACION.md` §7). Falta que dos personas con cuenta lo acuerden en producción. Segundo bloque. El 27/12 se encontraron allí dos fallos: la pantalla pedía datos sin parar y quien entró sin cuenta no podía aceptar. Arreglados en la rama `acuerdo-invitados`, sin publicar.
 - PR 58, quien subió un recibo lo borra siempre y «Descargar mis datos» es un ZIP con foto, recibos, informes y grupos dejados: base y web el 27/12 con el OK de Sergio (`docs/OPERACION.md` §8). Falta probarlo en producción con un recibo real. Tercer bloque.
+- Rama `nueva-marca` (27/12), **sin publicar**: logo nuevo y azules en toda la app, película en código, iconos y tarjeta de enlace (`DISENO.md` §0). Sin migraciones. Falta el OK de Sergio, un móvil real y volver a compilar Android, que aún lleva el icono anterior.
 - PR 59, denunciar con y sin cuenta, retirar contenido, bloquear cuentas y el aviso a quien aparece sin cuenta: base y web el 27/12 con el OK de Sergio, abierto el mismo día con un correo de prueba y recorrido entero en producción. Faltan el correo definitivo y quien lo lea cada día (`docs/OPERACION.md` §9). Cuarto bloque. El quinto, textos finales, espera al abogado.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
-- Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.**
+- Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.** Es anterior a la marca nueva (PR 64): lleva el logo viejo.
 
 ## Fallos
 

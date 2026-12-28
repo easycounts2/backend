@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import { SplitCircle } from '@/components/brand';
+import { Mark } from '@/components/brand';
 import { ChipGroup, Text } from '@/components/ui';
 import { locale, t } from '@/i18n';
 import { useDiscreet } from '@/lib/discreet';
@@ -25,7 +25,7 @@ interface Props {
   spentAt: string | null;
   /** Tu parte, 0..1: cada fecha lleva el mismo corte. */
   fraction: number;
-  /** El gasto ya cuenta: su círculo está cerrado. */
+  /** El gasto ya cuenta: su símbolo está alineado. */
   closed?: boolean;
   /** El grupo acepta los gastos sin preguntar. */
   autoAccept: boolean;
@@ -77,7 +77,7 @@ function Trail(p: { first: string; dates: string[]; fraction: number; closed: bo
       accessibilityLabel={r.trail(formatDateEs(p.first), p.dates.map(formatDateEs).join(', '))}>
       <View style={styles.stop}>
         <View style={styles.dot}>
-          <SplitCircle size={BIG} fraction={p.fraction} apart={p.closed ? 0 : 0.5} />
+          <Mark size={BIG} fraction={p.fraction} apart={p.closed ? 0 : 0.5} />
         </View>
         <Text variant="caption" style={styles.date}>
           {day(p.first)}
@@ -90,7 +90,7 @@ function Trail(p: { first: string; dates: string[]; fraction: number; closed: bo
         <Later key={i} index={i}>
           <View style={styles.dot}>
             <View style={[styles.link, { backgroundColor: colors.border }]} />
-            <SplitCircle size={SMALL} fraction={p.fraction} apart={0.5} />
+            <Mark size={SMALL} fraction={p.fraction} apart={0.5} />
           </View>
           <Text variant="caption" style={styles.date}>
             {day(iso)}
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   trail: { flexDirection: 'row' },
   stop: { flex: 1, alignItems: 'center' },
   dot: { height: BIG + 24, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  // Une esta fecha con la anterior, sin tocar los círculos.
+  // Une esta fecha con la anterior, sin tocar los símbolos.
   link: { position: 'absolute', height: 1, right: '50%', width: '100%', transform: [{ scaleX: 0.3 }] },
   date: { textAlign: 'center' },
 });

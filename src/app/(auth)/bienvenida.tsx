@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { chordHeight, CircleFace, LivingCircle } from '@/components/brand';
+import { BarFace, LivingMark } from '@/components/brand';
 import { Button, Screen, Text, Wordmark } from '@/components/ui';
 import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
@@ -10,12 +10,12 @@ import { useAuth } from '@/lib/auth';
 import { isBackendConfigured } from '@/lib/env';
 import { radius, space, useTheme } from '@/theme';
 
-/** Ejemplo del primer paso: 84,20 € entre tres. Tu parte son 28,07 € y el corte está ahí. */
+/** Ejemplo del primer paso: 84,20 € entre tres. Tu parte son 28,07 € y tu barra mide justo eso. */
 const EXAMPLE = { mine: 2807, total: 8420 };
 
 /**
- * Bienvenida: el mismo círculo cuenta las tres ideas. Se corta por tu parte, espera tu visto
- * bueno y oculta la mitad privada. Se avanza con el botón o juntando las mitades.
+ * Bienvenida: el mismo símbolo cuenta las tres ideas. Una barra es tu parte, la otra espera tu
+ * visto bueno, y la privada se guarda. Se avanza con el botón o alineando las barras.
  */
 export default function Welcome() {
   const { enterLocalPreview } = useAuth();
@@ -35,9 +35,6 @@ export default function Welcome() {
   }, []);
 
   const fraction = step === 0 ? EXAMPLE.mine / EXAMPLE.total : 0.5;
-  const cut = chordHeight(size, fraction);
-  const face = { size, height: cut };
-  const low = { size, height: size - cut };
 
   // Fijas abajo: con cualquier alto de pantalla, lo que hay que tocar está a la vista.
   const actions = (
@@ -87,20 +84,21 @@ export default function Welcome() {
         <Text variant={small ? 'title' : 'display'} accessibilityRole="header" style={small ? null : styles.title}>
           {current.title}
         </Text>
-        <LivingCircle
+        <LivingMark
           key={step}
           size={size}
           fraction={fraction}
           open={step === 0 ? 0.3 : step === 1 ? 1 : 0.4}
           veiled={last}
           onJoin={last ? undefined : next}
+          hint={last ? null : w.join}
           top={{
             label: w.circle[step].top,
             children:
               step === 0 ? (
-                <CircleFace {...face} side="top" label={t.circle.part} cents={EXAMPLE.mine} />
+                <BarFace label={t.circle.part} cents={EXAMPLE.mine} />
               ) : (
-                <CircleFace {...face} side="top" label={w.circle[step].topLabel} word={w.circle[step].top} />
+                <BarFace label={w.circle[step].topLabel} word={w.circle[step].top} />
               ),
           }}
           bottom={{
@@ -108,21 +106,9 @@ export default function Welcome() {
             onPress: last ? undefined : next,
             children:
               step === 0 ? (
-                <CircleFace
-                  {...low}
-                  side="bottom"
-                  label={t.circle.rest(2)}
-                  cents={EXAMPLE.total - EXAMPLE.mine}
-                  hint={w.join}
-                />
+                <BarFace label={t.circle.rest(2)} cents={EXAMPLE.total - EXAMPLE.mine} />
               ) : (
-                <CircleFace
-                  {...low}
-                  side="bottom"
-                  label={w.circle[step].bottomLabel}
-                  word={w.circle[step].bottom}
-                  hint={w.join}
-                />
+                <BarFace label={w.circle[step].bottomLabel} word={w.circle[step].bottom} />
               ),
           }}
           unveil={{ label: w.circle[2].bottom }}
@@ -143,7 +129,7 @@ const styles = StyleSheet.create({
   skip: { paddingHorizontal: space.sm, marginRight: -space.sm },
   hero: { flex: 1, justifyContent: 'center', gap: space.xl },
   tight: { gap: space.md },
-  // Tres líneas siempre: el círculo no salta al pasar de paso.
+  // Tres líneas siempre: el símbolo no salta al pasar de paso.
   title: { minHeight: 132, textAlignVertical: 'bottom' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginBottom: space.sm },
   dot: { height: 8, width: 8, borderRadius: radius.pill },

@@ -1,9 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Logo, Notice, Screen, Text } from '@/components/ui';
-import { preloadFilm } from '@/features/film/source';
 import { t } from '@/i18n';
 import { authErrorMessage } from '@/lib/authErrors';
 import { resendConfirmation, sendPasswordReset } from '@/lib/authActions';
@@ -17,11 +16,6 @@ export default function CheckEmail() {
   const [busy, setBusy] = useState(false);
   const captcha = useCaptcha();
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
-
-  // Si recarga mientras espera el email, la descarga de la película sigue donde estaba.
-  useEffect(() => {
-    if (!isReset) preloadFilm();
-  }, [isReset]);
 
   async function resend() {
     setBusy(true);

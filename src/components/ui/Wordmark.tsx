@@ -1,49 +1,42 @@
 import { StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { fonts, space, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { Logo } from './Logo';
-import { Text } from './Text';
+import { WORDMARK } from './wordmarkPath';
+
+/** Caja del nombre en el logo horizontal: 155 de ancho por 42 de alto, como el símbolo. */
+const [X, Y, W, H] = [57, 9, 155, 42];
+/** Aire entre símbolo y nombre: el del logo horizontal. */
+const GAP = 12 / 42;
 
 /**
- * Símbolo + nombre. El nombre va siempre en minúsculas y en Onest SemiBold al −4 % (kit de marca): "easycounts".
- * Nota de marca: el prompt de identidad habla del punto de la "i" en melocotón, pero el nombre
- * no tiene "i"; el melocotón vive en la mitad inferior del símbolo.
+ * Logo horizontal: símbolo y nombre, siempre en minúsculas. El nombre va trazado, no escrito, para
+ * que sea idéntico al del kit aunque la letra aún no se haya cargado.
  */
 export function Wordmark({
   size = 28,
-  showName = true,
   color,
-  top,
-  bottom,
+  ring,
+  bar,
 }: {
+  /** Alto del símbolo. */
   size?: number;
-  showName?: boolean;
-  /** Color del nombre y de las mitades cuando va sobre un campo de color. */
+  /** Colores propios cuando va sobre un fondo de color. */
   color?: string;
-  top?: string;
-  bottom?: string;
+  ring?: string;
+  bar?: string;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.row} accessibilityRole="header" accessibilityLabel="easycounts">
-      <Logo size={size} top={top} bottom={bottom} />
-      {showName ? (
-        <Text
-          style={{
-            fontFamily: fonts.semibold,
-            fontSize: Math.round(size * 0.82),
-            lineHeight: Math.round(size * 1.05),
-            letterSpacing: size * 0.82 * -0.04,
-            color: color ?? colors.text,
-          }}>
-          easycounts
-        </Text>
-      ) : null}
+    <View style={[styles.row, { gap: size * GAP }]} accessibilityRole="header" accessibilityLabel="easycounts">
+      <Logo size={size} ring={ring} bar={bar} />
+      <Svg width={(size * W) / H} height={size} viewBox={`${X} ${Y} ${W} ${H}`}>
+        <Path d={WORDMARK} fill={color ?? colors.text} />
+      </Svg>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-});
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center' } });

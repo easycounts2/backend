@@ -1,11 +1,11 @@
 import {
-  BLEED,
   coverRadius,
   FRAME,
   greetingName,
   isNewAccount,
   NAME,
   nameSize,
+  SCENES,
   skipSecond,
   stage,
   TIME,
@@ -31,21 +31,19 @@ describe('el fotograma nunca se recorta ni se deforma', () => {
     expect(y * 2 + FRAME.h * s).toBeCloseTo(h);
   });
 
-  it('en móviles altos el margen del metraje llega a los bordes', () => {
-    for (const [w, h] of [
-      [390, 844],
-      [430, 932],
-      [360, 800],
-    ]) {
-      const { s, y } = stage(w, h);
-      expect(BLEED * s).toBeGreaterThanOrEqual(y - 0.5);
-    }
-  });
-
-  it('el círculo del saludo tapa hasta la esquina más lejana', () => {
-    const { s, y } = stage(390, 844);
-    const cy = y + 617 * s;
-    expect(coverRadius(390, 844, s) * s).toBeGreaterThan(Math.hypot(195, Math.max(cy, 844 - cy)));
+  it.each([
+    [390, 844],
+    [1280, 800],
+    [844, 390],
+  ])('%i × %i: la noche tapa hasta la esquina más lejana', (w, h) => {
+    const r = coverRadius(w, h, 100, 200);
+    for (const [x, y] of [
+      [0, 0],
+      [w, 0],
+      [0, h],
+      [w, h],
+    ])
+      expect(r).toBeGreaterThan(Math.hypot(x - 100, y - 200));
   });
 });
 
@@ -81,7 +79,7 @@ it('solo sale sola a cuentas recientes', () => {
 });
 
 it('toda la película, con el vuelo final, dura entre 12 y 14 s', () => {
-  const total = TIME.greeting + TIME.zoom + TIME.footage + TIME.end + TIME.fly;
+  const total = TIME.greeting + TIME.flood + SCENES * TIME.scene + TIME.end + TIME.fly;
   expect(total).toBeGreaterThanOrEqual(12000);
   expect(total).toBeLessThanOrEqual(14000);
 });

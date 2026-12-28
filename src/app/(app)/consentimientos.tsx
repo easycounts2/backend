@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AgeCheck } from '@/components/AgeCheck';
 import { LegalLine } from '@/components/LegalLine';
 import { Button, Logo, Notice, Screen, Text } from '@/components/ui';
-import { preloadFilm } from '@/features/film/source';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
@@ -22,9 +21,6 @@ export default function Consents() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Con Apple o Google no se pasa por el formulario de registro: se precarga aquí.
-  useEffect(() => preloadFilm(), []);
 
   const askAge = !profile?.adult_confirmed_at;
 

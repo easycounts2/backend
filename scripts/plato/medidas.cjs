@@ -1,11 +1,10 @@
 /* global createImageBitmap, OffscreenCanvas, atob, performance, PerformanceObserver */
 /**
  * Mide en píxeles, sobre la web exportada, lo que DISENO.md afirma. No opina: escribe números.
- *   circulo   → el área de cada mitad frente al reparto que se lee, el centrado y la separación.
+ *   simbolo   → el largo de cada barra frente al reparto que se lee, la separación y la alineación.
  *   paleta    → qué parte de cada pantalla es exactamente un color de src/theme/tokens.ts y qué se sale.
- *   contraste → los verdes del kit frente a los de las instrucciones del proyecto.
  *   arranque  → primera pintura y botón listo en la pantalla de invitación, con red y procesador frenados.
- * Uso: node scripts/plato/servidor.mjs <web exportada> &   node scripts/plato/medidas.cjs <circulo|paleta|contraste|arranque>
+ * Uso: node scripts/plato/servidor.mjs <web exportada> &   node scripts/plato/medidas.cjs <simbolo|paleta|arranque>
  */
 const { readFileSync } = require('fs');
 const { join } = require('path');
@@ -14,7 +13,7 @@ const { chromium } = require('playwright');
 
 const { bank, session, SHOTS, URL_ } = require('./capturas.cjs');
 
-const what = process.argv[2] ?? 'circulo';
+const what = process.argv[2] ?? 'simbolo';
 const TOKENS = readFileSync(join(__dirname, '../../src/theme/tokens.ts'), 'utf8');
 const hex = (name) => TOKENS.match(new RegExp(`\\b${name}: '(#[0-9A-Fa-f]{6})'`))[1].toUpperCase();
 const LINK = '/unirse/ejemploPlatoIQgudkid6XdHlZTlNhmv1p0001';
@@ -48,7 +47,7 @@ async function open(browser, scene, anon) {
   return ctx.newPage();
 }
 
-/** Filas del círculo: ancho entre el primer y el último píxel del color, aunque haya letra encima. */
+/** Filas de una barra: ancho entre el primer y el último píxel del color, aunque haya letra encima. */
 const measure = (page, png, top, bottom) =>
   page.evaluate(
     async ([b64, a, b]) => {
@@ -71,7 +70,7 @@ const measure = (page, png, top, bottom) =>
           }
           if (e - l > 40) rows.push([y, l, e]);
         }
-        // Solo el tramo seguido más largo: un botón del mismo color no es el círculo.
+        // Solo el tramo seguido más largo: otra pieza del mismo color no es la barra.
         let best = [];
         let run = [];
         for (const w of rows) {
@@ -79,24 +78,23 @@ const measure = (page, png, top, bottom) =>
           if (run.length > best.length) best = run;
         }
         return {
-          area: best.reduce((n, w) => n + w[2] - w[1] + 1, 0),
           from: best[0][0],
           to: best[best.length - 1][0],
-          mid: best.reduce((n, w) => n + (w[1] + w[2] + 1) / 2, 0) / best.length,
+          left: Math.min(...best.map((w) => w[1])),
           wide: Math.max(...best.map((w) => w[2] - w[1] + 1)),
         };
       };
-      return { a: scan(a), b: scan(b), w: bmp.width };
+      return { a: scan(a), b: scan(b) };
     },
     [png.toString('base64'), top, bottom],
   );
 
-async function circulo(browser) {
+async function simbolo(browser) {
   const cases = [
-    ['grupo pendiente', '/grupos/piso', { expected: 0.5 }],
-    ['invitación', LINK, { scene: 'invitado', anon: true, expected: 0.5 }],
+    ['grupo pendiente', '/grupos/piso', { expected: 1 }],
+    ['invitación', LINK, { scene: 'invitado', anon: true, expected: 1 }],
     ['gasto, tu parte y el resto', '/grupos/piso/gasto/mercado', {}],
-    ['gasto de la cadena', '/grupos/leo/gasto/dentista', { scene: 'cadena' }],
+    ['gasto de la cadena', '/grupos/piso/gasto/cena', { scene: 'cadena' }],
   ];
   for (const [name, path, o] of cases) {
     const p = await open(browser, o.scene, o.anon);
@@ -110,19 +108,15 @@ async function circulo(browser) {
           .filter(Boolean)
           .map((m) => Number(m[1].replace('.', '').replace(',', '.'))),
       );
-      // En la página, la mitad de abajo va antes que la de arriba.
-      expected = cents[1] / (cents[0] + cents[1]);
+      expected = cents[0] / cents[1];
     }
-    const m = await measure(p, await p.screenshot(), hex('pino'), hex('alba'));
-    const got = m.a.area / (m.a.area + m.b.area);
-    const gap = (m.b.from - m.a.to - 1) / SCALE;
-    // Las mitades pueden ir desalineadas a propósito (falta liquidar): se centra el conjunto.
-    const off = Math.abs((m.a.mid + m.b.mid) / 2 - m.w / 2) / SCALE;
-    const side = Math.abs(m.a.mid - m.b.mid) / SCALE;
+    const m = await measure(p, await p.screenshot(), hex('azul'), hex('cielo'));
+    const got = m.a.wide / m.b.wide;
+    const px = (n) => (n / SCALE).toFixed(1);
     row(
-      Math.abs(got - expected) < 0.005 && off <= 0.5,
-      `${name}: arriba ${(got * 100).toFixed(2)} % del área (reparto ${(expected * 100).toFixed(2)} %)`,
-      `· descentrado ${off.toFixed(2)} px · diámetro ${(m.a.wide / SCALE).toFixed(1)} px · separación ${gap.toFixed(1)} px · desalineado ${side.toFixed(1)} px`,
+      Math.abs(got - expected) < 0.01,
+      `${name}: la de arriba mide ${(got * 100).toFixed(1)} % de la de abajo (importes: ${(expected * 100).toFixed(1)} %)`,
+      `· largos ${px(m.a.wide)} y ${px(m.b.wide)} px · separación ${px(m.b.from - m.a.to - 1)} px · desalineadas ${px(m.b.left - m.a.left)} px`,
     );
     await p.context().close();
   }
@@ -132,7 +126,7 @@ async function paleta(browser) {
   const names = ['bienvenida', 'registro', 'demo', 'grupos', 'grupo', 'aprobar', 'gasto-nuevo', 'liquidar', 'saldos'];
   const light = TOKENS.slice(TOKENS.indexOf('const light'), TOKENS.indexOf('export type Palette'));
   const known = new Set([
-    ...['pino', 'menta', 'alba', 'tinta', 'tiza'].map(hex),
+    ...['noche', 'azul', 'cielo', 'bruma', 'tinta', 'papel'].map(hex),
     ...[...light.matchAll(/#[0-9A-Fa-f]{6}/g)].map((m) => m[0].toUpperCase()),
   ]);
   const jobs = [...SHOTS.filter(([n]) => names.includes(n)), ['invitación', LINK, { scene: 'invitado', anon: 1 }]];
@@ -166,31 +160,6 @@ async function paleta(browser) {
   }
 }
 
-function contraste() {
-  const lum = (c) => {
-    const [r, g, b] = [1, 3, 5].map((i) => {
-      const v = parseInt(c.slice(i, i + 2), 16) / 255;
-      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const ratio = (a, b) => {
-    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
-    return (x + 0.05) / (y + 0.05);
-  };
-  const sets = [
-    ['kit (en la app)', hex('pino'), hex('alba'), hex('tiza')],
-    ['instrucciones, oscuro', '#173B33', '#F2A65A', '#F6F7F1'],
-    ['instrucciones, claro', '#1D4A3E', '#F6B26B', '#F6F7F1'],
-  ];
-  for (const [n, green, peach, bg] of sets)
-    row(
-      ratio(green, bg) >= 4.5 && ratio(hex('tinta'), peach) >= 4.5,
-      `${n}: ${green} sobre ${bg} ${ratio(green, bg).toFixed(1)}:1 · blanco sobre el verde ${ratio('#FFFFFF', green).toFixed(1)}:1`,
-      `· verde frente a melocotón ${peach} ${ratio(green, peach).toFixed(1)}:1 · tinta sobre melocotón ${ratio(hex('tinta'), peach).toFixed(1)}:1`,
-    );
-}
-
 async function arranque(browser) {
   // 4G lenta de Lighthouse (1,6 Mb/s, 150 ms) y un procesador cuatro veces más lento.
   for (const [n, net, cpu] of [
@@ -211,18 +180,15 @@ async function arranque(browser) {
     const seen = await p.evaluate(() => performance.getEntriesByName('first-paint')[0]?.startTime);
     row(
       ready < 10000,
-      `${n}: el círculo se ve a los ${(seen / 1000).toFixed(1)} s · botón listo ${(ready / 1000).toFixed(1)} s · ${(bytes / 1024).toFixed(0)} KB`,
+      `${n}: el símbolo se ve a los ${(seen / 1000).toFixed(1)} s · botón listo ${(ready / 1000).toFixed(1)} s · ${(bytes / 1024).toFixed(0)} KB`,
     );
     await p.context().close();
   }
 }
 
 (async () => {
-  if (what === 'contraste') contraste();
-  else {
-    const browser = await chromium.launch();
-    await { circulo, paleta, arranque }[what](browser);
-    await browser.close();
-  }
+  const browser = await chromium.launch({ executablePath: process.env.CHROME });
+  await { simbolo, paleta, arranque }[what](browser);
+  await browser.close();
   process.exitCode = failed ? 1 : 0;
 })();

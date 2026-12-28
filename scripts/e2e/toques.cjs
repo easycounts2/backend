@@ -48,7 +48,7 @@ const covered = (p) =>
     await p.goto(`${BASE}/grupos/${g}/gasto/nuevo`);
     await field(p, 'Importe').click();
     await p.keyboard.type('25,01');
-    await p.waitForTimeout(1200); // el círculo termina de moverse
+    await p.waitForTimeout(1200); // el símbolo termina de moverse
     const list = await covered(p);
     check(!list.length, `${name}: ningún campo tapado ${list.join('; ')}`);
     const box = await field(p, 'Concepto').boundingBox();

@@ -5,6 +5,12 @@
   },
   "build": {
     "base": {
+      "android": {
+        "image": "latest"
+      },
+      "ios": {
+        "image": "latest"
+      },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://gwxtdtyazpecindvdmvs.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_du4b4hGNLjh94w27X7ivbw_fixGOuXK"

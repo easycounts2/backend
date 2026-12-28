@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SplitCircle, useCircleSize } from '@/components/brand';
+import { Mark, useMarkSize } from '@/components/brand';
 import {
   Amount,
   Avatar,
@@ -28,7 +28,7 @@ import { formatDateEs } from '@/features/expenses/rules';
 import { useAgreement } from '@/features/expenses/useAgreement';
 import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { t } from '@/i18n';
 import { space } from '@/theme';
 import { goBackOr } from '@/lib/upFrom';
@@ -40,7 +40,7 @@ import { goBackOr } from '@/lib/upFrom';
 export default function ShareMovement() {
   const { tx: txId, group: suggestedGroup } = useLocalSearchParams<{ tx: string; group?: string }>();
   const bank = useBank();
-  const size = Math.min(useCircleSize(460), 300);
+  const size = Math.min(useMarkSize(460), 300);
   const { data: groups, loading: loadingGroups } = useGroups();
   const [groupId, setGroupId] = useState<string | null>(suggestedGroup ?? null);
   const [concept, setConcept] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export default function ShareMovement() {
         <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
           {s.done}
         </Text>
-        <SplitCircle size={200} settle />
+        <Mark size={200} settle />
         <Notice tone={notice?.tone ?? 'info'} message={notice?.message} />
         <Button
           label={s.seeExpense}
@@ -196,7 +196,7 @@ export default function ShareMovement() {
 
       {group ? (
         <View style={styles.circle}>
-          <ExpenseCircle
+          <ExpenseMark
             size={size}
             mine={mine}
             total={preview.amountCents}

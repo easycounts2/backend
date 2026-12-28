@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking';
 import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { DuoCircle } from '@/components/brand';
+import { DuoMark } from '@/components/brand';
 import { Button, ListRow, Screen, Section, Text } from '@/components/ui';
 import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
@@ -28,7 +28,7 @@ export default function WithoutAccount() {
         {w.heading}
       </Text>
       <Text>{w.intro}</Text>
-      <DuoCircle
+      <DuoMark
         open={0.4}
         top={{ label: w.circle.other, word: w.circle.writes }}
         outline={w.circle.you}

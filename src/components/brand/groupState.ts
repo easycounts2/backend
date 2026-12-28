@@ -1,12 +1,12 @@
 import { pendingGap } from './geometry';
 
 /**
- * Estado del grupo dibujado con el círculo partido, a partir de datos reales:
- *   apart → qué parte del gasto está pendiente de aceptar (las mitades se separan).
- *   shift → cuánto falta por liquidar frente a lo gastado (las mitades se desalinean).
+ * Estado del grupo dibujado con el símbolo, a partir de datos reales:
+ *   apart → qué parte del gasto está pendiente de aceptar (la barra de abajo sale, en claro).
+ *   shift → cuánto falta por liquidar frente a lo gastado (la de arriba se corre).
  * Al día y sin pendientes → el logo, quieto. Nunca compara personas entre sí.
  */
-export function groupCircleState(
+export function groupMarkState(
   balances: readonly { net_cents: number }[],
   expenses: readonly { amount_cents: number; status: string; deleted_at?: string | null }[],
 ): { apart: number; shift: number; square: boolean; pending: number } {
