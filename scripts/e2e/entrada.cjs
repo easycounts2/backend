@@ -81,11 +81,15 @@ const VISTAS = [
     await field(p, 'Pareja').fill('Nosotros');
     await look('nombres');
 
-    // La red se cae después de crear el primero.
-    let creados = 0;
-    await ctx.route('**/rpc/crear_grupo', (r) =>
-      r.request().method() === 'POST' && ++creados === 2 ? r.abort() : r.continue(),
-    );
+    // Con el primero creado, la red falla de las dos maneras: el segundo no llega, y después llega pero se pierde la
+    // respuesta. Esta es la que duplicaba.
+    let envios = 0;
+    await ctx.route('**/rpc/crear_grupo', async (r) => {
+      if (r.request().method() !== 'POST') return r.continue();
+      envios += 1;
+      if (envios === 3) await r.fetch();
+      return envios === 2 || envios === 3 ? r.abort() : r.continue();
+    });
     await button(p, 'Crear 2 grupos').click();
     check(await sees(p, /«Nosotros» está listo/), 'dice cuál se ha creado y cuál falta');
     check(mios() === 'pareja:Nosotros', 'de momento hay uno');
@@ -98,9 +102,16 @@ const VISTAS = [
     check(caja && caja.y >= 0 && caja.y + caja.height <= boton.y, 'el aviso del fallo se ve sin desplazar');
     check(await sees(p, '¿Cómo lo llamamos?'), 'y pregunta en singular por el que falta');
     await look('fallo');
+    const perdida = p.waitForEvent('requestfailed', (r) => r.url().includes('crear_grupo'));
+    await button(p, 'Crear grupo').click();
+    await perdida;
+    check(mios().split(',').length === 2, 'el segundo se ha creado, aunque la app no se ha enterado');
+    check(await sees(p, /Sin conexión con el servidor/), 'y lo dice como un fallo más');
+    await p.locator('input').filter({ visible: true }).last().fill('Calle Luna');
     await button(p, 'Crear grupo').click();
     check(await sees(p, 'Tus 2 grupos están listos'), 'al reintentar acaba');
-    check(/^pareja:Nosotros,piso:[^,]+$/.test(mios()), `y hay justo dos (${mios()})`);
+    check(mios() === 'pareja:Nosotros,piso:Calle Luna', `y hay justo dos, con el último nombre (${mios()})`);
+    check(envios === 4, `sin envíos de más (${envios})`);
     await look('listos');
     await button(p, 'Ver mis grupos').click();
     check((await sees(p, 'Nosotros')) && !/primer-grupo/.test(p.url()), 'entra en la lista, con los dos');

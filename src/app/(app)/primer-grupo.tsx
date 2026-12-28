@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type HostInstance, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -59,6 +60,8 @@ export default function FirstGroup() {
   const [typed, setTyped] = useState<Partial<Record<GroupKind, string>>>({});
   /** Los ya creados: si falla uno, reintentar no repite los demás. */
   const [made, setMade] = useState<Partial<Record<GroupKind, string>>>({});
+  /** Una clave por grupo y para siempre: un reintento es el mismo envío, no otro grupo. */
+  const keys = useRef<Partial<Record<GroupKind, string>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const solo = useStartSolo();
@@ -122,6 +125,7 @@ export default function FirstGroup() {
           kind,
           currency: profile?.default_currency ?? 'EUR',
           requiresApproval: kind === 'coparentalidad',
+          clientKey: (keys.current[kind] ??= Crypto.randomUUID()),
         });
         setMade((m) => ({ ...m, [kind]: id }));
         const template = TEMPLATE_OF[kind];
