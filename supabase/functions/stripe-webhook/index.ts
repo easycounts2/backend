@@ -22,6 +22,9 @@ Deno.serve(async (req) => {
     return new Response('Firma no válida', { status: 400 });
   }
 
+  // Un pago de prueba no cuesta dinero: no da el pase en producción.
+  if (!event.livemode && Deno.env.get('COBRO_CON_PRUEBAS') !== 'si') return new Response('De prueba', { status: 200 });
+
   if (event.type === 'invoice.paid') {
     const invoice = event.data.object as Stripe.Invoice;
     const line = invoice.lines.data[0];
@@ -35,7 +38,10 @@ Deno.serve(async (req) => {
       p_source: 'stripe',
       p_product: line.pricing?.price_details?.price ?? 'stripe',
     });
-    if (error) return new Response(error.message, { status: 500 });
+    if (error) {
+      console.error('registrar_compra', error.code);
+      return new Response('No se ha podido apuntar', { status: 500 });
+    }
   }
   return new Response('ok');
 });

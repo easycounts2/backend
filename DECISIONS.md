@@ -270,6 +270,15 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **En la organización `easycountss-team`, no en la cuenta personal.** Expo lo recomienda y permite dar acceso a Jorge sin compartir contraseña. Se puede transferir a otra cuenta desde los ajustes del proyecto en Expo; entonces hay que cambiar `owner` en `app.json`.
 - **Las variables públicas van en `eas.json`,** no en el panel de Expo: ya estaban publicadas en `.env.example` y así se revisan en un PR. Si se cambia la clave publicable, hay que cambiarla en los dos archivos.
 
+## Auditoría frente al estudio de vídeos (28/12/2026)
+
+Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama `auditoria-videos`.
+
+- **Cada error repetido, una comprobación automática.** `reglas_de_la_casa_test.sql` mira el catálogo entero (RLS, vistas, céntimos enteros, `search_path`, escritura a mano), así que una tabla nueva entra sin que nadie escriba su prueba. ESLint prohíbe `parseFloat` en la app.
+- **Los avisos de cobro rechazan compras de prueba y claves sin configurar.** Con la variable vacía, «Bearer undefined» entraba. No estaban desplegados.
+- **El pase no anuncia el banco ni enseña un botón que no paga.** Vuelve a la lista (`INCLUDED_NOW`) cuando haya proveedor.
+- **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
+
 ## Hábito: apuntar sin buscar dónde (28/12/2026; lo aprobó Sergio, los detalles son de Claude)
 
 - **Decide Sergio:** «Añadir gasto» es el botón principal del inicio, por delante de «Crear grupo»; el concepto es opcional fuera de coparentalidad; «grupos vivos» es la medida principal y la definición de la meta de 100.000 usuarios.

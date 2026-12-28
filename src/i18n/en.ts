@@ -154,8 +154,6 @@ export const en: Messages = {
     open: 'See a demo without signing up',
     banner: 'DEMO · Made-up sample data. None of this is real or saved.',
     title: 'Sample flat',
-    promise:
-      'Connect your bank if you want. Share only what you choose. Approve before it counts. Settle up without arguing.',
     members: { me: 'You', lucia: 'Lucía', marco: 'Marco' },
     expenses: {
       dinner: 'Welcome dinner',
@@ -1802,7 +1800,6 @@ export const en: Messages = {
     monthly: (price: string) => `${price} per month`,
     yearly: (price: string, saving: number) => `${price} per year (save ${saving}%)`,
     perGroup: 'One person pays and it covers the whole group.',
-    buy: 'Activate the pass',
     buySoon: 'Payments open with the store launch.',
     included: 'Includes',
     features: {
