@@ -42,6 +42,16 @@ update public.billing_config set beta_open = true;  -- durante la beta
 
 Costes: RevenueCat gratis hasta 2.500 $ de ingresos al mes; tiendas 15 % (programa de pequeñas empresas); Stripe 1,5 % + 0,25 € por pago europeo. Cifras a confirmar en sus webs antes de activar.
 
+## Compras de prueba y devoluciones
+
+- Los dos avisos de cobro rechazan las compras de prueba (`SANDBOX`, `livemode: false`): si no, cualquiera con una cuenta
+  de pruebas tendría el pase gratis. Para probarlos fuera de producción, `COBRO_CON_PRUEBAS=si` como secreto.
+- `REVENUECAT_WEBHOOK_AUTH` necesita 24 caracteres o más. Sin él, el aviso responde 401 a todo.
+- **Falta, y bloquea encender el cobro:** una devolución no quita el pase. RevenueCat la envía como `CANCELLATION` con
+  `cancel_reason: CUSTOMER_SUPPORT`; `registrar_compra` solo sabe alargar. Pide una migración.
+- **Falta:** avisar antes de cobrar tras la prueba. No se promete en pantalla hasta que salgan los avisos (`bandeja`).
+- La pantalla del pase no enseña el banco (`INCLUDED_NOW`) ni un botón de pagar mientras no se pueda pagar.
+
 ## Pendiente
 
 - Aplicar la migración `20261222073942_monetizacion` en Supabase (OK de Sergio).

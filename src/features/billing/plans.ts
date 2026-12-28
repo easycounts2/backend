@@ -26,6 +26,9 @@ export interface Entitlement {
 export const PREMIUM_FEATURES = ['bank', 'receipts', 'advancedApproval', 'reports', 'stats', 'shareSummary'] as const;
 export type PremiumFeature = (typeof PREMIUM_FEATURES)[number];
 
+/** Lo que el pase da hoy. El banco no se anuncia hasta que haya un proveedor conectado: hoy solo hay lista de espera. */
+export const INCLUDED_NOW: readonly PremiumFeature[] = PREMIUM_FEATURES.filter((f) => f !== 'bank');
+
 export const FREE_CONFIG: BillingConfig = {
   enabled: false,
   monthly_cents: 499,
