@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Fragment, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Mark } from '@/components/brand';
@@ -23,7 +23,7 @@ import { space } from '@/theme';
 /** Qué contaría sin preguntar y quién lo ha aceptado. Las barras se alinean con el sí de todos. */
 export default function GroupAgreement() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const { data: group, loading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { agreement, error, reload } = useAgreement(id);
   const [rules, setRules] = useState<ApprovalRule[] | null>(null);
@@ -32,7 +32,8 @@ export default function GroupAgreement() {
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
   const a = t.expenses.agreement;
 
-  async function loadRules() {
+  // Estable: si cambiara en cada pintado, useFocusLoad volvería a pedir las reglas sin parar.
+  const loadRules = useCallback(async () => {
     if (!id) return;
     try {
       setRules(await listRules(id));
@@ -40,7 +41,7 @@ export default function GroupAgreement() {
     } catch (e) {
       setRulesError(expenseErrorMessage(e));
     }
-  }
+  }, [id]);
   useFocusLoad(loadRules);
 
   const failed = groupError ?? error ?? rulesError;
@@ -92,7 +93,14 @@ export default function GroupAgreement() {
   const dock =
     canDecide && some && mine ? (
       <View style={styles.dock}>
-        <Button label={a.agree} loading={busy} onPress={() => void decide(true)} />
+        {isGuest ? (
+          <>
+            <Text variant="caption">{a.needsAccount}</Text>
+            <Button label={t.guest.create} onPress={() => router.push('/perfil/crear-cuenta')} />
+          </>
+        ) : (
+          <Button label={a.agree} loading={busy} onPress={() => void decide(true)} />
+        )}
         <Button
           label={a.later}
           variant="ghost"

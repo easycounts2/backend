@@ -219,6 +219,7 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Se aceptan reglas concretas, no «las reglas».** Subir un importe es otra regla. Quitar una que frenaba (pedir permiso, informar, urgente) también vuelve a preguntar, porque abre lo que antes no contaba. Proponer una nueva no para las ya acordadas.
 - **Mientras falta alguien se pregunta cada gasto,** que es lo de siempre. Nada se bloquea.
 - **Cualquiera lo retira al momento** sin administrar el grupo. Lo que ya contaba no cambia.
+- **Quien entró sin cuenta tiene que crearla para aceptar** (27/12, de Claude). Aceptar vale para todos los gastos futuros y de un acceso sin correo no se puede saber quién fue. La pantalla lo dice y lleva a crearla; mientras tanto se pregunta. Para cambiarlo haría falta que `acordar_reglas` admitiera invitados.
 - **Decir que no no insiste:** «Prefiero que se pregunte» quita el aviso hasta que las reglas cambien. Se recuerda solo en ese dispositivo y no se le cuenta a nadie; los demás ven que falta esa persona.
 - **Se comprueba en la base, no en la pantalla:** el interruptor es un `update` directo que también hacen las versiones anteriores.
 - **Nace apagado y se enciende después de publicar la web** (`docs/OPERACION.md` §7). Por eso las pruebas anteriores, que son protegidas, siguen comprobando el modo apagado. Propuesta para Sergio: pasarlas al encendido cuando lleve un tiempo en producción.
