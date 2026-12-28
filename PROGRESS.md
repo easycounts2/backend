@@ -25,7 +25,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Infraestructura contrastada para 1.000 usuarios (27/12, `docs/INFRAESTRUCTURA.md`): la arquitectura vale y no hace falta servidor propio. Faltan vigilancia externa, copias automáticas y una restauración de verdad. Rama `infra-mil-usuarios`, sin publicar: los recibos nuevos dejan de guardarse una hora en el navegador.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
-- No hay ninguna compilación instalable: falta `eas init`.
+- Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.** Es anterior a la marca nueva (PR 64): lleva el logo viejo.
 
 ## Fallos
 
@@ -59,7 +59,7 @@ Arreglados y publicados con el PR 40 (23/12):
 | # | Qué | Terminado cuando | Fecha | Quién |
 | --- | --- | --- | --- | --- |
 | 1 | Checks de dinero, privacidad, invitación, aprobación y liquidación | Los tres fallos de arriba con prueba en CI y migración aplicada | 27/12 | Claude; Sergio da el OK a la migración |
-| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (`eas init`, `docs/MOVIL.md`) |
+| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (instalar el APK, ya compilado, y abrirlo) |
 | 3 | Segunda persona sin ayuda en menos de 2 min | Rondas 1 y 2 de `docs/PRUEBA_DOS_PERSONAS.md`; cierre con 5 parejas | 04/01 | Sergio y Jorge |
 | 4 | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge |
 | 5 | Legal y privacidad | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional | 12/01 | Jorge |
@@ -74,7 +74,7 @@ Arreglados y publicados con el PR 40 (23/12):
 
 | Qué | Quién |
 | --- | --- |
-| `eas init`, variables de EAS y proyecto de Firebase para avisos en Android | Sergio |
+| Proyecto de Firebase para los avisos en Android | Sergio |
 | Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
 | Apple Developer, 99 $/año | Sergio |
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
@@ -94,4 +94,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: `eas init`.
+Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: instalar el APK en un móvil y pasar la lista de `docs/MOVIL.md`.

@@ -264,3 +264,8 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **La película se dibuja en código.** El vídeo llevaba el logo viejo quemado. Se va `expo-video`. Volver: `git revert` de esta rama.
 - **El gesto pasa a ser horizontal:** la barra de abajo se desliza hasta quedar a ras. Sigue sin aceptar ni pagar nada.
 - **Los archivos del Drive siguen en verde.** Son de Jorge y no se tocan. El kit azul está aparte.
+
+## Proyecto de Expo (27/12/2026; lo pidió Sergio, los detalles son de Claude)
+
+- **En la organización `easycountss-team`, no en la cuenta personal.** Expo lo recomienda y permite dar acceso a Jorge sin compartir contraseña. Se puede transferir a otra cuenta desde los ajustes del proyecto en Expo; entonces hay que cambiar `owner` en `app.json`.
+- **Las variables públicas van en `eas.json`,** no en el panel de Expo: ya estaban publicadas en `.env.example` y así se revisan en un PR. Si se cambia la clave publicable, hay que cambiarla en los dos archivos.
