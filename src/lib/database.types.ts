@@ -1379,7 +1379,7 @@ export type Database = {
       expense_status: 'pending' | 'accepted' | 'rejected' | 'disputed';
       group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
-      notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder';
+      notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder' | 'month_ready';
       preapproval_status: 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
       recurrence: 'weekly' | 'monthly' | 'yearly';
       settlement_method: 'efectivo' | 'bizum' | 'transferencia' | 'tarjeta' | 'otro';
@@ -1405,7 +1405,7 @@ export const Constants = {
       expense_status: ['pending', 'accepted', 'rejected', 'disputed'],
       group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'familia', 'amigos', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
-      notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder'],
+      notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder', 'month_ready'],
       preapproval_status: ['pending', 'approved', 'rejected', 'used', 'cancelled'],
       recurrence: ['weekly', 'monthly', 'yearly'],
       settlement_method: ['efectivo', 'bizum', 'transferencia', 'tarjeta', 'otro'],

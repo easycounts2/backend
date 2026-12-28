@@ -2,7 +2,7 @@
 
 Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en [QA.md](QA.md), historial hasta el 22/12 en `git show 967dbed:PROGRESS.md`.
 
-**Actualizado:** 27/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
+**Actualizado:** 28/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
 
 ## Estado
 
@@ -23,6 +23,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 59, denunciar con y sin cuenta, retirar contenido, bloquear cuentas y el aviso a quien aparece sin cuenta: base y web el 27/12 con el OK de Sergio, abierto el mismo día con un correo de prueba y recorrido entero en producción. Faltan el correo definitivo y quien lo lea cada día (`docs/OPERACION.md` §9). Cuarto bloque. El quinto, textos finales, espera al abogado.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
 - Infraestructura contrastada para 1.000 usuarios (27/12, `docs/INFRAESTRUCTURA.md`): la arquitectura vale y no hace falta servidor propio. Faltan vigilancia externa, copias automáticas y una restauración de verdad. Rama `infra-mil-usuarios`, sin publicar: los recibos nuevos dejan de guardarse una hora en el navegador.
+- Rama `habito-inicio` (28/12), **sin publicar**: añadir desde el inicio, concepto opcional, salidas en las pantallas vacías, reparto de la última vez, «Vuestro año», dos avisos y grupos vivos. **Antes de fusionar hay que aplicar la migración `20261228130000_avisos_y_grupos_vivos`,** con el OK de Sergio, y volver a desplegar la bandeja si ya estuviera desplegada.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
 - Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.** Es anterior a la marca nueva (PR 64): lleva el logo viejo.

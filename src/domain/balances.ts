@@ -55,3 +55,23 @@ export function computeBalances(
 
   return balances;
 }
+
+type Part = { member_id: MemberId; amount_cents: Cents };
+
+/** ¿Queda todo el mundo a cero con estos gastos ya repartidos y estos pagos? Sin gastos no se afirma nada. */
+export function isSquare(
+  expenses: readonly { payers: readonly Part[]; shares: readonly Part[] }[],
+  settlements: readonly { from_member: MemberId; to_member: MemberId; amount_cents: Cents }[],
+): boolean {
+  if (!expenses.length) return false;
+  const net: Balances = {};
+  for (const e of expenses) {
+    for (const p of e.payers) add(net, p.member_id, p.amount_cents);
+    for (const s of e.shares) add(net, s.member_id, -s.amount_cents);
+  }
+  for (const s of settlements) {
+    add(net, s.from_member, s.amount_cents);
+    add(net, s.to_member, -s.amount_cents);
+  }
+  return Object.values(net).every((v) => v === 0);
+}
