@@ -6,14 +6,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
+import { ListRow, MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
+import { lastGroup, openExpense, proposeGroup, writableGroups } from '@/features/expenses/entry';
 import { rememberExpenses } from '@/features/expenses/hooks';
-import { formatDateEs } from '@/features/expenses/rules';
+import { formatDateEs, isoDate } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
 import { listGroups } from '@/features/groups/api';
 import { myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
+import { monthLabel } from '@/features/planning/format';
+import { monthReady } from '@/features/stats/year';
 import { setAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -24,7 +27,7 @@ import { useMoney } from '@/lib/discreet';
 /** Actividad: lo que te toca decidir en todos tus grupos y lo último que se ha apuntado. */
 export default function Activity() {
   const money = useMoney();
-  const { session } = useAuth();
+  const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const { colors } = useTheme();
   const [groups, setGroups] = useState<Group[]>([]);
@@ -71,7 +74,21 @@ export default function Activity() {
   const memberName = new Map(groups.flatMap((g) => g.members.map((m) => [m.id, m.display_name] as const)));
   const titleOf = (item: InboxItem) =>
     item.kind === 'payment' ? a.paymentFrom(memberName.get(item.fromMember ?? '') ?? '') : item.description;
-  const empty = !loading && toDecide.length === 0 && recent.length === 0;
+  const writable = writableGroups(groups, userId, isGuest);
+  // Vacío de verdad: ningún grupo tiene gastos. Se ofrece lo que falta, no seguir por seguir.
+  const start = writable.length
+    ? {
+        label: t.expenses.list.add,
+        onPress: () =>
+          void (userId ? lastGroup.get(userId) : Promise.resolve(null)).then((last) =>
+            openExpense(proposeGroup(writable, last)!.id, 'activity'),
+          ),
+      }
+    : groups.length || isGuest
+      ? undefined
+      : { label: t.groups.create, onPress: () => router.push('/grupos/nuevo') };
+  const ready = monthReady(recent, isoDate());
+  const empty = !loading && !error && toDecide.length === 0 && recent.length === 0;
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
@@ -96,7 +113,7 @@ export default function Activity() {
         </View>
         <Notice message={error} />
         {loading && !toDecide.length && !recent.length ? <SkeletonList rows={2} /> : null}
-        {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} /> : null}
+        {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} action={start} /> : null}
 
         {toDecide.length > 0 ? (
           <View>
@@ -136,6 +153,23 @@ export default function Activity() {
             ))}
             <Rule />
           </View>
+        ) : null}
+
+        {ready ? (
+          <Section label={monthLabel(ready.month)}>
+            {ready.groupIds.map((id) => (
+              <Fragment key={id}>
+                <ListRow
+                  icon="informe"
+                  label={a.monthReady(groupName.get(id) ?? '')}
+                  onPress={() =>
+                    router.push({ pathname: '/grupos/[id]/estadisticas', params: { id, mes: ready.month } })
+                  }
+                />
+                <Rule />
+              </Fragment>
+            ))}
+          </Section>
         ) : null}
 
         {recent.length > 0 ? (

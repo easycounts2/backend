@@ -53,6 +53,13 @@ describe('bandeja de salida', () => {
     expect(en.body).toBe('You have an expense to review.');
   });
 
+  it('los avisos de saldo y de mes tampoco dicen con quién ni cuánto', () => {
+    const texto = (text: string) =>
+      avisosDe({ ...aviso('1', 'a'), payload: { text, to: [{ token: 'a', locale: 'es-ES' }] } })[0].body;
+    expect(texto('saldo')).toBe('Queda una cuenta por cerrar.');
+    expect(texto('mes')).toBe('El resumen del mes está listo.');
+  });
+
   it('un encargo que falla no para a los demás', async () => {
     const { m, hecho } = manos([aviso('1', 'x'), aviso('2', 'y')], {
       empujar: async (a) => {

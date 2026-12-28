@@ -29,6 +29,7 @@ const SCREENS = [
   ['grupo', ''],
   ['saldos', '/saldos'],
   ['estadisticas', '/estadisticas'],
+  ['anual', '/anual'],
   ['ajustes', '/ajustes'],
   ['reglas', '/reglas'],
   ['acuerdo', '/acuerdo'],
