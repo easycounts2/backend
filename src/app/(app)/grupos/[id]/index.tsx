@@ -42,6 +42,8 @@ import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, touchTarget, useTheme } from '@/theme';
 import { awaitingMe } from '@/features/expenses/bulk';
+import { useGroupBilling } from '@/features/billing/hooks';
+import { daysLeft, offersPass } from '@/features/billing/plans';
 import { useStopped } from '@/features/expenses/useStopped';
 import { groupExpenses } from '@/features/expenses/groupExpenses';
 import { monthTitle } from '@/features/planning/format';
@@ -76,6 +78,7 @@ export default function GroupDetail() {
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const stopped = useStopped(id, group?.members);
+  const billing = useGroupBilling(id);
 
   if (loading && !group) {
     return (
@@ -121,6 +124,9 @@ export default function GroupDetail() {
   /** Quien solo mira también puede denunciar a alguien. */
   const openable = writer || Boolean(channel?.open);
   const waiting = archived ? 0 : awaitingMe(ledger.data.expenses, me?.id).length;
+  const trialLeft = daysLeft(billing.entitlement);
+  const offer =
+    writer && offersPass(billing.config, billing.entitlement, { kind: group.kind, expenses: ledger.data.expenses });
   const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
   const go =
     (
@@ -133,7 +139,8 @@ export default function GroupDetail() {
         | 'invitar'
         | 'buscar'
         | 'revisar'
-        | 'acuerdo',
+        | 'acuerdo'
+        | 'premium',
     ) =>
     () =>
       router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
@@ -338,6 +345,18 @@ export default function GroupDetail() {
                 <Rule />
               </Fragment>
             ))}
+          {/* El pase, al final y solo cuando la app ya ha servido para algo. */}
+          {offer ? (
+            <>
+              <ListRow
+                icon="ticket"
+                label={t.premium.title}
+                hint={trialLeft > 0 ? t.premium.offerTrial(trialLeft) : t.premium.offer}
+                onPress={go('premium')}
+              />
+              <Rule />
+            </>
+          ) : null}
           {writer && !guest ? (
             <ListRow icon="hijos" label={t.groups.detail.addWithoutAccount} onPress={() => setGuest(true)} />
           ) : null}

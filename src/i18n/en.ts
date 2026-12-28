@@ -1808,12 +1808,14 @@ export const en: Messages = {
       advancedApproval: 'Advanced pre-approval',
       reports: 'Co-parenting reports and export',
       stats: 'Statistics',
-      shareSummary: 'Shareable summary',
     },
     alwaysFree: 'Free forever',
-    freeList: 'Groups, manual expenses, guests without an account, settling up and the basic summary.',
+    freeList: 'Groups, manual expenses, guests without an account, settling up and the shareable summary.',
     gateBody: 'This is part of the group pass. Everything you already saved is still here.',
     seePass: 'See the group pass',
+    offer: 'With the pass, the group also gets receipts, approval rules and reports. One person pays.',
+    offerTrial: (days: number) =>
+      `${days === 1 ? '1 trial day left' : `${days} trial days left`}. Everything you saved stays here afterwards.`,
     referralTitle: 'Invite and earn',
     referralBody: (days: number) =>
       `For every new group that starts with your code (two people and one accepted expense) you earn ${days} pass days for the group you choose.`,

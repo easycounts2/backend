@@ -1817,12 +1817,14 @@ export const es = {
       advancedApproval: 'Aprobación previa avanzada',
       reports: 'Informes y exportación para coparentalidad',
       stats: 'Estadísticas',
-      shareSummary: 'Resumen para compartir',
     },
     alwaysFree: 'Gratis para siempre',
-    freeList: 'Grupos, gastos a mano, invitados sin cuenta, liquidar y el resumen básico.',
+    freeList: 'Grupos, gastos a mano, invitados sin cuenta, liquidar y el resumen para compartir.',
     gateBody: 'Es parte del pase del grupo. Lo que ya habéis guardado sigue aquí.',
     seePass: 'Ver el pase del grupo',
+    offer: 'Con el pase, el grupo tiene además recibos, reglas de aprobación e informes. Lo paga una persona.',
+    offerTrial: (days: number) =>
+      `${days === 1 ? 'Queda 1 día' : `Quedan ${days} días`} de prueba. Después todo lo guardado sigue aquí.`,
     referralTitle: 'Invita y gana',
     referralBody: (days: number) =>
       `Por cada grupo nuevo que empiece con tu código (dos personas y un gasto aceptado) ganas ${days} días de pase para el grupo que elijas.`,
