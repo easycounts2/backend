@@ -1151,6 +1151,31 @@ export type Database = {
       revisar_plazos: { Args: { p_group: string }; Returns: number };
       anadir_miembro_sin_cuenta: { Args: { p_group: string; p_name: string }; Returns: string };
       adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
+      borrar_recibo: { Args: { p_expense: string; p_path: string }; Returns: string };
+      borrar_mis_recibos: { Args: Record<string, never>; Returns: string[] };
+      mis_recibos: {
+        Args: { p_expense?: string };
+        Returns: {
+          path: string;
+          expense_id: string;
+          group_id: string;
+          current: boolean;
+          bytes: number | null;
+          uploaded_at: string;
+        }[];
+      };
+      canal_de_denuncias: { Args: Record<string, never>; Returns: Json };
+      consultar_denuncia: { Args: { p_code: string }; Returns: Json };
+      denunciar: {
+        Args: { p_reason: string; p_client_key: string; p_expense?: string; p_member?: string; p_description?: string };
+        Returns: string;
+      };
+      denunciar_sin_cuenta: {
+        Args: { p_reason: string; p_label: string; p_description: string; p_client_key: string; p_note?: string };
+        Returns: string;
+      };
+      mis_denuncias: { Args: Record<string, never>; Returns: Record<string, Json>[] };
+      mis_otros_datos: { Args: Record<string, never>; Returns: Json };
       quitar_recibo: { Args: { p_expense: string }; Returns: string };
       anular_liquidacion: { Args: { p_reason?: string; p_settlement: string }; Returns: undefined };
       archivar_grupo: { Args: { p_archived?: boolean; p_group: string }; Returns: undefined };

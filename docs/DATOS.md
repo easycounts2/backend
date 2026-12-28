@@ -1,6 +1,6 @@
 # Mapa de datos
 
-Qué dato hay, dónde, quién lo ve, cuánto dura y quién lo trata. Se actualiza con cada migración. Estado a 24/12/2026 con la rama `infra-confianza`; lo marcado con ⏳ depende de aplicar sus migraciones.
+Qué dato hay, dónde, quién lo ve, cuánto dura y quién lo trata. Se actualiza con cada migración. Estado a 27/12/2026, con las 43 migraciones aplicadas en producción.
 
 ## El viaje de un gasto
 
@@ -10,10 +10,10 @@ Móvil de Ana ──(TLS)──► Supabase, Irlanda ─────────
   clave de cliente        2. antes_de_peticion: límites, no-store         la base filtra por fila
                           3. guardar_gasto: permiso, reparto, clave
                           4. misma transacción: gasto + historial +
-                             eslabón + encargo de aviso ⏳
-                          5. al cerrar, la base exige que cuadre ⏳
+                             eslabón + encargo de aviso
+                          5. al cerrar, la base exige que cuadre
                                    │
-                          bandeja ─┴─► aviso sin nombre, concepto ni importe ⏳ (trabajador sin desplegar)
+                          bandeja ─┴─► aviso sin nombre, concepto ni importe (trabajador sin desplegar)
 ```
 
 La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un almacén privado y se abre con una dirección firmada de 10 minutos, tras comprobar que quien la pide está en el grupo. **Una dirección ya entregada sigue valiendo hasta que caduca**, aunque la persona salga del grupo.
@@ -23,18 +23,21 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Dato | Dónde | Quién lo ve | Cuánto dura |
 | --- | --- | --- | --- |
 | Correo, contraseña (cifrada con hash), sesiones | `auth.*` | Nadie por la API | Hasta borrar la cuenta |
-| Que ha dicho tener 18 años o más, y cuándo (nunca la fecha de nacimiento) ⏳ | `profiles`, `consent_events` | Solo su dueño | Hasta borrar la cuenta |
-| Qué reglas para contar sin preguntar aceptó cada persona, y cuándo ⏳ | `group_agreements` (`rules`), `private.access_chain` | Las personas del grupo | Con el grupo. Al retirarlo se borra de la primera; en el registro encadenado queda, sin nombre |
-| Prueba de aceptación: qué, qué versión y cuándo, con la huella del correo ⏳ | `private.consent_proofs` | Nadie por la API; se busca con `private.buscar_prueba` | 3 años desde que se borra la cuenta (plazo propuesto, pendiente del abogado). De invitados sin correo, nada |
-| Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño ⏳. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
-| Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona ⏳ |
+| Que ha dicho tener 18 años o más, y cuándo (nunca la fecha de nacimiento) | `profiles`, `consent_events` | Solo su dueño | Hasta borrar la cuenta |
+| Qué reglas para contar sin preguntar aceptó cada persona, y cuándo | `group_agreements` (`rules`), `private.access_chain` | Las personas del grupo | Con el grupo. Al retirarlo se borra de la primera; en el registro encadenado queda, sin nombre |
+| Prueba de aceptación: qué, qué versión y cuándo, con la huella del correo | `private.consent_proofs` | Nadie por la API; se busca con `private.buscar_prueba` | 3 años desde que se borra la cuenta (plazo propuesto, pendiente del abogado). De invitados sin correo, nada |
+| Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
+| Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona |
 | Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |
-| Recibos | `receipts` (privado) | El grupo | Lo que dure el grupo ⏳ (antes, para siempre) |
-| Historial | `audit_log`, `ledger_chain`, `access_chain` ⏳ | El grupo | Lo que dure el grupo. Sin nombres ⏳ |
+| Recibos | `receipts` (privado) | El grupo, y quien lo subió aunque se vaya | Hasta que lo borre quien lo subió, o lo que dure el grupo |
+| Denuncias: motivo, texto, correo si se da y copia de lo denunciado | `private.reports`, `private.report_decisions` | Nadie por la API; quien las atiende, en el panel. La respuesta, quien tenga la referencia | Un año desde la respuesta. Sin responder, hasta que se responda |
+| Contenido retirado y cuentas bloqueadas | `private.withdrawn`, `private.blocked_accounts` | Nadie por la API | Hasta que se deshaga, o lo que dure la cuenta |
+| Recibos cuyo borrado se ha pedido: solo la ruta | `private.receipt_removals` | Nadie por la API | Hasta la noche siguiente a borrarse el archivo |
+| Historial | `audit_log`, `ledger_chain`, `access_chain` | El grupo | Lo que dure el grupo. Sin nombres |
 | Informes y cierres de mes | `legal_reports`, `month_closings` | El grupo | Lo que dure el grupo. **Conservan nombres**: son la prueba de cómo estaba ese día |
 | Enlaces de invitación y de mediación | Solo su huella SHA-256 | Quien administra / el grupo | Invitaciones, 90 días tras caducar |
 | Identificador del móvil para avisos | `push_tokens` | Nadie por la API | Hasta cerrar sesión, borrar la cuenta o que deje de existir |
-| Encargos pendientes | `private.outbox` ⏳ | Nadie por la API | Se vacían al hacerse; la fila, 7 días |
+| Encargos pendientes | `private.outbox` | Nadie por la API | Se vacían al hacerse; la fila, 7 días |
 | Contador de peticiones | `private.request_usage` | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
 | Métricas de uso | `product_events` | Nadie por la API | 13 meses. Solo con permiso, sin cuenta ni importes |
 | Movimientos del banco (hoy, demo) | **Solo en el dispositivo** | Su dueño | Hasta desconectar o cerrar sesión |

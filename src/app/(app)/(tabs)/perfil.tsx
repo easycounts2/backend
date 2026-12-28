@@ -10,9 +10,10 @@ import { t } from '@/i18n';
 import { type LangPreference, langPreference } from '@/i18n/preference';
 import { changeLanguage } from '@/lib/language';
 import { useDiscreet } from '@/lib/discreet';
-import { fetchMyData, myDataFileName } from '@/features/account/myData';
+import { fetchMyData } from '@/features/account/myData';
+import { deliverMyData, readMyFile } from '@/features/account/myDataFiles';
 import { pendingCount } from '@/features/expenses/outboxStore';
-import { shareJson } from '@/features/expenses/share';
+import { shareZip } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
 import { useAppLock } from '@/lib/appLock';
@@ -76,9 +77,11 @@ export default function ProfileTab() {
     setExporting(true);
     setNotice(null);
     try {
-      const data = await fetchMyData(session.user.id, session.user.email ?? null);
-      await shareJson(myDataFileName(), JSON.stringify(data, null, 2));
-      toast({ message: t.profile.myDataDone });
+      const { data, files } = await fetchMyData(session.user.id, session.user.email ?? null);
+      const { missing, parts } = await deliverMyData(data, files, readMyFile, shareZip);
+      // Que falte algo se queda escrito en la pantalla; un aviso que se va solo no bastaría.
+      if (missing) setNotice(t.profile.myDataMissing(missing));
+      else toast({ message: parts > 1 ? t.profile.myDataParts(parts) : t.profile.myDataDone });
     } catch {
       setNotice(t.profile.myDataFailed);
     } finally {

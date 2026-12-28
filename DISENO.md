@@ -557,3 +557,11 @@ La franja de la hora es parte de la pantalla: mismo color que lo que tiene debaj
 ## 16. Contar sin preguntar (27/12/2026)
 
 `grupos/[id]/acuerdo`: el círculo partido es el acuerdo. Las mitades se separan según cuántas personas faltan y se juntan con el sí de todas; debajo, «Falta 1 de 2». Después, qué contaría y quién ha dicho que sí. Los dos botones van fijos y juntos: aceptar, o «Prefiero que se pregunte», que no riñe ni insiste. En el grupo solo sale un aviso a quien falta, y desaparece si prefiere que no.
+
+## 17. Borrar un recibo (27/12/2026)
+
+En el gasto, dentro de «Recibo», una fila por cada recibo que subiste tú: el que se ve y los que cambiaste. El segundo toque confirma en la misma fila, y es ahí donde se dice que queda escrito y que se puede disputar. En «Borrar tu cuenta», un interruptor bajo el texto, apagado, solo si subiste alguno.
+
+## 18. Denunciar y aparecer sin cuenta (27/12/2026)
+
+«Denunciar» va al final del gasto y de la ficha de cada persona, como texto y sin rojo: está cuando se busca y no acusa a nadie. Al enviarla, las mitades encajan («Denuncia» y «Recibida»), con la referencia por encima del círculo. En `/sin-cuenta` la mitad de abajo es solo un contorno: esa persona aún no ha dicho nada.
