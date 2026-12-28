@@ -306,6 +306,13 @@ const rpc = {
   saldos_grupo: (b) => balances(db, b.p_group),
   generar_recurrentes: () => 0,
   revisar_plazos: () => 0,
+  mis_recibos: () => [],
+  canal_de_denuncias: () => ({ abierto: false, correo: null }),
+  acuerdo_reglas: () => ({
+    required: false,
+    hash: 'plato',
+    items: (db.approval_rules ?? []).map((r) => ({ rule: r.id, missing: [] })),
+  }),
   crear_invitacion: (b) => {
     const g = db.groups.find((x) => x.id === b.p_group);
     const inv = {
@@ -426,8 +433,8 @@ const MIME = {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
-  const json = (v, code = 200) => {
-    res.writeHead(code, { 'content-type': 'application/json' });
+  const json = (v, code = 200, headers = {}) => {
+    res.writeHead(code, { 'content-type': 'application/json', ...headers });
     res.end(JSON.stringify(v ?? null));
   };
   let raw = '';
@@ -446,7 +453,12 @@ createServer(async (req, res) => {
   if (p.startsWith('/rest/v1/')) {
     if (req.method !== 'GET') return json([]);
     const rows = select(p.slice(9), url.searchParams);
-    return json(req.headers.accept?.includes('pgrst.object') ? rows[0] : rows);
+    if (req.headers.accept?.includes('pgrst.object')) return json(rows[0]);
+    // La app comprueba que ha leído todas las filas (src/lib/readAll.ts): necesita el total.
+    const from = Number(url.searchParams.get('offset') ?? 0);
+    const page = rows.slice(from, from + Number(url.searchParams.get('limit') ?? 1000));
+    const span = page.length ? `${from}-${from + page.length - 1}` : '*';
+    return json(page, 200, { 'content-range': `${span}/${rows.length}` });
   }
   if (p.startsWith('/auth/v1/settings')) return json({ external: { email: true } });
   if (p === '/auth/v1/signup') return json(signUp(body));

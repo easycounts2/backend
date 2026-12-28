@@ -23,7 +23,7 @@ import {
   useWide,
 } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
-import { groupCircleState, useCircleSize } from '@/components/brand';
+import { groupMarkState, ringSize, useMarkSize } from '@/components/brand';
 import { useDiscreet } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
 import { waitsForMe } from '@/features/expenses/agreement';
@@ -31,7 +31,7 @@ import { useAgreement } from '@/features/expenses/useAgreement';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
-import { GroupCircle } from '@/features/ledger/GroupCircle';
+import { GroupMark } from '@/features/ledger/GroupMark';
 import { nextStep } from '@/features/ledger/nextStep';
 import { JoinRequests } from '@/features/groups/JoinRequests';
 import { roleLabel } from '@/features/groups/kinds';
@@ -67,7 +67,7 @@ export default function GroupDetail() {
   const { agreement, later } = useAgreement(id);
   const discreet = useDiscreet();
   const { colors } = useTheme();
-  const size = useCircleSize(300);
+  const size = useMarkSize(300);
   const wide = useWide();
   const channel = useReportChannel();
   const [shown, setShown] = useState(PREVIEW);
@@ -80,7 +80,7 @@ export default function GroupDetail() {
   if (loading && !group) {
     return (
       <Screen>
-        <ScreenSkeleton circle={size} />
+        <ScreenSkeleton circle={ringSize(size)} />
       </Screen>
     );
   }
@@ -97,7 +97,7 @@ export default function GroupDetail() {
   const alone = others.every((m) => !m.user_id) ? others : [];
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
-  const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
+  const circle = groupMarkState(ledger.data.balances, ledger.data.expenses);
   const step = nextStep(ledger.data.expenses, ledger.data.balances, me?.id);
   const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
   async function add() {
@@ -181,7 +181,7 @@ export default function GroupDetail() {
             {/* Sin saldos cargados no se afirma nada: ni «al día» ni 0,00 €. */}
             {ledger.data.balances.length ? (
               <View style={styles.circle}>
-                <GroupCircle
+                <GroupMark
                   groupId={group.id}
                   size={size}
                   net={myNet}
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // El círculo casi toca los bordes del móvil: es la pantalla, no una pieza dentro de ella.
+  // El símbolo casi toca los bordes del móvil: es la pantalla, no una pieza dentro de ella.
   circle: { marginHorizontal: -space.sm, alignItems: 'center' },
   alone: { textAlign: 'center' },
   empty: { paddingVertical: space.lg },

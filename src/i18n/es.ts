@@ -5,7 +5,7 @@
 export const es = {
   brand: { name: 'easycounts', claim: 'Tus cuentas, claras. Sin discutir.' },
   welcome: {
-    join: 'Junta para seguir',
+    join: 'Alinea las barras para seguir',
     circle: [
       { topLabel: '', top: '', bottomLabel: '', bottom: '' },
       { topLabel: 'Lucía propone', top: 'Mercado', bottomLabel: 'Te toca', bottom: 'Decidir' },
@@ -154,8 +154,6 @@ export const es = {
     open: 'Ver una demo sin registrarte',
     banner: 'DEMO · Datos de ejemplo inventados. Nada de esto es real ni se guarda.',
     title: 'Piso de ejemplo',
-    promise:
-      'Conecta tu banco si quieres. Comparte solo lo que elijas. Aprueba antes de que cuente. Liquida sin discutir.',
     members: { me: 'Tú', lucia: 'Lucía', marco: 'Marco' },
     expenses: {
       dinner: 'Cena de bienvenida',
@@ -183,7 +181,7 @@ export const es = {
     simulatePay: 'Simular el pago',
     allSquare: 'Todo el piso, al día',
   },
-  /** Película de introducción. Los rótulos del metraje están en castellano; en otro idioma, versión nativa. */
+  /** Película de introducción: se dibuja en código, así que sus rótulos salen de aquí. */
   film: {
     hello: 'Hola',
     skip: 'Saltar',
@@ -191,7 +189,7 @@ export const es = {
     next: 'Siguiente',
     start: 'Crear mi primer grupo',
     close: 'Cerrar',
-    /** Rótulos de la versión nativa. `strong` va en melocotón. */
+    /** Una idea por escena. `strong`: la línea en azul claro. */
     scenes: [
       { lines: ['Hemos venido', 'a revolucionar', 'cómo compartes', 'tu dinero.'], strong: [1] },
       { lines: ['Comparte solo', 'lo que elijas.'], strong: [1] },
@@ -205,12 +203,14 @@ export const es = {
     watchHint: 'Catorce segundos, sin sonido.',
   },
   firstGroup: {
-    label: 'Tu primer grupo',
-    title: '¿Con quién compartes?',
+    hello: (name: string) => (name ? `Hola, ${name}` : 'Hola'),
+    title: '¿Para qué vas a usar easycounts?',
+    pick: 'Puedes elegir más de uno.',
+    more: 'Más opciones',
     you: 'Tú',
     and: 'y…',
     choose: '¿Quién?',
-    /** Quiénes son los demás, según el tipo. En el círculo va una persona o varias, nunca el grupo. */
+    /** Quiénes son los demás, según el tipo. En la barra va una persona o varias, nunca el grupo. */
     others: {
       pareja: 'Tu pareja',
       piso: 'Tus compis',
@@ -221,16 +221,21 @@ export const es = {
       otro: 'Los demás',
     },
     next: 'Continuar',
-    missing: 'Elige con quién compartes para seguir.',
-    later: 'Saltar e ir a Grupos',
-    custom: 'Elegir también reparto y divisa',
+    pickOne: 'Elige al menos una opción',
+    missing: 'Elige al menos una opción para seguir.',
     back: 'Atrás',
     nameTitle: '¿Cómo lo llamamos?',
+    nameTitleMany: '¿Cómo los llamamos?',
     name: 'Nombre del grupo',
     nameHint: 'Es una sugerencia. Lo verán todas las personas del grupo.',
+    nameHintMany: 'Son sugerencias. Cada nombre lo verán las personas de su grupo.',
     sensitive: 'Los gastos extraordinarios se aprueban antes, y nadie entra en el grupo sin tu visto bueno.',
     submit: 'Crear grupo',
+    submitMany: (n: number) => `Crear ${n} grupos`,
     doneTitle: (name: string) => `«${name}» está listo`,
+    doneMany: (n: number) => `Tus ${n} grupos están listos`,
+    doneManyBody: 'Entra en cada uno para invitar a quien comparte contigo.',
+    seeGroups: 'Ver mis grupos',
     doneBody: 'Ahora, invita a quien comparte contigo. Cada persona verá lo suyo.',
     invite: 'Invitar ahora',
     expense: 'Apuntar el primer gasto',
@@ -410,6 +415,7 @@ export const es = {
         settlement: 'Pagos que me registran o me confirman',
         recurring: 'Gastos recurrentes apuntados',
         reminder: 'Recordatorios de lo pendiente',
+        month_ready: 'Resumen del mes',
       },
       save: 'Guardar avisos',
       saved: 'Avisos guardados.',
@@ -485,6 +491,10 @@ export const es = {
       count: (n: number, total: string, rejected: boolean) =>
         `${n} ${n === 1 ? 'gasto' : 'gastos'} · ${total}${rejected ? ' sin contar los rechazados' : ''}`,
       none: 'Ningún gasto coincide.',
+      missing: '¿Falta por apuntar?',
+      add: (what: string) => `Añadir «${what}»`,
+      addAmount: (amount: string) => `Añadir un gasto de ${amount}`,
+      latest: 'Últimos gastos',
     },
     review: {
       title: 'Aceptar varios',
@@ -537,6 +547,11 @@ export const es = {
       amountPlaceholder: '0,00',
       description: 'Concepto',
       descriptionPlaceholder: 'Compra, luz, cena…',
+      descriptionOptional: 'Concepto (opcional)',
+      noConcept: 'Gasto',
+      whichGroup: 'En qué grupo',
+      changeGroup: 'Toca para cambiar de grupo',
+      lastTime: (what: string, split: string) => `La última vez, «${what}» fue ${split}.`,
       suggest: {
         question: (category: string) => `¿Es ${category}?`,
         memory: (word: string, category: string) => `La última vez que apuntaste «${word}» elegiste ${category}.`,
@@ -899,6 +914,8 @@ export const es = {
       seal: (a: string, b: string) => `${a} y ${b}, al día`,
       undo: 'Deshacer',
       undone: 'Pago anulado. La deuda vuelve a estar como antes.',
+      closing: (n: number, month: string) => `${n === 1 ? '1 gasto' : `${n} gastos`} en ${month}`,
+      closingNone: 'Ninguno queda pendiente',
       void: 'Anular pago',
       voidTitle: '¿Anular este pago?',
       voidBody: 'La deuda vuelve a estar como antes. El pago queda en el historial como anulado.',
@@ -1074,7 +1091,7 @@ export const es = {
     agreement: {
       title: 'Contar sin preguntar',
       intro:
-        'Estos gastos entrarían en el saldo al apuntarlos, sin que nadie los acepte antes. Solo pasa si decís que sí todas las personas con cuenta. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
+        'Estos gastos entrarían en el saldo al apuntarlos, sin que nadie los acepte antes. Solo pasa si decís que sí todas las personas del grupo. Quien entró sin cuenta tiene que crearla antes. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
       none: 'Aquí se pregunta cada gasto.',
       introOn:
         'Estos gastos entran en el saldo al apuntarlos, sin que nadie los acepte antes. Cualquiera puede retirarlo. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
@@ -1092,12 +1109,14 @@ export const es = {
       yes: 'Ha aceptado',
       notYet: 'Aún no',
       agree: 'Acepto que cuenten sin preguntar',
+      needsAccount: 'Para aceptarlo hace falta una cuenta. Mientras tanto se pregunta cada gasto, como hasta ahora.',
       later: 'Prefiero que se pregunte',
       agreed: 'Guardado. Puedes retirarlo cuando quieras.',
       withdraw: 'Retirar mi acuerdo',
       withdrawHint: 'Los gastos nuevos volverán a preguntarse. Los que ya cuentan no cambian.',
       withdrawn: 'Retirado. Desde ahora se pregunta cada gasto.',
-      proposed: 'Propuesto. Empezará cuando lo aceptéis todas las personas con cuenta.',
+      proposed:
+        'Propuesto. Empezará cuando lo aceptéis todas las personas. Quien entró sin cuenta tiene que crearla antes.',
       banner: 'En este grupo se propone que algunos gastos cuenten sin preguntar. Falta tu respuesta.',
       see: 'Ver qué cambia',
     },
@@ -1146,6 +1165,17 @@ export const es = {
     paidBy: 'Quién ha pagado',
     trend: 'Últimos 6 meses',
     empty: 'Este mes no hay gastos aceptados.',
+    goTo: (month: string) => `Ver ${month}`,
+    year: {
+      open: 'Vuestro año',
+      openHint: 'Un resumen para compartir, sin importes',
+      title: (year: number) => `Vuestro ${year}`,
+      pick: 'Año',
+      count: (n: number) => (n === 1 ? '1 gasto repartido' : `${n} gastos repartidos`),
+      square: (n: number) => (n === 1 ? '1 mes cerrado al día' : `${n} meses cerrados al día`),
+      empty: 'Cuando haya gastos aceptados, aquí saldrá el resumen del año.',
+      notHere: 'En los grupos de coparentalidad no hay resumen para compartir. Las cifras están en Estadísticas.',
+    },
     share: 'Compartir resumen',
     shareHint: 'Sin importes, nombres ni conceptos: solo cuántos gastos y en qué categorías.',
     card: {
@@ -1796,6 +1826,7 @@ export const es = {
     paymentToConfirm: 'Cobro por confirmar',
     paymentFrom: (name: string) => `Pago de ${name}`,
     recent: 'Lo último apuntado',
+    monthReady: (group: string) => `Resumen de ${group}`,
   },
   premium: {
     title: 'Pase del grupo',
@@ -1816,7 +1847,6 @@ export const es = {
     monthly: (price: string) => `${price} al mes`,
     yearly: (price: string, saving: number) => `${price} al año (ahorras un ${saving} %)`,
     perGroup: 'Lo paga una persona y vale para todo el grupo.',
-    buy: 'Activar el pase',
     buySoon: 'Los pagos se activan con el lanzamiento en las tiendas.',
     included: 'Incluye',
     features: {
@@ -2142,9 +2172,9 @@ export const es = {
       restart: 'Volver al inicio',
     },
   },
-  /** El círculo como interfaz: lo que dice la mitad de abajo. */
+  /** El símbolo como interfaz: lo que dicen sus barras. */
   circle: {
-    joinDemo: 'Junta para simular',
+    joinDemo: 'Alinea las barras para simular',
     pays: (name: string) => `Paga ${name}`,
     paid: (name: string) => `Pagó ${name}`,
     gets: 'Cobra',
@@ -2152,7 +2182,7 @@ export const es = {
     owedSide: 'Se les debe',
     owesSide: 'Deben',
     dial: 'Tu parte del gasto',
-    dialHint: 'Arrastra la línea para repartir',
+    dialHint: 'Mueve el punto para repartir',
     dialNow: (pct: string, mine: string, rest: string) => `${pct} % para ti · ${mine} y ${rest}`,
     part: 'Tu parte',
     rest: (n: number) => (n === 1 ? 'La otra persona' : `Los otros ${n}`),
@@ -2173,8 +2203,8 @@ export const es = {
     allOfYou: 'Todo el grupo',
     squareLabel: 'Cuentas cerradas',
     squareTitle: 'Nadie debe nada',
-    joinDecide: 'Junta para revisar',
-    joinSettle: 'Junta para liquidar',
+    joinDecide: 'Alinea las barras para revisar',
+    joinSettle: 'Alinea las barras para liquidar',
   },
   design: {
     inFavor: 'A tu favor',

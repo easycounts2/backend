@@ -1,8 +1,8 @@
 /**
  * Revisión de la web con el plató, sin tocar el proyecto real:
- *   gesto     → juntar las mitades abre el gasto y no llama a `decidir_gasto`.
- *   viaje     → el círculo vuela de la lista al grupo, al gasto, al siguiente y de vuelta, y se posa.
- *   reparto   → arrastrar la línea reparte y las dos partes suman el gasto al céntimo.
+ *   gesto     → alinear las barras abre el gasto y no llama a `decidir_gasto`.
+ *   viaje     → el símbolo vuela de la lista al grupo, al gasto, al siguiente y de vuelta, y se posa.
+ *   reparto   → mover el asa reparte y las dos partes suman el gasto al céntimo.
  *   extremos  → pantallas pequeñas, nombres largos, importes grandes, modo discreto y movimiento reducido.
  *   axe       → WCAG 2.1 A/AA y desborde a 320 px en todas las capturas, en claro y oscuro.
  *   volver    → la flecha está fija arriba en todas las pantallas interiores, también al final, y saca de ellas.
@@ -54,10 +54,15 @@ async function gesto(browser) {
   page.on('request', (r) => r.url().includes('/rpc/') && calls.push(r.url().split('/rpc/')[1]));
   await page.goto(`${URL_}/grupos/piso`);
   await page.waitForTimeout(2000);
-  await page.mouse.move(195, 260);
+  const bar = await page
+    .getByRole('button', { name: /decidir/ })
+    .first()
+    .boundingBox();
+  const [x, y] = [bar.x + bar.width / 2, bar.y + bar.height / 3];
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  for (let y = 260; y <= 420; y += 8) {
-    await page.mouse.move(195, y);
+  for (let dx = 0; dx <= 120; dx += 6) {
+    await page.mouse.move(x - dx, y);
     await page.waitForTimeout(12);
   }
   await page.mouse.up();
@@ -67,12 +72,12 @@ async function gesto(browser) {
   console.log('gesto:', page.url(), [...new Set(calls)].join(', '));
 }
 
-/** El círculo viaja de la fila al grupo, al gasto y vuelve, y siempre acaba en su sitio. */
+/** El símbolo viaja de la fila al grupo, al gasto y vuelve, y siempre acaba en su sitio. */
 async function viaje(browser) {
   const { page } = await open(browser, 'viaje', 'cadena', { viewport: { width: 390, height: 844 } });
   page.on('pageerror', (e) => fail('Error de página:', e.message));
   const press = (name) => page.getByRole('button', { name }).filter({ visible: true }).first().click();
-  // Durante el viaje hay una capa por encima con el círculo; al posarse, se retira.
+  // Durante el viaje hay una capa por encima con el símbolo; al posarse, se retira.
   const flying = () => page.evaluate(() => !!document.querySelector('[data-testid="flight"]'));
   const leg = async (name, end) => {
     await press(name);
@@ -97,7 +102,7 @@ async function viaje(browser) {
   console.log('viaje: 5 tramos');
 }
 
-/** La línea del círculo reparte: con el dedo, con el teclado y de vuelta a partes iguales. */
+/** El asa entre las dos barras reparte: con el dedo, con el teclado y de vuelta a partes iguales. */
 async function reparto(browser) {
   const { page } = await open(browser, 'reparto', 'pendiente', { viewport: { width: 390, height: 844 } });
   page.on('pageerror', (e) => fail('Error de página:', e.message));
@@ -106,12 +111,13 @@ async function reparto(browser) {
   await page.keyboard.type('84,61');
   await page.waitForTimeout(700);
   const dial = page.getByRole('slider');
-  const drag = async (dy) => {
+  const drag = async (dx) => {
     const r = await dial.boundingBox();
-    const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+    const now = Number(await dial.getAttribute('aria-valuenow')) / 100;
+    const [x, y] = [r.x + 14 + (r.width - 28) * now, r.y + r.height / 2];
     await page.mouse.move(x, y);
     await page.mouse.down();
-    for (let i = 1; i <= 20; i++) await page.mouse.move(x, y + (dy * i) / 20);
+    for (let i = 1; i <= 20; i++) await page.mouse.move(x + (dx * i) / 20, y);
     await page.waitForTimeout(100);
     await page.mouse.up();
     await page.waitForTimeout(600);
@@ -124,15 +130,15 @@ async function reparto(browser) {
     return text;
   };
   const even = await read('al escribir');
-  await drag(90);
+  await drag(60);
   const moved = await read('al arrastrar');
-  if (moved === even) fail('Arrastrar la línea no cambia el reparto');
+  if (moved === even) fail('Arrastrar el asa no cambia el reparto');
   await dial.focus();
   await page.keyboard.press('ArrowUp');
   await page.waitForTimeout(500);
   if ((await read('con el teclado')) === moved) fail('La flecha no cambia el reparto');
   await drag(-500);
-  if (!/^1\s%/.test(await read('al tope'))) fail('El tope de arriba no es 1 %');
+  if (!/^1\s%/.test(await read('al tope'))) fail('El tope de la izquierda no es 1 %');
   console.log('reparto:', even, '→', moved);
 }
 
@@ -397,7 +403,7 @@ async function main() {
   const [, , what, arg] = process.argv;
   const checks = { gesto, viaje, reparto, extremos, axe, volver, borde };
   if (!checks[what]) throw new Error('Di qué revisar: gesto, viaje, reparto, extremos, axe, volver o borde');
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME });
   await checks[what](browser, arg);
   await browser.close();
   process.exit(failed ? 1 : 0);

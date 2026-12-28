@@ -32,14 +32,15 @@ Auditoría del 23 y 24/12/2026. «Reproducido» = se ejecutó y pasó. Sustituye
 | D | Importa | El trabajador de la bandeja no está desplegado: los recibos de grupos borrados quedan encargados, no borrados; el tipo real de los archivos no se revisa | `docs/OPERACION.md` §3 | Sergio | 05/01 |
 | E | Importa | Contraseñas filtradas, mínimo de 10, Apple, Google y passkeys sin activar; sin aviso de dispositivo nuevo | `docs/ACTIVAR.md` | Sergio | 05/01 |
 | F | Importa | La sesión de la web está en el almacenamiento del navegador | Aceptado: la cookie protegida exige un servidor propio. Lo mitiga la política de contenido | — | 30/03 |
-| G | Importa | `main` sin proteger | `docs/AUDITORIA.md`, «Solo Sergio» 3 | Sergio | 05/01 |
-| H | Importa | Una dirección de recibo ya entregada vale 10 minutos aunque se salga del grupo | Aceptado | — | 30/03 |
+| H | Importa | Una dirección de recibo ya entregada vale 10 minutos aunque se salga del grupo. **Con Supabase Pro puede durar más:** su CDN guarda la respuesta aunque la dirección caduque | Aceptado lo primero. Lo segundo, probarlo antes de un recibo real (`docs/INFRAESTRUCTURA.md`) | Claude y Sergio | Al pasar a Pro |
 | I | Nit | Cambiar **a mano** en la base solo el importe, sin el reparto, no se impide: se detecta cada noche | Una línea; choca con una prueba protegida (`DECISIONS.md`) | Sergio | 05/01 |
 | J | Nit | `npm audit`: 24 avisos en dependencias de la app, 2 altos (`css-select`, `domutils`, por `react-native-svg`) | Aceptado: no procesamos CSS ni HTML de nadie. Actualizar con Expo | — | 25/01 |
 | K | Nit | Sin antivirus: se comprueba qué es el archivo, no qué lleva dentro un PDF | Aceptado | — | 30/03 |
 | L | Nit | `registro_encadenado_test.sql` falla entre las 00:00 y la 01:00 de España, también en `main` | Fijar la hora en la prueba, que está protegida | Sergio | — |
 | M | Nit | Un intento que acaba en error no cuenta para los límites: la base lo deshace entero, contador incluido. Quien prueba enlaces de mediador al azar no llega al tope de 120 por hora | Aceptado: el enlace lleva unos 180 bits de azar. Contarlos exigiría un servidor delante | — | 30/03 |
 | N | Importa | Con el silencio pactado, quien administra puede acortar después el plazo para decidir (hasta 1 día) sin que los demás lo vuelvan a aceptar | Que el silencio pactado guarde el plazo que se aceptó | — | 25/01 |
+| O | Importa | Una devolución no quita el pase: el aviso de cobro solo sabe alargarlo. Hoy no afecta a nadie, con el cobro apagado y sin desplegar | Migración con la baja y su prueba, antes de encender el cobro | Claude, con OK de Sergio | Antes de cobrar |
+| P | Importa | Nadie se entera de un fallo de la app en producción: la pantalla de error no avisa | Registro propio de errores, sin importes, conceptos ni nombres. Pide migración | Claude, con OK de Sergio | 05/01 |
 
 ## Decisiones de producto que la seguridad no puede tomar
 

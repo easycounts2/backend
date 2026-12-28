@@ -60,6 +60,20 @@ export function useLiveBank(): boolean {
   return on;
 }
 
+/** ¿Sale «Movimientos»? Con el banco encendido, o si queda uno conectado: apagado también hay que poder desconectar. */
+export function useBankTab(): boolean {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const live = useLiveBank();
+  const [connected, setConnected] = useState(false);
+  useFocusLoad(
+    useCallback(async () => {
+      setConnected(Boolean(userId) && (await bankStore.getConnection(userId!))?.mode === 'live');
+    }, [userId]),
+  );
+  return live || connected;
+}
+
 export const listInstitutions = async () => (await call<{ bancos: Institution[] }>('bancos')).bancos;
 
 /** Lleva a la web del banco. En el móvil devuelve la dirección de vuelta; en la web, la página cambia. */

@@ -101,7 +101,7 @@ export function Odometer({
   color?: string;
   /** Cifra protagonista: columnas con la anchura de cada cifra. Ya es enorme, así que no escala. */
   figure?: boolean;
-  /** Tamaño de letra a medida (cifras dentro del círculo). Manda sobre `variant`; usar con `figure`. */
+  /** Tamaño de letra a medida (cifras dentro de una barra). Manda sobre `variant`; usar con `figure`. */
   size?: number;
   /** Cambia sin rodar: cuando la cifra sigue al dedo. */
   still?: boolean;

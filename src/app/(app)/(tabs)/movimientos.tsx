@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
 import { BrandIcon } from '@/components/BrandIcon';
-import { CircleFace, LivingCircle, SplitCircle, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, Mark, useMarkSize } from '@/components/brand';
 import { Button, Card, ListRow, Notice, Rule, Screen, Section, ScreenSkeleton, Text, useToast } from '@/components/ui';
 import {
   connectionStatus,
@@ -27,7 +27,7 @@ import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { locale, t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
-import { brand, space, touchTarget, useTheme } from '@/theme';
+import { space, touchTarget, useTheme } from '@/theme';
 
 /** Bandeja privada de movimientos: banco de demostración o, si está encendido en el servidor, el de verdad. */
 export default function Movements() {
@@ -35,7 +35,7 @@ export default function Movements() {
   const live = useLiveBank();
   const money = useMoney();
   const { colors } = useTheme();
-  const size = Math.min(useCircleSize(420), 320);
+  const size = Math.min(useMarkSize(420), 320);
   const { data: groups } = useGroups();
   const [showHidden, setShowHidden] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
@@ -73,14 +73,14 @@ export default function Movements() {
         {live ? <ResumeBank onDone={setNotice} /> : null}
         {/* Arriba, lo tuyo. Abajo, solo el contorno: lo que ve el grupo mientras no compartas nada. */}
         <View style={styles.circle}>
-          <LivingCircle
+          <LivingMark
             size={size}
             open={0.4}
             veiled
             unveil={{ label: m.intro.groupSees, onPress: () => router.push('/movimientos/conectar') }}
             top={{
               label: `${m.intro.onlyYou}. ${m.title}`,
-              children: <CircleFace size={size} height={size / 2} side="top" label={m.intro.onlyYou} word={m.title} />,
+              children: <BarFace label={m.intro.onlyYou} word={m.title} />,
             }}
             bottom={{ label: '', children: null }}
           />
@@ -337,12 +337,12 @@ export default function Movements() {
   );
 }
 
-/** Medio círculo = solo tuyo. Entero = el grupo también lo ve. */
+/** Una barra = solo tuyo. Las dos = el grupo también lo ve. */
 function ShareMark({ shared }: { shared: boolean }) {
   const { colors } = useTheme();
   return (
     <View style={styles.mark}>
-      <SplitCircle size={32} bottom={shared ? brand.alba : colors.border} />
+      <Mark size={32} low={shared ? colors.bar : colors.border} />
     </View>
   );
 }

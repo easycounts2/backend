@@ -1,10 +1,21 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
-import { AnimatedAmount, BarFill, Button, Notice, Screen, Section, Text, Odometer, useToast } from '@/components/ui';
+import {
+  AnimatedAmount,
+  BarFill,
+  Button,
+  ListRow,
+  Notice,
+  Screen,
+  Section,
+  Text,
+  Odometer,
+  useToast,
+} from '@/components/ui';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useLedger } from '@/features/expenses/hooks';
 import { isoDate } from '@/features/expenses/rules';
@@ -12,6 +23,7 @@ import { useGroup } from '@/features/groups/hooks';
 import { monthLabel } from '@/features/planning/format';
 import { monthOf, previousMonth } from '@/features/planning/rules';
 import { monthlyTrend, monthStats, shareableSummary } from '@/features/stats/stats';
+import { lastMonthWithExpenses } from '@/features/stats/year';
 import { ShareCard, type ShareCardRef } from '@/features/stats/ShareCard';
 import { shareCardText } from '@/features/stats/shareCard';
 import { shareCardImage } from '@/features/stats/shareImage';
@@ -21,7 +33,7 @@ import type { CurrencyCode } from '@/domain';
 import { percentText, t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { useDiscreet, useMoney } from '@/lib/discreet';
-import { chordHeight, CircleFace, FACE_MIN, LivingCircle, shareFraction, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, shareFraction, useMarkSize } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { PremiumGate } from '@/features/billing/PremiumGate';
 
@@ -33,10 +45,10 @@ function nextMonth(month: string): string {
 /** Estadísticas del grupo: solo gastos aceptados, como los saldos. */
 function GroupStats() {
   const money = useMoney();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, mes } = useLocalSearchParams<{ id: string; mes?: string }>();
   const { colors } = useTheme();
   const { hidden } = useDiscreet();
-  const size = Math.min(useCircleSize(440), 320);
+  const size = Math.min(useMarkSize(440), 320);
   // Tarjeta y botones comparten ancho: en el móvil, el de la columna.
   const cardSize = Math.min(useWindowDimensions().width - 2 * space.xl, 360);
   const [sharing, setSharing] = useState(false);
@@ -44,7 +56,7 @@ function GroupStats() {
   const { data: group, loading, error, reload } = useGroup(id);
   const ledger = useLedger(id);
   const current = monthOf(isoDate(new Date()));
-  const [month, setMonth] = useState(current);
+  const [month, setMonth] = useState(mes && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(mes) && mes <= current ? mes : current);
   const cardRef = useRef<ShareCardRef>(null);
   const toast = useToast();
 
@@ -84,9 +96,9 @@ function GroupStats() {
     }
   }
 
+  const other = stats.count === 0 ? lastMonthWithExpenses(ledger.data.expenses, month) : null;
   const main = stats.byCategory[0];
   const rest = main ? stats.totalCents - main.cents : 0;
-  const topHeight = chordHeight(size, hidden ? 0.5 : shareFraction(rest, stats.totalCents));
 
   return (
     <Screen title={s.title}>
@@ -124,47 +136,33 @@ function GroupStats() {
         </Text>
       </View>
 
-      {/* En qué se va más, con su área exacta dentro del total del mes. */}
+      {/* En qué se va más, con su proporción exacta frente al resto del mes. */}
       {main ? (
         <View style={styles.circle}>
-          <LivingCircle
+          <LivingMark
             size={size}
             fraction={hidden ? 0.5 : shareFraction(rest, stats.totalCents)}
             open={0}
             top={{
               label: `${s.rest}: ${money(rest, currency)}`,
-              children:
-                topHeight >= FACE_MIN ? (
-                  <CircleFace
-                    size={size}
-                    height={topHeight}
-                    side="top"
-                    label={s.rest}
-                    cents={rest}
-                    currency={currency as CurrencyCode}
-                  />
-                ) : null,
+              children: <BarFace label={s.rest} cents={rest} currency={currency as CurrencyCode} />,
             }}
             bottom={{
               label: `${s.main}: ${categoryLabel(main.category)}, ${money(main.cents, currency)}`,
-              children:
-                size - topHeight >= FACE_MIN ? (
-                  <CircleFace
-                    size={size}
-                    height={size - topHeight}
-                    side="bottom"
-                    label={s.main}
-                    word={categoryLabel(main.category)}
-                    line={money(main.cents, currency)}
-                  />
-                ) : null,
+              children: (
+                <BarFace label={s.main} word={categoryLabel(main.category)} line={money(main.cents, currency)} />
+              ),
             }}
           />
         </View>
       ) : null}
 
       {stats.count === 0 ? (
-        <EmptyState title={monthLabel(month)} body={s.empty} />
+        <EmptyState
+          title={monthLabel(month)}
+          body={s.empty}
+          action={other ? { label: s.goTo(monthLabel(other)), onPress: () => setMonth(other) } : undefined}
+        />
       ) : (
         <>
           <Section label={s.byCategory} inset>
@@ -213,7 +211,7 @@ function GroupStats() {
                 style={[styles.track, styles.flex, { backgroundColor: colors.surfaceMuted }]}
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants">
-                <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.primary : colors.accent} />
+                <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.accent : colors.barSoft} />
               </View>
               <Text variant="caption" style={styles.trendAmount}>
                 {money(m.cents, currency)}
@@ -222,6 +220,16 @@ function GroupStats() {
           ))}
         </View>
       </Section>
+
+      {/* En coparentalidad no hay resumen festivo: solo las cifras. */}
+      {group.kind !== 'coparentalidad' && ledger.data.expenses.length > 0 ? (
+        <ListRow
+          icon="informe"
+          label={s.year.open}
+          hint={s.year.openHint}
+          onPress={() => router.push({ pathname: '/grupos/[id]/anual', params: { id: group.id } })}
+        />
+      ) : null}
 
       {/* Sin gastos no hay nada que compartir: el apartado no sale, en vez de dejar botones que no responden. */}
       {stats.count > 0 ? (

@@ -4,26 +4,25 @@ import { type HostInstance, StyleSheet, type TextInput, View } from 'react-nativ
 
 import { useCaptcha } from '@/components/captcha';
 import { AgeCheck } from '@/components/AgeCheck';
-import { FormHead, HEAD_CIRCLE } from '@/components/FormHead';
+import { FormHead, HEAD_MARK } from '@/components/FormHead';
 import { LegalLine } from '@/components/LegalLine';
 import { PasswordField } from '@/components/PasswordField';
 import { SocialSignIn } from '@/components/SocialSignIn';
 import { Button, Notice, Screen, TextField } from '@/components/ui';
 import { filmBridge } from '@/features/film';
-import { preloadFilm } from '@/features/film/source';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { signUpWithEmail } from '@/lib/authActions';
 import { authErrorMessage } from '@/lib/authErrors';
 import { useMotionAllowed } from '@/lib/motion';
 import { validateEmail, validateName, validatePassword } from '@/lib/validation';
-import { circle, space } from '@/theme';
+import { space } from '@/theme';
 
 type Field = 'name' | 'email' | 'password';
 
 /**
  * Tres campos, la edad y un botón. Lo opcional (novedades, métricas) se pregunta después, con el primer grupo
- * ya creado (`ConsentCard`). El círculo de la cabecera sigue su camino hasta la película.
+ * ya creado (`ConsentCard`). El símbolo de la cabecera sigue su camino hasta la película.
  */
 export default function SignUp() {
   const [values, setValues] = useState<Record<Field, string>>({ name: '', email: '', password: '' });
@@ -42,7 +41,6 @@ export default function SignUp() {
   // Mide cuánto tarda el registro (objetivo: menos de 60 s). Solo se guarda si la persona da permiso.
   useEffect(() => {
     analytics.startTimer('signup');
-    preloadFilm();
   }, []);
 
   const errors: Record<Field, string | null> = {
@@ -138,14 +136,14 @@ export default function SignUp() {
   );
 }
 
-/** Centro y radio del círculo de la cabecera. Si no se puede medir, no hay viaje y no pasa nada. */
-function where(node: HostInstance | null): Promise<{ x: number; y: number; r: number; gap: number } | null> {
+/** Centro y radio del símbolo de la cabecera. Si no se puede medir, no hay viaje y no pasa nada. */
+function where(node: HostInstance | null): Promise<{ x: number; y: number; r: number } | null> {
   return new Promise((done) => {
     if (!node) return done(null);
     const late = setTimeout(() => done(null), 100);
     node.measureInWindow((x, y, w, h) => {
       clearTimeout(late);
-      done(w && h ? { x: x + w / 2, y: y + h / 2, r: HEAD_CIRCLE / 2, gap: circle.gap } : null);
+      done(w && h ? { x: x + w / 2, y: y + h / 2, r: HEAD_MARK / 2 } : null);
     });
   });
 }

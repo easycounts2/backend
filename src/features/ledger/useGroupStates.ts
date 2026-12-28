@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { groupCircleState } from '@/components/brand';
+import { groupMarkState } from '@/components/brand';
 import { getBalances, listExpenses } from '@/features/expenses/api';
 import { rememberGlance } from '@/features/expenses/hooks';
 import { netOf } from '@/features/expenses/rules';
@@ -19,7 +19,7 @@ export interface GroupState {
 }
 
 /**
- * En qué punto está cada grupo activo, para dibujar su círculo en la lista. Solo lee: apuntar
+ * En qué punto está cada grupo activo, para dibujar su símbolo en la lista. Solo lee: apuntar
  * recurrentes y revisar plazos sigue pasando al entrar en el grupo. Si uno falla, ese grupo se
  * queda sin estado y no se afirma nada de él.
  */
@@ -32,7 +32,7 @@ export function useGroupStates(groups: Group[], userId: string | undefined) {
         const [expenses, balances] = await Promise.all([listExpenses(g.id), getBalances(g.id)]);
         rememberGlance(g.id, expenses, balances);
         const me = myMember(g, userId ?? null)?.id;
-        const { apart, shift } = groupCircleState(balances, expenses);
+        const { apart, shift } = groupMarkState(balances, expenses);
         return [g.id, { net: netOf(balances, me), step: nextStep(expenses, balances, me), apart, shift }] as const;
       }),
     );

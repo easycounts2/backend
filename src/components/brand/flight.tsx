@@ -1,5 +1,5 @@
 /**
- * El círculo no se corta al cambiar de pantalla: se despega de donde estaba, viaja por encima de
+ * El símbolo no se corta al cambiar de pantalla: se despega de donde estaba, viaja por encima de
  * las rutas y se convierte en el de la siguiente (lista → grupo → gasto o pago, y vuelta).
  *
  * Quien sale llama a `takeOff` con su forma exacta y el destino; quien llega se registra con
@@ -11,22 +11,33 @@
  */
 import { type ComponentRef, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { brand, flightSpring, useTheme } from '@/theme';
+import { flightSpring, markShape, useTheme } from '@/theme';
 
-import { chordHeight } from './geometry';
-import { SplitCircle, type SplitCircleProps, splitCircleBox } from './SplitCircle';
+import { Fill } from './Fill';
+import { barLengths, barsBox } from './geometry';
+import { Mark, markPose, type MarkProps } from './Mark';
+import { Ring } from './Ring';
 
-/** Un círculo tal y como está dibujado: esquina de la mitad de arriba, diámetro, corte y abertura, en puntos. */
+/** Un símbolo tal y como está dibujado: esquina y diámetro del anillo, reparto y barras corridas, en puntos. */
 export interface Pose {
   x: number;
   y: number;
   d: number;
   fraction: number;
-  gap: number;
-  side: number;
+  shape: keyof typeof markShape;
+  topOut: number;
+  lowOut: number;
+  /** 1 = la barra de abajo va en claro (algo espera). */
+  soft: number;
 }
 
 interface Trip {
@@ -45,7 +56,7 @@ let trip: Trip | null = null;
 let count = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
-/** Círculos montados, con la forma que tienen ahora. */
+/** Símbolos montados, con la forma que tienen ahora. */
 const mounted = new Map<string, () => Pose | null>();
 
 const set = (next: Trip | null) => {
@@ -67,7 +78,7 @@ const finish = (id: number) => {
 
 export const isFlyingTo = (id: string | undefined) => Boolean(id) && trip?.to === id;
 
-/** Despega hacia otro círculo. Sin forma (fuera de la vista, oculto o en nativo) no hay viaje. */
+/** Despega hacia otro símbolo. Sin forma (fuera de la vista, oculto o en nativo) no hay viaje. */
 export function takeOff(from: Pose | null, to: string, patience: keyof typeof PATIENCE = 'in'): void {
   if (!from) return;
   clearTimeout(timer);
@@ -79,7 +90,7 @@ export function takeOff(from: Pose | null, to: string, patience: keyof typeof PA
   }, PATIENCE[patience]);
 }
 
-/** Viaja de un círculo montado a otro que está por llegar: aceptar un gasto y pasar al siguiente. */
+/** Viaja de un símbolo montado a otro que está por llegar: aceptar un gasto y pasar al siguiente. */
 export const fly = (from: string, to: string) => takeOff(mounted.get(from)?.() ?? null, to);
 
 /** Dónde se ve una vista, o null si no se ve: un viaje hacia fuera de la pantalla no explica nada. */
@@ -124,10 +135,10 @@ export function useLanding(id: string | undefined, pose: () => Pose | null): boo
 }
 
 /**
- * Al salir de la pantalla, el círculo vuelve al que lo trajo, si sigue montado debajo. Va al
+ * Al salir de la pantalla, el símbolo vuelve al que lo trajo, si sigue montado debajo. Va al
  * desmontar, y no con un evento de navegación, para que sirva igual con la flecha, con el botón
  * del navegador y al terminar una acción. Tiene que ir antes que la vista que mide `pose`:
- * React suelta las referencias en orden. Si solo se quita el círculo (al escribir un motivo), el
+ * React suelta las referencias en orden. Si solo se quita el símbolo (al escribir un motivo), el
  * destino sigue tapado y no hay viaje.
  */
 export function FlyBack({ to, pose }: { to: string; pose: () => Pose | null }) {
@@ -144,16 +155,16 @@ export function FlyBack({ to, pose }: { to: string; pose: () => Pose | null }) {
   return null;
 }
 
-/** El círculo pequeño de una lista: sale hacia su pantalla y vuelve a su fila. */
-export function RowCircle({
+/** El símbolo pequeño de una lista: sale hacia su pantalla y vuelve a su fila. */
+export function RowMark({
   id,
   poseRef,
-  ...circle
-}: SplitCircleProps & { id: string; poseRef: React.RefObject<(() => Pose | null) | null> }) {
+  ...mark
+}: MarkProps & { id: string; poseRef: React.RefObject<(() => Pose | null) | null> }) {
   const box = useRef<ComponentRef<typeof View>>(null);
   const pose = () => {
     const at = visibleRect(box.current);
-    return at && splitCircleBox(at, circle);
+    return at && markPose(at, mark);
   };
   useEffect(() => {
     poseRef.current = pose;
@@ -161,7 +172,7 @@ export function RowCircle({
   const away = useLanding(id, pose);
   return (
     <View ref={box} collapsable={false} style={{ opacity: away ? 0 : 1 }}>
-      <SplitCircle {...circle} />
+      <Mark {...mark} />
     </View>
   );
 }
@@ -176,12 +187,10 @@ export function FlightLayer() {
 }
 
 function Traveller({ trip: { id, from, land } }: { trip: Trip }) {
-  const { colors } = useTheme();
   const p = useSharedValue(0);
   const to = land ?? from;
   // Se dibuja al tamaño mayor y se encoge: así los bordes nunca se ven borrosos.
   const d = Math.max(from.d, to.d);
-  const cuts = [chordHeight(d, from.fraction), chordHeight(d, to.fraction)] as const;
 
   useEffect(() => {
     if (!land) return;
@@ -200,50 +209,75 @@ function Traveller({ trip: { id, from, land } }: { trip: Trip }) {
     return () => cancelAnimationFrame(frame);
   }, [land, id, p]);
 
-  const scale = (at: number) => {
-    'worklet';
-    return (from.d + (to.d - from.d) * at) / d;
-  };
   const place = useAnimatedStyle(() => ({
     transform: [
       { translateX: from.x + (to.x - from.x) * p.get() },
       { translateY: from.y + (to.y - from.y) * p.get() },
-      { scale: scale(p.get()) },
+      { scale: (from.d + (to.d - from.d) * p.get()) / d },
     ],
   }));
-  // `p` va como argumento: así cada estilo la tiene en su cierre y se entera cuando cambia.
-  const cut = (at: number) => {
-    'worklet';
-    return cuts[0] + (cuts[1] - cuts[0]) * at;
-  };
-  const topWindow = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: cut(p.get()) - d },
-      { translateX: -(from.side + (to.side - from.side) * p.get()) / 2 / scale(p.get()) },
-    ],
-  }));
-  const topDisc = useAnimatedStyle(() => ({ transform: [{ translateY: d - cut(p.get()) }] }));
-  const lowWindow = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: cut(p.get()) + (from.gap + (to.gap - from.gap) * p.get()) / scale(p.get()) },
-      { translateX: (from.side + (to.side - from.side) * p.get()) / 2 / scale(p.get()) },
-    ],
-  }));
-  const lowDisc = useAnimatedStyle(() => ({ transform: [{ translateY: -cut(p.get()) }] }));
-  const box = { width: d, height: d };
-  const disc = (backgroundColor: string) => ({ ...box, borderRadius: d / 2, backgroundColor });
 
   return (
     <View testID="flight" style={styles.layer} aria-hidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[styles.half, styles.origin, box, place]}>
-        <Animated.View style={[styles.half, styles.window, box, topWindow]}>
-          <Animated.View style={[disc(colors.symbolTop), topDisc]} />
-        </Animated.View>
-        <Animated.View style={[styles.half, styles.window, box, lowWindow]}>
-          <Animated.View style={[disc(brand.alba), lowDisc]} />
-        </Animated.View>
+      <Animated.View style={[styles.half, styles.origin, { width: d, height: d }, place]}>
+        {/* De la marca a la interfaz cambia el grosor, no la forma: una proporción se funde en la otra. */}
+        <Body from={from} to={to} d={d} p={p} shape={from.shape} fades={from.shape === to.shape ? 0 : -1} />
+        {from.shape === to.shape ? null : <Body from={from} to={to} d={d} p={p} shape={to.shape} fades={1} />}
       </Animated.View>
     </View>
+  );
+}
+
+function Body({
+  from,
+  to,
+  d,
+  p,
+  shape,
+  fades,
+}: {
+  from: Pose;
+  to: Pose;
+  d: number;
+  p: SharedValue<number>;
+  shape: Pose['shape'];
+  /** -1 se va, 1 llega, 0 se queda. */
+  fades: -1 | 0 | 1;
+}) {
+  const { colors } = useTheme();
+  const box = barsBox(d, markShape[shape]);
+  const [a, b] = [barLengths(from.fraction), barLengths(to.fraction)];
+  // En proporción al diámetro: el tamaño lo pone la escala de fuera.
+  const outs = [from.topOut / from.d, to.topOut / to.d, from.lowOut / from.d, to.lowOut / to.d].map((v) => v * d);
+
+  const seen = useAnimatedStyle(() => {
+    const at = Math.min(1, Math.max(0, p.get()));
+    // La que se va aguanta debajo hasta el final: fundiendo las dos a la vez se vería el fondo.
+    return { opacity: fades === 0 ? 1 : fades > 0 ? Math.min(1, at * 2) : at > 0.5 ? 0 : 1 };
+  });
+  const topMove = useAnimatedStyle(() => ({
+    transform: [{ translateX: outs[0] + (outs[1] - outs[0]) * p.get() }],
+  }));
+  const lowMove = useAnimatedStyle(() => ({
+    transform: [{ translateX: outs[2] + (outs[3] - outs[2]) * p.get() }],
+  }));
+  const topLong = useDerivedValue(() => a.top + (b.top - a.top) * p.get());
+  const lowLong = useDerivedValue(() => a.bottom + (b.bottom - a.bottom) * p.get());
+  const pale = useAnimatedStyle(() => ({ opacity: from.soft + (to.soft - from.soft) * p.get() }));
+
+  const pill = { width: box.width, height: box.h, borderRadius: box.h / 2 };
+  return (
+    <Animated.View style={[styles.half, { width: d, height: d }, seen]}>
+      <Ring d={d} shape={markShape[shape]} color={colors.ring} />
+      <Animated.View style={[styles.bar, pill, { left: box.x, top: box.top }, topMove]}>
+        <Fill width={box.width} h={box.h} long={topLong} color={colors.bar} />
+      </Animated.View>
+      <Animated.View style={[styles.bar, pill, { left: box.x, top: box.bottom }, lowMove]}>
+        <Fill width={box.width} h={box.h} long={lowLong} color={colors.bar}>
+          <Animated.View style={[pill, { backgroundColor: colors.barSoft }, pale]} />
+        </Fill>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -251,5 +285,5 @@ const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, pointerEvents: 'none', overflow: 'hidden' },
   origin: { transformOrigin: 'top left' },
   half: { position: 'absolute', left: 0, top: 0 },
-  window: { overflow: 'hidden' },
+  bar: { position: 'absolute' },
 });
