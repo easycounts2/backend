@@ -28,4 +28,11 @@ La medida principal (Sergio, 28/12/2026). Un grupo está **vivo** si en 28 días
 
 `select private.grupos_vivos();` en el panel de Supabase devuelve solo recuentos: grupos vivos, personas en ellos, cuántos lo estaban 28 días antes y cuántos siguen, y cuántos grupos nuevos llegaron a 2 personas y 3 gastos en 7 días. No sale de los eventos, así que no depende del permiso de métricas ni guarda nada nuevo.
 
+## Invitar y seguir
+
+`select private.invitar_y_seguir();` en el panel de Supabase, también solo recuentos:
+
+- **Personas por grupo:** cuántas se unen con cuenta en los 7 primeros días, sin contar a quien lo creó.
+- **Siguen a los 30 días:** grupos en los que alguien apuntó, decidió o pagó algo entre el día 24 y el 30. Es más fácil de cumplir que estar «vivo»: dice si vuelven, no cuánto lo usan. Un grupo que solo se usa a primeros de mes puede no salir.
+
 `expense_created` lleva además `from`: desde qué pantalla se empezó a apuntar (`group`, `home`, `search`, `activity`, `shortcut`).

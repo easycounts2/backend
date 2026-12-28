@@ -8,8 +8,9 @@ Decidido por Sergio el 22/12/2026 (falta que lo valide Jorge). Todo es configura
 | --- | --- |
 | Interruptor | `billing_config.enabled`. **Apagado por defecto: todo gratis para todos.** |
 | Precio | Por grupo: 4,99 €/mes o 39,99 €/año (`monthly_cents`, `yearly_cents`). Paga una persona; todo el grupo es Premium. |
-| Gratis siempre | Grupos, gastos a mano, invitados sin cuenta, liquidar, resumen básico. |
-| Premium | Banco conectado, recibos, aprobación previa avanzada (Reglas), informes y exportación de coparentalidad (Informe), estadísticas, resumen para compartir. |
+| Gratis siempre | Grupos, gastos a mano, invitados sin cuenta, liquidar, resumen del mes y del año para compartir. |
+| Premium | Banco conectado, recibos, aprobación previa avanzada (Reglas), informes y exportación de coparentalidad (Informe), estadísticas. |
+| Cuándo se enseña | En el grupo, al final y solo si alguien ya ha aceptado un gasto (`offersPass`). Durante la prueba, en los últimos 7 días. Nunca a quien paga, ni entre dos casas con un gasto en desacuerdo o rechazado. |
 | Prueba | 30 días sin tarjeta al crear tu primer grupo (`trial_days`). Al acabar vuelve a gratis y no se pierde nada. |
 | Beta | Con `beta_open = true`, cada grupo nuevo tiene 90 días (`beta_days`). |
 | Referidos | Cada persona tiene un código. Un grupo creado con él se «activa» con 2 personas con cuenta y 1 gasto aceptado: quien invitó gana 30 días (`referral_days`) que aplica al grupo que elija. Una sola vez por grupo; tu propio código no vale. |
@@ -56,5 +57,5 @@ Costes: RevenueCat gratis hasta 2.500 $ de ingresos al mes; tiendas 15 % (progra
 
 - Aplicar la migración `20261222073942_monetizacion` en Supabase (OK de Sergio).
 - Integrar RevenueCat en la app y Stripe Checkout en la web cuando existan las cuentas.
-- Recibos y resumen para compartir aún no tienen la tarjeta Premium (sí Estadísticas, Informe y Reglas).
+- Recibos aún no tiene la tarjeta Premium (sí Estadísticas, Informe y Reglas).
 - Que Jorge valide precios y condiciones.
