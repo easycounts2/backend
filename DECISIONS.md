@@ -277,6 +277,7 @@ Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama 
 - **Cada error repetido, una comprobación automática.** `reglas_de_la_casa_test.sql` mira el catálogo entero (RLS, vistas, céntimos enteros, `search_path`, escritura a mano), así que una tabla nueva entra sin que nadie escriba su prueba. ESLint prohíbe `parseFloat` en la app.
 - **Los avisos de cobro rechazan compras de prueba y claves sin configurar.** Con la variable vacía, «Bearer undefined» entraba. No estaban desplegados.
 - **El pase no anuncia el banco ni enseña un botón que no paga.** Vuelve a la lista (`INCLUDED_NOW`) cuando haya proveedor.
+- **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
 
 ## Hábito: apuntar sin buscar dónde (28/12/2026; lo aprobó Sergio, los detalles son de Claude)
 

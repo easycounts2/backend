@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
+import { BANK_READY } from '@/features/bank/available';
 import { createGroup, groupErrorMessage, redeemReferral } from '@/features/groups/api';
 import { normalizeReferralCode } from '@/features/billing/plans';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
@@ -46,7 +47,7 @@ export default function NewGroup() {
         .catch(() => undefined);
       // Recién creado, lo lógico es invitar: se abre el grupo y, encima, la invitación.
       router.replace({ pathname: '/grupos/[id]', params: { id } });
-      if (preset?.start === 'bank') router.push('/movimientos/conectar');
+      if (BANK_READY && preset?.start === 'bank') router.push('/movimientos/conectar');
       else router.push({ pathname: '/grupos/[id]/invitar', params: { id } });
     } catch (e) {
       setError(groupErrorMessage(e));

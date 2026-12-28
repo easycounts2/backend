@@ -3,6 +3,7 @@
  * Las reglas de verdad viven en el servidor (public.es_premium); esto solo decide qué enseñar.
  * Con el interruptor apagado, todo es gratis para todos.
  */
+import { BANK_READY } from '@/features/bank/available';
 
 export interface BillingConfig {
   enabled: boolean;
@@ -27,7 +28,7 @@ export const PREMIUM_FEATURES = ['bank', 'receipts', 'advancedApproval', 'report
 export type PremiumFeature = (typeof PREMIUM_FEATURES)[number];
 
 /** Lo que el pase da hoy. El banco no se anuncia hasta que haya un proveedor conectado: hoy solo hay lista de espera. */
-export const INCLUDED_NOW: readonly PremiumFeature[] = PREMIUM_FEATURES.filter((f) => f !== 'bank');
+export const INCLUDED_NOW: readonly PremiumFeature[] = PREMIUM_FEATURES.filter((f) => BANK_READY || f !== 'bank');
 
 export const FREE_CONFIG: BillingConfig = {
   enabled: false,
