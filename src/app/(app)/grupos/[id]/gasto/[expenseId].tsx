@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fly, shareFraction, useCircleSize } from '@/components/brand';
+import { fly, ringSize, shareFraction, useMarkSize } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import {
   Amount,
@@ -45,7 +45,7 @@ import { useRepeat } from '@/features/expenses/useRepeat';
 import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { useNoMessages } from '@/features/safety/api';
 import { PhrasePicker } from '@/features/safety/PhrasePicker';
 import { useReportChannel } from '@/features/reports/api';
@@ -66,7 +66,7 @@ export default function ExpenseDetail() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId: string }>();
   const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
-  const size = useCircleSize(500);
+  const size = useMarkSize(500);
   const wide = useWide();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { on: quiet } = useNoMessages(id);
@@ -87,7 +87,7 @@ export default function ExpenseDetail() {
   if ((loading && !expense) || (groupLoading && !group)) {
     return (
       <Screen>
-        <ScreenSkeleton circle={size} />
+        <ScreenSkeleton circle={ringSize(size)} />
       </Screen>
     );
   }
@@ -188,7 +188,7 @@ export default function ExpenseDetail() {
       await fn();
       setMode('idle');
       setReason('');
-      // Al aceptar no hay aviso: el círculo se cierra y la línea de estado lo cuenta.
+      // Al aceptar no hay aviso: las barras se alinean y la línea de estado lo cuenta.
       if (ok) setNotice({ message: ok, tone: 'info' });
       if (after) after();
       else await reload();
@@ -299,7 +299,7 @@ export default function ExpenseDetail() {
               </Text>
             </View>
 
-            {/* Al escribir, la pantalla es solo eso: el círculo deja sitio a tus palabras. */}
+            {/* Al escribir, la pantalla es solo eso: el símbolo deja sitio a tus palabras. */}
             {writing ? (
               <View style={styles.gap}>
                 {quiet ? (
@@ -356,7 +356,7 @@ export default function ExpenseDetail() {
             ) : (
               <>
                 <View style={styles.circle}>
-                  <ExpenseCircle
+                  <ExpenseMark
                     size={size}
                     mine={share}
                     total={expense.amount_cents}

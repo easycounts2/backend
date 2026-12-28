@@ -77,7 +77,7 @@ function ToastView({ toast, onClose }: { toast: ToastState; onClose: () => void 
               onClose();
               void toast.action?.onPress();
             }}>
-            <Text variant="bodyStrong" style={{ color: colors.accent }}>
+            <Text variant="bodyStrong" style={{ color: colors.barSoft }}>
               {toast.action.label}
             </Text>
           </Pressable>

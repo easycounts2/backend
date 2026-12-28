@@ -5,7 +5,7 @@
 export const es = {
   brand: { name: 'easycounts', claim: 'Tus cuentas, claras. Sin discutir.' },
   welcome: {
-    join: 'Junta para seguir',
+    join: 'Alinea las barras para seguir',
     circle: [
       { topLabel: '', top: '', bottomLabel: '', bottom: '' },
       { topLabel: 'Lucía propone', top: 'Mercado', bottomLabel: 'Te toca', bottom: 'Decidir' },
@@ -183,7 +183,7 @@ export const es = {
     simulatePay: 'Simular el pago',
     allSquare: 'Todo el piso, al día',
   },
-  /** Película de introducción. Los rótulos del metraje están en castellano; en otro idioma, versión nativa. */
+  /** Película de introducción: se dibuja en código, así que sus rótulos salen de aquí. */
   film: {
     hello: 'Hola',
     skip: 'Saltar',
@@ -191,7 +191,7 @@ export const es = {
     next: 'Siguiente',
     start: 'Crear mi primer grupo',
     close: 'Cerrar',
-    /** Rótulos de la versión nativa. `strong` va en melocotón. */
+    /** Una idea por escena. `strong`: la línea en azul claro. */
     scenes: [
       { lines: ['Hemos venido', 'a revolucionar', 'cómo compartes', 'tu dinero.'], strong: [1] },
       { lines: ['Comparte solo', 'lo que elijas.'], strong: [1] },
@@ -210,7 +210,7 @@ export const es = {
     you: 'Tú',
     and: 'y…',
     choose: '¿Quién?',
-    /** Quiénes son los demás, según el tipo. En el círculo va una persona o varias, nunca el grupo. */
+    /** Quiénes son los demás, según el tipo. En la barra va una persona o varias, nunca el grupo. */
     others: {
       pareja: 'Tu pareja',
       piso: 'Tus compis',
@@ -2111,9 +2111,9 @@ export const es = {
       restart: 'Volver al inicio',
     },
   },
-  /** El círculo como interfaz: lo que dice la mitad de abajo. */
+  /** El símbolo como interfaz: lo que dicen sus barras. */
   circle: {
-    joinDemo: 'Junta para simular',
+    joinDemo: 'Alinea las barras para simular',
     pays: (name: string) => `Paga ${name}`,
     paid: (name: string) => `Pagó ${name}`,
     gets: 'Cobra',
@@ -2121,7 +2121,7 @@ export const es = {
     owedSide: 'Se les debe',
     owesSide: 'Deben',
     dial: 'Tu parte del gasto',
-    dialHint: 'Arrastra la línea para repartir',
+    dialHint: 'Mueve el punto para repartir',
     dialNow: (pct: string, mine: string, rest: string) => `${pct} % para ti · ${mine} y ${rest}`,
     part: 'Tu parte',
     rest: (n: number) => (n === 1 ? 'La otra persona' : `Los otros ${n}`),
@@ -2142,8 +2142,8 @@ export const es = {
     allOfYou: 'Todo el grupo',
     squareLabel: 'Cuentas cerradas',
     squareTitle: 'Nadie debe nada',
-    joinDecide: 'Junta para revisar',
-    joinSettle: 'Junta para liquidar',
+    joinDecide: 'Alinea las barras para revisar',
+    joinSettle: 'Alinea las barras para liquidar',
   },
   design: {
     inFavor: 'A tu favor',

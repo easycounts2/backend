@@ -7,7 +7,7 @@ import type { Messages } from './types';
 export const en: Messages = {
   brand: { name: 'easycounts', claim: 'Your shared costs, clear. No arguments.' },
   welcome: {
-    join: 'Join to continue',
+    join: 'Line up the bars to continue',
     circle: [
       { topLabel: '', top: '', bottomLabel: '', bottom: '' },
       { topLabel: 'Lucía suggests', top: 'Groceries', bottomLabel: 'Up to you', bottom: 'Decide' },
@@ -2105,7 +2105,7 @@ export const en: Messages = {
     },
   },
   circle: {
-    joinDemo: 'Join to simulate',
+    joinDemo: 'Line up the bars to simulate',
     pays: (name: string) => `${name} pays`,
     paid: (name: string) => `${name} paid`,
     gets: 'Receives',
@@ -2113,7 +2113,7 @@ export const en: Messages = {
     owedSide: 'Owed money',
     owesSide: 'Owe money',
     dial: 'Your share of the expense',
-    dialHint: 'Drag the line to split',
+    dialHint: 'Move the dot to split',
     dialNow: (pct: string, mine: string, rest: string) => `${pct}% for you · ${mine} and ${rest}`,
     part: 'Your share',
     rest: (n: number) => (n === 1 ? 'The other person' : `The other ${n}`),
@@ -2134,8 +2134,8 @@ export const en: Messages = {
     allOfYou: 'The whole group',
     squareLabel: 'All settled',
     squareTitle: 'Nobody owes a thing',
-    joinDecide: 'Join to review',
-    joinSettle: 'Join to settle',
+    joinDecide: 'Line up the bars to review',
+    joinSettle: 'Line up the bars to settle',
   },
   design: {
     inFavor: 'In your favour',

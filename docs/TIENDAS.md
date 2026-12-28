@@ -79,11 +79,11 @@ Las palabras clave no llevan marcas ni nombres de otras apps (antes: «bizum», 
 
 ## Textos de las capturas (6, en este orden)
 
-Formato: titular de 3 a 6 palabras sobre fondo Tiza, captura real de la app y el círculo partido como único adorno. Sin degradados.
+Formato: titular de 3 a 6 palabras sobre fondo Papel, captura real de la app y el símbolo como único adorno. Sin degradados.
 
 | #   | Pantalla                                   | Titular                        | Subtítulo                                       |
 | --- | ------------------------------------------ | ------------------------------ | ----------------------------------------------- |
-| 1   | Grupo con el círculo cerrado («al día»)    | Cuentas claras, sin discutir   | Piso, pareja, viajes y coparentalidad           |
+| 1   | Grupo con las barras alineadas («al día»)    | Cuentas claras, sin discutir   | Piso, pareja, viajes y coparentalidad           |
 | 2   | Nuevo gasto con el reparto en vivo         | Al céntimo, siempre            | 84,20 € entre tres: 28,07 + 28,07 + 28,06       |
 | 3   | Detalle de gasto con el sello «Aceptado»   | Cuenta cuando lo aceptáis      | Y si alguien rechaza, dice por qué              |
 | 4   | Liquidar con «al día»                      | Quedad en paz en un toque      | Bizum, transferencia o efectivo                 |

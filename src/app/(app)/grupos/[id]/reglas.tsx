@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { DuoCircle } from '@/components/brand';
+import { DuoMark } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { Button, Section, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
 import { centsToInput, formatCents, parseAmount } from '@/domain';
@@ -171,7 +171,7 @@ function GroupRules() {
       </Text>
       {/* En general: arriba lo que cuenta sin preguntar; abajo lo que necesita permiso. */}
       {freedom.kind === 'mixed' ? null : (
-        <DuoCircle
+        <DuoMark
           top={{ label: r.freeLabel, word }}
           bottom={{
             label: r.askLabel,

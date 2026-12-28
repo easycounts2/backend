@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { DuoCircle } from '@/components/brand';
+import { DuoMark } from '@/components/brand';
 import { RadioList } from '@/components/RadioList';
 import { Button, ListRow, Notice, Rule, Screen, ScreenSkeleton, Section, Text, TextField } from '@/components/ui';
 import { formatDateEs } from '@/features/expenses/rules';
@@ -108,7 +108,7 @@ export default function Report() {
           {r.keepSafe}
         </Text>
         {/* Debajo de la referencia: en un móvil pequeño la taparía, y es lo único que no se vuelve a enseñar. */}
-        <DuoCircle
+        <DuoMark
           open={0}
           top={{ label: r.circle.yours, word: r.circle.report }}
           bottom={{ label: r.circle.ours, word: r.circle.received }}

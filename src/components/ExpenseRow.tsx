@@ -21,7 +21,7 @@ interface Props {
   onPress: () => void;
 }
 
-/** Fila del índice de gastos: el día manda, como en una agenda. Lo que espera algo de ti va en negrita: el melocotón es del círculo. */
+/** Fila del índice de gastos: el día manda, como en una agenda. Lo que espera algo de ti va en negrita: el color es del símbolo. */
 export function ExpenseRow({ expense, payerName, paidByMe, needsMe, told, place, onPress }: Props) {
   const money = useMoney();
   const { colors } = useTheme();

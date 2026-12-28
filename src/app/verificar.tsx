@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type HostInstance, Platform, StyleSheet, View } from 'react-native';
 
-import { DuoCircle } from '@/components/brand';
+import { DuoMark } from '@/components/brand';
 import { Button, Logo, Notice, Screen, Section, Text, TextField } from '@/components/ui';
 import { type CurrencyCode, formatCents } from '@/domain';
 import { formatDateEs } from '@/features/expenses/rules';
@@ -58,7 +58,7 @@ export default function Verify() {
     void run(h, null);
   }, [run]);
 
-  // Los botones están debajo del círculo: sin subir, en un móvil parece que no ha pasado nada.
+  // Los botones están debajo del símbolo: sin subir, en un móvil parece que no ha pasado nada.
   useEffect(() => {
     if (result && Platform.OS === 'web') (top.current as unknown as HTMLElement | null)?.scrollIntoView();
   }, [result]);
@@ -104,7 +104,7 @@ export default function Verify() {
       </Text>
 
       {/* Arriba lo que traes; abajo lo que consta en easycounts. Encajan solo si son lo mismo. */}
-      <DuoCircle
+      <DuoMark
         open={ok ? 0 : kind ? 1 : 0.4}
         outline={kind === 'unknown' ? v.circle.nothing : undefined}
         top={{ label: v.circle.yours, word: result?.content ? v.circle.file : v.circle.hash }}

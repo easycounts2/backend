@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SplitCircle } from '@/components/brand';
+import { Mark } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { Avatar, Button, ListRow, Notice, Rule, Screen, Section, Text } from '@/components/ui';
 import { formatCents } from '@/domain';
@@ -20,7 +20,7 @@ import { goBackOr } from '@/lib/upFrom';
 import { useFocusLoad } from '@/lib/useFocusLoad';
 import { space } from '@/theme';
 
-/** Qué contaría sin preguntar y quién lo ha aceptado. Las mitades se juntan con el sí de todos. */
+/** Qué contaría sin preguntar y quién lo ha aceptado. Las barras se alinean con el sí de todos. */
 export default function GroupAgreement() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
@@ -109,7 +109,7 @@ export default function GroupAgreement() {
         {a.title}
       </Text>
       <View style={styles.circle} accessibilityLiveRegion="polite">
-        <SplitCircle size={120} upright apart={some && people.length ? missing.size / people.length : 0} />
+        <Mark size={120} apart={some && people.length ? missing.size / people.length : 0} />
         <Text variant="title" style={styles.center}>
           {status}
         </Text>

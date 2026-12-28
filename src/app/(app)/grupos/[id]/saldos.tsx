@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SplitCircle } from '@/components/brand';
+import { Mark } from '@/components/brand';
 import {
   Amount,
   AnimatedAmount,
@@ -26,7 +26,7 @@ import { shareCsv, sharePdf } from '@/features/expenses/share';
 import { explainBalance, formatDateEs, isoDate, netOf, suggestedTransfers } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
-import { BalanceHorizon } from '@/features/ledger/BalanceHorizon';
+import { BalanceBars } from '@/features/ledger/BalanceBars';
 import { LoadState } from '@/components/LoadState';
 import { useNoMessages } from '@/features/safety/api';
 import { PhrasePicker } from '@/features/safety/PhrasePicker';
@@ -188,13 +188,13 @@ export default function Balances() {
             <Notice message={error} />
             {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
             {transfers.length ? (
-              <BalanceHorizon
+              <BalanceBars
                 currency={currency as CurrencyCode}
                 people={data.balances.map((r) => ({ id: r.member_id, name: label(r.member_id), net: r.net_cents }))}
               />
             ) : data.balances.length ? (
               <View style={styles.square}>
-                <SplitCircle size={200} label={b.allEven} />
+                <Mark size={200} label={b.allEven} />
                 <Text variant="heading" style={styles.center}>
                   {b.allEven}
                 </Text>

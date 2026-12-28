@@ -27,13 +27,13 @@ import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-/** Quita lo que tapa la app al arrancar: en web, el círculo de +html.tsx; en el móvil, la portada. */
+/** Quita lo que tapa la app al arrancar: en web, el símbolo de +html.tsx; en el móvil, la portada. */
 function showApp() {
   SplashScreen.hideAsync();
   if (Platform.OS === 'web') document.getElementById('arranque')?.remove();
 }
 
-/** Un fallo al pintar cualquier pantalla. Sin esto, la persona se queda con el círculo o en blanco. */
+/** Un fallo al pintar cualquier pantalla. Sin esto, la persona se queda con el símbolo o en blanco. */
 export function ErrorBoundary(props: ErrorBoundaryProps) {
   useEffect(showApp, []);
   return (

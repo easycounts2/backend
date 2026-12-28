@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { shareFraction, useCircleSize } from '@/components/brand';
+import { shareFraction, useMarkSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
 import {
@@ -60,7 +60,7 @@ import { groupPresets, presetFor } from '@/features/planning/rules';
 import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { SplitDial } from '@/features/ledger/SplitDial';
 import { useNoMessages } from '@/features/safety/api';
 import { percentText, t } from '@/i18n';
@@ -110,7 +110,7 @@ export default function ExpenseForm() {
   const [tried, setTried] = useState(false);
   const [details, setDetails] = useState(false);
   const [live, setLive] = useState<number | null>(null);
-  const size = Math.min(useCircleSize(470), 288);
+  const size = Math.min(useMarkSize(470), 288);
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
     currency: string;
@@ -609,7 +609,7 @@ export default function ExpenseForm() {
                   onSplit={(bp) => update(dragSplit(draft, result.split!, me.id, bp))}
                 />
               ) : (
-                <ExpenseCircle
+                <ExpenseMark
                   size={size}
                   mine={result.error ? 0 : myShare}
                   total={result.error ? 0 : (result.total ?? 0)}
