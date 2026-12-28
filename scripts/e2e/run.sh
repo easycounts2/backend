@@ -37,6 +37,7 @@ node scripts/e2e/toques.cjs || exit 1
 node scripts/e2e/segunda-persona.cjs || exit 1
 node scripts/e2e/edad.cjs || exit 1
 node scripts/e2e/registro.cjs || exit 1
+node scripts/e2e/entrada.cjs || exit 1
 node scripts/e2e/dinero.cjs || exit 1
 node scripts/e2e/pagos.cjs || exit 1
 node scripts/e2e/callejones.cjs || exit 1
@@ -46,6 +47,7 @@ node scripts/e2e/sin-banco.cjs || exit 1
 node scripts/e2e/acuerdo.cjs || exit 1
 node scripts/e2e/recurrente.cjs || exit 1
 node scripts/e2e/recibos.cjs || exit 1
+node scripts/e2e/ordenar.cjs || exit 1
 node scripts/e2e/denuncias.cjs || exit 1
 node scripts/e2e/sin-conexion.cjs || exit 1
 node scripts/e2e/paginas.cjs || exit 1
