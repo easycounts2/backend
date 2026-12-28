@@ -40,7 +40,7 @@ beforeEach(async () => {
 
 it('una decisión por pantalla: primero con quién, después el nombre, ya sugerido', async () => {
   expect(screen.queryByLabelText(f.name)).toBeNull();
-  await press(f.next);
+  await press(f.pickOne);
   expect(screen.getByText(f.missing)).toBeTruthy();
   await fireEvent.press(screen.getByRole('checkbox', { name: t.groups.kinds.piso }));
   await press(f.next);
@@ -84,7 +84,7 @@ it('saluda, y de entrada solo enseña lo que funciona: sin «Saltar», divisas n
 it('se puede quitar lo elegido, y sin nada elegido no se sigue', async () => {
   await pick('piso');
   await pick('piso');
-  await press(f.next);
+  await press(f.pickOne);
   expect(screen.getByText(f.missing)).toBeTruthy();
 });
 

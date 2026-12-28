@@ -66,7 +66,7 @@ const VISTAS = [
     await button(p, 'Saltar la película').click();
     await button(p, 'Saltar la película').waitFor({ state: 'detached' });
     check(await sees(p, 'Hola, Ana'), 'saluda por su nombre');
-    const alto = (await button(p, 'Continuar').boundingBox()).y;
+    const alto = (await button(p, 'Elige al menos una opción').boundingBox()).y;
     // En la pantalla más pequeña basta con que se vea que hay opciones; en las demás, todas.
     const ultima = await (vista === 'estrecho' ? box(p, 'Pareja') : button(p, 'Más opciones')).boundingBox();
     check(ultima.y + ultima.height <= alto, 'las opciones se ven sin desplazar');

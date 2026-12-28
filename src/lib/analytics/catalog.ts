@@ -13,7 +13,7 @@ type Spec = readonly string[] | 'bool' | 'duration';
 
 const template = ['coparenting', 'couple', 'flat', 'family', 'trip', 'friends', 'other'] as const;
 const method = ['email', 'google', 'apple', 'passkey'] as const;
-/** Película de introducción: metraje o versión nativa (movimiento reducido, otro idioma, fallo). */
+/** Película de introducción: `native` es la única desde la marca nueva; `footage`, el vídeo de antes. */
 const film = ['footage', 'native'] as const;
 /** Segundo en que se salta, de 0 a 20. */
 const second = Array.from({ length: 21 }, (_, i) => String(i));

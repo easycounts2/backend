@@ -6,9 +6,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Section, ChipGroup, ListRow, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
 import { formatCents } from '@/domain';
+import { missingMembers } from '@/features/expenses/agreement';
 import { getBalances, setAgreedPercents } from '@/features/expenses/api';
 import { formatBasisPoints, parsePercent } from '@/features/expenses/draft';
 import { netOf } from '@/features/expenses/rules';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
@@ -25,6 +27,7 @@ export default function GroupSettings() {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload } = useGroup(id);
+  const { agreement, reload: reloadAgreement } = useAgreement(id);
   const quiet = useNoMessages(id);
   const [draft, setDraft] = useState<{
     name?: string;
@@ -63,6 +66,10 @@ export default function GroupSettings() {
     approval !== group.requires_approval ||
     autoAccept !== Boolean(group.auto_accept);
   const members = sortMembers(activeMembers(group));
+  const waitingIds = missingMembers(agreement);
+  const waiting = members
+    .filter((m) => waitingIds.includes(m.id))
+    .map((m) => (m.id === me?.id ? t.groups.you : m.display_name));
   const percentText = (mid: string) =>
     percents[mid] ??
     (members.find((m) => m.id === mid)?.default_basis_points != null
@@ -85,7 +92,7 @@ export default function GroupSettings() {
       if (done) setNotice({ message: done, tone: 'info' });
       setDraft({});
       setPercents({});
-      await reload();
+      await Promise.all([reload(), reloadAgreement()]);
     } catch (e) {
       setNotice({ message: groupErrorMessage(e), tone: 'danger' });
     } finally {
@@ -130,7 +137,9 @@ export default function GroupSettings() {
               requires_approval: approval,
               auto_accept: autoAccept,
             }),
-          t.groups.settings.saved,
+          autoAccept && !group.auto_accept && agreement?.required
+            ? t.expenses.agreement.proposed
+            : t.groups.settings.saved,
         )
       }
     />
@@ -148,6 +157,13 @@ export default function GroupSettings() {
           hint={t.expenses.rules.openHint}
           onPress={() => router.push({ pathname: '/grupos/[id]/reglas', params: { id: group.id } })}
         />
+        {agreement?.items.length ? (
+          <ListRow
+            label={t.expenses.agreement.title}
+            hint={waiting.length ? t.expenses.agreement.missing(waiting.join(', ')) : t.expenses.agreement.running}
+            onPress={() => router.push({ pathname: '/grupos/[id]/acuerdo', params: { id: group.id } })}
+          />
+        ) : null}
         <ListRow
           label={t.planning.open}
           hint={t.planning.openHint}

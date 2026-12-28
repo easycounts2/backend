@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { shareFraction, useCircleSize } from '@/components/brand';
+import { shareFraction, useMarkSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
 import {
@@ -31,7 +31,9 @@ import {
   saveExpense,
   uploadReceipt,
 } from '@/features/expenses/api';
+import { isRunning, rulesInForce } from '@/features/expenses/agreement';
 import { expectedMode } from '@/features/expenses/approvalRules';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
 import { RepeatChoice } from '@/features/expenses/RepeatChoice';
 import { ocrAvailable } from '@/features/expenses/ocr';
@@ -58,7 +60,7 @@ import { groupPresets, presetFor } from '@/features/planning/rules';
 import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { SplitDial } from '@/features/ledger/SplitDial';
 import { useNoMessages } from '@/features/safety/api';
 import { percentText, t } from '@/i18n';
@@ -88,6 +90,8 @@ export default function ExpenseForm() {
   const [edited, setDraft] = useState<ExpenseDraft | null>(null);
   const [date, setDate] = useState(formatDateEs(isoDate()));
   const [note, setNote] = useState('');
+  const { agreement } = useAgreement(id);
+  const auto = isRunning(agreement, null);
   const { on: quiet } = useNoMessages(id);
   const [extraordinary, setExtraordinary] = useState(false);
   const [preapprovalId, setPreapprovalId] = useState<string | null>(null);
@@ -106,7 +110,7 @@ export default function ExpenseForm() {
   const [tried, setTried] = useState(false);
   const [details, setDetails] = useState(false);
   const [live, setLive] = useState<number | null>(null);
-  const size = Math.min(useCircleSize(470), 288);
+  const size = Math.min(useMarkSize(470), 288);
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
     currency: string;
@@ -511,7 +515,7 @@ export default function ExpenseForm() {
         t.expenses.detail.modes[
           extraordinary && preapprovalId
             ? 'preapproved'
-            : expectedMode(rules, draft.category, result.total, Boolean(group.auto_accept))
+            : expectedMode(rulesInForce(rules, agreement), draft.category, result.total, auto)
         ],
       )
     : null;
@@ -605,7 +609,7 @@ export default function ExpenseForm() {
                   onSplit={(bp) => update(dragSplit(draft, result.split!, me.id, bp))}
                 />
               ) : (
-                <ExpenseCircle
+                <ExpenseMark
                   size={size}
                   mine={result.error ? 0 : myShare}
                   total={result.error ? 0 : (result.total ?? 0)}
@@ -757,7 +761,7 @@ export default function ExpenseForm() {
                 onChange={setRepeat}
                 spentAt={spentAt}
                 fraction={result.total && !result.error ? shareFraction(myShare, result.total) : 0.5}
-                autoAccept={Boolean(group.auto_accept)}
+                autoAccept={auto}
                 converted={fx && result.total ? formatCents(result.total, currency) : null}
               />
             ) : null}
@@ -927,7 +931,7 @@ export default function ExpenseForm() {
         )}
 
         <Text variant="caption" tone="muted">
-          {[mode, group.auto_accept ? f.autoNote : f.approvalNote].filter(Boolean).join(' ')}
+          {[mode, auto ? f.autoNote : f.approvalNote].filter(Boolean).join(' ')}
         </Text>
       </Columns>
     </Screen>

@@ -23,6 +23,7 @@ import type {
   SettlementMethod,
   SplitKind,
 } from './types';
+import type { RulesAgreement } from './agreement';
 
 export { groupErrorMessage as expenseErrorMessage };
 
@@ -239,9 +240,6 @@ export const decidePreapproval = (id: string, accept: boolean | null, reason?: s
 export const setAgreedPercents = (groupId: string, values: Record<string, number>) =>
   run(db().rpc('fijar_porcentajes', { p_group: groupId, p_values: values }));
 
-export const setAutoAccept = (groupId: string, value: boolean) =>
-  run(db().from('groups').update({ auto_accept: value }).eq('id', groupId));
-
 export interface InboxItem {
   kind: 'expense' | 'preapproval' | 'payment';
   /** Solo en pagos: el miembro que dice haber pagado. */
@@ -417,7 +415,10 @@ export async function uploadReceipt(i: {
   });
   if (body.byteLength > RECEIPT_MAX_BYTES) throw new GroupError(t.expenses.receipt.tooBig);
   const path = receiptPath(i.groupId, i.expenseId, i.name, mime);
-  const { error } = await db().storage.from(RECEIPTS).upload(path, body, { contentType: mime, upsert: false });
+  // Sin copia en el navegador: por defecto Supabase la deja una hora, más que los 10 minutos que vale el enlace.
+  const { error } = await db()
+    .storage.from(RECEIPTS)
+    .upload(path, body, { contentType: mime, upsert: false, cacheControl: '0' });
   if (error) throw error;
   await run(db().rpc('adjuntar_recibo', { p_expense: i.expenseId, p_path: path }));
   return path;
@@ -428,6 +429,36 @@ export async function removeReceipt(expenseId: string) {
   const path = (await run(db().rpc('quitar_recibo', { p_expense: expenseId }))) as string;
   // El gasto ya no lo enseña. Si el archivo no se borra, queda privado y sin enlace.
   await db().storage.from(RECEIPTS).remove([path]);
+}
+
+export interface MyReceipt {
+  path: string;
+  expense_id: string;
+  current: boolean;
+  uploaded_at: string;
+}
+
+/** Los recibos que subí yo a un gasto (o todos): el que se ve ahora y los que cambié después. */
+export async function myReceipts(expenseId?: string) {
+  return (await run(db().rpc('mis_recibos', expenseId ? { p_expense: expenseId } : {}))) as unknown as MyReceipt[];
+}
+
+/** Borra un recibo mío, aunque el gasto ya esté aceptado. El gasto no cambia y queda escrito quién lo borró. */
+export async function eraseReceipt(expenseId: string, path: string) {
+  await run(db().rpc('borrar_recibo', { p_expense: expenseId, p_path: path }));
+  // Si el archivo no se borra ahora, la tarea diaria lo encarga: el gasto ya no lo enseña.
+  await db().storage.from(RECEIPTS).remove([path]);
+}
+
+/** Todos los míos, de una vez: antes de borrar la cuenta, que es cuando todavía se puede. */
+export async function eraseMyReceipts() {
+  const paths = (await run(db().rpc('borrar_mis_recibos'))) as string[];
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await db()
+      .storage.from(RECEIPTS)
+      .remove(paths.slice(i, i + 100));
+    if (error) throw error;
+  }
 }
 
 /** Enlace temporal (10 minutos) para ver un recibo. Solo funciona para miembros del grupo. */
@@ -550,6 +581,14 @@ export const deleteRule = (id: string) => run(db().rpc('borrar_regla', { p_rule:
 
 export const setDecisionDays = (groupId: string, days: number) =>
   run(db().from('groups').update({ decision_days: days }).eq('id', groupId));
+
+/** Qué cuenta sin preguntar y quién falta por aceptarlo. */
+export const getAgreement = (groupId: string) =>
+  run(db().rpc('acuerdo_reglas', { p_group: groupId })) as unknown as Promise<RulesAgreement>;
+
+/** Se acepta lo que se ha visto (`hash`): si ha cambiado entre medias, el servidor lo dice. */
+export const agreeRules = (groupId: string, agree: boolean, hash: string) =>
+  run(db().rpc('acordar_reglas', { p_group: groupId, p_agree: agree, p_hash: hash }));
 
 /** Miembros que han aceptado el silencio pactado. */
 export async function listSilenceAgreements(groupId: string): Promise<string[]> {

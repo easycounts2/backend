@@ -19,7 +19,7 @@ import { monthlyCommitment } from '@/features/expenses/summaries';
 import type { Recurrence, RecurringExpense, SplitKind } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
-import { DuoCircle, shareFraction } from '@/components/brand';
+import { DuoMark, shareFraction } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { percentText, t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -329,7 +329,7 @@ export default function RecurringScreen() {
       </Text>
       {/* Lo que ya sabes que llegará cada mes, con el corte en tu parte exacta. */}
       {!form && fixed.total > 0 ? (
-        <DuoCircle
+        <DuoMark
           currency={group.currency}
           fraction={shareFraction(fixed.mine, fixed.total)}
           top={{ label: r.monthlyMine, cents: fixed.mine }}

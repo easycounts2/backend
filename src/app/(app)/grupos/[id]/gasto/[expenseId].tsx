@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { fly, shareFraction, useCircleSize } from '@/components/brand';
+import { fly, ringSize, shareFraction, useMarkSize } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import {
   Amount,
@@ -27,6 +27,7 @@ import {
   decideExpense,
   deleteExpense,
   disputeExpense,
+  eraseReceipt,
   expenseErrorMessage,
   listExpenses,
   receiptUrl,
@@ -36,7 +37,7 @@ import {
 } from '@/features/expenses/api';
 import { canDispute, hasOpenQuestion } from '@/features/expenses/approvalRules';
 import { categoryLabel } from '@/features/expenses/categories';
-import { useExpense } from '@/features/expenses/hooks';
+import { useExpense, useMyReceipts } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
 import { RepeatSection } from '@/features/expenses/RepeatSection';
@@ -44,9 +45,10 @@ import { useRepeat } from '@/features/expenses/useRepeat';
 import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { useNoMessages } from '@/features/safety/api';
 import { PhrasePicker } from '@/features/safety/PhrasePicker';
+import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { serverMessage } from '@/i18n/serverMessages';
 import { analytics, track } from '@/lib/analytics';
@@ -64,15 +66,18 @@ export default function ExpenseDetail() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId: string }>();
   const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
-  const size = useCircleSize(500);
+  const size = useMarkSize(500);
   const wide = useWide();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { on: quiet } = useNoMessages(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
+  const channel = useReportChannel();
   const { rule: repeats, reload: reloadRule } = useRepeat(expense);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
   const [reason, setReason] = useState('');
-  const [askRemove, setAskRemove] = useState(false);
+  /** El recibo que se va a quitar o borrar, a la espera del segundo toque. */
+  const [askRemove, setAskRemove] = useState<string | null>(null);
+  const { mine: myOwn, reload: reloadOwn } = useMyReceipts(expenseId);
   const [busy, setBusy] = useState(false);
   /** Recién decidido: el siguiente que te toca, o null si ya no queda ninguno. */
   const [next, setNext] = useState<Expense | null | undefined>(undefined);
@@ -82,7 +87,7 @@ export default function ExpenseDetail() {
   if ((loading && !expense) || (groupLoading && !group)) {
     return (
       <Screen>
-        <ScreenSkeleton circle={size} />
+        <ScreenSkeleton circle={ringSize(size)} />
       </Screen>
     );
   }
@@ -126,6 +131,7 @@ export default function ExpenseDetail() {
         body,
         mime: asset.mime,
       });
+      await reloadOwn();
     }, r.added);
   }
 
@@ -139,9 +145,10 @@ export default function ExpenseDetail() {
   }
 
   const manage = canManageExpense(expense, userId, me?.role) && !group.archived_at;
-  // Igual que en el servidor (receipt_seen): lo que otra persona ya ha aceptado no se quita.
+  // Quien no lo subió pero administra lo puede quitar, igual que en el servidor (receipt_seen), hasta que alguien decida.
   const removable =
     manage &&
+    !myOwn.some((x) => x.current) &&
     Boolean(expense.receipt_path) &&
     !group.members.some(
       (m) =>
@@ -181,7 +188,7 @@ export default function ExpenseDetail() {
       await fn();
       setMode('idle');
       setReason('');
-      // Al aceptar no hay aviso: el círculo se cierra y la línea de estado lo cuenta.
+      // Al aceptar no hay aviso: las barras se alinean y la línea de estado lo cuenta.
       if (ok) setNotice({ message: ok, tone: 'info' });
       if (after) after();
       else await reload();
@@ -292,7 +299,7 @@ export default function ExpenseDetail() {
               </Text>
             </View>
 
-            {/* Al escribir, la pantalla es solo eso: el círculo deja sitio a tus palabras. */}
+            {/* Al escribir, la pantalla es solo eso: el símbolo deja sitio a tus palabras. */}
             {writing ? (
               <View style={styles.gap}>
                 {quiet ? (
@@ -349,7 +356,7 @@ export default function ExpenseDetail() {
             ) : (
               <>
                 <View style={styles.circle}>
-                  <ExpenseCircle
+                  <ExpenseMark
                     size={size}
                     mine={share}
                     total={expense.amount_cents}
@@ -483,21 +490,21 @@ export default function ExpenseDetail() {
               <Rule />
               <ListRow
                 icon="ticket"
-                label={askRemove ? r.removeSure : r.remove}
+                label={askRemove === 'quitar' ? r.removeSure : r.remove}
                 hint={r.removeHint}
                 danger
                 disabled={busy}
                 onPress={() =>
-                  askRemove
+                  askRemove === 'quitar'
                     ? void act(
                         () => removeReceipt(expense.id),
                         r.removed,
                         () => {
-                          setAskRemove(false);
+                          setAskRemove(null);
                           void reload();
                         },
                       )
-                    : setAskRemove(true)
+                    : setAskRemove('quitar')
                 }
               />
             </>
@@ -508,6 +515,33 @@ export default function ExpenseDetail() {
               <ListRow icon="ticket" label={r.camera} disabled={busy} onPress={() => void pickReceipt('camera')} />
             </>
           ) : null}
+          {myOwn.map((x) => {
+            const sure = askRemove === x.path;
+            return (
+              <Fragment key={x.path}>
+                {writer || expense.receipt_path ? <Rule /> : null}
+                <ListRow
+                  icon="ticket"
+                  label={sure ? r.eraseSure : x.current ? r.erase : r.eraseOld(localDate(x.uploaded_at))}
+                  hint={x.current ? (sure ? r.eraseSureHint : r.eraseHint) : sure ? r.eraseOldSureHint : r.eraseOldHint}
+                  danger
+                  disabled={busy}
+                  onPress={() =>
+                    sure
+                      ? void act(
+                          () => eraseReceipt(expense.id, x.path),
+                          r.erased,
+                          () => {
+                            setAskRemove(null);
+                            void Promise.all([reload(), reloadOwn()]);
+                          },
+                        )
+                      : setAskRemove(x.path)
+                  }
+                />
+              </Fragment>
+            );
+          })}
         </Section>
 
         <Text variant="caption" tone="muted">
@@ -564,6 +598,14 @@ export default function ExpenseDetail() {
               </View>
             </View>
           </Section>
+        ) : null}
+
+        {channel?.open && mode === 'idle' ? (
+          <Button
+            label={t.reports.titleExpense}
+            variant="ghost"
+            onPress={() => router.push({ pathname: '/denunciar', params: { gasto: expense.id } })}
+          />
         ) : null}
       </Columns>
     </Screen>

@@ -105,7 +105,7 @@ const ok = (n, c, x = '') => {
     await p.waitForTimeout(900);
     const c1 = await c();
     ok(
-      'círculo quieto y botón quieto al elegir',
+      'símbolo quieto y botón quieto al elegir',
       Math.abs(c0.x - c1.x) < 1 && (await y(dock)) === d0,
       `${Math.round(c0.y)}→${Math.round(c1.y)}`,
     );

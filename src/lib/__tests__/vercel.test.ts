@@ -21,7 +21,7 @@ it('solo se compilan main y las ramas vista-*', () => {
 });
 
 it('lo que lleva huella en el nombre se guarda en el navegador', () => {
-  for (const file of ['/_expo/static/js/web/entry-0a1b.js', '/assets/assets/film/pelicula.0a1b.webm'])
+  for (const file of ['/_expo/static/js/web/entry-0a1b.js', '/assets/assets/fonts/Onest.0a1b.ttf'])
     expect(cacheOf(file)).toBe('public, max-age=2592000, immutable');
 });
 

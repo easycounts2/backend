@@ -23,18 +23,21 @@ import {
   useWide,
 } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
-import { groupCircleState, useCircleSize } from '@/components/brand';
+import { groupMarkState, ringSize, useMarkSize } from '@/components/brand';
 import { useDiscreet } from '@/lib/discreet';
 import { useLedger } from '@/features/expenses/hooks';
+import { waitsForMe } from '@/features/expenses/agreement';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { needsMyDecision, netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
-import { GroupCircle } from '@/features/ledger/GroupCircle';
+import { GroupMark } from '@/features/ledger/GroupMark';
 import { nextStep } from '@/features/ledger/nextStep';
 import { JoinRequests } from '@/features/groups/JoinRequests';
 import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
 import type { Member } from '@/features/groups/types';
+import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, touchTarget, useTheme } from '@/theme';
@@ -61,10 +64,12 @@ export default function GroupDetail() {
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload, offlineSince } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
+  const { agreement, later } = useAgreement(id);
   const discreet = useDiscreet();
   const { colors } = useTheme();
-  const size = useCircleSize(300);
+  const size = useMarkSize(300);
   const wide = useWide();
+  const channel = useReportChannel();
   const [shown, setShown] = useState(PREVIEW);
   const [guest, setGuest] = useState(false);
   const [newName, setNewName] = useState('');
@@ -75,7 +80,7 @@ export default function GroupDetail() {
   if (loading && !group) {
     return (
       <Screen>
-        <ScreenSkeleton circle={size} />
+        <ScreenSkeleton circle={ringSize(size)} />
       </Screen>
     );
   }
@@ -92,7 +97,7 @@ export default function GroupDetail() {
   const alone = others.every((m) => !m.user_id) ? others : [];
   const names = new Map(group.members.map((m) => [m.id, m.display_name]));
   const myNet = netOf(ledger.data.balances, me?.id);
-  const circle = groupCircleState(ledger.data.balances, ledger.data.expenses);
+  const circle = groupMarkState(ledger.data.balances, ledger.data.expenses);
   const step = nextStep(ledger.data.expenses, ledger.data.balances, me?.id);
   const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
   async function add() {
@@ -100,9 +105,12 @@ export default function GroupDetail() {
     setAdding(true);
     setNotice(null);
     try {
-      await addMemberWithoutAccount(group!.id, newName.trim());
+      const memberId = await addMemberWithoutAccount(group!.id, newName.trim());
       setNewName('');
       await Promise.all([reload(), ledger.reload()]);
+      // Su ficha explica que hay que decírselo, y trae el mensaje escrito.
+      if (channel?.open)
+        router.push({ pathname: '/grupos/[id]/miembro/[memberId]', params: { id: group!.id, memberId } });
     } catch (e) {
       setNotice(groupErrorMessage(e));
     } finally {
@@ -110,10 +118,23 @@ export default function GroupDetail() {
     }
   }
 
+  /** Quien solo mira también puede denunciar a alguien. */
+  const openable = writer || Boolean(channel?.open);
   const waiting = archived ? 0 : awaitingMe(ledger.data.expenses, me?.id).length;
   const blocks = groupExpenses(ledger.data.expenses, me?.id, shown);
   const go =
-    (to: 'saldos' | 'liquidar' | 'preaprobaciones' | 'recurrentes' | 'ajustes' | 'invitar' | 'buscar' | 'revisar') =>
+    (
+      to:
+        | 'saldos'
+        | 'liquidar'
+        | 'preaprobaciones'
+        | 'recurrentes'
+        | 'ajustes'
+        | 'invitar'
+        | 'buscar'
+        | 'revisar'
+        | 'acuerdo',
+    ) =>
     () =>
       router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
@@ -160,7 +181,7 @@ export default function GroupDetail() {
             {/* Sin saldos cargados no se afirma nada: ni «al día» ni 0,00 €. */}
             {ledger.data.balances.length ? (
               <View style={styles.circle}>
-                <GroupCircle
+                <GroupMark
                   groupId={group.id}
                   size={size}
                   net={myNet}
@@ -192,6 +213,12 @@ export default function GroupDetail() {
         <Notice message={ledger.error} />
         {ledger.error ? <Button label={t.common.retry} variant="ghost" onPress={() => void ledger.reload()} /> : null}
         {admin ? <JoinRequests group={group} onChange={reload} /> : null}
+        {!archived && !later && waitsForMe(agreement, me?.id) ? (
+          <View>
+            <Notice tone="info" message={t.expenses.agreement.banner} />
+            <Button label={t.expenses.agreement.see} variant="ghost" onPress={go('acuerdo')} />
+          </View>
+        ) : null}
         <OutboxBanner groupId={group.id} />
         {stopped && writer ? (
           <View>
@@ -260,9 +287,9 @@ export default function GroupDetail() {
             {members.map((m) => (
               <Pressable
                 key={m.id}
-                accessibilityRole={writer ? 'button' : undefined}
+                accessibilityRole={openable ? 'button' : undefined}
                 accessibilityLabel={`${m.display_name}. ${memberHint(m, me)}`}
-                disabled={!writer}
+                disabled={!openable}
                 onPress={() =>
                   router.push({
                     pathname: '/grupos/[id]/miembro/[memberId]',
@@ -350,7 +377,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // El círculo casi toca los bordes del móvil: es la pantalla, no una pieza dentro de ella.
+  // El símbolo casi toca los bordes del móvil: es la pantalla, no una pieza dentro de ella.
   circle: { marginHorizontal: -space.sm, alignItems: 'center' },
   alone: { textAlign: 'center' },
   empty: { paddingVertical: space.lg },

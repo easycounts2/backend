@@ -1,5 +1,5 @@
 /**
- * El puente entre el registro y la película: el círculo del formulario no se corta al cambiar de
+ * El puente entre el registro y la película: el símbolo del formulario no se corta al cambiar de
  * pantalla. Se despega de donde estaba, viaja por encima de las rutas y deja a la película en su
  * primer fotograma. Vive en la raíz de la app porque entre medias se desmonta una pantalla y se
  * monta otra.
@@ -8,16 +8,16 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { curves, film, motion } from '@/theme';
+import { Logo } from '@/components/ui/Logo';
+import { brand, curves, motion } from '@/theme';
 
-import { CIRCLE, stage } from './timeline';
+import { SYMBOL, stage } from './timeline';
 
-/** Dónde estaba el círculo, en puntos de pantalla, y su abertura en proporción al diámetro. */
+/** Dónde estaba el símbolo, en puntos de pantalla: centro y radio del anillo. */
 export interface Origin {
   x: number;
   y: number;
   r: number;
-  gap: number;
 }
 
 export const TRAVEL = 480;
@@ -62,7 +62,7 @@ export function FilmBridge() {
 function Traveller({ from }: { from: Origin }) {
   const { width, height } = useWindowDimensions();
   const { s, x, y } = stage(width, height);
-  const to = { x: x + CIRCLE.drawn.x * s, y: y + CIRCLE.drawn.y * s, r: CIRCLE.drawn.r * s };
+  const to = { x: x + SYMBOL.drawn.x * s, y: y + SYMBOL.drawn.y * s, r: SYMBOL.drawn.r * s };
   const p = useSharedValue(0);
   useEffect(() => {
     const [a, b, c, d] = curves.velo;
@@ -79,29 +79,17 @@ function Traveller({ from }: { from: Origin }) {
       ],
     };
   });
-  const left = useAnimatedStyle(() => ({ transform: [{ translateX: -from.gap * to.r * (1 - p.get()) }] }));
-  const right = useAnimatedStyle(() => ({ transform: [{ translateX: from.gap * to.r * (1 - p.get()) }] }));
-  const half = { width: to.r, height: to.r * 2 };
   return (
     <View style={StyleSheet.absoluteFill} aria-hidden importantForAccessibility="no-hide-descendants">
       <Animated.View style={[StyleSheet.absoluteFill, styles.paper, paper]} />
       <Animated.View style={[styles.disc, place]}>
-        <Animated.View
-          style={[half, { borderTopLeftRadius: to.r, borderBottomLeftRadius: to.r, backgroundColor: film.green }, left]}
-        />
-        <Animated.View
-          style={[
-            half,
-            { borderTopRightRadius: to.r, borderBottomRightRadius: to.r, backgroundColor: film.alba },
-            right,
-          ]}
-        />
+        <Logo size={to.r * 2} ring={brand.noche} bar={brand.azul} />
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  paper: { backgroundColor: film.cream },
-  disc: { position: 'absolute', left: 0, top: 0, flexDirection: 'row' },
+  paper: { backgroundColor: brand.papel },
+  disc: { position: 'absolute', left: 0, top: 0 },
 });

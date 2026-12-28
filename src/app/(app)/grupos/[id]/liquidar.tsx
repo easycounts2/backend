@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { useCircleSize } from '@/components/brand';
+import { useMarkSize } from '@/components/brand';
 import { Button, ChipGroup, ListRow, Notice, Rule, Screen, Section, Text, TextField, useToast } from '@/components/ui';
 import { centsToInput, type CurrencyCode, formatCents, parseAmount } from '@/domain';
 import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
@@ -14,7 +14,7 @@ import { formatDateEs, isoDate, maxSettlement, parseDateEs, suggestedTransfers }
 import type { SettlementMethod } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
-import { PayCircle } from '@/features/ledger/PayCircle';
+import { PayMark } from '@/features/ledger/PayMark';
 import { LoadState } from '@/components/LoadState';
 import { useNoMessages } from '@/features/safety/api';
 import { t } from '@/i18n';
@@ -38,7 +38,7 @@ import { goBackOr } from '@/lib/upFrom';
 const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarjeta', 'otro'];
 
 export default function Settle() {
-  const size = Math.min(useCircleSize(420), 340);
+  const size = Math.min(useMarkSize(420), 340);
   const params = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
   const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(params.id);
@@ -205,7 +205,7 @@ export default function Settle() {
   const pair = Boolean(from && to && from !== to);
   const circle = pair ? (
     <View style={styles.circle}>
-      <PayCircle
+      <PayMark
         size={size}
         flight={{ id: `pay:${params.id}`, back: `group:${params.id}` }}
         from={name(from)}

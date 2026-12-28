@@ -5,7 +5,7 @@
 export const es = {
   brand: { name: 'easycounts', claim: 'Tus cuentas, claras. Sin discutir.' },
   welcome: {
-    join: 'Junta para seguir',
+    join: 'Alinea las barras para seguir',
     circle: [
       { topLabel: '', top: '', bottomLabel: '', bottom: '' },
       { topLabel: 'Lucía propone', top: 'Mercado', bottomLabel: 'Te toca', bottom: 'Decidir' },
@@ -146,7 +146,7 @@ export const es = {
     termsBody:
       'easycounts te ayuda a apuntar y repartir gastos con otras personas. Para usarla tienes que tener 18 años o más. Eres responsable de lo que apuntas en tus grupos. easycounts no es un banco, no mueve dinero y hoy no se conecta a ninguna cuenta bancaria: los pagos entre vosotros los hacéis fuera de la app y aquí solo se apuntan. Los gastos solo cuentan en los saldos cuando los aceptan las personas implicadas, salvo que el grupo active la aceptación automática. easycounts no da asesoramiento legal ni financiero. Puedes borrar tu cuenta en cualquier momento desde Perfil.',
     privacyBody:
-      'Responsables: Sergio y Jorge (easycounts). Te pedimos que confirmes que tienes 18 años o más; no guardamos tu fecha de nacimiento. Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde easycounts); la foto solo se sube si la adjuntas al gasto, y antes se le quitan la ubicación y los datos del móvil. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tu nombre; los informes y cierres de mes ya hechos sí lo conservan, y los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años guardamos aparte, por si hay una reclamación, qué versión de estos textos aceptaste, cuándo y que dijiste ser mayor de edad, con una huella cifrada de tu correo en lugar del correo y sin tu nombre; después se borra solo. Si entraste como invitado, sin correo, no queda nada. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
+      'Responsables: Sergio y Jorge (easycounts). Te pedimos que confirmes que tienes 18 años o más; no guardamos tu fecha de nacimiento. Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde easycounts); la foto solo se sube si la adjuntas al gasto, y antes se le quitan la ubicación y los datos del móvil. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Puedes corregir tus datos, borrar los recibos que hayas subido, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tu nombre, y los recibos que subiste, si no eliges borrarlos; los informes y cierres de mes ya hechos sí lo conservan, y los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años guardamos aparte, por si hay una reclamación, qué versión de estos textos aceptaste, cuándo y que dijiste ser mayor de edad, con una huella cifrada de tu correo en lugar del correo y sin tu nombre; después se borra solo. Si entraste como invitado, sin correo, no queda nada. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
   },
   tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
   demo: {
@@ -183,7 +183,7 @@ export const es = {
     simulatePay: 'Simular el pago',
     allSquare: 'Todo el piso, al día',
   },
-  /** Película de introducción. Los rótulos del metraje están en castellano; en otro idioma, versión nativa. */
+  /** Película de introducción: se dibuja en código, así que sus rótulos salen de aquí. */
   film: {
     hello: 'Hola',
     skip: 'Saltar',
@@ -191,7 +191,7 @@ export const es = {
     next: 'Siguiente',
     start: 'Crear mi primer grupo',
     close: 'Cerrar',
-    /** Rótulos de la versión nativa. `strong` va en melocotón. */
+    /** Una idea por escena. `strong`: la línea en azul claro. */
     scenes: [
       { lines: ['Hemos venido', 'a revolucionar', 'cómo compartes', 'tu dinero.'], strong: [1] },
       { lines: ['Comparte solo', 'lo que elijas.'], strong: [1] },
@@ -212,7 +212,7 @@ export const es = {
     you: 'Tú',
     and: 'y…',
     choose: '¿Quién?',
-    /** Quiénes son los demás, según el tipo. En el círculo va una persona o varias, nunca el grupo. */
+    /** Quiénes son los demás, según el tipo. En la barra va una persona o varias, nunca el grupo. */
     others: {
       pareja: 'Tu pareja',
       piso: 'Tus compis',
@@ -223,6 +223,7 @@ export const es = {
       otro: 'Los demás',
     },
     next: 'Continuar',
+    pickOne: 'Elige al menos una opción',
     missing: 'Elige al menos una opción para seguir.',
     back: 'Atrás',
     nameTitle: '¿Cómo lo llamamos?',
@@ -726,7 +727,7 @@ export const es = {
         'Decidid juntos qué gastos cuentan sin preguntar y cuáles necesitan permiso. Manda la regla de la categoría; dentro de ella, la de importe más bajo que cubre el gasto.',
       adminOnly: 'Solo quien administra el grupo puede cambiar las reglas. Todos las veis.',
       none: 'Sin reglas: todos los gastos piden permiso a las demás personas implicadas.',
-      noneAuto: 'Sin reglas: los gastos cuentan al apuntarlos (aceptar automáticamente está activado).',
+      noneAuto: 'Sin reglas: los gastos cuentan al apuntarlos, porque lo habéis aceptado todos.',
       modes: {
         preapproved: { title: 'Preaprobado', body: 'Cuenta al apuntarlo, sin preguntar.' },
         ask: { title: 'Pedir permiso', body: 'No cuenta hasta que lo aceptan las demás personas.' },
@@ -754,7 +755,7 @@ export const es = {
       docDays: 'Días para adjuntar el recibo',
       mode: 'Qué pasa',
       save: 'Guardar regla',
-      saved: 'Regla guardada.',
+      saved: 'Regla guardada. Si cuenta sin preguntar, empieza cuando la aceptéis todas las personas con cuenta.',
       delete: 'Quitar',
       deleted: 'Regla quitada.',
       cancel: 'Cancelar',
@@ -820,14 +821,23 @@ export const es = {
       add: 'Adjuntar foto del tique',
       pdf: 'Adjuntar un PDF',
       remove: 'Quitar recibo',
-      removeHint: 'Se puede hasta que otra persona decida. Después solo se puede cambiar.',
+      removeHint: 'Se puede hasta que otra persona decida. Después solo lo borra quien lo subió.',
       removeSure: 'Pulsa otra vez para quitarlo',
       removed: 'Recibo quitado.',
+      erase: 'Borrar recibo',
+      eraseHint: 'Lo subiste tú. El gasto sigue como está.',
+      eraseOld: (date: string) => `Borrar el recibo anterior, del ${date}`,
+      eraseOldHint: 'El gasto ya enseña otro. Este solo sigue guardado.',
+      eraseSure: 'Pulsa otra vez para borrarlo',
+      eraseSureHint:
+        'No se puede deshacer. El historial dirá que lo has borrado y quien aceptó el gasto podrá ponerlo en disputa.',
+      eraseOldSureHint: 'No se puede deshacer.',
+      erased: 'Recibo borrado. El gasto sigue como estaba.',
       replace: 'Cambiar recibo',
       view: 'Ver recibo',
       uploading: 'Subiendo…',
       added: 'Recibo adjuntado. Lo ven las personas del grupo.',
-      hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo y queda en el historial.',
+      hint: 'Foto o PDF de hasta 10 MB. Solo lo ven las personas de este grupo. Puedes borrarlo cuando quieras.',
       badType: 'Ese formato no vale. Usa una foto (JPG, PNG, WebP, HEIC) o un PDF.',
       heic: 'Este navegador no puede abrir fotos HEIC. Guárdala como JPG y vuelve a elegirla.',
       broken: 'La foto está dañada y no se ha subido. Prueba con otra.',
@@ -1066,7 +1076,40 @@ export const es = {
       saved: 'Reparto acordado guardado.',
     },
     autoAccept: 'Aceptar gastos automáticamente',
-    autoAcceptHint: 'Si lo activas, los gastos cuentan en el saldo nada más apuntarlos, sin que los demás los acepten.',
+    autoAcceptHint:
+      'Los gastos contarían nada más apuntarlos. Empieza cuando lo aceptáis todas las personas con cuenta; hasta entonces se pregunta cada gasto.',
+    agreement: {
+      title: 'Contar sin preguntar',
+      intro:
+        'Estos gastos entrarían en el saldo al apuntarlos, sin que nadie los acepte antes. Solo pasa si decís que sí todas las personas del grupo. Quien entró sin cuenta tiene que crearla antes. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
+      none: 'Aquí se pregunta cada gasto.',
+      introOn:
+        'Estos gastos entran en el saldo al apuntarlos, sin que nadie los acepte antes. Cualquiera puede retirarlo. Si cambian las reglas o entra alguien, se vuelve a preguntar.',
+      rulesHint: 'Todas las del grupo, también las que piden permiso.',
+      running: 'Aceptado por todos',
+      waiting: (n: number, of: number) => (n === 1 ? `Falta 1 de ${of}` : `Faltan ${n} de ${of}`),
+      missing: (names: string) => `En espera. Falta por aceptar: ${names}.`,
+      what: 'Qué contaría',
+      auto: 'Todos los gastos',
+      urgent: (days: number) =>
+        `Cuenta al apuntarlo. Sin el recibo en ${days} ${days === 1 ? 'día' : 'días'}, pasa a pedir permiso.`,
+      on: 'En marcha',
+      held: 'En espera: de momento se pregunta.',
+      who: 'Quién lo ha aceptado',
+      yes: 'Ha aceptado',
+      notYet: 'Aún no',
+      agree: 'Acepto que cuenten sin preguntar',
+      needsAccount: 'Para aceptarlo hace falta una cuenta. Mientras tanto se pregunta cada gasto, como hasta ahora.',
+      later: 'Prefiero que se pregunte',
+      agreed: 'Guardado. Puedes retirarlo cuando quieras.',
+      withdraw: 'Retirar mi acuerdo',
+      withdrawHint: 'Los gastos nuevos volverán a preguntarse. Los que ya cuentan no cambian.',
+      withdrawn: 'Retirado. Desde ahora se pregunta cada gasto.',
+      proposed:
+        'Propuesto. Empezará cuando lo aceptéis todas las personas. Quien entró sin cuenta tiene que crearla antes.',
+      banner: 'En este grupo se propone que algunos gastos cuenten sin preguntar. Falta tu respuesta.',
+      see: 'Ver qué cambia',
+    },
     export: {
       title: 'Exportar',
       hint: 'Descarga los gastos, pagos y saldos del grupo para tu gestoría, un abogado o tu archivo.',
@@ -1788,7 +1831,7 @@ export const es = {
     items: [
       {
         q: '¿Cuándo cuenta un gasto en el saldo?',
-        a: 'Cuando lo aceptan las personas con cuenta a las que toca. Hasta entonces sale como pendiente y no mueve el saldo. Un grupo puede poner reglas para que algunos gastos cuenten sin preguntar: están en «Reglas de aprobación».',
+        a: 'Cuando lo aceptan las personas con cuenta a las que toca. Hasta entonces sale como pendiente y no mueve el saldo. Un grupo puede acordar que algunos gastos cuenten sin preguntar: hace falta el sí de todas las personas con cuenta, y cualquiera puede retirarlo.',
       },
       {
         q: 'He añadido a alguien sin cuenta, ¿tiene que aceptar?',
@@ -1824,6 +1867,126 @@ export const es = {
     contact: 'Escribirnos',
     noContact: 'Todavía no tenemos un correo de atención. Lo pondremos aquí antes del lanzamiento.',
   },
+  reports: {
+    title: 'Denunciar',
+    titleExpense: 'Denunciar este gasto',
+    titlePerson: 'Denunciar a esta persona',
+    titlePublic: 'Denunciar un contenido',
+    rowHint: 'Insultos, amenazas o datos que no deberían estar',
+    quiet: 'Lo lee una persona de easycounts. En el grupo no aparece nada y no se avisa a nadie.',
+    intro:
+      'Para lo que incumple la ley o las condiciones, y para pedir que se quiten tus datos. No hace falta cuenta. Lo lee una persona de easycounts y no se avisa a nadie más.',
+    closed: 'El canal de denuncias todavía no está abierto. Si hay peligro ahora, llama al 112.',
+    reason: 'Qué pasa',
+    reasons: {
+      acoso: 'Insultos o acoso',
+      amenazas: 'Amenazas',
+      datos: 'Datos personales',
+      imagen: 'Una imagen íntima o de un menor',
+      falso: 'Suplantación o algo inventado',
+      otro: 'Otra cosa',
+      oponerse: 'Quiero que quitéis mis datos',
+      recurso: 'No estoy de acuerdo con una decisión',
+    },
+    hints: {
+      acoso: 'En un concepto, una nota, un mensaje o un nombre.',
+      amenazas: 'Alguien dice que va a hacer daño.',
+      datos: 'Tuyos o de otra persona, puestos sin permiso.',
+      imagen: 'En un recibo o en una foto.',
+      falso: 'Alguien se hace pasar por otra persona o inventa gastos para hacer daño.',
+      otro: 'Cuéntalo abajo.',
+      oponerse: 'Aparezco en un grupo y no quiero.',
+      recurso: 'Se retiró algo mío, se bloqueó mi cuenta o no se hizo nada.',
+    },
+    danger: 'Si hay peligro ahora, no esperes nuestra respuesta: llama al 112.',
+    call: 'Llamar al 112',
+    disagree:
+      'Si solo no estás de acuerdo con el importe, vuelve al gasto y recházalo o ábrelo en disputa: es más rápido.',
+    where: 'Dónde está',
+    whereHint: 'El grupo, la persona o el enlace. Sin esto no podremos encontrarlo.',
+    text: 'Qué ha pasado',
+    textOptional: 'Algo más que debamos saber (opcional)',
+    email: 'Tu correo (opcional)',
+    emailHint: 'Para poder preguntarte. Sin él, mira la respuesta aquí con la referencia.',
+    honest: 'Al enviarlo dices que, hasta donde sabes, lo que cuentas es cierto.',
+    send: 'Enviar',
+    pickReason: 'Elige qué pasa.',
+    whereMissing: 'Di dónde está: el grupo, la persona o el enlace.',
+    textMissing: 'Cuenta qué ha pasado, aunque sea en una frase.',
+    sent: 'Recibido',
+    circle: { yours: 'Tú', report: 'Denuncia', ours: 'easycounts', received: 'Recibida' },
+    reference: 'Referencia',
+    copy: 'Copiar',
+    copied: 'Copiada',
+    sentBody:
+      'La leerá una persona. Para ver la respuesta, abre Ayuda, entra en «Denunciar» y escribe esta referencia.',
+    keepSafe: 'No se vuelve a enseñar. Guárdala donde solo la veas tú.',
+    done: 'Hecho',
+    write: 'Escribirnos',
+    helpHint: 'Un contenido, una persona, o que quitemos tus datos',
+    check: {
+      section: 'Ya envié una',
+      action: 'Ver la respuesta',
+      bad: 'La referencia tiene diez letras y números, como A1B2C-3D4E5.',
+      none: 'No encontramos esa referencia. Puede estar mal escrita o tener más de un año.',
+      waiting: 'Recibida. Todavía no hay respuesta.',
+      sentOn: (d: string) => `Enviada el ${d}`,
+      decided: (d: string) => `Respondida el ${d}`,
+      appeal:
+        'Si no estás de acuerdo, envía otra con el motivo «No estoy de acuerdo con una decisión» y esta referencia.',
+    },
+    outcomes: {
+      nada: 'La hemos revisado y no hemos retirado nada.',
+      ocultar: 'La hemos revisado y hemos retirado el contenido.',
+      mostrar: 'Lo hemos vuelto a revisar y el contenido se queda.',
+      bloquear: 'La hemos revisado y hemos bloqueado la cuenta.',
+      desbloquear: 'Lo hemos vuelto a revisar y la cuenta puede usarse otra vez.',
+    },
+  },
+  withoutAccount: {
+    title: 'Apareces sin cuenta',
+    heading: 'Alguien lleva cuentas contigo',
+    intro:
+      'easycounts es una app para repartir gastos. Quien te ha pasado este enlace te ha apuntado en un grupo. Tú no tienes cuenta y no has aceptado nada.',
+    circle: { other: 'Otra persona', writes: 'Lo apunta', you: 'Tú, sin cuenta' },
+    sections: [
+      {
+        title: 'Qué se guarda de ti',
+        lines: [
+          'El nombre que te han puesto, los gastos en los que apareces con su importe, y los pagos a tu nombre.',
+          'No tenemos tu correo ni tu teléfono, salvo que alguien los haya escrito en una nota.',
+        ],
+      },
+      {
+        title: 'Quién lo ve',
+        lines: ['Las personas de ese grupo y a quien ellas enseñen un informe. No lo usamos para publicidad.'],
+      },
+      {
+        title: 'Qué puedes pedir',
+        lines: [
+          'Saber qué hay, corregirlo, o que quitemos tu nombre. Los importes se quedan, sin decir de quién son, para que las cuentas del grupo sigan cuadrando.',
+          'También puedes pedírselo a quien te apuntó: puede cambiar tu nombre en el momento.',
+          'Si no te respondemos bien, puedes reclamar en la Agencia Española de Protección de Datos (aepd.es).',
+        ],
+      },
+      {
+        title: 'Si quieres decidir tú',
+        lines: ['Pide una invitación. Al entrar te quedas con tu sitio y ningún gasto nuevo cuenta sin tu sí.'],
+      },
+    ],
+    ask: 'Pedir que quitéis mis datos',
+    tell: {
+      title: (n: string | null) => (n ? `¿Lo sabe ${n}?` : '¿Lo sabe esa persona?'),
+      body: 'Guardamos su nombre y sus gastos, así que tiene derecho a saberlo. Si es un hijo tuyo pequeño, basta con que lo sepan sus padres. easycounts no le avisa: mándaselo tú.',
+      message: (n: string | null, url: string) =>
+        `Hola${n ? `, ${n}` : ''}. Llevo unas cuentas en easycounts y apareces en ellas con tu nombre. Aquí pone qué se guarda y cómo pedir que se quite: ${url}`,
+      share: 'Enviar el mensaje',
+      copied: 'Mensaje copiado',
+      knows: 'Ya lo sabe',
+      unsafe: 'No es seguro',
+      notStored: 'No guardamos tu respuesta. Este aviso deja de salir en este dispositivo.',
+    },
+  },
   deleteHelp: {
     title: 'Borrar tu cuenta de easycounts',
     how: 'Cómo se borra',
@@ -1836,7 +1999,7 @@ export const es = {
     goesBody: 'Tu perfil, tu foto, tus permisos y tu acceso.',
     stays: 'Se queda',
     staysBody:
-      'Los gastos y pagos que compartiste, en cada grupo, para que las cuentas de los demás sigan cuadrando, sin tu nombre. Los informes y los cierres de mes que ya se hicieron sí lo conservan, porque muestran cómo estaban las cuentas ese día. Los grupos en los que no queda nadie más con cuenta se borran enteros, con sus recibos. Durante tres años queda aparte la prueba de que aceptaste las condiciones, sin tu nombre ni tu correo.',
+      'Los gastos y pagos que compartiste, en cada grupo, para que las cuentas de los demás sigan cuadrando, sin tu nombre. Los recibos que subiste, salvo que marques que se borren. Los informes y los cierres de mes que ya se hicieron sí lo conservan, porque muestran cómo estaban las cuentas ese día. Los grupos en los que no queda nadie más con cuenta se borran enteros, con sus recibos. Durante tres años queda aparte la prueba de que aceptaste las condiciones, sin tu nombre ni tu correo.',
     signIn: 'Entrar para borrarla',
     now: 'Ir a borrar mi cuenta',
     cannot: '¿No puedes entrar? Escríbenos desde el correo de la cuenta.',
@@ -1888,8 +2051,28 @@ export const es = {
     legalTerms: 'Condiciones de uso',
     legalPrivacy: 'Política de privacidad',
     myData: 'Descargar mis datos',
-    myDataHint: 'Un archivo JSON con tu perfil, consentimientos, grupos, gastos, pagos y decisiones. Gratis.',
+    myDataHint:
+      'Un ZIP con tu perfil, tus grupos, gastos, pagos y decisiones, tu foto y los recibos que subiste. Gratis.',
     myDataDone: 'Listo: tus datos están en el archivo.',
+    myDataParts: (n: number) => `Listo: tus datos están en ${n} archivos.`,
+    myDataMissing: (n: number) =>
+      n === 1
+        ? 'Tus datos están en el archivo, pero falta una foto o un recibo que no se ha podido leer. Prueba otra vez más tarde.'
+        : `Tus datos están en el archivo, pero faltan ${n} fotos o recibos que no se han podido leer. Prueba otra vez más tarde.`,
+    myDataReadme: {
+      file: 'LEEME.txt',
+      intro: [
+        'Tus datos en easycounts.',
+        '',
+        'mis-datos.json: todo lo que guardamos de ti, en un formato que otras aplicaciones pueden leer.',
+        'recibos: los que subiste tú, en una carpeta por gasto. El nombre de la carpeta es el identificador del gasto en mis-datos.json.',
+        'informes: los que generaste. Incluyen datos de las otras personas del grupo: piensa a quién se los enseñas.',
+        'foto: la de tu perfil, si tienes.',
+        '',
+        'Si pesa mucho, sale en varias partes. La última lleva mis-datos.json.',
+      ].join('\n'),
+      missing: '\nEstos archivos no se han podido leer. Descarga tus datos otra vez más tarde:',
+    },
     myDataFailed: 'No se han podido preparar tus datos. Inténtalo de nuevo.',
     deleteAccount: 'Borrar mi cuenta',
     version: (v: string) => `Versión ${v}`,
@@ -1902,6 +2085,12 @@ export const es = {
     staysHow: 'sin tu nombre',
     title: 'Borrar tu cuenta',
     body: 'Se borrarán tu perfil, tu foto, tus permisos y tu acceso. Los gastos que compartiste se quedan en cada grupo, sin tu nombre, para que las cuentas de los demás sigan cuadrando. Los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años queda aparte la prueba de que aceptaste las condiciones, sin tu nombre ni tu correo. No se puede deshacer.',
+    receipts: 'Borrar también mis recibos',
+    receiptsHint: (n: number) =>
+      n === 1
+        ? 'Subiste uno. Si no lo borras, se queda en su gasto para el grupo.'
+        : `Subiste ${n}. Si no los borras, se quedan en sus gastos para el grupo.`,
+    receiptsFailed: 'No se han podido borrar tus recibos, así que tu cuenta sigue aquí. Inténtalo de nuevo.',
     submit: 'Borrar mi cuenta para siempre',
     cancel: 'Cancelar',
   },
@@ -1931,9 +2120,9 @@ export const es = {
       restart: 'Volver al inicio',
     },
   },
-  /** El círculo como interfaz: lo que dice la mitad de abajo. */
+  /** El símbolo como interfaz: lo que dicen sus barras. */
   circle: {
-    joinDemo: 'Junta para simular',
+    joinDemo: 'Alinea las barras para simular',
     pays: (name: string) => `Paga ${name}`,
     paid: (name: string) => `Pagó ${name}`,
     gets: 'Cobra',
@@ -1941,7 +2130,7 @@ export const es = {
     owedSide: 'Se les debe',
     owesSide: 'Deben',
     dial: 'Tu parte del gasto',
-    dialHint: 'Arrastra la línea para repartir',
+    dialHint: 'Mueve el punto para repartir',
     dialNow: (pct: string, mine: string, rest: string) => `${pct} % para ti · ${mine} y ${rest}`,
     part: 'Tu parte',
     rest: (n: number) => (n === 1 ? 'La otra persona' : `Los otros ${n}`),
@@ -1962,8 +2151,8 @@ export const es = {
     allOfYou: 'Todo el grupo',
     squareLabel: 'Cuentas cerradas',
     squareTitle: 'Nadie debe nada',
-    joinDecide: 'Junta para revisar',
-    joinSettle: 'Junta para liquidar',
+    joinDecide: 'Alinea las barras para revisar',
+    joinSettle: 'Alinea las barras para liquidar',
   },
   design: {
     inFavor: 'A tu favor',

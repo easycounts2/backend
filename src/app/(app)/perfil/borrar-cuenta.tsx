@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
-import { Button, Notice, Screen, Text } from '@/components/ui';
+import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
+import { Button, ListRow, Notice, Screen, Text } from '@/components/ui';
+import { eraseMyReceipts, myReceipts } from '@/features/expenses/api';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
 import { useProfile } from '@/lib/profile';
 import { goBackOr } from '@/lib/upFrom';
+import { useFocusLoad } from '@/lib/useFocusLoad';
 
 /**
  * Borrar la cuenta desde la app (obligatorio en App Store y Google Play). Tres toques desde la app:
@@ -15,14 +17,37 @@ import { goBackOr } from '@/lib/upFrom';
  */
 export default function DeleteAccount() {
   const { deleteAccount } = useProfile();
-  const size = Math.min(useCircleSize(460), 320);
+  const size = Math.min(useMarkSize(460), 320);
   const d = t.deleteAccount;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Cuántos recibos subí. Mientras no se sabe, no se ofrece borrarlos. */
+  const [receipts, setReceipts] = useState(0);
+  const [erase, setErase] = useState(false);
+  useFocusLoad(
+    useCallback(async () => {
+      setReceipts(
+        await myReceipts().then(
+          (l) => l.length,
+          () => 0,
+        ),
+      );
+    }, []),
+  );
 
   async function submit() {
     setBusy(true);
     setError(null);
+    // Antes que nada: después ya no hay cuenta con la que borrarlos. Si falla, no se borra nada más.
+    if (erase && receipts) {
+      try {
+        await eraseMyReceipts();
+      } catch {
+        setError(d.receiptsFailed);
+        setBusy(false);
+        return;
+      }
+    }
     try {
       // El aviso de baja sale antes de borrar (sin datos personales); después se borra todo lo local de métricas.
       await analytics.track('account_deleted', { reason: 'none' }).catch(() => null);
@@ -42,29 +67,29 @@ export default function DeleteAccount() {
       </Text>
       {/* Lo que se va y lo que se queda, separados del todo: es lo único que hay que entender aquí. */}
       <View style={styles.circle}>
-        <LivingCircle
+        <LivingMark
           size={size}
           open={1}
           top={{
             label: `${d.goes}: ${d.goesWhat}`,
-            children: <CircleFace size={size} height={size / 2} side="top" label={d.goes} word={d.goesWhat} />,
+            children: <BarFace label={d.goes} word={d.goesWhat} />,
           }}
           bottom={{
             label: `${d.stays}: ${d.staysWhat}`,
-            children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="bottom"
-                label={d.stays}
-                word={d.staysWhat}
-                line={d.staysHow}
-              />
-            ),
+            children: <BarFace label={d.stays} word={d.staysWhat} line={d.staysHow} />,
           }}
         />
       </View>
       <Text>{d.body}</Text>
+      {receipts ? (
+        <ListRow
+          label={d.receipts}
+          hint={d.receiptsHint(receipts)}
+          value={erase}
+          onValueChange={setErase}
+          disabled={busy}
+        />
+      ) : null}
       <Notice message={error} />
       <Button label={t.deleteAccount.submit} variant="danger" loading={busy} onPress={submit} />
       <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => goBackOr('/perfil')} />

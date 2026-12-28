@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, space, touchTarget, useTheme } from '@/theme';
@@ -46,12 +47,16 @@ export function ChipChecks<T extends string>({
   options,
   values,
   onChange,
+  icon,
 }: {
   label: string;
   options: readonly { value: T; label: string }[];
   values: readonly T[];
   onChange: (values: T[]) => void;
+  /** Dibujo que acompaña al texto; el lector de pantalla no lo lee. */
+  icon?: (value: T, color: string) => ReactNode;
 }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.chips} role="group" accessibilityLabel={label}>
       {options.map((o) => {
@@ -61,6 +66,7 @@ export function ChipChecks<T extends string>({
             key={o.value}
             role="checkbox"
             label={o.label}
+            icon={icon?.(o.value, selected ? colors.primary : colors.textMuted)}
             selected={selected}
             onPress={() => onChange(selected ? values.filter((v) => v !== o.value) : [...values, o.value])}
           />
@@ -75,12 +81,14 @@ function Chip({
   label,
   selected,
   disabled,
+  icon,
   onPress,
 }: {
   role: 'radio' | 'checkbox';
   label: string;
   selected: boolean;
   disabled?: boolean;
+  icon?: ReactNode;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -102,6 +110,7 @@ function Chip({
           backgroundColor: selected ? colors.primarySoft : colors.surface,
         },
       ]}>
+      {icon}
       <Text variant="bodyStrong" tone={selected ? 'primary' : 'default'}>
         {label}
       </Text>
@@ -119,6 +128,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
     borderWidth: 1.5,
+    flexDirection: 'row',
+    gap: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

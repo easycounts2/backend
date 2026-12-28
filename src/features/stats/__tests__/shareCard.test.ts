@@ -2,7 +2,7 @@ import { drawShareCard, type Ctx2D } from '../drawShareCard';
 import { shareCardAlt, shareCardText } from '../shareCard';
 import { shareableSummary, type MonthStats } from '../stats';
 
-const palette = { pino: '#1F5442', alba: '#F2A25C', tinta: '#14201B', tiza: '#FAFAF7' };
+const palette = { noche: '#113A78', cielo: '#97C9FD', papel: '#F6F9FD' };
 
 function fakeCtx() {
   const texts: string[] = [];
@@ -61,7 +61,7 @@ describe('tarjeta para compartir', () => {
     const { ctx, texts, fills } = fakeCtx();
     drawShareCard(ctx, text, 1080, palette);
     expect(texts).toEqual(expect.arrayContaining([text.count, ...text.top, text.closing, 'easycounts']));
-    expect(fills[0]).toBe(palette.tiza);
-    expect(fills).toEqual(expect.arrayContaining([palette.pino, palette.alba]));
+    expect(fills[0]).toBe(palette.noche);
+    expect(fills).toEqual(expect.arrayContaining([palette.papel, palette.cielo]));
   });
 });

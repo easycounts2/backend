@@ -4,15 +4,16 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
 import { Avatar, ChipGroup, ListRow, Notice, Screen, Section, Text, useToast } from '@/components/ui';
 import { t } from '@/i18n';
 import { type LangPreference, langPreference } from '@/i18n/preference';
 import { changeLanguage } from '@/lib/language';
 import { useDiscreet } from '@/lib/discreet';
-import { fetchMyData, myDataFileName } from '@/features/account/myData';
+import { fetchMyData } from '@/features/account/myData';
+import { deliverMyData, readMyFile } from '@/features/account/myDataFiles';
 import { pendingCount } from '@/features/expenses/outboxStore';
-import { shareJson } from '@/features/expenses/share';
+import { shareZip } from '@/features/expenses/share';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import { useAnalyticsConsent } from '@/lib/analytics/useConsent';
 import { useAppLock } from '@/lib/appLock';
@@ -29,7 +30,7 @@ export default function ProfileTab() {
   const metrics = useAnalyticsConsent();
   const catSuggest = useCategorySuggest();
   const discreet = useDiscreet();
-  const size = Math.min(useCircleSize(480), 300);
+  const size = Math.min(useMarkSize(480), 300);
   const lock = useAppLock();
   const push = usePush();
   const theme = useTheme();
@@ -76,9 +77,11 @@ export default function ProfileTab() {
     setExporting(true);
     setNotice(null);
     try {
-      const data = await fetchMyData(session.user.id, session.user.email ?? null);
-      await shareJson(myDataFileName(), JSON.stringify(data, null, 2));
-      toast({ message: t.profile.myDataDone });
+      const { data, files } = await fetchMyData(session.user.id, session.user.email ?? null);
+      const { missing, parts } = await deliverMyData(data, files, readMyFile, shareZip);
+      // Que falte algo se queda escrito en la pantalla; un aviso que se va solo no bastaría.
+      if (missing) setNotice(t.profile.myDataMissing(missing));
+      else toast({ message: parts > 1 ? t.profile.myDataParts(parts) : t.profile.myDataDone });
     } catch {
       setNotice(t.profile.myDataFailed);
     } finally {
@@ -103,7 +106,7 @@ export default function ProfileTab() {
 
       {/* La privacidad no es un interruptor perdido en una lista: es media pantalla que desaparece. */}
       <View style={styles.circle}>
-        <LivingCircle
+        <LivingMark
           size={size}
           open={0.3}
           veiled={discreet.hidden}
@@ -111,27 +114,13 @@ export default function ProfileTab() {
           top={{
             label: discreet.hidden ? t.design.veiled : t.design.visible,
             children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="top"
-                label={t.design.amounts}
-                word={discreet.hidden ? t.design.veiledWord : t.design.visibleWord}
-              />
+              <BarFace label={t.design.amounts} word={discreet.hidden ? t.design.veiledWord : t.design.visibleWord} />
             ),
           }}
           bottom={{
             label: t.design.discreetOff,
             onPress: discreet.toggle,
-            children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="bottom"
-                label={t.design.discreet}
-                word={t.design.discreetOff}
-              />
-            ),
+            children: <BarFace label={t.design.discreet} word={t.design.discreetOff} />,
           }}
         />
         <Text variant="caption" tone="muted" style={styles.center}>

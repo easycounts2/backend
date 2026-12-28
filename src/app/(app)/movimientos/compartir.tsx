@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { SplitCircle, useCircleSize } from '@/components/brand';
+import { Mark, useMarkSize } from '@/components/brand';
 import {
   Amount,
   Avatar,
@@ -21,12 +21,14 @@ import { type CurrencyCode, splitExpense } from '@/domain';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
 import { sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
+import { isRunning } from '@/features/expenses/agreement';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
 import { formatDateEs } from '@/features/expenses/rules';
+import { useAgreement } from '@/features/expenses/useAgreement';
 import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { t } from '@/i18n';
 import { space } from '@/theme';
 import { goBackOr } from '@/lib/upFrom';
@@ -38,7 +40,7 @@ import { goBackOr } from '@/lib/upFrom';
 export default function ShareMovement() {
   const { tx: txId, group: suggestedGroup } = useLocalSearchParams<{ tx: string; group?: string }>();
   const bank = useBank();
-  const size = Math.min(useCircleSize(460), 300);
+  const size = Math.min(useMarkSize(460), 300);
   const { data: groups, loading: loadingGroups } = useGroups();
   const [groupId, setGroupId] = useState<string | null>(suggestedGroup ?? null);
   const [concept, setConcept] = useState<string | null>(null);
@@ -56,6 +58,11 @@ export default function ShareMovement() {
     return () => clearInterval(id);
   }, [done]);
 
+  const userId = bank.userId;
+  const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
+  const group = writable.find((g) => g.id === (groupId ?? (writable.length === 1 ? writable[0].id : null)));
+  const { agreement } = useAgreement(group?.id);
+
   const tx = bank.transactions.find((x) => x.id === txId);
   if (bank.loading || bank.syncing || loadingGroups) {
     return (
@@ -65,10 +72,6 @@ export default function ShareMovement() {
     );
   }
 
-  const userId = bank.userId;
-  const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
-  const group = writable.find((g) => g.id === (groupId ?? (writable.length === 1 ? writable[0].id : null)));
-
   if (done) {
     const left = Math.max(0, Math.ceil((done.until - now) / 1000));
     return (
@@ -77,7 +80,7 @@ export default function ShareMovement() {
         <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
           {s.done}
         </Text>
-        <SplitCircle size={200} settle />
+        <Mark size={200} settle />
         <Notice tone={notice?.tone ?? 'info'} message={notice?.message} />
         <Button
           label={s.seeExpense}
@@ -193,7 +196,7 @@ export default function ShareMovement() {
 
       {group ? (
         <View style={styles.circle}>
-          <ExpenseCircle
+          <ExpenseMark
             size={size}
             mine={mine}
             total={preview.amountCents}
@@ -238,7 +241,7 @@ export default function ShareMovement() {
             </Fragment>
           ))}
           <Text variant="caption" tone="muted" style={styles.foot}>
-            {`${s.splitHint} ${group.auto_accept ? s.autoAccept : s.approval}`}
+            {`${s.splitHint} ${isRunning(agreement, null) ? s.autoAccept : s.approval}`}
           </Text>
         </Section>
       ) : null}

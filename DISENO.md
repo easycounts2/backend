@@ -1,7 +1,76 @@
 # Diseño y movimiento de easycounts
 
 Fuente de verdad del sistema visual y de movimiento. Lo que aquí se nombra existe en el código:
-tokens en `src/theme/tokens.ts`, círculo en `src/components/brand/`, vibración en `src/lib/haptics.ts`.
+tokens en `src/theme/tokens.ts`, símbolo en `src/components/brand/`, vibración en `src/lib/haptics.ts`.
+
+**Vigente desde el 27/12/2026: §0.** Donde los apartados siguientes hablan de círculo partido, mitades, pino, menta, alba,
+tiza o metraje, cuentan cómo se llegó hasta aquí: la forma y el color ya son los de §0. Siguen valiendo las reglas de
+movimiento, vibración, texto y comprobación.
+
+## 0. Marca nueva (27/12/2026)
+
+La forma sale del logo definitivo del Drive (Kit de marca > Propuestas def): un anillo abierto, la «C», con dos barras
+iguales dentro, el «=». El color lo pidió Sergio el 27/12: azules, no verdes. Los valores exactos son propuesta de Claude.
+
+### 0.1 Color y letra
+
+| Nombre | Valor | Dónde |
+| --- | --- | --- |
+| Noche | `#113A78` | Anillo, acciones, icono, película |
+| Azul | `#0D6AD7` | Barras: lo que ya cuenta |
+| Cielo | `#97C9FD` | Lo que espera. En oscuro, las barras y las acciones |
+| Bruma | `#DCE9FA` | Superficies tranquilas |
+| Tinta | `#111B2E` | Texto |
+| Papel | `#F6F9FD` | Fondo |
+
+Un solo tono, sin degradados ni segundo acento. Rojo solo para errores. Letra: Onest, la misma del nombre en el logo, que va
+trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro y oscuro y que la gama siga siendo azul.
+
+### 0.2 El símbolo es la interfaz
+
+| Pieza | Qué dice |
+| --- | --- |
+| Anillo | El total o el grupo |
+| Barra de arriba | Lo tuyo, lo que ya está hecho |
+| Barra de abajo | Lo de los demás, lo que toca ahora |
+| Largo de las barras | El importe: la mayor va entera y la otra guarda la proporción exacta (`barLengths`) |
+| Iguales, a ras y del mismo azul: «=» | Al día. Solo si es verdad |
+| La de abajo fuera y en cielo | Algo espera una decisión |
+| La de arriba corrida hacia dentro | Falta liquidar |
+| La de abajo guardada, con su contorno | Modo discreto. Los largos se igualan para no delatar importes |
+| Gris | Ya no cuenta |
+
+- `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.
+- El texto se adapta a la barra (`BarFace`): si no cabe dentro, sale a su lado. Una barra más corta que su alto acaba en punto.
+- Gesto: llevar la barra de abajo a ras de la otra **abre** el paso siguiente. Nunca acepta ni paga. La pista va debajo.
+- Repartir: un asa entre las dos barras (`SplitDial`), con imán en partes iguales. También con teclado y lector de pantalla.
+- Saldos: `BalanceBars`, una barra por persona a los dos lados de un eje. Los dos lados suman siempre lo mismo.
+- Viaje entre pantallas: el símbolo de la fila crece hasta ser el del grupo; las proporciones del logo se funden en las de la app.
+
+### 0.3 Película
+
+Ya no hay vídeo: se dibuja en código con el mismo símbolo, en unos 14 s y sin sonido. Saluda por el nombre, la noche sale del
+anillo, cuatro ideas (cada una, un gesto de las barras), logo con el lema y vuelo hasta «Tu primer grupo». Con movimiento
+reducido son las mismas escenas quietas, a ritmo de «Siguiente». La app pesa menos: se van tres vídeos y `expo-video`.
+
+### 0.4 Rutas valoradas
+
+| Ruta | Juicio |
+| --- | --- |
+| Cambiar solo colores y logo, y dejar el círculo partido dentro | Descartada: dos marcas en una app |
+| Importes dentro de las barras y el anillo como total | **Elegida**: el «=» dice «al día» sin explicarlo |
+| El anillo como gráfico de sectores | Descartada: rompe el logo, que siempre abre a la derecha |
+
+### 0.5 Imágenes
+
+`node scripts/marca/generar.cjs [carpeta]` saca del código el icono, las portadas de arranque, los de la web, la tarjeta de
+enlace y, si se le da una carpeta, el kit suelto en SVG y PNG. No se retocan a mano.
+
+### 0.6 Autoevaluación
+
+Claude, sobre capturas; no es una aprobación. Grupo 9,3 · Grupos 9 · Gasto 9 · Repartir 9,1 · Liquidar 9 · Saldos 9 · Bienvenida
+9 · Invitación 9 · Película 9,2 · Estadísticas 8,8 (la barra pequeña queda en un punto; se entiende por la cifra) · Movimientos
+8,7 (lista correcta, sin momento propio). Falta verlo en un móvil real.
 
 ## 1. Auditoría visual de partida (sin tocar código)
 
@@ -553,3 +622,15 @@ La franja de la hora es parte de la pantalla: mismo color que lo que tiene debaj
 ## 15. La edad (27/12/2026)
 
 `AgeCheck`: casilla, y al intentarlo sin marcar, borde rojo y una frase que dice por qué. En el registro cuenta como cuarto paso del círculo: se cierra al marcarla. En la invitación va en la barra fija, pegada al botón. Sin fecha de nacimiento, sin pantalla aparte y sin tono de reproche.
+
+## 16. Contar sin preguntar (27/12/2026)
+
+`grupos/[id]/acuerdo`: el círculo partido es el acuerdo. Las mitades se separan según cuántas personas faltan y se juntan con el sí de todas; debajo, «Falta 1 de 2». Después, qué contaría y quién ha dicho que sí. Los dos botones van fijos y juntos: aceptar, o «Prefiero que se pregunte», que no riñe ni insiste. En el grupo solo sale un aviso a quien falta, y desaparece si prefiere que no.
+
+## 17. Borrar un recibo (27/12/2026)
+
+En el gasto, dentro de «Recibo», una fila por cada recibo que subiste tú: el que se ve y los que cambiaste. El segundo toque confirma en la misma fila, y es ahí donde se dice que queda escrito y que se puede disputar. En «Borrar tu cuenta», un interruptor bajo el texto, apagado, solo si subiste alguno.
+
+## 18. Denunciar y aparecer sin cuenta (27/12/2026)
+
+«Denunciar» va al final del gasto y de la ficha de cada persona, como texto y sin rojo: está cuando se busca y no acusa a nadie. Al enviarla, las mitades encajan («Denuncia» y «Recibida»), con la referencia por encima del círculo. En `/sin-cuenta` la mitad de abajo es solo un contorno: esa persona aún no ha dicho nada.

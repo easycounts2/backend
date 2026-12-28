@@ -1,9 +1,9 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
 import { t } from '@/i18n';
-import { livingCircle as lc, space } from '@/theme';
+import { space } from '@/theme';
 
 import { roleLabel } from './kinds';
 import type { InvitationPreview } from './types';
@@ -13,7 +13,7 @@ type Props = {
     InvitationPreview,
     'group_name' | 'group_kind' | 'role' | 'invited_by' | 'members' | 'needs_approval'
   >;
-  /** Para quien invita, la mitad de arriba es «Tú». */
+  /** Para quien invita, la barra de arriba es «Tú». */
   top?: string;
   /** Cómo se llama quien entra. Vacío mientras no lo haya escrito. */
   guest?: string;
@@ -26,39 +26,30 @@ type Props = {
   preview?: boolean;
 };
 
-/** El círculo cede sitio en pantallas bajas: el campo, lo legal y el botón se ven sin desplazar. */
+/** El símbolo cede sitio en pantallas bajas: el campo, lo legal y el botón se ven sin desplazar. */
 const SIZE = 236;
 const SHARE = 0.29;
 
 /**
- * Lo que ve quien abre un enlace: la mitad de arriba es quien invita y la de abajo lleva su nombre.
- * Al entrar, el círculo se cierra. La misma pieza sirve de vista previa para quien invita.
+ * Lo que ve quien abre un enlace: la barra de arriba es quien invita y la de abajo lleva su nombre.
+ * Al entrar, las dos quedan a ras. La misma pieza sirve de vista previa para quien invita.
  */
 export function InvitationCard({ invitation: i, top, guest, open = 1, title, body, preview }: Props) {
-  const size = Math.min(useCircleSize(), SIZE, useWindowDimensions().height * SHARE);
+  const size = Math.min(useMarkSize(), SIZE, useWindowDimensions().height * SHARE);
   const who = guest?.trim() || t.join.you;
   return (
     <View style={styles.card}>
-      {/* Alto fijo: al cerrarse, lo de debajo no salta. */}
-      <View style={{ height: size * (1 + lc.closed + lc.open) }}>
-        <LivingCircle
+      <View>
+        <LivingMark
           size={size}
           open={open}
           top={{
             label: top ?? t.join.half(i.invited_by),
-            children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="top"
-                label={top ? undefined : t.join.invites}
-                word={top ?? i.invited_by}
-              />
-            ),
+            children: <BarFace label={top ? undefined : t.join.invites} word={top ?? i.invited_by} />,
           }}
           bottom={{
             label: who,
-            children: <CircleFace size={size} height={size / 2} side="bottom" label={t.join.and} word={who} />,
+            children: <BarFace label={t.join.and} word={who} />,
           }}
         />
       </View>

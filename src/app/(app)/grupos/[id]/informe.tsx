@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
-import { DuoCircle } from '@/components/brand';
+import { DuoMark } from '@/components/brand';
 import { LoadState } from '@/components/LoadState';
 import { Button, Section, ChipGroup, Notice, Screen, Text, TextField } from '@/components/ui';
 import { expenseErrorMessage } from '@/features/expenses/api';
@@ -120,7 +120,7 @@ function LegalScreen() {
         {L.screenTitle}
       </Text>
       {/* Quién ve el historial: el grupo y, solo si todos lo aprueban, alguien de fuera. */}
-      <DuoCircle
+      <DuoMark
         open={active ? 0 : current ? 1 : 0.4}
         outline={current ? undefined : L.circle.nobody}
         top={{ label: L.circle.groupSees, word: L.circle.everything }}

@@ -132,11 +132,11 @@ export function buildReportHtml(
 
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${escapeHtml(group.name)}</title>
 <style>
-body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#14201B;margin:32px;font-size:12px}
-h1{color:#1F5442;font-size:22px;margin:0 0 4px}h2{color:#1F5442;font-size:15px;margin:24px 0 8px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #E3E6E1}
-th{font-size:11px;color:#55615B;text-transform:uppercase;letter-spacing:.04em}.n{text-align:right;font-variant-numeric:tabular-nums}
-.muted{color:#55615B}
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#111B2E;margin:32px;font-size:12px}
+h1{color:#113A78;font-size:22px;margin:0 0 4px}h2{color:#113A78;font-size:15px;margin:24px 0 8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #DDE4EE}
+th{font-size:11px;color:#55637A;text-transform:uppercase;letter-spacing:.04em}.n{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:#55637A}
 </style></head><body>
 <h1>${escapeHtml(group.name)}</h1>
 <p class="muted">${escapeHtml(e.generated(generatedAt))} · ${escapeHtml(e.onlyAccepted)}</p>

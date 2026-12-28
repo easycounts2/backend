@@ -3,6 +3,7 @@ import { router, Stack } from 'expo-router';
 import { Fragment, useState } from 'react';
 
 import { ListRow, Rule, Screen, Section, Text } from '@/components/ui';
+import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { env } from '@/lib/env';
 
@@ -10,7 +11,8 @@ import { env } from '@/lib/env';
 export default function Help() {
   const h = t.help;
   const [open, setOpen] = useState<string | null>(null);
-  const email = env.EXPO_PUBLIC_CONTACT_EMAIL;
+  const channel = useReportChannel();
+  const email = env.EXPO_PUBLIC_CONTACT_EMAIL ?? channel?.email;
   return (
     <Screen title={h.title}>
       <Stack.Screen options={{ title: h.title }} />
@@ -33,6 +35,12 @@ export default function Help() {
         <ListRow label={h.delete} hint={h.deleteHint} onPress={() => router.push('/borrar-cuenta')} />
         <Rule />
         <ListRow label={t.safety.open} hint={t.safety.openHint} onPress={() => router.push('/seguridad')} />
+        {channel?.open ? (
+          <>
+            <Rule />
+            <ListRow label={t.reports.title} hint={t.reports.helpHint} onPress={() => router.push('/denunciar')} />
+          </>
+        ) : null}
       </Section>
       {email ? (
         <Section>

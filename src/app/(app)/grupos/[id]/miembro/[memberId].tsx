@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,6 +12,8 @@ import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
 import { assignableRoles, canRemove, canWrite, myMember } from '@/features/groups/rules';
 import type { MemberRole } from '@/features/groups/types';
+import { useReportChannel } from '@/features/reports/api';
+import { TellThem } from '@/features/reports/TellThem';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme';
@@ -26,6 +28,7 @@ export default function MemberDetail() {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
 
+  const channel = useReportChannel();
   const [askOwner, setAskOwner] = useState(false);
   const [askRemove, setAskRemove] = useState<string | null>(null);
 
@@ -101,6 +104,8 @@ export default function MemberDetail() {
 
       <Notice message={notice?.message} tone={notice?.tone} />
 
+      {renamable ? <TellThem memberId={member.id} name={member.display_name} /> : null}
+
       {renamable ? (
         <Section inset>
           <TextField
@@ -167,6 +172,14 @@ export default function MemberDetail() {
             {t.groups.member.removeHint}
           </Text>
         </Section>
+      ) : null}
+
+      {channel?.open && member.user_id !== userId ? (
+        <Button
+          label={t.reports.titlePerson}
+          variant="ghost"
+          onPress={() => router.push({ pathname: '/denunciar', params: { persona: member.id } })}
+        />
       ) : null}
     </Screen>
   );

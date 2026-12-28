@@ -27,13 +27,13 @@ import { ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-/** Quita lo que tapa la app al arrancar: en web, el círculo de +html.tsx; en el móvil, la portada. */
+/** Quita lo que tapa la app al arrancar: en web, el símbolo de +html.tsx; en el móvil, la portada. */
 function showApp() {
   SplashScreen.hideAsync();
   if (Platform.OS === 'web') document.getElementById('arranque')?.remove();
 }
 
-/** Un fallo al pintar cualquier pantalla. Sin esto, la persona se queda con el círculo o en blanco. */
+/** Un fallo al pintar cualquier pantalla. Sin esto, la persona se queda con el símbolo o en blanco. */
 export function ErrorBoundary(props: ErrorBoundaryProps) {
   useEffect(showApp, []);
   return (
@@ -92,6 +92,9 @@ function RootNavigator() {
         {/* Comprobar un informe y ayuda de seguridad: para cualquiera, con o sin cuenta */}
         <Stack.Screen name="verificar" options={{ headerShown: true }} />
         <Stack.Screen name="seguridad" options={{ headerShown: true }} />
+        {/* Denunciar, y qué se guarda de quien aparece sin cuenta: también para quien no usa easycounts */}
+        <Stack.Screen name="denunciar" options={{ headerShown: true }} />
+        <Stack.Screen name="sin-cuenta" options={{ headerShown: true }} />
         {/* Ayuda, y cómo borrar la cuenta (Google Play pide una dirección pública) */}
         <Stack.Screen name="ayuda" options={{ headerShown: true }} />
         <Stack.Screen name="borrar-cuenta" options={{ headerShown: true }} />
