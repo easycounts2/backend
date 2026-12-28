@@ -3,12 +3,13 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DemoBanner } from '@/components/DemoBanner';
 import { Button, Section, ChipGroup, ListRow, Notice, Screen, ScreenSkeleton, Text, TextField } from '@/components/ui';
 import { formatCents, parseAmount } from '@/domain';
+import { useShareGroups } from '@/features/bank/demoGroups';
 import { useBank } from '@/features/bank/hooks';
 import type { ShareAction, ShareRule } from '@/features/bank/shareRules';
 import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
-import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { t } from '@/i18n';
 import { space } from '@/theme';
@@ -28,7 +29,7 @@ interface Form {
 export default function ShareRulesScreen() {
   const params = useLocalSearchParams<{ merchant?: string; group?: string; category?: string }>();
   const bank = useBank();
-  const { data: groups, loading: loadingGroups } = useGroups();
+  const { data: groups, loading: loadingGroups, nameOf: groupName } = useShareGroups(bank);
   const prefilled = Boolean(params.merchant || params.group);
   const [form, setForm] = useState<Form | null>(() =>
     prefilled
@@ -53,7 +54,6 @@ export default function ShareRulesScreen() {
   }
 
   const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role));
-  const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? '?';
   const amountCents = form?.amount.trim() ? parseAmount(form.amount) : null;
   const amountOk = !form || !form.amount.trim() || (amountCents !== null && amountCents > 0);
   const groupId = form?.groupId ?? (writable.length === 1 ? writable[0].id : null);
@@ -98,6 +98,7 @@ export default function ShareRulesScreen() {
       <Text variant="display" accessibilityRole="header">
         {s.title}
       </Text>
+      {bank.connection?.mode === 'demo' ? <DemoBanner /> : null}
       <Text tone="muted">{s.intro}</Text>
       {notice ? <Notice tone="info" message={notice} /> : null}
 

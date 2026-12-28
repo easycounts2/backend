@@ -1648,7 +1648,21 @@ export const en: Messages = {
   movements: {
     title: 'Transactions',
     demoBank: 'Demo bank',
-    demoBanner: "DEMO MODE · Sample data generated on your phone. It's not your bank and nothing leaves this device.",
+    demoBanner: "DEMO MODE · Made-up data. It's not your bank and none of this reaches your groups.",
+    sample: {
+      flat: 'Sample flat',
+      flatPeople: ['Lucía', 'Marcos'],
+      trip: 'Sample trip',
+      tripPeople: ['Carla'],
+      shared: 'This is a test: nothing was added to your groups and nobody was notified.',
+      undone: 'Undone. The transaction is back in your inbox.',
+      remove: 'Remove sample data',
+      removeTitle: 'Remove sample data?',
+      removeBody:
+        'It is deleted from this device along with anything you tried. You can bring it back whenever you like.',
+      removeConfirm: 'Yes, remove',
+      removed: 'Sample data removed.',
+    },
     waitlist: {
       title: 'Tell me when my bank arrives',
       body: 'We will write once, when connecting real banks is ready. Nothing else.',

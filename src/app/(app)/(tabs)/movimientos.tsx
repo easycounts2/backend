@@ -14,13 +14,13 @@ import {
   UNDO_SECONDS,
   visibleInbox,
 } from '@/features/bank/rules';
+import { useShareGroups } from '@/features/bank/demoGroups';
 import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { suggestionFor } from '@/features/bank/shareRules';
 import { useAutoShare } from '@/features/bank/useAutoShare';
 import { useBank } from '@/features/bank/hooks';
 import { updateInbox } from '@/features/bank/store';
 import { formatDateEs } from '@/features/expenses/rules';
-import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { locale, t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
@@ -32,7 +32,7 @@ export default function Movements() {
   const money = useMoney();
   const { colors } = useTheme();
   const size = Math.min(useMarkSize(420), 320);
-  const { data: groups } = useGroups();
+  const { data: groups, nameOf: groupName } = useShareGroups(bank);
   const [showHidden, setShowHidden] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -99,7 +99,7 @@ export default function Movements() {
     );
   }
 
-  const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? '—';
+  const demo = c.mode === 'demo';
   const items = visibleInbox(bank.transactions, bank.inbox, showHidden);
   const hiddenCount = bank.transactions.filter((x) => bank.inbox.hidden.includes(x.id)).length;
   const allowed = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role)).map((g) => g.id);
@@ -123,7 +123,7 @@ export default function Movements() {
   async function disconnect() {
     await bank.disconnect();
     setConfirmOff(false);
-    setNotice(m.status.disconnected);
+    setNotice(demo ? m.sample.removed : m.status.disconnected);
   }
 
   return (
@@ -131,7 +131,7 @@ export default function Movements() {
       <Text variant="display" accessibilityRole="header">
         {m.title}
       </Text>
-      {c.mode === 'demo' ? <DemoBanner /> : null}
+      {demo ? <DemoBanner /> : null}
       <Notice tone="info" message={notice} />
       {status === 'expiring' ? <Notice tone="info" message={m.status.expiring(daysLeft(c))} /> : null}
       {status === 'expired' ? <Notice message={m.status.expired} /> : null}
@@ -291,8 +291,8 @@ export default function Movements() {
         )}
         {confirmOff ? (
           <View style={styles.confirm}>
-            <Text variant="heading">{m.status.disconnectTitle}</Text>
-            <Text>{m.status.disconnectBody}</Text>
+            <Text variant="heading">{demo ? m.sample.removeTitle : m.status.disconnectTitle}</Text>
+            <Text>{demo ? m.sample.removeBody : m.status.disconnectBody}</Text>
             <View style={styles.buttons}>
               <Button
                 label={t.expenses.detail.cancel}
@@ -300,13 +300,23 @@ export default function Movements() {
                 style={styles.flex}
                 onPress={() => setConfirmOff(false)}
               />
-              <Button label={m.status.disconnectConfirm} variant="danger" style={styles.flex} onPress={disconnect} />
+              <Button
+                label={demo ? m.sample.removeConfirm : m.status.disconnectConfirm}
+                variant="danger"
+                style={styles.flex}
+                onPress={disconnect}
+              />
             </View>
           </View>
         ) : (
-          <ListRow icon="banco" label={m.status.disconnect} onPress={() => setConfirmOff(true)} />
+          <ListRow
+            icon="banco"
+            label={demo ? m.sample.remove : m.status.disconnect}
+            onPress={() => setConfirmOff(true)}
+          />
         )}
       </Section>
+      {demo ? <BankWaitlist /> : null}
     </Screen>
   );
 }

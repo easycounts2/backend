@@ -1654,7 +1654,20 @@ export const es = {
   movements: {
     title: 'Movimientos',
     demoBank: 'Banco de demostración',
-    demoBanner: 'MODO DEMO · Datos de ejemplo generados en tu móvil. No es tu banco y no sale nada de aquí.',
+    demoBanner: 'MODO DEMO · Datos inventados. No es tu banco y nada de esto llega a tus grupos.',
+    sample: {
+      flat: 'Piso de ejemplo',
+      flatPeople: ['Lucía', 'Marcos'],
+      trip: 'Viaje de ejemplo',
+      tripPeople: ['Carla'],
+      shared: 'Es una prueba: no hemos apuntado nada en tus grupos ni avisado a nadie.',
+      undone: 'Deshecho. El movimiento vuelve a tu bandeja.',
+      remove: 'Quitar los datos de ejemplo',
+      removeTitle: '¿Quitar los datos de ejemplo?',
+      removeBody: 'Se borran de este dispositivo con lo que hayas probado. Puedes volver a ponerlos cuando quieras.',
+      removeConfirm: 'Sí, quitar',
+      removed: 'Datos de ejemplo quitados.',
+    },
     waitlist: {
       title: 'Avísame cuando llegue mi banco',
       body: 'Te escribimos una sola vez, cuando la conexión con bancos reales esté lista. Nada más.',

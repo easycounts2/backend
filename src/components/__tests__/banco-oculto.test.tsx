@@ -36,13 +36,12 @@ jest.mock('@/lib/supabase', () => ({
 const show = (what: ReactNode) => render(<ThemeProvider>{what}</ThemeProvider>);
 const w = t.movements.waitlist;
 
-describe('sin proveedor de banco, la app no lo ofrece', () => {
+describe('sin proveedor de banco, la app no lo promete', () => {
   it('el interruptor está apagado', () => expect(BANK_READY).toBe(false));
 
-  it('«Movimientos» no sale entre las pestañas; las otras tres, sí', async () => {
+  it('«Movimientos» sale entre las pestañas, con datos de ejemplo', async () => {
     await show(<TabsLayout />);
-    expect(mockTabs.movimientos.href).toBeNull();
-    for (const name of ['index', 'actividad', 'perfil']) expect(mockTabs[name].href).toBeUndefined();
+    for (const name of ['index', 'movimientos', 'actividad', 'perfil']) expect(mockTabs[name].href).toBeUndefined();
   });
 
   it('al empezar no se pregunta por el banco, ni el pase lo anuncia', () => {

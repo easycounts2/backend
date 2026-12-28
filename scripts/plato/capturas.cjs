@@ -110,19 +110,14 @@ const SHOTS = [
   ],
   ['invitar', '/grupos/piso/invitar'],
   ['unirse', '/unirse/ejemploPlatoIQgudkid6XdHlZTlNhmv1p0001', { anon: 1, scene: 'invitado' }],
-  ['movimientos-vacio', '/movimientos'],
+  ['movimientos', '/movimientos'],
   [
-    'movimientos',
+    'movimientos-vacio',
     '/movimientos',
     {
       act: async (p) => {
-        await p.getByRole('button', { name: 'Probar con datos de ejemplo' }).click();
-        await p.getByRole('checkbox').first().click();
-        await p.getByRole('checkbox').nth(1).click();
-        await p
-          .getByRole('button', { name: /Permitir|Conectar|Dar/ })
-          .last()
-          .click();
+        await p.getByRole('button', { name: /^Quitar los datos de ejemplo/ }).click();
+        await p.getByRole('button', { name: 'Sí, quitar' }).click();
       },
     },
   ],
