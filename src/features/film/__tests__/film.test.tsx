@@ -10,8 +10,6 @@ const mockTrack = jest.fn();
 let mockMotion = true;
 jest.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }));
 jest.mock('@/lib/motion', () => ({ useMotionAllowed: () => mockMotion }));
-jest.mock('../FilmVideo', () => ({ FilmVideo: () => null }));
-jest.mock('../source', () => ({ loadFilm: () => Promise.reject(new Error('sin red')), releaseFilm: jest.fn() }));
 
 const onDone = jest.fn();
 const open = () =>
@@ -39,12 +37,12 @@ it('se puede saltar en el segundo 1 y anota el segundo, sin nombre ni nada perso
   await fireEvent.press(screen.getByLabelText(t.film.skipLabel));
   await wait(1000);
   expect(onDone.mock.calls).toEqual([['skipped']]);
-  expect(mockTrack).toHaveBeenLastCalledWith('intro_skipped', { film: 'footage', replay: false, second: '1' });
+  expect(mockTrack).toHaveBeenLastCalledWith('intro_skipped', { film: 'native', replay: false, second: '1' });
 });
 
-it('si el metraje no carga, cuenta lo mismo en nativo y llega sola al final', async () => {
+it('cuenta las cuatro ideas y llega sola al final', async () => {
   await open();
-  await wait(TIME.greeting + TIME.zoom + 200);
+  await wait(TIME.greeting + TIME.flood + 200);
   for (const { lines } of t.film.scenes) {
     expect(screen.getByLabelText(lines.join(' '))).toBeTruthy();
     await wait(TIME.scene);

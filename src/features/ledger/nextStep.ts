@@ -2,7 +2,7 @@ import { needsMyDecision, suggestedTransfers } from '@/features/expenses/rules';
 import type { BalanceRow, Expense } from '@/features/expenses/types';
 
 /**
- * Lo único que toca hacer ahora en un grupo. Es lo que ocupa la mitad melocotón del círculo:
+ * Lo único que toca hacer ahora en un grupo. Es lo que ocupa la barra de abajo del símbolo:
  *   decide  → un gasto espera tu visto bueno (primero, porque hasta entonces el saldo no está completo)
  *   settle  → un pago tuyo o hacia ti deja la cuenta más cerca de cero
  *   waiting → el visto bueno le toca a otra persona

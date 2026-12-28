@@ -1,36 +1,29 @@
 /**
- * Sistema de diseño EasyCounts.
- * Fuente de verdad: kit de marca del Drive compartido (Marketing > Kit de marca EasyCounts,
- * `easycounts-tokens.json`, diciembre 2026).
+ * Sistema de diseño easycounts.
+ * Fuente de verdad de la forma: logo definitivo del Drive compartido (Kit de marca > Propuestas def,
+ * 26/12/2026): un anillo abierto, la «C» de cuentas, con dos barras iguales dentro, el «=».
+ * El color lo decidió Sergio el 27/12: la gama va hacia los azules, no hacia los verdes.
  *
- * Paleta de 5 colores de marca + neutros derivados. Sin degradados, sin morado, sin azul.
- *   Pino   #1F5442  → color principal, acciones, marca
- *   Menta  #CDE6D4  → superficies y estados tranquilos (pendiente)
- *   Alba   #F2A25C  → «Albaricoque» en el kit: la otra mitad del símbolo, gesto clave y saldado
- *   Tinta  #14201B  → texto
- *   Tiza   #FAFAF7  → fondo
- * Tipografía: Onest (Google Fonts).
+ * Un solo tono, de la noche al papel. Sin degradados y sin un segundo color de acento.
+ *   Noche  #113A78  → el anillo, las acciones, lo firme
+ *   Azul   #0D6AD7  → las barras: lo que ya cuenta
+ *   Cielo  #97C9FD  → las barras sobre fondo oscuro, y lo que aún espera
+ *   Bruma  #DCE9FA  → superficies tranquilas
+ *   Tinta  #111B2E  → texto
+ *   Papel  #F6F9FD  → fondo
+ * El rojo es solo para errores. Tipografía: Onest (Google Fonts), la misma del nombre en el logo.
  */
 import { Platform } from 'react-native';
 
 export const brand = {
-  pino: '#1F5442',
-  menta: '#CDE6D4',
-  alba: '#F2A25C',
-  tinta: '#14201B',
-  tiza: '#FAFAF7',
-  /** Mitad superior del símbolo sobre fondos oscuros (versión invertida del logo). */
-  simboloClaro: '#F4F8F5',
-} as const;
-
-/**
- * Tonos de la película de introducción, medidos en el metraje: el saludo, el cierre y el fondo nativos
- * tienen que casar con él sin que se note la costura. Solo para `src/features/film`.
- */
-export const film = {
-  green: '#153F36',
-  cream: '#F6F6F1',
-  alba: '#F2A862',
+  noche: '#113A78',
+  azul: '#0D6AD7',
+  cielo: '#97C9FD',
+  bruma: '#DCE9FA',
+  tinta: '#111B2E',
+  papel: '#F6F9FD',
+  /** El anillo sobre fondos oscuros (versión invertida del logo). */
+  anilloClaro: '#F4F8FE',
 } as const;
 
 type PaletteKey =
@@ -52,144 +45,76 @@ type PaletteKey =
   | 'negative'
   | 'overlay'
   | 'thumb'
-  | 'symbolTop';
+  | 'ring'
+  | 'bar'
+  | 'onBar'
+  | 'barSoft'
+  | 'onBarSoft';
 
 const light: Record<PaletteKey, string> = {
-  background: brand.tiza,
+  background: brand.papel,
   surface: '#FFFFFF',
-  surfaceMuted: '#EEF5F0',
+  surfaceMuted: '#EAF1FA',
   text: brand.tinta,
-  textMuted: '#5B6B64',
-  border: '#E3E7E2',
-  primary: brand.pino,
+  textMuted: '#55647A',
+  border: '#DAE3EE',
+  primary: brand.noche,
   onPrimary: '#FFFFFF',
-  primarySoft: brand.menta,
-  accent: brand.alba,
-  onAccent: brand.tinta,
-  accentSoft: '#FDEBDB',
+  primarySoft: brand.bruma,
+  accent: brand.azul,
+  onAccent: '#FFFFFF',
+  accentSoft: '#E3EEFC',
   danger: '#B3261E',
   dangerSoft: '#F9DEDC',
-  positive: brand.pino,
-  negative: '#9A5A22',
-  overlay: 'rgba(20,32,27,0.35)',
+  positive: brand.azul,
+  negative: brand.noche,
+  overlay: 'rgba(17,27,46,0.35)',
   thumb: '#FFFFFF',
-  symbolTop: brand.pino,
+  ring: brand.noche,
+  bar: brand.azul,
+  onBar: '#FFFFFF',
+  barSoft: brand.cielo,
+  onBarSoft: brand.tinta,
 };
 
 export type Palette = Record<PaletteKey, string>;
 
 const dark: Palette = {
-  background: '#0F1714',
-  surface: '#16211C',
-  surfaceMuted: '#18261F',
-  text: '#EDF2EE',
-  textMuted: '#9DB0A7',
-  border: '#24332D',
-  primary: brand.menta,
+  background: '#0B1322',
+  surface: '#121D31',
+  surfaceMuted: '#16233A',
+  text: '#EDF3FB',
+  textMuted: '#9FB0C8',
+  border: '#22314B',
+  primary: brand.cielo,
   onPrimary: brand.tinta,
-  primarySoft: '#1F3A2E',
-  accent: brand.alba,
+  primarySoft: '#1B3358',
+  accent: brand.cielo,
   onAccent: brand.tinta,
-  accentSoft: '#3A2A1B',
+  accentSoft: '#172C4D',
   danger: '#F2B8B5',
   dangerSoft: '#3B1D1B',
-  positive: brand.menta,
-  negative: '#F2A25C',
+  positive: brand.cielo,
+  negative: '#D3DDEC',
   overlay: 'rgba(0,0,0,0.5)',
   thumb: '#FFFFFF',
-  symbolTop: brand.simboloClaro,
+  ring: brand.anilloClaro,
+  bar: brand.cielo,
+  onBar: brand.tinta,
+  barSoft: '#24508C',
+  onBarSoft: '#FFFFFF',
 };
 
 export const palettes = { light, dark } as const;
 
-/**
- * Campos de color: superficies grandes de marca, como en las piezas de campaña del kit.
- * En los saldos el color cuenta el estado, con el código del kit:
- *   menta → hay algo pendiente · pino → aceptado, falta liquidar · alba → saldado.
- * `tiza` es el fondo normal y `velo` el neutro del modo discreto (no delata el estado).
- */
-export type FieldName = 'tiza' | 'menta' | 'pino' | 'alba' | 'velo';
-export interface Field {
-  bg: string;
-  text: string;
-  muted: string;
-  /** Mitades del símbolo sobre este fondo (versiones aprobadas del logo). */
-  top: string;
-  bottom: string;
-  pill: string;
-  onPill: string;
-}
-
-const pino: Field = {
-  bg: brand.pino,
-  text: brand.tiza,
-  muted: brand.menta,
-  top: brand.simboloClaro,
-  bottom: brand.alba,
-  pill: brand.menta,
-  onPill: brand.pino,
-};
-// Sobre albaricoque el símbolo va en versión monocroma: las dos mitades, ya iguales.
-const alba: Field = {
-  bg: brand.alba,
-  text: brand.tinta,
-  muted: brand.tinta,
-  top: brand.pino,
-  bottom: brand.pino,
-  pill: brand.pino,
-  onPill: brand.tiza,
-};
-const neutral = (p: Palette, bg: string): Field => ({
-  bg,
-  text: p.text,
-  muted: p.textMuted,
-  top: p.symbolTop,
-  bottom: brand.alba,
-  pill: p.primary,
-  onPill: p.onPrimary,
-});
-
-export const fields: Record<'light' | 'dark', Record<FieldName, Field>> = {
-  light: {
-    tiza: neutral(light, light.background),
-    menta: {
-      bg: brand.menta,
-      text: brand.tinta,
-      muted: brand.pino,
-      top: brand.pino,
-      bottom: brand.alba,
-      pill: brand.pino,
-      onPill: brand.tiza,
-    },
-    pino,
-    alba,
-    velo: neutral(light, light.surfaceMuted),
-  },
-  dark: {
-    tiza: neutral(dark, dark.background),
-    menta: {
-      bg: dark.primarySoft,
-      text: dark.text,
-      muted: brand.menta,
-      top: brand.simboloClaro,
-      bottom: brand.alba,
-      pill: brand.menta,
-      onPill: brand.tinta,
-    },
-    pino,
-    alba,
-    velo: neutral(dark, dark.surfaceMuted),
-  },
-};
-
 /** Escala de espaciado en múltiplos de 4. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
-/** Radios del kit: 10 en campos, 20 en tarjetas, píldora en botones y etiquetas. `panel` es el campo de color. */
+/** Radios del kit: 10 en campos, 20 en tarjetas, píldora en botones y etiquetas. */
 export const radius = { field: 10, md: 14, card: 20, panel: 28, pill: 999 } as const;
 
 /** Única sombra de la marca: larga y difusa, y solo en lo que se puede tocar. */
-export const touchShadow = '0 8px 20px -10px rgba(20,32,27,0.5)';
+export const touchShadow = '0 8px 20px -10px rgba(17,27,46,0.5)';
 
 /**
  * Movimiento de easycounts. Se define como los colores: con nombre propio y pocas piezas.
@@ -203,9 +128,9 @@ export const motion = {
   fast: 150,
   /** Aparecer, desaparecer, reordenar. */
   base: 240,
-  /** Contadores de saldo, el círculo al moverse. */
+  /** Contadores de saldo, las barras al moverse. */
   slow: 420,
-  /** Clímax: las mitades se unen al liquidar. Único caso por encima de 450 ms. */
+  /** Clímax: las barras se alinean al liquidar. Único caso por encima de 450 ms. */
   climax: 900,
   /** Escala al pulsar un botón o una fila. */
   pressScale: 0.97,
@@ -216,7 +141,7 @@ export const motion = {
 /**
  * Curvas con nombre (cubic-bezier). Todas «salen» rápido y aterrizan suave: nada rebota
  * salvo el encaje, que asienta con un único, pequeño rebase.
- *   reparto → las mitades se mueven cuando cambia un importe: responde ya y se posa.
+ *   reparto → las barras se mueven cuando cambia un importe: responde ya y se posa.
  *   encaje  → algo queda decidido (aprobar, cuadrar): un 3 % de rebase y quieto.
  *   velo    → ocultar o desvelar lo privado: lento al principio, como una cortina.
  *   salida  → lo que se va: acelera hacia fuera, sin llamar la atención.
@@ -234,28 +159,31 @@ export const climaxSpring = { damping: 16, stiffness: 140, mass: 1 } as const;
 /** Muelle del viaje entre pantallas: responde ya y se posa sin rebasar. */
 export const flightSpring = { damping: 31, stiffness: 250, mass: 1, energyThreshold: 1e-4 } as const;
 
-/** Distancias del círculo, en proporción a su diámetro. */
-export const circle = {
-  /** Grosor de la línea que separa las mitades (como en el logo: 4/40). */
-  gap: 0.1,
-  /** Separación máxima entre mitades cuando algo está pendiente. */
-  apart: 0.18,
-  /** Desalineado horizontal máximo cuando el grupo no está al día. */
-  shift: 0.12,
+/**
+ * Proporciones del símbolo, medidas en el SVG del logo definitivo y divididas por su diámetro (42).
+ * `logo` es la marca tal cual. `living` es la misma forma como interfaz: el anillo afina y las
+ * barras crecen para que quepa un importe dentro.
+ */
+export const markShape = {
+  logo: { stroke: 7.5 / 42, mouth: 56, x: 17 / 42, bar: 6 / 42, gap: 4 / 42 },
+  living: { stroke: 0.11, mouth: 58, x: 0.25, bar: 0.2, gap: 0.06 },
+} as const;
+export type MarkShape = { stroke: number; mouth: number; x: number; bar: number; gap: number };
+
+/** Cuánto se mueven las barras, en proporción al diámetro. Alineadas = al día. */
+export const step = {
+  /** Lo que se sale la barra de abajo cuando algo espera una decisión. */
+  apart: 0.09,
+  /** Lo que se mete la de arriba cuando falta liquidar. */
+  shift: 0.055,
 } as const;
 
-/** El círculo como interfaz (`LivingCircle`), en proporción a su diámetro. */
-export const livingCircle = {
-  /** Al día: las mitades casi se tocan. */
-  closed: 0.024,
-  /** Abertura máxima, sumada a la anterior. */
-  open: 0.1,
-  /** Desalineado horizontal máximo. */
-  shift: 0.05,
-  /** Desde dónde llegan al entrar (1 = reposo). */
-  arrive: 1.9,
-  /** Cuánto más recorre el dedo que la mitad: se nota el peso. */
-  effort: 2,
+/** El símbolo como interfaz (`LivingMark`). */
+export const living = {
+  /** Desde dónde llegan las barras al entrar por la boca de la «C» (1 = reposo). */
+  arrive: 2.6,
+  /** Cuánto más recorre el dedo que la barra: se nota el peso. */
+  effort: 2.2,
   /** Más allá de los topes, solo pasa esta parte del recorrido. */
   rubber: 0.25,
   /** Al soltar por debajo de este valor, encajan. */

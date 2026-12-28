@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { CircleFace, LivingCircle } from '@/components/brand';
+import { BarFace, LivingMark } from '@/components/brand';
 import { type CurrencyCode, formatCents } from '@/domain';
 import { useDiscreet, useMoney, VEILED } from '@/lib/discreet';
 import { t } from '@/i18n';
@@ -13,7 +13,7 @@ interface Props {
   net: number;
   currency: CurrencyCode;
   step: NextStep;
-  /** De `groupCircleState`: cuánto hay pendiente y cuánto falta por liquidar. */
+  /** De `groupMarkState`: cuánto hay pendiente y cuánto falta por liquidar. */
   apart: number;
   shift: number;
   name: (memberId: string) => string;
@@ -21,8 +21,8 @@ interface Props {
   writer?: boolean;
 }
 
-/** El grupo entero en un círculo: arriba tu saldo, abajo lo único que toca hacer. */
-export function GroupCircle({ groupId: id, size, net, currency, step, apart, shift, name, writer = true }: Props) {
+/** El grupo entero en el símbolo: arriba tu saldo, abajo lo único que toca hacer. */
+export function GroupMark({ groupId: id, size, net, currency, step, apart, shift, name, writer = true }: Props) {
   const { hidden, toggle } = useDiscreet();
   const money = useMoney();
   const c = t.circle;
@@ -73,22 +73,20 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
               : { label: c.squareLabel, title: c.squareTitle, line: null };
 
   return (
-    <LivingCircle
+    <LivingMark
       size={size}
       open={settled ? 0 : Math.max(0.55, apart, shift)}
       shift={settled ? 0 : shift}
       veiled={hidden}
       onJoin={mine ? go : undefined}
+      hint={hint}
       flight={{ id: `group:${id}`, back: `row:${id}` }}
       unveil={{ label: t.design.discreetOn, onPress: toggle }}
       top={{
         label: hidden ? t.design.hiddenAmount : square ? t.design.square : `${caption}: ${amount}`,
         onPress: () => router.push({ pathname: '/grupos/[id]/saldos', params: { id } }),
         children: (
-          <CircleFace
-            size={size}
-            height={size / 2}
-            side="top"
+          <BarFace
             label={hidden ? t.design.veiled : square ? c.allOfYou : caption}
             word={square && !hidden ? t.design.square : undefined}
             cents={Math.abs(net)}
@@ -105,17 +103,7 @@ export function GroupCircle({ groupId: id, size, net, currency, step, apart, shi
             : step.kind === 'settle'
               ? `pay:${id}`
               : undefined,
-        children: (
-          <CircleFace
-            size={size}
-            height={size / 2}
-            side="bottom"
-            label={low.label}
-            word={low.title}
-            line={low.line}
-            hint={hint}
-          />
-        ),
+        children: <BarFace label={low.label} word={low.title} line={low.line} />,
       }}
     />
   );

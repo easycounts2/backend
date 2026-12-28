@@ -57,7 +57,7 @@ async function look(p, name) {
   await button(anon, 'Entrar para borrarla').click();
   await anon.waitForURL(/acceso/);
   check(true, 'cómo borrar la cuenta, y de ahí a entrar');
-  // Un almacén que no deja leer la sesión no puede dejar el círculo girando.
+  // Un almacén que no deja leer la sesión no puede dejar el símbolo girando.
   const locked = await open(b);
   await locked.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {

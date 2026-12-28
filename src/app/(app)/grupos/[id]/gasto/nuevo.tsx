@@ -1,10 +1,10 @@
 import * as Crypto from 'expo-crypto';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { shareFraction, useCircleSize } from '@/components/brand';
+import { shareFraction, useMarkSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
 import {
@@ -26,6 +26,7 @@ import { centsToInput, type CurrencyCode, formatCents, localizeDecimal, parseAmo
 import {
   expenseErrorMessage,
   getExpense,
+  listExpenses,
   listPreapprovals,
   listRules,
   saveExpense,
@@ -41,6 +42,8 @@ import { isNetworkError } from '@/features/expenses/outbox';
 import { itemizedSplit, type LineAssignment } from '@/features/expenses/receipt';
 import { ReceiptLines, ReceiptReadButton, type ScannedReceipt } from '@/features/expenses/ReceiptScan';
 import { suggestCategory } from '@/features/expenses/suggest';
+import { carry, type EntryFrom, lastGroup, openExpense, writableGroups } from '@/features/expenses/entry';
+import { type LastSplit, lastSplitFor, sameSplit } from '@/features/expenses/lastSplit';
 import { queueExpense } from '@/features/expenses/outboxStore';
 import { useCategorySuggest } from '@/features/expenses/useCategorySuggest';
 import {
@@ -54,13 +57,13 @@ import { fetchEcbRate, parseRate, toGroupCents } from '@/features/expenses/fx';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
 import { CURRENCIES } from '@/features/groups/kinds';
 import type { ApprovalRule, Expense, Preapproval, Recurrence, SplitKind } from '@/features/expenses/types';
-import { useGroup } from '@/features/groups/hooks';
+import { useGroup, useGroups } from '@/features/groups/hooks';
 import { assignChild, listChildren, listPresetRows } from '@/features/planning/api';
 import { groupPresets, presetFor } from '@/features/planning/rules';
 import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
-import { ExpenseCircle } from '@/features/ledger/ExpenseCircle';
+import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { SplitDial } from '@/features/ledger/SplitDial';
 import { useNoMessages } from '@/features/safety/api';
 import { percentText, t } from '@/i18n';
@@ -73,8 +76,14 @@ import { goBackOr } from '@/lib/upFrom';
 
 const KINDS: SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
 
-export default function ExpenseForm() {
+/** Al cambiar de grupo cambian las personas y el reparto: es otro formulario, con lo ya escrito. */
+export default function ExpenseFormScreen() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId?: string }>();
+  return <ExpenseForm key={`${id}:${expenseId ?? ''}`} />;
+}
+
+function ExpenseForm() {
+  const { id, expenseId, desde } = useLocalSearchParams<{ id: string; expenseId?: string; desde?: EntryFrom }>();
   const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
   const { colors } = useTheme();
@@ -86,6 +95,14 @@ export default function ExpenseForm() {
   const [again, setAgain] = useState(0);
   const [editError, setEditError] = useState<string | null>(null);
   const editing = Boolean(expenseId);
+
+  // Desde el inicio, la búsqueda o un acceso directo: se ve en qué grupo va y se puede cambiar.
+  const [carried] = useState(() => (id ? carry.peek(id) : null));
+  useEffect(() => carry.clear(), []);
+  const pick = !editing && (desde === 'home' || desde === 'activity' || desde === 'shortcut');
+  const { data: allGroups } = useGroups();
+  const [choosing, setChoosing] = useState(false);
+  const [past, setPast] = useState<Expense[]>([]);
 
   const [edited, setDraft] = useState<ExpenseDraft | null>(null);
   const [date, setDate] = useState(formatDateEs(isoDate()));
@@ -110,7 +127,7 @@ export default function ExpenseForm() {
   const [tried, setTried] = useState(false);
   const [details, setDetails] = useState(false);
   const [live, setLive] = useState<number | null>(null);
-  const size = Math.min(useCircleSize(470), 288);
+  const size = Math.min(useMarkSize(470), 288);
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
     currency: string;
@@ -146,15 +163,15 @@ export default function ExpenseForm() {
     const ids = members.map((m) => m.id);
     const kind: SplitKind = hasAgreed ? 'percent' : 'equal';
     return {
-      description: '',
-      amount: '',
+      description: carried?.description ?? '',
+      amount: carried?.amount ?? '',
       category: null,
       payerId: me?.id ?? ids[0] ?? null,
       kind,
       participants: ids,
       values: defaultValues(kind, ids, { agreed }),
     };
-  }, [group, expenseId, members, me?.id, agreed, hasAgreed]);
+  }, [group, expenseId, members, me?.id, agreed, hasAgreed, carried]);
 
   // Primer gasto en menos de 30 s (objetivo 4.5): se cronometra desde que se abre el formulario.
   useEffect(() => {
@@ -235,6 +252,18 @@ export default function ExpenseForm() {
         .catch(() => undefined);
   }, [group?.id]);
 
+  // Para proponer el reparto de la última vez. Si no se puede leer, no se propone nada.
+  useEffect(() => {
+    if (!group?.id || expenseId) return;
+    let alive = true;
+    void listExpenses(group.id)
+      .then((e) => alive && setPast(e))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [group?.id, expenseId]);
+
   useEffect(() => {
     if (!group?.id) return;
     void Promise.all([listChildren(group.id), listPresetRows(group.id)])
@@ -284,7 +313,9 @@ export default function ExpenseForm() {
   const currency = group.currency;
   const result = computeDraft(draft, currency);
   const spentAt = parseDateEs(date);
-  const descriptionError = tried && !draft.description.trim() ? f.errors.description : null;
+  // En coparentalidad la otra parte tiene que saber qué acepta; en lo demás, el concepto puede esperar.
+  const needsConcept = group.kind === 'coparentalidad';
+  const descriptionError = needsConcept && tried && !draft.description.trim() ? f.errors.description : null;
   // Sugerencia solo si aún no hay categoría elegida y está activada en Perfil.
   const suggestion =
     catSuggest.enabled && !draft.category ? suggestCategory(draft.description, catSuggest.memory) : null;
@@ -324,6 +355,34 @@ export default function ExpenseForm() {
       ...(prev ?? draft!),
       amount: centsText(o && o > 0 && q ? toGroupCents(o, q.rate) : null),
     }));
+  }
+
+  const writable = pick ? writableGroups(allGroups, userId, isGuest) : [];
+  const origin: EntryFrom | 'group' = pick ? desde : desde === 'search' ? 'search' : 'group';
+  const last =
+    catSuggest.enabled && !editing
+      ? lastSplitFor(
+          past,
+          draft.description,
+          members.map((m) => m.id),
+        )
+      : null;
+
+  /** Otro grupo, mismo gasto: se lleva el importe y el concepto. El reparto es de cada grupo. */
+  function moveTo(groupId: string) {
+    setChoosing(false);
+    if (groupId === group!.id) return;
+    const { amount, description } = draft!;
+    guard.leave(() => openExpense(groupId, origin as EntryFrom, { amount, description }, 'replace'));
+  }
+
+  /** Desde fuera del grupo se termina en el grupo, donde el gasto se ve. */
+  function finish() {
+    if (userId) void lastGroup.set(userId, group!.id);
+    guard.leave(() => {
+      if (pick) router.replace({ pathname: '/grupos/[id]', params: { id: group!.id } });
+      else goBackOr(`/grupos/${id}`);
+    });
   }
 
   function onReceiptRead(next: ScannedReceipt | null, failed: boolean) {
@@ -401,6 +460,18 @@ export default function ExpenseForm() {
     }
   }
 
+  const lastLabel = (x: LastSplit) =>
+    x.kind === 'equal' && x.participants.length === members.length
+      ? t.expenses.splitKinds.equal.toLocaleLowerCase()
+      : x.participants
+          .map((mid) => {
+            const who = mid === me?.id ? t.groups.you : (members.find((m) => m.id === mid)?.display_name ?? '?');
+            return x.kind === 'equal'
+              ? who
+              : `${who} ${x.kind === 'percent' ? percentText(x.values[mid]) : x.values[mid]}`;
+          })
+          .join(' · ');
+
   function applySuggested() {
     if (!suggested) return;
     const participants = members.map((m) => m.id).filter((mid) => (suggested.values[mid] ?? 0) > 0);
@@ -421,14 +492,16 @@ export default function ExpenseForm() {
   async function save() {
     setTried(true);
     setNotice(null);
-    if (!draft!.description.trim() || result.error || !result.total || !spentAt) return;
+    const description =
+      draft!.description.trim() || (needsConcept ? '' : draft!.category ? categoryLabel(draft!.category) : f.noConcept);
+    if (!description || result.error || !result.total || !spentAt) return;
     if (fx && (!fxOrig || !fxRate || fxGroupCents !== result.total)) return setNotice(f.fx.invalid);
     if (repeat && repeatBlocked) return setNotice(t.expenses.repeat.blocked[repeatBlocked]);
     setSaving(true);
     const input = {
       groupId: group!.id,
       expenseId: expenseId ?? null,
-      description: draft!.description.trim(),
+      description,
       amountCents: result.total,
       payers: result.payers,
       shares: result.shares,
@@ -483,10 +556,12 @@ export default function ExpenseForm() {
         const payers = result.payers.length > 1 ? 'many' : 'one';
         analytics
           .isFirst('expense_created')
-          .then((first) => track('expense_created', { first, split: draft!.kind, payers, source: 'manual', duration }))
+          .then((first) =>
+            track('expense_created', { first, split: draft!.kind, payers, source: 'manual', from: origin, duration }),
+          )
           .catch(() => undefined);
       }
-      guard.leave(() => goBackOr(`/grupos/${id}`));
+      finish();
     } catch (e) {
       if (isNetworkError(e) && userId) {
         if (expenseId) {
@@ -496,7 +571,7 @@ export default function ExpenseForm() {
           await queueExpense(userId, { ...input, clientKey: attempt.current.key });
           void catSuggest.learn(input.description, input.category ?? null);
           toast({ message: t.expenses.outbox.queued, duration: 6000 });
-          guard.leave(() => goBackOr(`/grupos/${id}`));
+          finish();
         }
       } else setNotice(expenseErrorMessage(e));
     } finally {
@@ -561,6 +636,27 @@ export default function ExpenseForm() {
       <Columns
         lead={
           <>
+            {pick && writable.length > 1 ? (
+              <View>
+                <ListRow
+                  icon="grupo"
+                  label={group.name}
+                  hint={f.changeGroup}
+                  expanded={choosing}
+                  onPress={() => setChoosing(!choosing)}
+                />
+                {choosing ? (
+                  <ChipGroup
+                    label={f.whichGroup}
+                    options={writable.map((g) => ({ value: g.id, label: g.name }))}
+                    value={group.id}
+                    onChange={moveTo}
+                  />
+                ) : null}
+              </View>
+            ) : pick ? (
+              <Text tone="muted">{group.name}</Text>
+            ) : null}
             <View>
               <TextField
                 label={f.amount}
@@ -584,7 +680,7 @@ export default function ExpenseForm() {
               <TextField
                 label={f.description}
                 hideLabel
-                placeholder={f.descriptionPlaceholder}
+                placeholder={needsConcept ? f.descriptionPlaceholder : f.descriptionOptional}
                 value={draft.description}
                 onChangeText={(description) => update({ description })}
                 maxLength={120}
@@ -609,7 +705,7 @@ export default function ExpenseForm() {
                   onSplit={(bp) => update(dragSplit(draft, result.split!, me.id, bp))}
                 />
               ) : (
-                <ExpenseCircle
+                <ExpenseMark
                   size={size}
                   mine={result.error ? 0 : myShare}
                   total={result.error ? 0 : (result.total ?? 0)}
@@ -706,6 +802,14 @@ export default function ExpenseForm() {
                   {t.planning.presets.apply(presetLabel(suggested.values))}
                 </Text>
                 <Button label={t.planning.presets.applyButton} variant="ghost" onPress={applySuggested} />
+              </View>
+            ) : null}
+            {last && !suggested && !sameSplit(last, draft) ? (
+              <View style={styles.row}>
+                <Text variant="caption" tone="muted" style={styles.flex}>
+                  {f.lastTime(draft.description.trim(), lastLabel(last))}
+                </Text>
+                <Button label={f.suggest.use} variant="ghost" onPress={() => update(last)} />
               </View>
             ) : null}
             {draft.kind === 'percent' && hasAgreed && !suggested ? (

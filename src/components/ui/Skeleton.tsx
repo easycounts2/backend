@@ -48,7 +48,7 @@ export function SkeletonList({ rows = 3 }: { rows?: number }) {
   );
 }
 
-/** Pantalla de carga: titular, el círculo en su sitio exacto (si lo lleva) y las primeras filas. */
+/** Pantalla de carga: titular, el símbolo en su sitio exacto (si lo lleva) y las primeras filas. */
 export function ScreenSkeleton({ circle, rows = 3 }: { circle?: number; rows?: number }) {
   return (
     <View style={styles.screen}>

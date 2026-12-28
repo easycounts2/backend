@@ -22,3 +22,10 @@ Regla: sin importes, conceptos ni datos personales. Catálogo cerrado en `src/li
 | 4.3 Película           | `intro_started`, `intro_completed`, `intro_skipped` (metraje o nativa, repetida, segundo del salto)                 | Empezar, Perfil              |
 | 4.3 Onboarding         | `onboarding_answered` (paso, respuesta, saltada), `onboarding_completed` (plantilla, todo saltado, tramo de tiempo) | Empezar                      |
 
+## Grupos vivos
+
+La medida principal (Sergio, 28/12/2026). Un grupo está **vivo** si en 28 días tiene 3 gastos o más y 2 personas con cuenta que han apuntado, decidido o pagado algo. Aceptar por silencio no cuenta como hacer algo.
+
+`select private.grupos_vivos();` en el panel de Supabase devuelve solo recuentos: grupos vivos, personas en ellos, cuántos lo estaban 28 días antes y cuántos siguen, y cuántos grupos nuevos llegaron a 2 personas y 3 gastos en 7 días. No sale de los eventos, así que no depende del permiso de métricas ni guarda nada nuevo.
+
+`expense_created` lleva además `from`: desde qué pantalla se empezó a apuntar (`group`, `home`, `search`, `activity`, `shortcut`).

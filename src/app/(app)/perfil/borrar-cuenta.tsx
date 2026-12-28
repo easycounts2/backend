@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CircleFace, LivingCircle, useCircleSize } from '@/components/brand';
+import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
 import { Button, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { revokeBeforeLeaving } from '@/features/bank/live';
 import { eraseMyReceipts, myReceipts } from '@/features/expenses/api';
@@ -20,7 +20,7 @@ import { useFocusLoad } from '@/lib/useFocusLoad';
 export default function DeleteAccount() {
   const { session } = useAuth();
   const { deleteAccount } = useProfile();
-  const size = Math.min(useCircleSize(460), 320);
+  const size = Math.min(useMarkSize(460), 320);
   const d = t.deleteAccount;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,25 +72,16 @@ export default function DeleteAccount() {
       </Text>
       {/* Lo que se va y lo que se queda, separados del todo: es lo único que hay que entender aquí. */}
       <View style={styles.circle}>
-        <LivingCircle
+        <LivingMark
           size={size}
           open={1}
           top={{
             label: `${d.goes}: ${d.goesWhat}`,
-            children: <CircleFace size={size} height={size / 2} side="top" label={d.goes} word={d.goesWhat} />,
+            children: <BarFace label={d.goes} word={d.goesWhat} />,
           }}
           bottom={{
             label: `${d.stays}: ${d.staysWhat}`,
-            children: (
-              <CircleFace
-                size={size}
-                height={size / 2}
-                side="bottom"
-                label={d.stays}
-                word={d.staysWhat}
-                line={d.staysHow}
-              />
-            ),
+            children: <BarFace label={d.stays} word={d.staysWhat} line={d.staysHow} />,
           }}
         />
       </View>

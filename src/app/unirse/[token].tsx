@@ -19,7 +19,7 @@ import { usePoll } from '@/lib/usePoll';
 import { motion, space } from '@/theme';
 
 const NEW = '__nuevo__';
-/** Cuánto se acerca la otra mitad: al llegar, con el nombre escrito y esperando el sí. */
+/** Cuánto le falta a la otra barra: al llegar, con el nombre escrito y esperando el sí. */
 const NEAR = { away: 1, named: 0.35, asked: 0.35, inside: 0 } as const;
 /** Fallos seguidos antes de decir que no hay conexión. */
 const OFFLINE_AFTER = 2;
@@ -83,7 +83,7 @@ export default function Join() {
     setAgain((n) => n + 1);
   }
 
-  // El círculo se cierra, se lee «Ya estás dentro» y se abre el grupo.
+  // Las barras se alinean, se lee «Ya estás dentro» y se abre el grupo.
   const inside = Boolean(entered);
   useEffect(() => {
     if (!entered) return;

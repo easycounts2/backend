@@ -14,7 +14,7 @@ interface Props extends Omit<PressableProps, 'children' | 'style'> {
   variant?: Variant;
   loading?: boolean;
   icon?: React.ReactNode;
-  /** Colores propios cuando el botón va sobre un campo de color (ver `fields` en tokens). */
+  /** Colores propios cuando el botón va sobre un fondo de color. */
   tint?: { bg: string; fg: string; border?: string };
 }
 

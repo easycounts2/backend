@@ -5,7 +5,7 @@
 
 ## Cómo funciona
 
-1. La app pregunta `banco_disponible()`. Si es falso, se ve la lista de espera, como hoy.
+1. La app pregunta `banco_disponible()`. Si es falso, «Movimientos» no sale entre las pestañas, salvo que quede un banco conectado que desconectar.
 2. La persona elige su banco y va a la web de este. easycounts no ve sus claves.
 3. El banco vuelve a la función `banco`, que devuelve a la persona a la app.
 4. La app, con su sesión, canjea el permiso. Es de un solo uso y solo le vale a quien empezó.
@@ -13,23 +13,24 @@
 
 | Pieza                          | Dónde                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| Tablas, interruptor y permisos | `supabase/migrations/20261227233000_banco_infraestructura.sql`                 |
+| Tablas, interruptor y permisos | `supabase/migrations/20261228170000_banco_infraestructura.sql`                 |
 | Reglas, cifrado e importes     | `supabase/functions/banco/nucleo.ts`                                           |
 | Proveedores                    | `supabase/functions/banco/proveedores/`                                        |
 | App                            | `src/features/bank/live.ts`, `movimientos/banco.tsx`, `movimientos/vuelta.tsx` |
 
 ## El día que confirmen el acceso
 
-| #   | Qué                                                                                                                                                 | Quién                     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 1   | Decir a Claude qué proveedor es y dar el enlace a su documentación                                                                                  | Sergio                    |
-| 2   | Registrar en el proveedor la dirección de vuelta: `https://<proyecto>.supabase.co/functions/v1/banco`                                               | Sergio                    |
-| 3   | Escribir `proveedores/<nombre>.ts` y añadirlo a `proveedores/index.ts`. Cinco funciones: `bancos`, `empezar`, `terminar`, `movimientos` y `revocar` | Claude                    |
-| 4   | Poner los secretos en Supabase: los del proveedor, `BANCO_WEB_URL` y `BANCO_CLAVE` (`openssl rand -base64 32`; copia en el gestor de contraseñas)   | Sergio                    |
-| 5   | Aplicar la migración, si no lo está, y desplegar: `npx supabase functions deploy banco --no-verify-jwt`                                             | Sergio da el OK           |
-| 6   | Probar con las cuentas de Sergio y Jorge en otro proyecto de Supabase, nunca con el de producción encendido                                         | Los dos                   |
-| 7   | Política de privacidad, evaluación de impacto y fichas de las tiendas con el banco dentro                                                           | Jorge, con un profesional |
-| 8   | Encender: `update private.bank_settings set provider = '<nombre>', enabled = true;`                                                                 | Sergio                    |
+| #   | Qué                                                                                                                                                      | Quién                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1   | Decir a Claude qué proveedor es y dar el enlace a su documentación                                                                                       | Sergio                    |
+| 2   | Registrar en el proveedor la dirección de vuelta: `https://<proyecto>.supabase.co/functions/v1/banco`                                                    | Sergio                    |
+| 3   | Escribir `proveedores/<nombre>.ts` y añadirlo a `proveedores/index.ts`. Cinco funciones: `bancos`, `empezar`, `terminar`, `movimientos` y `revocar`      | Claude                    |
+| 4   | Poner los secretos en Supabase: los del proveedor, `BANCO_WEB_URL` y `BANCO_CLAVE` (`openssl rand -base64 32`; copia en el gestor de contraseñas)        | Sergio                    |
+| 5   | Aplicar la migración, si no lo está, y desplegar: `npx supabase functions deploy banco --no-verify-jwt`                                                  | Sergio da el OK           |
+| 6   | Probar con las cuentas de Sergio y Jorge en otro proyecto de Supabase, nunca con el de producción encendido                                              | Los dos                   |
+| 7   | Política de privacidad, evaluación de impacto y fichas de las tiendas con el banco dentro                                                                | Jorge, con un profesional |
+| 8   | Encender: `update private.bank_settings set provider = '<nombre>', enabled = true;`                                                                      | Sergio                    |
+| 9   | Si entra en el pase o se pregunta al empezar: `BANK_READY` en `src/features/bank/available.ts` y publicar. La pestaña no lo necesita: sale con el paso 8 | Sergio y Jorge deciden    |
 
 **No es solo enlazar.** El paso 3 es código y pruebas, y el 7 no depende del código. `docs/TIENDAS.md` dice hoy que la
 app no se conecta a tu banco: hay que cambiarlo antes de encender, igual que las condiciones de `src/i18n/es.ts` («hoy no se conecta a ninguna cuenta bancaria»). Google puede además pedir cuenta de organización.

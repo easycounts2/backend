@@ -7,7 +7,8 @@ import { supabase } from '@/lib/supabase';
 
 import { GroupError } from './api';
 
-export type NoticeKind = 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder';
+export type NoticeKind =
+  'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder' | 'month_ready';
 
 export const NOTICE_KINDS: readonly NoticeKind[] = [
   'expense_to_decide',
@@ -15,6 +16,7 @@ export const NOTICE_KINDS: readonly NoticeKind[] = [
   'settlement',
   'recurring',
   'reminder',
+  'month_ready',
 ];
 
 export interface NoticePrefs {

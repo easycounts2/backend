@@ -32,7 +32,7 @@ import {
   presetTotal,
   shortHash,
 } from '@/features/planning/rules';
-import { BudgetCircle } from '@/features/planning/BudgetCircle';
+import { BudgetMark } from '@/features/planning/BudgetMark';
 import { monthLabel } from '@/features/planning/format';
 import type { Budget, Child, MonthClosing, SplitPreset } from '@/features/planning/types';
 import { formatBasisPoints } from '@/features/expenses/draft';
@@ -175,9 +175,9 @@ export default function GroupPlanning() {
       {!admin ? <Notice tone="info" message={p.adminOnly} /> : null}
       <Notice message={notice?.message} tone={notice?.tone} />
 
-      {/* El presupuesto del grupo entero es el círculo; los de categoría, filas. */}
+      {/* El presupuesto del grupo entero es el símbolo; los de categoría, filas. */}
       {whole ? (
-        <BudgetCircle spentCents={whole.spentCents} budgetCents={whole.budget.amount_cents} currency={currency} />
+        <BudgetMark spentCents={whole.spentCents} budgetCents={whole.budget.amount_cents} currency={currency} />
       ) : null}
 
       {/* ---------- Presupuesto ---------- */}
@@ -188,8 +188,7 @@ export default function GroupPlanning() {
         {progress.length === 0 ? <Text tone="muted">{p.budgets.none}</Text> : null}
         {progress.map((row) => {
           const pct = hidden ? 0 : Math.min(1, row.ratio);
-          const barColor =
-            row.level === 'over' ? colors.negative : row.level === 'near' ? colors.accent : colors.primary;
+          const barColor = row.level === 'over' ? colors.ring : row.level === 'near' ? colors.accent : colors.barSoft;
           return (
             <View key={row.budget.id} style={styles.gapSm}>
               <View style={styles.row}>

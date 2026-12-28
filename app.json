@@ -2,6 +2,7 @@
   "expo": {
     "name": "easycounts",
     "slug": "easycounts",
+    "owner": "easycountss-team",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -14,7 +15,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#1F5442",
+        "backgroundColor": "#113A78",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -33,12 +34,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FAFAF7",
+          "backgroundColor": "#F6F9FD",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76,
           "dark": {
             "image": "./assets/images/splash-icon-dark.png",
-            "backgroundColor": "#0F1714"
+            "backgroundColor": "#0B1322"
           }
         }
       ],
@@ -60,15 +61,19 @@
       [
         "expo-notifications",
         {
-          "color": "#1F5442"
+          "color": "#113A78"
         }
       ],
-      "expo-video",
       "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "4b34ff07-2798-4f84-9fc8-2cb0f3b6ef6c"
+      }
     }
   }
 }

@@ -2,12 +2,12 @@
 
 Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en [QA.md](QA.md), historial hasta el 22/12 en `git show 967dbed:PROGRESS.md`.
 
-**Actualizado:** 27/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
+**Actualizado:** 28/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
 
 ## Estado
 
 - `main` = producción: https://easycounts-web.vercel.app. PR 1–50 cerrados. Lo último publicado (24/12): PR 50, marcar un gasto como recurrente; PR 44, la web abre sin conexión y «Descargar mis datos» sale completo; PR 43, buscar gastos, aceptar varios, recurrentes por porcentaje, recibos en PDF, cambiar el correo, idioma, tareas de cada noche y `docs/MARCHA_ATRAS.md`; PR 46, textos del informe; PR 42, arranque sin bloqueos, salidas, ayuda, borrado de cuenta público y cabeceras de seguridad; PR 45, importar archivos de Splitwise en español y nombres con apellido (el PR 41 salió solo con documentos). Del 23/12: PR 40, importar sin inventar cifras y listas completas; PR 38, preaprobación devuelta al editar; PR 33, aceptar solo lo que se vio; PR 34, borde superior liso en iPhone; PR 32, sistema de trabajo y CI; PR 35, compartir desde Estadísticas y flecha de volver fija.
-- Supabase: 42 migraciones aplicadas, comprobado el 27/12, las mismas que hay en el repo. Límites de uso encendidos el 27/12. `pg_cron` corre `easycounts-diarias` a las 03:15 UTC, sin fallos desde el 25/12. Probado en producción el 27/12 con dos personas y datos inventados: gasto, aceptación, pago y confirmación (`QA.md`). Falta en móviles reales y con dos cuentas de correo. Funciones de cobro y `bandeja` sin desplegar, y cobro apagado.
+- Supabase: 43 migraciones aplicadas, comprobado el 27/12, las mismas que hay en el repo. Límites de uso encendidos el 27/12. `pg_cron` corre `easycounts-diarias` a las 03:15 UTC, sin fallos desde el 25/12. Probado en producción el 27/12 con dos personas y datos inventados: gasto, aceptación, pago y confirmación (`QA.md`). Falta en móviles reales y con dos cuentas de correo. Funciones de cobro y `bandeja` sin desplegar, y cobro apagado.
 - Falta del PR 34: verlo en un iPhone real con la app instalada.
 - Falta del PR 31: probarlo con sesión iniciada en producción, imprimir en Safari y en un iPhone real, y revisión legal de sus textos.
 - Falta del PR 33: un móvil real y aceptar un gasto con sesión iniciada en producción.
@@ -17,14 +17,18 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 47, `infra-confianza`: 13 fallos de seguridad, dinero y borrado reproducidos y cerrados, bandeja de salida, límites, vigilancia y copias. Base aplicada el 24/12 con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción (`docs/RIESGOS.md` dice qué sigue abierto).
 - PR 50, marcar un gasto como recurrente al apuntarlo o desde su ficha: base aplicada el 24/12 (`20261224141500_repetir_un_gasto`) con el OK de Sergio; la web, al fusionarlo. Falta probarlo con sesión iniciada en producción y en un móvil real.
 - PR 54, edad y prueba de aceptación: base, web y exigencia encendida el 27/12 con el OK de Sergio. Falta un alta hecha por una persona en producción. Es el primero de los cuatro bloques de arreglos legales.
-- PR 56, contar sin preguntar pide el sí de todas las personas con cuenta: base, web y exigencia encendida el 27/12 con el OK de Sergio (`docs/OPERACION.md` §7). Falta que dos personas lo acuerden en producción. Segundo bloque.
+- PR 56, contar sin preguntar pide el sí de todas las personas con cuenta: base, web y exigencia encendida el 27/12 con el OK de Sergio (`docs/OPERACION.md` §7). Falta que dos personas con cuenta lo acuerden en producción. Segundo bloque. El 27/12 se encontraron allí dos fallos: la pantalla pedía datos sin parar y quien entró sin cuenta no podía aceptar. Arreglados en la rama `acuerdo-invitados`, sin publicar.
 - PR 58, quien subió un recibo lo borra siempre y «Descargar mis datos» es un ZIP con foto, recibos, informes y grupos dejados: base y web el 27/12 con el OK de Sergio (`docs/OPERACION.md` §8). Falta probarlo en producción con un recibo real. Tercer bloque.
-- Rama `denuncias-y-avisos` (27/12), **sin publicar**, PR 59: denunciar con y sin cuenta, retirar contenido, bloquear cuentas y el aviso a quien aparece sin cuenta. Nace cerrado: para abrirlo faltan un correo real y quien lo lea (`docs/OPERACION.md` §9). Cuarto bloque. El quinto, textos finales, espera al abogado.
+- Rama `nueva-marca` (27/12), **sin publicar**: logo nuevo y azules en toda la app, película en código, iconos y tarjeta de enlace (`DISENO.md` §0). Sin migraciones. Falta el OK de Sergio, un móvil real y volver a compilar Android, que aún lleva el icono anterior.
+- PR 59, denunciar con y sin cuenta, retirar contenido, bloquear cuentas y el aviso a quien aparece sin cuenta: base y web el 27/12 con el OK de Sergio, abierto el mismo día con un correo de prueba y recorrido entero en producción. Faltan el correo definitivo y quien lo lea cada día (`docs/OPERACION.md` §9). Cuarto bloque. El quinto, textos finales, espera al abogado.
+- Rama `auditoria-videos` (28/12), **sin publicar**: reglas automáticas sobre la base, avisos de cobro que rechazan compras de prueba y claves vacías, fuera las promesas de banco y de pago que aún no existen y «Movimientos» oculta hasta que haya banco. Sin migraciones.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
+- Infraestructura contrastada para 1.000 usuarios (27/12, `docs/INFRAESTRUCTURA.md`): la arquitectura vale y no hace falta servidor propio. Faltan vigilancia externa, copias automáticas y una restauración de verdad. Rama `infra-mil-usuarios`, sin publicar: los recibos nuevos dejan de guardarse una hora en el navegador.
+- PR 66, hábito: añadir desde el inicio, concepto opcional, salidas en las pantallas vacías, reparto de la última vez, «Vuestro año», dos avisos y grupos vivos. Base (`20261228130000_avisos_y_grupos_vivos`) y web el 28/12 con el OK de Sergio. Falta probarlo con sesión iniciada en producción y en un móvil real. Los dos avisos no llegan a nadie hasta desplegar la `bandeja` (`docs/OPERACION.md` §3), que necesita el `EXPO_ACCESS_TOKEN` de Sergio.
 - Rama `banco-infraestructura`: todo lo del banco menos el proveedor, apagado. Sin migrar ni desplegar; pide el OK de Sergio.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
-- No hay ninguna compilación instalable: falta `eas init`.
+- Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.** Es anterior a la marca nueva (PR 64): lleva el logo viejo.
 
 ## Fallos
 
@@ -58,7 +62,7 @@ Arreglados y publicados con el PR 40 (23/12):
 | # | Qué | Terminado cuando | Fecha | Quién |
 | --- | --- | --- | --- | --- |
 | 1 | Checks de dinero, privacidad, invitación, aprobación y liquidación | Los tres fallos de arriba con prueba en CI y migración aplicada | 27/12 | Claude; Sergio da el OK a la migración |
-| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (`eas init`, `docs/MOVIL.md`) |
+| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (instalar el APK, ya compilado, y abrirlo) |
 | 3 | Segunda persona sin ayuda en menos de 2 min | Rondas 1 y 2 de `docs/PRUEBA_DOS_PERSONAS.md`; cierre con 5 parejas | 04/01 | Sergio y Jorge |
 | 4 | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge |
 | 5 | Legal y privacidad | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional | 12/01 | Jorge |
@@ -73,7 +77,7 @@ Arreglados y publicados con el PR 40 (23/12):
 
 | Qué | Quién |
 | --- | --- |
-| `eas init`, variables de EAS y proyecto de Firebase para avisos en Android | Sergio |
+| Proyecto de Firebase para los avisos en Android | Sergio |
 | Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
 | Apple Developer, 99 $/año | Sergio |
 | Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
@@ -81,11 +85,11 @@ Arreglados y publicados con el PR 40 (23/12):
 | Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
 | Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
 | **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas | Sergio y Jorge |
-| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`): el banco entra en el lanzamiento (Sergio, 27/12). Con el acceso confirmado, `docs/BANCO_ENLAZAR.md` | Jorge |
+| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`), para después del lanzamiento | Jorge |
 
 ## Pendiente de código, después de la ruta
 
-Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 29 avisos de `npm audit`, ninguno en la web publicada (`DECISIONS.md`) · 8 parches de Expo SDK 58 · widgets.
+Viaje del círculo y tarjeta para compartir en nativo · errores del servidor en inglés · avisos de fallos en producción (hoy no hay ninguno; conviene antes de la prueba cerrada) · 29 avisos de `npm audit`, ninguno en la web publicada (`DECISIONS.md`) · 8 parches de Expo SDK 58 · banco real · widgets.
 
 ## Pendiente de probar en un móvil real
 
@@ -93,4 +97,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: `eas init`.
+Fila 1: hecha y publicada con el PR 33. La migración `20261223105616_aceptar_lo_visto` está aplicada en Supabase desde el 23/12 a las 11:56 (OK de Sergio). Lo siguiente es la fila 2: instalar el APK en un móvil y pasar la lista de `docs/MOVIL.md`.

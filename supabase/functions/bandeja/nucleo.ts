@@ -42,6 +42,8 @@ const TEXTOS: Record<string, { es: string; en: string }> = {
   disputed: { es: 'Un gasto tuyo está en disputa.', en: 'One of your expenses is disputed.' },
   cobro: { es: 'Tienes un cobro por confirmar.', en: 'You have a payment to confirm.' },
   confirmado: { es: 'Han confirmado un pago tuyo.', en: 'One of your payments was confirmed.' },
+  saldo: { es: 'Queda una cuenta por cerrar.', en: 'You have an account to settle.' },
+  mes: { es: 'El resumen del mes está listo.', en: 'Your monthly summary is ready.' },
   entrada: { es: 'Alguien pide entrar en un grupo.', en: 'Someone is asking to join a group.' },
 };
 

@@ -240,12 +240,12 @@ export function buildLegalHtml(c: LegalContent, hash: string): string {
 
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(L.title)} · ${esc(c.group.name)}</title>
 <style>
-body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#14201B;margin:32px;font-size:11px}
-h1{color:#1F5442;font-size:20px;margin:0 0 4px}h2{color:#1F5442;font-size:14px;margin:22px 0 8px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid #E3E6E1;vertical-align:top}
-th{font-size:10px;color:#55615B;text-transform:uppercase;letter-spacing:.04em}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.muted{color:#55615B}.sub td{border-bottom:1px solid #E3E6E1;color:#55615B;font-size:10px}.del td{color:#8A938E}
-.warn{background:#FDF1E3;padding:8px;border-radius:6px}.hash{font-family:monospace;font-size:10px;word-break:break-all;background:#F1F2EE;padding:8px;border-radius:6px}
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#111B2E;margin:32px;font-size:11px}
+h1{color:#113A78;font-size:20px;margin:0 0 4px}h2{color:#113A78;font-size:14px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid #DDE4EE;vertical-align:top}
+th{font-size:10px;color:#55637A;text-transform:uppercase;letter-spacing:.04em}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:#55637A}.sub td{border-bottom:1px solid #DDE4EE;color:#55637A;font-size:10px}.del td{color:#8792A5}
+.warn{background:#DCE9FA;padding:8px;border-radius:6px}.hash{font-family:monospace;font-size:10px;word-break:break-all;background:#EDF2F9;padding:8px;border-radius:6px}
 </style></head><body>
 <h1>${esc(L.title)}: ${esc(c.group.name)}</h1>
 <p class="muted">${esc(L.period(dateOf(c.period.from), dateOf(c.period.to)))} · ${esc(L.generated(dateOf(c.generated_at)))}</p>

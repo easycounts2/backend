@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon } from '@/components/TabIcon';
 import { Logo } from '@/components/ui';
+import { useBankTab } from '@/features/bank/live';
 import { useAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { fonts, space, useTheme } from '@/theme';
@@ -13,6 +14,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const waiting = useAttention();
+  const bank = useBankTab();
   // En escritorio y tablet en horizontal, la navegación pasa a un lateral: más cómodo con ratón.
   const wide = useWindowDimensions().width >= 1024;
   return (
@@ -59,6 +61,7 @@ export default function TabsLayout() {
         name="movimientos"
         options={{
           title: t.tabs.movements,
+          href: bank ? undefined : null,
           tabBarIcon: ({ color }) => <TabIcon name="movements" color={String(color)} />,
         }}
       />

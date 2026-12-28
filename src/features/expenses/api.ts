@@ -415,7 +415,10 @@ export async function uploadReceipt(i: {
   });
   if (body.byteLength > RECEIPT_MAX_BYTES) throw new GroupError(t.expenses.receipt.tooBig);
   const path = receiptPath(i.groupId, i.expenseId, i.name, mime);
-  const { error } = await db().storage.from(RECEIPTS).upload(path, body, { contentType: mime, upsert: false });
+  // Sin copia en el navegador: por defecto Supabase la deja una hora, más que los 10 minutos que vale el enlace.
+  const { error } = await db()
+    .storage.from(RECEIPTS)
+    .upload(path, body, { contentType: mime, upsert: false, cacheControl: '0' });
   if (error) throw error;
   await run(db().rpc('adjuntar_recibo', { p_expense: i.expenseId, p_path: path }));
   return path;

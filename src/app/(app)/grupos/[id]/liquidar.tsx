@@ -5,17 +5,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
-import { useCircleSize } from '@/components/brand';
+import { useMarkSize } from '@/components/brand';
 import { Button, ChipGroup, ListRow, Notice, Rule, Screen, Section, Text, TextField, useToast } from '@/components/ui';
 import { centsToInput, type CurrencyCode, formatCents, parseAmount } from '@/domain';
-import { expenseErrorMessage, registerSettlement, voidSettlement } from '@/features/expenses/api';
+import { expenseErrorMessage, getBalances, registerSettlement, voidSettlement } from '@/features/expenses/api';
 import { useLedger } from '@/features/expenses/hooks';
 import { formatDateEs, isoDate, maxSettlement, parseDateEs, suggestedTransfers } from '@/features/expenses/rules';
 import type { SettlementMethod } from '@/features/expenses/types';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
-import { PayCircle } from '@/features/ledger/PayCircle';
+import { PayMark } from '@/features/ledger/PayMark';
 import { LoadState } from '@/components/LoadState';
+import { closingCount } from '@/features/stats/year';
 import { useNoMessages } from '@/features/safety/api';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
@@ -38,7 +39,7 @@ import { goBackOr } from '@/lib/upFrom';
 const METHODS: SettlementMethod[] = ['bizum', 'transferencia', 'efectivo', 'tarjeta', 'otro'];
 
 export default function Settle() {
-  const size = Math.min(useCircleSize(420), 340);
+  const size = Math.min(useMarkSize(420), 340);
   const params = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
   const { session, isGuest } = useAuth();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(params.id);
@@ -55,6 +56,8 @@ export default function Settle() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Gastos del mes si, tras el pago, nadie del grupo debe nada. null: no se dice nada. */
+  const [closing, setClosing] = useState<number | null>(null);
 
   const [phone, setPhone] = useState('');
   const [iban, setIban] = useState('');
@@ -180,6 +183,11 @@ export default function Settle() {
       setCleared(cents === max);
       track('settlement_recorded', { method, duration: analytics.stopTimer('settlement') });
       setStep('done');
+      // Un dato real del grupo, no un premio. En coparentalidad basta con «al día». Si no se puede leer, se calla.
+      if (cents === max && group!.kind !== 'coparentalidad')
+        void getBalances(group!.id)
+          .then((b) => setClosing(closingCount(data.expenses, b, isoDate())))
+          .catch(() => undefined);
     } catch (e) {
       // Reintentar nunca duplica el pago, ni aquí ni volviendo atrás.
       setNotice(expenseErrorMessage(e));
@@ -205,7 +213,7 @@ export default function Settle() {
   const pair = Boolean(from && to && from !== to);
   const circle = pair ? (
     <View style={styles.circle}>
-      <PayCircle
+      <PayMark
         size={size}
         flight={{ id: `pay:${params.id}`, back: `group:${params.id}` }}
         from={name(from)}
@@ -250,7 +258,19 @@ export default function Settle() {
       <Notice message={notice} />
 
       {step !== 'form' ? (
-        <Text style={styles.center}>{summary}</Text>
+        <>
+          <Text style={styles.center}>{summary}</Text>
+          {step === 'done' && closing ? (
+            <View accessibilityLiveRegion="polite">
+              <Text variant="bodyStrong" style={styles.center}>
+                {s.closing(closing, t.planning.months[Number(isoDate().slice(5, 7)) - 1])}
+              </Text>
+              <Text variant="caption" tone="muted" style={styles.center}>
+                {s.closingNone}
+              </Text>
+            </View>
+          ) : null}
+        </>
       ) : (
         <>
           <TextField

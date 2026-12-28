@@ -207,10 +207,20 @@ Lo que sigue es propuesta de Claude y se decide al fusionar:
 - **El permiso va cifrado** con una clave que no está en la base, y atado a su dueño.
 - **Un cargo solo se comparte con grupos de su misma divisa.** Antes se copiaba el número sin cambiarlo. En otra divisa se apunta a mano, donde ya se hace el cambio.
 - **El mismo cargo no entra dos veces en un grupo,** aunque se cambie de móvil: lo sabe el servidor. Lo deshecho sí se puede volver a compartir.
+- **«Movimientos» aparece sola al encender el banco en el servidor** y sigue a la vista de quien tenga uno conectado aunque se apague, para que pueda desconectarlo (Claude, 28/12; cumple lo que Sergio decidió ese día: oculta hasta que haya banco). `BANK_READY` queda para el pase y la pregunta al empezar.
 - **Un banco por persona,** de momento: la bandeja está hecha para una conexión. Conectar otro sustituye al anterior.
 - **Sin categoría sugerida** en los movimientos reales: adivinarla queda para después.
 - **Tope de 40 lecturas al día por persona,** y la app no repite antes de 15 minutos salvo que se lo pidan.
 - **Falta decidir (Sergio y Jorge):** si el banco va en el pase. `docs/MONETIZACION.md` dice que es Premium, pero el pase es por grupo y el banco es de una persona. Hoy la infraestructura no cobra nada.
+
+## Entrada nueva, «Elegir para qué» (27/12/2026)
+
+- **Se pregunta para qué, no con quién,** y se puede elegir más de uno (folios de Sergio). Cada elección crea su grupo.
+- **Fuera «Saltar» y las divisas** (folios de Sergio). Si falla la red sale «Ver mis grupos», para no encerrar a nadie (Claude). La divisa es la del perfil.
+- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). La cuarta, Finanzas personales, aparece cuando exista.
+- **El botón dice qué falta** («Elige al menos una opción») y cada opción lleva su icono (Claude, 28/12, del prototipo de Lovable que pidió Sergio). Los iconos son los del kit, no los de barras del prototipo: dos barras iguales ya significan «al día» (`DISENO.md` §0.2). Revertir: `pickOne` e `icon` en `primer-grupo.tsx`.
+- **Con varios grupos se acaba en la lista** y no invitando: invitar pide elegir a cuál (Claude). Con uno, todo sigue igual.
+- **Pendiente:** si el grupo se crea pero la respuesta se pierde, reintentar crea otro. Ya pasaba; se arregla con una clave de cliente, que pide migración.
 
 ## Vercel en el plan gratuito (27/12/2026)
 
@@ -235,6 +245,7 @@ Lo que sigue es propuesta de Claude y se decide al fusionar:
 - **Se aceptan reglas concretas, no «las reglas».** Subir un importe es otra regla. Quitar una que frenaba (pedir permiso, informar, urgente) también vuelve a preguntar, porque abre lo que antes no contaba. Proponer una nueva no para las ya acordadas.
 - **Mientras falta alguien se pregunta cada gasto,** que es lo de siempre. Nada se bloquea.
 - **Cualquiera lo retira al momento** sin administrar el grupo. Lo que ya contaba no cambia.
+- **Quien entró sin cuenta tiene que crearla para aceptar** (27/12, de Claude). Aceptar vale para todos los gastos futuros y de un acceso sin correo no se puede saber quién fue. La pantalla lo dice y lleva a crearla; mientras tanto se pregunta. Para cambiarlo haría falta que `acordar_reglas` admitiera invitados.
 - **Decir que no no insiste:** «Prefiero que se pregunte» quita el aviso hasta que las reglas cambien. Se recuerda solo en ese dispositivo y no se le cuenta a nadie; los demás ven que falta esa persona.
 - **Se comprueba en la base, no en la pantalla:** el interruptor es un `update` directo que también hacen las versiones anteriores.
 - **Nace apagado y se enciende después de publicar la web** (`docs/OPERACION.md` §7). Por eso las pruebas anteriores, que son protegidas, siguen comprobando el modo apagado. Propuesta para Sergio: pasarlas al encendido cuando lleve un tiempo en producción.
@@ -264,3 +275,50 @@ Lo que sigue es propuesta de Claude y se decide al fusionar:
 - **easycounts nunca avisa a quien aparece sin cuenta.** Escribe el mensaje y lo manda quien quiera. «Ya lo sabe» y «No es seguro» dejan la misma marca, solo en el dispositivo: si se guardara cuál, delataría a quien lleva las cuentas a solas.
 - **Las denuncias contestadas se borran al año.** Plazo propuesto; lo confirma el abogado.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
+
+## Infraestructura para 1.000 usuarios (27/12/2026; el criterio es de Sergio, los detalles son de Claude)
+
+- **Decide Sergio:** infraestructura aburrida, barata y desechable; un monolito, PostgreSQL, ampliar la máquina antes de partir servicios, y nada nuevo hasta que una medida lo pida por escrito.
+- **Interpretado sobre Supabase y Vercel,** no como una mudanza a un servidor propio con Nginx. Motivo y cifras en `docs/INFRAESTRUCTURA.md`. Vercel Pro sigue sin decidir.
+- **Decide Sergio (28/12):** activar Supabase Pro (25 $ al mes) el 05/01/2027, para tener copias tres semanas antes del lanzamiento. El pago lo hace él. Descartado: esperar al 25/01 o seguir gratis con copias manuales.
+- **Los recibos se suben con `cacheControl: '0'`.** Supabase deja por defecto una hora de copia en el navegador. Las fotos de perfil siguen igual: su dirección ya vale una hora. Revertirlo: quitar esa opción en `uploadReceipt`.
+
+## Marca nueva en azules (27/12/2026, Sergio)
+
+- **Se adopta el logo definitivo** (anillo abierto y dos barras) en toda la app: color, letra, formas, movimiento, iconos y película. Sustituye al círculo partido, al verde y al melocotón en `DISENO.md`, `TASTE.md` y las instrucciones del proyecto. Lo pidió Sergio: «con todos estos nuevos diseños, no con lo que tenemos hecho anticuado» y «la gama de colores debe irse hacia la gama de azules, no de verdes».
+- **Los azules exactos los eligió Claude** (`#113A78`, `#0D6AD7`, `#97C9FD`): misma escalera de claridad que los verdes de la lámina. Se cambian en `src/theme/tokens.ts`; las imágenes, volviendo a lanzar `scripts/marca/generar.cjs`.
+- **La película se dibuja en código.** El vídeo llevaba el logo viejo quemado. Se va `expo-video`. Volver: `git revert` de esta rama.
+- **El gesto pasa a ser horizontal:** la barra de abajo se desliza hasta quedar a ras. Sigue sin aceptar ni pagar nada.
+- **Los archivos del Drive siguen en verde.** Son de Jorge y no se tocan. El kit azul está aparte.
+
+## Proyecto de Expo (27/12/2026; lo pidió Sergio, los detalles son de Claude)
+
+- **En la organización `easycountss-team`, no en la cuenta personal.** Expo lo recomienda y permite dar acceso a Jorge sin compartir contraseña. Se puede transferir a otra cuenta desde los ajustes del proyecto en Expo; entonces hay que cambiar `owner` en `app.json`.
+- **Las variables públicas van en `eas.json`,** no en el panel de Expo: ya estaban publicadas en `.env.example` y así se revisan en un PR. Si se cambia la clave publicable, hay que cambiarla en los dos archivos.
+
+## Auditoría frente al estudio de vídeos (28/12/2026)
+
+Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama `auditoria-videos`.
+
+- **Cada error repetido, una comprobación automática.** `reglas_de_la_casa_test.sql` mira el catálogo entero (RLS, vistas, céntimos enteros, `search_path`, escritura a mano), así que una tabla nueva entra sin que nadie escriba su prueba. ESLint prohíbe `parseFloat` en la app.
+- **Los avisos de cobro rechazan compras de prueba y claves sin configurar.** Con la variable vacía, «Bearer undefined» entraba. No estaban desplegados.
+- **El pase no anuncia el banco ni enseña un botón que no paga.** Vuelve a la lista (`INCLUDED_NOW`) cuando haya proveedor.
+- **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
+
+## Hábito: apuntar sin buscar dónde (28/12/2026; lo aprobó Sergio, los detalles son de Claude)
+
+- **Decide Sergio:** «Añadir gasto» es el botón principal del inicio, por delante de «Crear grupo»; el concepto es opcional fuera de coparentalidad; «grupos vivos» es la medida principal y la definición de la meta de 100.000 usuarios.
+- **Grupo propuesto:** el último usado en ese móvil; si no hay, el más nuevo. Siempre se ve y se cambia antes de guardar, sin perder importe ni concepto. Lo escrito pasa en memoria, nunca en la dirección.
+- **Sin concepto se guarda la categoría o «Gasto».** La base sigue exigiendo un texto. En coparentalidad se pide, porque la otra parte tiene que saber qué acepta.
+- **El reparto de la última vez se propone, no se aplica.** Sale de los gastos del grupo. El pactado por categoría o hijo va antes. Los importes exactos no se repiten.
+- **Al quedar al día se dice un dato real** (gastos del mes, ninguno pendiente) y solo si es verdad para todo el grupo. En coparentalidad, no.
+- **«Vuestro año» no lleva importes, nombres ni conceptos,** y no existe en coparentalidad. Queda gratis, fuera del pase del grupo: lo propuso Claude y Sergio lo deja así de momento (28/12). Para revertirlo, ponerlo detrás del pase.
+- **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
+- **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
+
+## Ordenar «Tus grupos» (28/12/2026; los detalles son de Claude)
+
+- **El orden es de cada persona y vive en su dispositivo,** sin migración y sin enviarlo a nadie. Si Sergio lo quiere igual en todos sus dispositivos, hará falta guardarlo en Supabase. Para revertirlo, quitar `src/features/groups/order.ts` y `GroupSorter.tsx`.
+- **Sin orden propio, todo sigue igual:** primero donde te toca hacer algo. Con orden propio manda la persona: lo pendiente se marca en su fila, pero no la mueve. Un grupo nuevo sale arriba. «Volver al orden automático» lo deshace.
+- **Ordenar es un modo aparte,** con «Listo»: en la lista normal, tocar abre el grupo y arrastrar desplaza la página. Se arrastra por el asa o se usan las flechas.
+- **El nombre lo cambia quien administra el grupo,** como en Ajustes, con la misma comprobación en el servidor.

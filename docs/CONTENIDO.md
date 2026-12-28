@@ -6,10 +6,10 @@ Contenido que nace de la app real, no de maquetas. Todo se graba en la **demo si
 ## Reglas
 
 - Vertical 9:16, 1080×1920, 15–30 s. Primer segundo = gancho. Sin música con letra.
-- Marca de agua: el círculo partido (`Logo`) abajo a la derecha, 64 px, sin texto.
+- Marca de agua: el símbolo (`Logo`) abajo a la derecha, 64 px, sin texto.
 - El banner «DEMO · Datos de ejemplo inventados» se ve siempre en pantalla: nunca se graba sin él.
 - Nada de culpa, prisa ni comparación entre personas. Nunca «tu compi te debe» con tono de reproche.
-- Texto en pantalla: Onest Bold, tiza sobre pino o tinta sobre tiza; un único toque alba por pieza.
+- Texto en pantalla: Onest Bold, papel sobre noche o tinta sobre papel; un único toque de cielo por pieza.
 - Cierre fijo: «easycounts · Tus cuentas, claras. Sin discutir.»
 
 ## Plantillas grabables desde la app
@@ -23,7 +23,7 @@ Contenido que nace de la app real, no de maquetas. Todo se graba en la **demo si
 | P5 · Discreto | Perfil → Modo discreto: los importes pasan a «•••,•• €» | 4 s |
 | Tarjeta resumen | Estadísticas → Compartir: texto del mes sin importes | — |
 
-La tarjeta para compartir con imagen (PNG con el círculo) necesita un módulo nativo de captura
+La tarjeta para compartir con imagen (PNG con el símbolo) necesita un módulo nativo de captura
 de vistas y una compilación EAS: queda para la fase de publicación.
 
 ## Formatos tomados de los vídeos de referencia (22/12)
@@ -35,7 +35,7 @@ Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
 | Bandeja que «evoluciona» | Historia en tres actos: todo evolucionó, esto no, hasta ahora | F1 «Todo evolucionó menos repartir gastos»: tickets, calculadora, chat de grupo como piezas de museo → apertura con retícula → al día |
 | Luca Radez | Logo construido sobre retícula con cotas; rueda de palabras | F2 «Medido al céntimo»: P1 con retícula + rueda «Cuentas claras para…» |
 | Motion reel | Interruptores con física, cifras que cuentan, barras | F3 «Dos segundos»: interruptor, sello y cuentakilómetros en primer plano |
-| Logo en objetos | El símbolo en materiales reales | F4 «El círculo en casa»: nevera del piso, llavero de dos llaves, taza compartida (necesita fotos o renders) |
+| Logo en objetos | El símbolo en materiales reales | F4 «El símbolo en casa»: nevera del piso, llavero de dos llaves, taza compartida (necesita fotos o renders) |
 | Origins | Una forma enorme que se acerca hasta ser el logo; cierre en bucle | F5 Cierre: tarjeta final 3D + «Volver a empezar» devuelve al primer fotograma |
 | Teclado y gafas | Rodaje real | Descartado: no se graba desde la app |
 
@@ -46,13 +46,13 @@ Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
 | # | Gancho (1 s) | Plano 1 | Plano 2 | Plano 3 | Texto en pantalla |
 | --- | --- | --- | --- | --- | --- |
 | 1 | «84,20 entre tres no da exacto» | Calculadora: 28,0666… | P2: 28,07 + 28,07 + 28,06 | Suma = 84,20 | «Ni un céntimo perdido» |
-| 2 | «¿Quién se queda el céntimo?» | Ticket de 10 € entre 3 | P2 con el reparto | Círculo cuadrando | «Lo decide la app, no la discusión» |
+| 2 | «¿Quién se queda el céntimo?» | Ticket de 10 € entre 3 | P2 con el reparto | Barras cuadrando | «Lo decide la app, no la discusión» |
 | 3 | «El gasto que nadie aceptó» | Lista con un pendiente | P3 sello | Saldo rueda | «Solo cuenta cuando lo aceptáis» |
 | 4 | «Tu compi pagó 90 €» | Gasto 90 € a medias | Pendiente: no cuenta | Aceptado: 45 € | «Aprobar antes de que cuente» |
 | 5 | «Quedar en paz en 2 toques» | Lista «Para quedar en paz» | Simular pago | P4 | «Al día» |
 | 6 | «Pagos mínimos, no 6 Bizums» | Tres personas, cruces | Sugerencia: 2 pagos | Encaje | «Menos pagos, mismo resultado» |
 | 7 | «Enseñas el móvil en el bar» | Saldo visible | P5 velo | Importes ocultos | «Modo discreto» |
-| 8 | «Medido al céntimo» (F2) | Retícula con 50 % | Rueda «el piso · la pareja…» | Encaje | «El círculo te dice cómo va el grupo» |
+| 8 | «Medido al céntimo» (F2) | Retícula con 50 % | Rueda «el piso · la pareja…» | Encaje | «Las barras te dicen cómo va el grupo» |
 | 9 | «Piso de 4, mes de diciembre» | Lista de gastos | Estadísticas por categoría | Resumen | «Tu mes, sin dramas» |
 | 10 | «Rechazar sin pelear» | Gasto pendiente | Rechazar pide motivo | Motivo escrito | «Siempre con un porqué» |
 | 11 | «¿Esto era de los dos?» | Gasto con duda | Pedir información | Respuesta | «Preguntar no es discutir» |
@@ -60,7 +60,7 @@ Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
 | 13 | «Viaje de 5 amigos, 3 divisas» | Gasto en USD | Cambio del BCE | Importe en EUR | «Cada uno lo suyo, en euros» |
 | 14 | «Haz una foto al ticket» | Foto del ticket | Líneas leídas | Reparto por líneas | «Se lee en tu móvil. Tú lo revisas» |
 | 15 | «Lo que nadie hace: borrar sin rastro» | Editar gasto | Historial del cambio | Visible para todos | «Todo queda escrito» |
-| 16 | «Pareja: 60/40 de verdad» | Reparto por porcentaje | Círculo 60/40 exacto | Cuadra | «Lo que acordasteis, al céntimo» |
+| 16 | «Pareja: 60/40 de verdad» | Reparto por porcentaje | Barras 60/40 exactas | Cuadra | «Lo que acordasteis, al céntimo» |
 | 17 | «No te pedimos el banco» | Gasto apuntado a mano | Pendiente de aceptar | Aceptado | «Sin conectar nada» |
 | 18 | «Gastos que vuelven cada mes» | Alquiler recurrente | Aparece solo | Pendiente de aceptar | «Recurrentes, pero con permiso» |
 | 19 | «¿Cuánto llevamos en súper?» | Estadísticas | Categoría súper | Tendencia 6 meses | «Sin hojas de cálculo» |

@@ -61,6 +61,7 @@ function AppNavigator() {
           <Stack.Screen name="primer-grupo" options={{ animation: 'fade' }} />
           <Stack.Screen name="empezar" options={{ headerShown: true }} />
           <Stack.Screen name="pelicula" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="gasto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/banco" options={{ headerShown: true }} />
@@ -86,6 +87,7 @@ function AppNavigator() {
           <Stack.Screen name="grupos/[id]/presupuesto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/informe" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/estadisticas" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/anual" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/premium" options={{ headerShown: true }} />
         </Stack.Protected>
       </Stack>

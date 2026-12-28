@@ -1,4 +1,4 @@
-import { type FieldName, fields, palettes } from '../tokens';
+import { palettes } from '../tokens';
 
 /** Contraste WCAG 2.1 entre dos colores #RRGGBB. */
 function luminance(hex: string) {
@@ -29,6 +29,9 @@ const PAIRS = [
   ['text', 'primarySoft'],
   ['text', 'accentSoft'],
   ['danger', 'dangerSoft'],
+  ['onBar', 'bar'],
+  ['onBarSoft', 'barSoft'],
+  ['textMuted', 'surfaceMuted'],
 ] as const;
 
 describe.each(['light', 'dark'] as const)('contraste en modo %s', (scheme) => {
@@ -38,12 +41,22 @@ describe.each(['light', 'dark'] as const)('contraste en modo %s', (scheme) => {
   });
 });
 
-describe.each(['light', 'dark'] as const)('campos de color en modo %s', (scheme) => {
-  it.each(Object.keys(fields.light) as FieldName[])('%s: todo el texto cumple AA (4,5:1)', (name) => {
-    const f = fields[scheme][name];
-    expect(contrast(f.text, f.bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(f.muted, f.bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(f.onPill, f.pill)).toBeGreaterThanOrEqual(4.5);
+describe('la gama es azul', () => {
+  /** Tono HSL en grados; los grises casi puros no cuentan. */
+  const hue = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
+    if (max - min < 0.02) return null;
+    const h =
+      max === r ? ((g - b) / (max - min)) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
+    return (h * 60 + 360) % 360;
+  };
+  it.each(['light', 'dark'] as const)('%s: solo los errores salen del azul', (scheme) => {
+    for (const [name, value] of Object.entries(palettes[scheme])) {
+      if (name.startsWith('danger') || name === 'overlay') continue;
+      const h = hue(value);
+      if (h !== null) expect({ name, blue: h > 200 && h < 230 }).toEqual({ name, blue: true });
+    }
   });
 });
 

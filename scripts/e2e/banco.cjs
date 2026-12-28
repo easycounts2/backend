@@ -100,6 +100,8 @@ const FUNCION = 'https://funcion.test/banco';
   await p.goto(BASE + '/movimientos');
   check(await sees(p, 'Avísame cuando llegue mi banco'), 'sale la lista de espera, como hasta ahora');
   check((await button(p, 'Conectar mi banco').count()) === 0, 'no se ofrece conectar');
+  const pestana = () => p.getByRole('tab', { name: 'Movimientos' }).count();
+  check((await pestana()) === 0, '«Movimientos» no sale entre las pestañas');
   check(!pedidas.length, 'la app no llama a la función');
 
   // El recorrido abre la app muchas veces: el tope de la semana se prueba aparte, más abajo.
@@ -109,6 +111,7 @@ const FUNCION = 'https://funcion.test/banco';
     await p.goto(BASE + '/movimientos');
     await button(p, 'Conectar mi banco').waitFor();
     check((await visible(p.getByText('Avísame cuando llegue mi banco')).count()) === 0, 'la lista de espera se va');
+    check((await pestana()) === 1, 'y «Movimientos» aparece sin publicar otra versión');
     await look('intro');
     await button(p, 'Conectar mi banco').click();
     check(await sees(p, 'Banco simulado Uno'), 'salen los bancos');
@@ -196,6 +199,7 @@ const FUNCION = 'https://funcion.test/banco';
     q('update private.bank_settings set enabled = false');
     await p.goto(BASE + '/movimientos');
     check(await sees(p, 'Desconectar banco'), 'apagado, sigue pudiendo desconectar');
+    check((await pestana()) === 1, 'y la pestaña sigue ahí para quien tiene un banco conectado');
     await visible(p.getByText('Desconectar banco')).last().click();
     await button(p, 'Sí, desconectar').click();
     check(await sees(p, /Banco desconectado/), 'se desconecta');
