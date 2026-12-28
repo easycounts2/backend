@@ -40,4 +40,5 @@ También decide él, con Jorge, titular de cuentas, precios, nombre y qué públ
 ## Dónde mirar
 
 `PROGRESS.md` estado y siguiente paso · `DECISIONS.md` qué se decidió y quién · `REVIEW.md` qué es fallar · `TASTE.md` gusto con
-ejemplos · `DISENO.md` sistema visual completo · `QA.md` evidencia · `docs/TRABAJO.md` brief y cierre de tareas.
+ejemplos · `DISENO.md` sistema visual completo · `docs/REGLAS_PRODUCTO.md` reglas de
+producto, se aplican siempre · `QA.md` evidencia · `docs/TRABAJO.md` brief y cierre de tareas.
