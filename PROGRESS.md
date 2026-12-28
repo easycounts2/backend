@@ -22,6 +22,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - Rama `nueva-marca` (27/12), **sin publicar**: logo nuevo y azules en toda la app, película en código, iconos y tarjeta de enlace (`DISENO.md` §0). Sin migraciones. Falta el OK de Sergio, un móvil real y volver a compilar Android, que aún lleva el icono anterior.
 - PR 59, denunciar con y sin cuenta, retirar contenido, bloquear cuentas y el aviso a quien aparece sin cuenta: base y web el 27/12 con el OK de Sergio, abierto el mismo día con un correo de prueba y recorrido entero en producción. Faltan el correo definitivo y quien lo lea cada día (`docs/OPERACION.md` §9). Cuarto bloque. El quinto, textos finales, espera al abogado.
 - PR 48 (prueba de medianoche) y 49 (carga más ligera): publicados el 24/12.
+- Infraestructura contrastada para 1.000 usuarios (27/12, `docs/INFRAESTRUCTURA.md`): la arquitectura vale y no hace falta servidor propio. Faltan vigilancia externa, copias automáticas y una restauración de verdad. Rama `infra-mil-usuarios`, sin publicar: los recibos nuevos dejan de guardarse una hora en el navegador.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
 - No hay ninguna compilación instalable: falta `eas init`.

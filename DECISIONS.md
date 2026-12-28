@@ -250,6 +250,13 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Las denuncias contestadas se borran al año.** Plazo propuesto; lo confirma el abogado.
 - Cómo revertirlo: `docs/MARCHA_ATRAS.md`.
 
+## Infraestructura para 1.000 usuarios (27/12/2026; el criterio es de Sergio, los detalles son de Claude)
+
+- **Decide Sergio:** infraestructura aburrida, barata y desechable; un monolito, PostgreSQL, ampliar la máquina antes de partir servicios, y nada nuevo hasta que una medida lo pida por escrito.
+- **Interpretado sobre Supabase y Vercel,** no como una mudanza a un servidor propio con Nginx. Motivo y cifras en `docs/INFRAESTRUCTURA.md`. Vercel Pro sigue sin decidir.
+- **Decide Sergio (28/12):** activar Supabase Pro (25 $ al mes) el 05/01/2027, para tener copias tres semanas antes del lanzamiento. El pago lo hace él. Descartado: esperar al 25/01 o seguir gratis con copias manuales.
+- **Los recibos se suben con `cacheControl: '0'`.** Supabase deja por defecto una hora de copia en el navegador. Las fotos de perfil siguen igual: su dirección ya vale una hora. Revertirlo: quitar esa opción en `uploadReceipt`.
+
 ## Marca nueva en azules (27/12/2026, Sergio)
 
 - **Se adopta el logo definitivo** (anillo abierto y dos barras) en toda la app: color, letra, formas, movimiento, iconos y película. Sustituye al círculo partido, al verde y al melocotón en `DISENO.md`, `TASTE.md` y las instrucciones del proyecto. Lo pidió Sergio: «con todos estos nuevos diseños, no con lo que tenemos hecho anticuado» y «la gama de colores debe irse hacia la gama de azules, no de verdes».
