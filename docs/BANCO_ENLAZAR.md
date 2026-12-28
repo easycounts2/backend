@@ -48,7 +48,7 @@ app no se conecta a tu banco: hay que cambiarlo antes de encender, igual que las
 
 ## Lo que cuesta, y cómo se frena
 
-Migración `20261228152000_banco_pase_y_tope`. Se aplica después de la de infraestructura y antes de desplegar la función.
+Migración `20261228171000_banco_pase_y_tope`. Se aplica después de la de infraestructura y antes de desplegar la función.
 
 - **Solo con pase o prueba.** Vale el de cualquiera de los grupos de la persona. Con el cobro apagado no se exige.
 - **1 lectura en 7 días por persona** (`weekly_reads`), lo más prudente mientras no haya presupuesto del proveedor, más el tope de 40 al día, que cuenta también las fallidas.

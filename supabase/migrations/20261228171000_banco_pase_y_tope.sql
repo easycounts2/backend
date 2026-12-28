@@ -33,7 +33,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
                  where m.user_id = p_user and m.left_at is null and public.es_premium(m.group_id))
 $$;
 
--- La de 20261227233000 más «sin_pase».
+-- La de 20261228170000 más «sin_pase».
 create or replace function public.banco_empezar(p_user uuid, p_estado text, p_banco text, p_nombre text, p_destino text)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
