@@ -50,6 +50,8 @@ export default function FirstGroup() {
   const { width, height } = useWindowDimensions();
   // En pantallas bajas se encoge: la pregunta y las opciones tienen que verse sin desplazar.
   const size = Math.min(useMarkSize(440), width >= 1024 ? 440 : Math.max(120, Math.min(320, (height - 380) * 0.65)));
+  /** Con el símbolo tan pequeño, «Tú» e «y…» pisaban el anillo. El lector de pantalla los lee igual. */
+  const tags = size >= 168;
   const [kinds, setKinds] = useState<GroupKind[]>([]);
   const [more, setMore] = useState(false);
   const [step, setStep] = useState<Step>('who');
@@ -162,7 +164,7 @@ export default function FirstGroup() {
           label: me || f.you,
           children: (
             <Words shown={!playing}>
-              <BarFace label={me ? f.you : undefined} word={me || f.you} />
+              <BarFace label={me && tags ? f.you : undefined} word={me || f.you} />
             </Words>
           ),
         }}
@@ -170,7 +172,7 @@ export default function FirstGroup() {
           label: `${f.and} ${other}`,
           children: (
             <Words shown={!playing}>
-              <BarFace label={f.and} word={other} />
+              <BarFace label={tags ? f.and : undefined} word={other} />
             </Words>
           ),
         }}
