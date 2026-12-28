@@ -28,7 +28,7 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Prueba de aceptación: qué, qué versión y cuándo, con la huella del correo | `private.consent_proofs` | Nadie por la API; se busca con `private.buscar_prueba` | 3 años desde que se borra la cuenta (plazo propuesto, pendiente del abogado). De invitados sin correo, nada |
 | Nombre, foto, idioma, moneda, consentimientos | `profiles`, `consent_events`, `avatars` | Solo su dueño. En los grupos se ve el nombre de la ficha | Hasta borrar la cuenta |
 | Grupos, fichas, gastos, repartos, pagos, decisiones, mensajes | `groups`, `group_members`, `expenses`, `settlements`… | El grupo, observadores incluidos | Mientras quede alguien con cuenta; 90 días después de irse la última persona |
-| Clave con la que se creó un grupo, para no duplicarlo: un código al azar | `private.group_creations` | Nadie por la API | Lo que dure el grupo o la cuenta de quien lo creó |
+| Clave con la que se creó un grupo, para no duplicarlo: un código al azar y los datos con que se creó (nombre, tipo, divisa) | `private.group_creations` | Nadie por la API | Lo que dure el grupo o la cuenta de quien lo creó |
 | Nombre o apodo de hijos | `group_children` | El grupo | Lo que dure el grupo |
 | Recibos | `receipts` (privado) | El grupo, y quien lo subió aunque se vaya | Hasta que lo borre quien lo subió, o lo que dure el grupo |
 | Denuncias: motivo, texto, correo si se da y copia de lo denunciado | `private.reports`, `private.report_decisions` | Nadie por la API; quien las atiende, en el panel. La respuesta, quien tenga la referencia | Un año desde la respuesta. Sin responder, hasta que se responda |

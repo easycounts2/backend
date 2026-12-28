@@ -10,6 +10,8 @@ create table private.group_creations (
   created_by uuid not null references auth.users (id) on delete cascade,
   client_key uuid not null,
   group_id uuid not null references public.groups (id) on delete cascade,
+  -- Cómo dejó el grupo el último envío. Si ya no coincide, alguien lo ha cambiado en Ajustes y eso manda.
+  revision text not null,
   primary key (created_by, client_key)
 );
 create index group_creations_group_idx on private.group_creations (group_id);
@@ -25,6 +27,7 @@ create function public.crear_grupo(
 declare
   uid uuid := private.require_uid();
   gid uuid;
+  v_revision text;
   v_name text := left(trim(p_name), 60);
   v_kind public.group_kind := coalesce(p_kind, 'otro');
   v_currency text := upper(coalesce(p_currency, 'EUR'));
@@ -34,16 +37,21 @@ begin
   if p_client_key is not null then
     -- Dos envíos a la vez con la misma clave van de uno en uno: el segundo encuentra el grupo ya creado.
     perform pg_advisory_xact_lock(hashtextextended(uid::text || p_client_key::text, 0));
-    select c.group_id into gid from private.group_creations c where c.created_by = uid and c.client_key = p_client_key;
+    select c.group_id, c.revision into gid, v_revision from private.group_creations c where c.created_by = uid and c.client_key = p_client_key;
     if gid is not null then
-      -- Vale lo último que se escribió, pero solo mientras nadie más haya entrado ni haya gastos.
+      -- Vale lo último que se escribió, pero solo mientras nadie lo haya cambiado, ni entrado, ni haya gastos.
       update public.groups g
       set name = v_name, kind = v_kind, currency = v_currency, requires_approval = v_approval
       where g.id = gid and g.archived_at is null
+        and concat_ws('|', g.name, g.kind, g.currency, g.requires_approval) = v_revision
         and (g.name, g.kind, g.currency, g.requires_approval) is distinct from (v_name, v_kind, v_currency, v_approval)
         and exists (select 1 from public.group_members m where m.group_id = gid and m.user_id = uid and m.role = 'owner')
         and (select count(*) from public.group_members m where m.group_id = gid) = 1
         and not exists (select 1 from public.expenses e where e.group_id = gid);
+      if found then
+        update private.group_creations c set revision = concat_ws('|', v_name, v_kind, v_currency, v_approval)
+        where c.created_by = uid and c.client_key = p_client_key;
+      end if;
       return gid;
     end if;
   end if;
@@ -51,7 +59,8 @@ begin
   values (v_name, v_kind, v_currency, v_approval, uid)
   returning id into gid;
   if p_client_key is not null then
-    insert into private.group_creations (created_by, client_key, group_id) values (uid, p_client_key, gid);
+    insert into private.group_creations (created_by, client_key, group_id, revision)
+    values (uid, p_client_key, gid, concat_ws('|', v_name, v_kind, v_currency, v_approval));
   end if;
   return gid;
 end;

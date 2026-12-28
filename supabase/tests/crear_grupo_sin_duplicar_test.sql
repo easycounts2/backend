@@ -34,6 +34,10 @@ begin
     'no se queda con lo último escrito';
 
   otro := pg_temp.crea('Viaje', 'viaje', 2);
+  -- Lo cambiado después en Ajustes manda: un envío viejo que llega tarde no lo deshace.
+  update public.groups set name = 'Viaje a Roma', requires_approval = true where id = otro;
+  assert pg_temp.crea('Viaje', 'viaje', 2) = otro;
+  assert (select name = 'Viaje a Roma' and requires_approval from public.groups where id = otro), 'un reenvío deshace lo cambiado en Ajustes';
   assert otro <> g and pg_temp.grupos('a8') = 2, 'otra clave tiene que ser otro grupo';
 
   -- Versión anterior de la app: no manda clave.
