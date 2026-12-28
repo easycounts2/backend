@@ -277,6 +277,6 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **Sin concepto se guarda la categoría o «Gasto».** La base sigue exigiendo un texto. En coparentalidad se pide, porque la otra parte tiene que saber qué acepta.
 - **El reparto de la última vez se propone, no se aplica.** Sale de los gastos del grupo. El pactado por categoría o hijo va antes. Los importes exactos no se repiten.
 - **Al quedar al día se dice un dato real** (gastos del mes, ninguno pendiente) y solo si es verdad para todo el grupo. En coparentalidad, no.
-- **«Vuestro año» no lleva importes, nombres ni conceptos,** y no existe en coparentalidad. Queda fuera del pase del grupo: es una suposición de Claude, falta que la confirme Sergio.
+- **«Vuestro año» no lleva importes, nombres ni conceptos,** y no existe en coparentalidad. Queda gratis, fuera del pase del grupo: lo propuso Claude y Sergio lo deja así de momento (28/12). Para revertirlo, ponerlo detrás del pase.
 - **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
 - **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
