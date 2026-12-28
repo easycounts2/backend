@@ -2,6 +2,7 @@
 
 > Pendiente de revisar con Jorge (marca y marketing) y con el abogado. Los textos sobre pagos solo valen cuando el pase esté activo.
 > **No se envía nada a revisión sin OK expreso de Sergio.** El plan fija el envío en la semana del 19 al 25 de enero.
+> **Propuesta de Claude (28/12), la decide Sergio:** primer envío a Apple antes del 15 de enero. Con el envío del 19 al 25, un solo rechazo deja sin margen el lanzamiento del 30. Depende de tener abiertas las cuentas de Apple y Google; Google puede pedir además una prueba cerrada antes de publicar.
 
 ## App Store (iPhone)
 

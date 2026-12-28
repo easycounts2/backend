@@ -6,10 +6,10 @@ import {
   useFonts,
 } from '@expo-google-fonts/onest';
 import { loadAsync } from 'expo-font';
-import { type ErrorBoundaryProps, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -22,6 +22,7 @@ import { FilmBridge } from '@/features/film';
 import { lang } from '@/i18n';
 import { AppLockProvider } from '@/lib/appLock';
 import { DiscreetProvider } from '@/lib/discreet';
+import { reportCrash } from '@/lib/errores';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -35,7 +36,12 @@ function showApp() {
 
 /** Un fallo al pintar cualquier pantalla. Sin esto, la persona se queda con el símbolo o en blanco. */
 export function ErrorBoundary(props: ErrorBoundaryProps) {
+  const { error } = props;
+  const segments = useSegments();
   useEffect(showApp, []);
+  // Una vez por fallo, con la pantalla en la que pasó.
+  const screen = useRef(segments);
+  useEffect(() => reportCrash(error, screen.current), [error]);
   return (
     <SafeAreaProvider>
       <ThemeProvider>
