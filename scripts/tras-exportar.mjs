@@ -5,6 +5,7 @@
  *
  * 1. Lector de recibos: copia el motor y los idiomas a /ocr, para no pedir nada a un tercero.
  * 2. Invitación: su propia descripción para WhatsApp y Mensajes.
+ *    Y las páginas para buscadores, con sitemap.xml y robots.txt (scripts/paginas).
  * 3. Política de contenido (CSP) en cada página, con la huella de sus guiones en línea.
  * 4. Abrir sin conexión: scripts/sw.js con la lista de lo que necesita esta versión.
  */
@@ -12,6 +13,8 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+
+import { escribirPaginas } from './paginas/generar.mjs';
 
 const dist = process.argv[2] ?? 'dist';
 const require = createRequire(import.meta.url);
@@ -48,6 +51,7 @@ for (const [property, content] of Object.entries(INVITE)) {
   page = page.replace(tag, `$1${content}$2`);
 }
 writeFileSync(invite, page);
+escribirPaginas(dist, { web: process.env.EXPO_PUBLIC_WEB_URL });
 
 // 3. Política de contenido --------------------------------------------------------------------------------
 const api = process.env.EXPO_PUBLIC_SUPABASE_URL ? new URL(process.env.EXPO_PUBLIC_SUPABASE_URL).origin : '';
