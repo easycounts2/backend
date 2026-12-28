@@ -152,7 +152,11 @@ export default function Movements() {
       <Notice tone="info" message={notice} />
       {status === 'expiring' ? <Notice tone="info" message={m.status.expiring(daysLeft(c))} /> : null}
       {status === 'expired' ? <Notice message={m.status.expired} /> : null}
-      {status === 'error' ? <Notice message={m.status.error} /> : null}
+      {status === 'error' ? (
+        <Notice
+          message={c.lastError === 'semana' || c.lastError === 'sin_pase' ? m.live.errors[c.lastError] : m.status.error}
+        />
+      ) : null}
       {status === 'expiring' || status === 'expired' ? (
         <Button
           label={m.status.renew}

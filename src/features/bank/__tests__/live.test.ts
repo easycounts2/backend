@@ -44,6 +44,15 @@ it('un fallo no se recuerda y llega con su código', async () => {
   await expect(p.fetchTransactions(['c1'], '2026-12-01')).resolves.toEqual([]);
 });
 
+it('llegar al tope de la semana no borra lo que ya se había leído', async () => {
+  mockInvoke.mockReturnValueOnce(bien({ movimientos: [movimiento] }));
+  const p = liveProvider('tope');
+  await p.fetchTransactions(['c1'], '2026-12-01');
+  mockInvoke.mockReturnValueOnce(mal('semana'));
+  await expect(p.fetchTransactions(['c1'], '2026-12-01', true)).rejects.toMatchObject({ code: 'semana' });
+  await expect(p.fetchTransactions(['c1'], '2026-12-01')).resolves.toHaveLength(1);
+});
+
 it('un código que no se conoce se cuenta como un fallo del banco', () => {
   expect(bankErrorCode('lo que sea')).toBe('proveedor');
   expect(bankErrorCode(new Error('IBAN ES12'))).toBe('proveedor');

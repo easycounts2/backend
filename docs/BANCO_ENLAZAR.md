@@ -46,6 +46,19 @@ app no se conecta a tu banco: hay que cambiarlo antes de encender, igual que las
 - Al volver trae `state` y `code`. Si usa otros nombres, se traducen en `volver`.
 - De la cuenta salen solo los 4 últimos dígitos.
 
+## Lo que cuesta, y cómo se frena
+
+Migración `20261228171000_banco_pase_y_tope`. Se aplica después de la de infraestructura y antes de desplegar la función.
+
+- **Solo con pase o prueba.** Vale el de cualquiera de los grupos de la persona. Con el cobro apagado no se exige.
+- **1 lectura en 7 días por persona** (`weekly_reads`), lo más prudente mientras no haya presupuesto del proveedor, más el tope de 40 al día, que cuenta también las fallidas.
+- Una lectura consulta todas las cuentas elegidas. Si el proveedor cobra por cuenta, el coste se multiplica.
+- Desconectar y reconectar no regala lecturas. Si el banco falla, la lectura se devuelve.
+
+**Por decidir antes de encender.** Los movimientos no se guardan: al cerrar la app hay que volver a leer. Con 1 a la
+semana, quien la cierre y la vuelva a abrir se queda sin ver los suyos. O se sube el tope (y el coste), o los movimientos se guardan en el móvil
+(y cambia lo que dice la privacidad), o se avisa y se lee solo al pulsar «Sincronizar».
+
 ## Probarlo sin proveedor
 
 `node scripts/e2e/banco.cjs`, dentro de `scripts/check.sh --lentos`, recorre todo con un banco simulado. En un proyecto
@@ -60,8 +73,9 @@ si fueran de verdad.
 - **Se filtra `BANCO_CLAVE`:** apagar, retirar todos los permisos desde el panel del proveedor, borrar las filas y cambiarla.
 - **Alguien borra su cuenta y el proveedor no contesta en 5 segundos:** la cuenta se borra igual y con ella la única
   referencia al permiso. Nadie puede usarlo, pero sigue vivo en el proveedor hasta que caduca. Por decidir antes de encender.
+- **El pase o el tope molestan:** `update private.bank_settings set needs_pass = false;` o `set weekly_reads = 3;`. Al momento.
 - **Marcha atrás completa**, sin permisos en vigor: retirar la función, quitar las funciones `public.banco_*` y las tablas
-  `private.bank_settings`, `bank_pending` y `bank_connections`. No toca gastos ni grupos.
+  `private.bank_settings`, `bank_pending`, `bank_connections` y `bank_reads`. No toca gastos ni grupos.
 - **Cambiar de proveedor:** cada persona vuelve a conectar. El archivo del antiguo se queda hasta que no haya permisos suyos.
 
 ## Sin comprobar
