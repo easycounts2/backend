@@ -1645,7 +1645,10 @@ export const en: Messages = {
         cancelado: 'Permission was not granted. Nothing has been connected.',
         caducado: 'The permission has expired. Start again from Transactions.',
         sin_permiso: "This permission can't be used. Start again from Transactions.",
+        sin_pase: 'The bank connection comes with the group pass or the trial. You can still add expenses by hand.',
         demasiadas: 'We have already checked your bank many times today. Try again tomorrow.',
+        semana:
+          'We have already checked your bank as often as we can this week. Try again in a few days; until then, add expenses by hand.',
         apagado: "Bank connections aren't available right now. You can add expenses by hand.",
         proveedor: "Your bank isn't responding. Try again in a while.",
       },

@@ -28,7 +28,7 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     { permiso: string; proveedor: string; nombre: string; sobre: string; caduca: string }
   >();
   const ajustes = { encendido, proveedor: 'simulado' as string | null };
-  let quedan = 5;
+  const semana = { quedan: 5, pase: true };
   const almacen: Almacen = {
     ajustes: async () => ajustes,
     empezar: async ({ usuario, ...i }) => (idas.set(usuario, { ...i, proveedor: p.id }), 'bien'),
@@ -41,7 +41,13 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     },
     guardar: async ({ usuario, ...c }) => void permisos.set(usuario, c),
     leer: async (u) => permisos.get(u) ?? null,
-    anotarLectura: async () => quedan-- > 0,
+    pedirLectura: async () => {
+      if (!semana.pase) return 'sin_pase';
+      if (!semana.quedan) return 'semana';
+      semana.quedan--;
+      return 'bien';
+    },
+    devolverLectura: async () => void semana.quedan++,
     borrar: async (u, permiso) => void (permisos.get(u)?.permiso === permiso && permisos.delete(u)),
   };
   const h: Manos = {
@@ -69,7 +75,7 @@ function montar(cambios: Partial<Proveedor> = {}, encendido = true) {
     const { estado, codigo } = await ir(u);
     return pide(u, 'terminar', { estado, codigo });
   };
-  return { h, pide, ir, conectar, permisos, ajustes, sinProveedor: () => void (h.proveedor = () => null) };
+  return { h, pide, ir, conectar, permisos, ajustes, semana, sinProveedor: () => void (h.proveedor = () => null) };
 }
 
 describe('importes del banco', () => {
@@ -135,12 +141,28 @@ describe('conectar, leer y desconectar', () => {
     await expect(s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: DESDE })).rejects.toThrow('caducado');
   });
 
-  it('hay un tope de lecturas al día', async () => {
+  it('hay un tope de lecturas por semana', async () => {
     const s = montar();
     await s.conectar('ana');
     const leer = () => s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: DESDE });
     for (let i = 0; i < 5; i++) await leer();
-    await expect(leer()).rejects.toThrow('demasiadas');
+    await expect(leer()).rejects.toThrow('semana');
+  });
+
+  it('si el banco falla, la lectura no se gasta', async () => {
+    const s = montar({ movimientos: async () => Promise.reject(new Error('timeout')) });
+    await s.conectar('ana');
+    const leer = () => s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: DESDE });
+    for (let i = 0; i < 7; i++) await expect(leer()).rejects.toThrow('proveedor');
+    expect(s.semana.quedan).toBe(5);
+  });
+
+  it('sin pase no se lee, pero se puede desconectar', async () => {
+    const s = montar();
+    await s.conectar('ana');
+    s.semana.pase = false;
+    await expect(s.pide('ana', 'movimientos', { cuentas: ['uno-nomina'], desde: DESDE })).rejects.toThrow('sin_pase');
+    expect(await s.pide('ana', 'desconectar')).toEqual({ confirmado: true });
   });
 
   it('apagado no conecta ni lee, pero deja desconectar', async () => {

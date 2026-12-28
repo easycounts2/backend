@@ -1653,7 +1653,11 @@ export const es = {
         cancelado: 'No se ha dado el permiso. No hemos conectado nada.',
         caducado: 'El permiso ha caducado. Empieza otra vez desde Movimientos.',
         sin_permiso: 'Este permiso no se puede usar. Empieza otra vez desde Movimientos.',
+        sin_pase:
+          'La conexión con el banco va con el pase del grupo o la prueba. Puedes seguir apuntando los gastos a mano.',
         demasiadas: 'Hoy ya hemos consultado tu banco muchas veces. Vuelve a probar mañana.',
+        semana:
+          'Esta semana ya hemos consultado tu banco todas las veces que se puede. Vuelve a probar en unos días; mientras, apunta los gastos a mano.',
         apagado: 'La conexión con bancos no está disponible ahora mismo. Puedes apuntar los gastos a mano.',
         proveedor: 'Tu banco no responde. Prueba dentro de un rato.',
       },

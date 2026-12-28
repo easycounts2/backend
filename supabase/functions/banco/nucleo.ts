@@ -41,7 +41,17 @@ export interface Proveedor {
 }
 
 /** Lo único que se le dice a la app cuando algo va mal. El detalle puede llevar datos del banco: no sale. */
-export type Codigo = 'apagado' | 'peticion' | 'sin_permiso' | 'caducado' | 'demasiadas' | 'proveedor';
+export type Codigo =
+  | 'apagado'
+  | 'peticion'
+  | 'sin_permiso'
+  /** Ningún grupo de la persona tiene pase ni prueba. */
+  | 'sin_pase'
+  | 'caducado'
+  /** Demasiados intentos hoy; `semana`, las lecturas de los últimos siete días. */
+  | 'demasiadas'
+  | 'semana'
+  | 'proveedor';
 export class Fallo extends Error {
   codigo: Codigo;
   constructor(codigo: Codigo) {
@@ -51,9 +61,11 @@ export class Fallo extends Error {
 }
 export const ESTADO_HTTP: Record<Codigo, number> = {
   peticion: 400,
+  sin_pase: 402,
   sin_permiso: 403,
   caducado: 410,
   demasiadas: 429,
+  semana: 429,
   proveedor: 502,
   apagado: 503,
 };
@@ -66,7 +78,7 @@ export interface Almacen {
     banco: string;
     nombre: string;
     destino: 'app' | 'web';
-  }): Promise<'bien' | 'apagado' | 'demasiadas' | 'sin_permiso'>;
+  }): Promise<'bien' | 'apagado' | 'demasiadas' | 'sin_permiso' | 'sin_pase'>;
   destino(estado: string): Promise<'app' | 'web' | null>;
   canjear(usuario: string, estado: string): Promise<{ proveedor: string; banco: string; nombre: string } | null>;
   guardar(i: {
@@ -80,7 +92,9 @@ export interface Almacen {
   leer(
     usuario: string,
   ): Promise<{ permiso: string; proveedor: string; nombre: string; sobre: string; caduca: string } | null>;
-  anotarLectura(usuario: string): Promise<boolean>;
+  pedirLectura(usuario: string): Promise<'bien' | 'sin_pase' | 'demasiadas' | 'semana'>;
+  /** El banco ha fallado: esa lectura no cuenta para la semana. */
+  devolverLectura(usuario: string): Promise<void>;
   borrar(usuario: string, permiso: string): Promise<void>;
 }
 
@@ -296,14 +310,18 @@ export async function atender(usuario: string, cuerpo: Record<string, unknown>, 
     const a = await abrir(c);
     if (!a) throw new Fallo('caducado');
     if (cuentas.some((id) => !a.dentro.cuentas.some((x) => x.id === id))) throw new Fallo('sin_permiso');
-    if (!(await almacen.anotarLectura(usuario))) throw new Fallo('demasiadas');
+    const cabe = await almacen.pedirLectura(usuario);
+    if (cabe !== 'bien') throw new Fallo(cabe);
     const porCuenta = await pedir(() =>
       Promise.all(
         [...new Set(cuentas as string[])].map(async (cuenta) =>
           (await a.p.movimientos({ sesion: a.dentro.sesion, cuenta, desde })).map((m) => ({ ...m, cuenta })),
         ),
       ),
-    );
+    ).catch(async (e) => {
+      await almacen.devolverLectura(usuario).catch(() => undefined);
+      throw e;
+    });
     const todos = porCuenta.flat();
     // Uno que no se entiende para la lectura entera: una lista a medias engaña.
     if (!todos.every(movimientoValido) || new Set(todos.map((m) => m.id)).size !== todos.length)

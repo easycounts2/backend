@@ -55,7 +55,8 @@ const manos: Manos = {
         p_caduca: i.caduca,
       }),
     leer: async (usuario) => (await rpc('banco_leer', { p_user: usuario }))[0] ?? null,
-    anotarLectura: (usuario) => rpc('banco_anotar_lectura', { p_user: usuario }),
+    pedirLectura: (usuario) => rpc('banco_pedir_lectura', { p_user: usuario }),
+    devolverLectura: (usuario) => rpc('banco_devolver_lectura', { p_user: usuario }),
     borrar: (usuario, permiso) => rpc('banco_borrar', { p_user: usuario, p_permiso: permiso }),
   },
 };

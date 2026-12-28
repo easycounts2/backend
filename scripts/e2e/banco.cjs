@@ -50,7 +50,8 @@ const FUNCION = 'https://funcion.test/banco';
       canjear: async (u, e) => rpc('banco_canjear', u, e)[0] ?? null,
       guardar: async (i) => void rpc('banco_guardar', i.usuario, i.permiso, i.proveedor, i.nombre, i.sobre, i.caduca),
       leer: async (u) => rpc('banco_leer', u)[0] ?? null,
-      anotarLectura: async (u) => rpc('banco_anotar_lectura', u)[0],
+      pedirLectura: async (u) => rpc('banco_pedir_lectura', u)[0],
+      devolverLectura: async (u) => void rpc('banco_devolver_lectura', u),
       borrar: async (u, permiso) => void rpc('banco_borrar', u, permiso),
     },
   };
@@ -101,7 +102,8 @@ const FUNCION = 'https://funcion.test/banco';
   check((await button(p, 'Conectar mi banco').count()) === 0, 'no se ofrece conectar');
   check(!pedidas.length, 'la app no llama a la función');
 
-  q(`update private.bank_settings set provider = 'simulado', enabled = true`);
+  // El recorrido abre la app muchas veces: el tope de la semana se prueba aparte, más abajo.
+  q(`update private.bank_settings set provider = 'simulado', enabled = true, weekly_reads = 50`);
   try {
     console.log('\n== Conectar');
     await p.goto(BASE + '/movimientos');
@@ -178,6 +180,18 @@ const FUNCION = 'https://funcion.test/banco';
       'el mismo cargo no se apunta dos veces',
     );
 
+    console.log('\n== El tope de la semana');
+    await p.goto(BASE + '/movimientos');
+    await sees(p, /Supermercado simulado/i);
+    q('update private.bank_settings set weekly_reads = (select count(*) from private.bank_reads)');
+    await visible(p.getByText('Sincronizar')).last().click();
+    check(
+      await sees(p, /Esta semana ya hemos consultado tu banco/),
+      'al llegar al tope lo dice, con lo que puede hacer',
+    );
+    check(await sees(p, /Supermercado simulado/i), 'y no se borra lo que ya se había leído');
+    await look('tope');
+
     console.log('\n== Apagar con gente conectada, y desconectar');
     q('update private.bank_settings set enabled = false');
     await p.goto(BASE + '/movimientos');
@@ -195,7 +209,7 @@ const FUNCION = 'https://funcion.test/banco';
     check(await sees(p, /No se ha dado el permiso/), 'cancelar en el banco se explica');
     await look('cancelado');
   } finally {
-    q(`update private.bank_settings set enabled = false, provider = null`);
+    q(`update private.bank_settings set enabled = false, provider = null, weekly_reads = 1`);
   }
   check(!errors.length, `sin errores de página ${errors.join(' · ')}`);
   await b.close();
@@ -204,7 +218,7 @@ const FUNCION = 'https://funcion.test/banco';
 })().catch((e) => {
   console.error(e);
   try {
-    q(`update private.bank_settings set enabled = false, provider = null`);
+    q(`update private.bank_settings set enabled = false, provider = null, weekly_reads = 1`);
   } catch {}
   process.exit(1);
 });

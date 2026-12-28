@@ -18,7 +18,16 @@ export interface Institution {
   id: string;
   nombre: string;
 }
-const CODES = ['cancelado', 'caducado', 'sin_permiso', 'demasiadas', 'apagado', 'proveedor'] as const;
+const CODES = [
+  'cancelado',
+  'caducado',
+  'sin_permiso',
+  'sin_pase',
+  'demasiadas',
+  'semana',
+  'apagado',
+  'proveedor',
+] as const;
 export type BankErrorCode = (typeof CODES)[number];
 
 export class BankError extends Error {
@@ -105,8 +114,9 @@ export async function currentGrant(): Promise<BankGrant | null> {
   return conexion ? toGrant(conexion) : null;
 }
 
-// Los bancos limitan cuántas veces se les pregunta al día, y cada pantalla de Movimientos carga por su cuenta.
-const FRESH_MS = 15 * 60 * 1000;
+// Cada consulta al banco cuesta dinero y hay pocas por semana, y cada pantalla de Movimientos carga por su cuenta. Lo leído
+// vale medio día mientras la app siga abierta; «Sincronizar» vuelve a preguntar.
+const FRESH_MS = 12 * 60 * 60 * 1000;
 let last: { key: string; at: number; txs: Promise<BankTransaction[]> } | null = null;
 
 export function liveProvider(userId: string, permit?: string): BankProvider {
@@ -135,11 +145,12 @@ export function liveProvider(userId: string, permit?: string): BankProvider {
           suggestedCategory: null,
         })),
       );
+      const before = last;
       const mine = { key, at: Date.now(), txs };
       last = mine;
-      // Un fallo no se recuerda: la próxima vez se vuelve a preguntar.
+      // Un fallo no se recuerda ni borra lo último que se leyó bien.
       txs.catch(() => {
-        if (last === mine) last = null;
+        if (last === mine) last = before;
       });
       return txs;
     },
