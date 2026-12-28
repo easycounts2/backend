@@ -1193,6 +1193,10 @@ export type Database = {
         Returns: undefined;
       };
       generar_recurrentes: { Args: { p_group: string }; Returns: number };
+      registrar_error: {
+        Args: { p_kind: string; p_label: string; p_path: string; p_platform: string; p_version: string };
+        Returns: undefined;
+      };
       registrar_eventos: { Args: { p_events: Json }; Returns: number };
       guardar_recurrente: {
         Args: {
