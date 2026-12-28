@@ -18,6 +18,10 @@
       "destination": "/grupos/[id]/premium"
     },
     {
+      "source": "/grupos/:id/anual",
+      "destination": "/grupos/[id]/anual"
+    },
+    {
       "source": "/grupos/:id/estadisticas",
       "destination": "/grupos/[id]/estadisticas"
     },

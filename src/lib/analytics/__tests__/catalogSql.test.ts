@@ -5,7 +5,7 @@ import { bucketDuration, DURATION_BUCKETS, EVENTS } from '../catalog';
 
 const migration = (name: string) => readFileSync(join(__dirname, '../../../../supabase/migrations', name), 'utf8');
 /** La última migración que define el catálogo; los tramos siguen en la primera. */
-const catalogSql = migration('20261222120000_pelicula_metricas.sql');
+const catalogSql = migration('20261228130000_avisos_y_grupos_vivos.sql');
 const sql = migration('20261221220000_fase1_metricas.sql');
 
 describe('el servidor usa el mismo catálogo que la app', () => {
