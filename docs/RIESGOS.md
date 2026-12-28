@@ -40,7 +40,7 @@ Auditoría del 23 y 24/12/2026. «Reproducido» = se ejecutó y pasó. Sustituye
 | M | Nit | Un intento que acaba en error no cuenta para los límites: la base lo deshace entero, contador incluido. Quien prueba enlaces de mediador al azar no llega al tope de 120 por hora | Aceptado: el enlace lleva unos 180 bits de azar. Contarlos exigiría un servidor delante | — | 30/03 |
 | N | Importa | Con el silencio pactado, quien administra puede acortar después el plazo para decidir (hasta 1 día) sin que los demás lo vuelvan a aceptar | Que el silencio pactado guarde el plazo que se aceptó | — | 25/01 |
 | O | Importa | Una devolución no quita el pase: el aviso de cobro solo sabe alargarlo. Hoy no afecta a nadie, con el cobro apagado y sin desplegar | Migración con la baja y su prueba, antes de encender el cobro | Claude, con OK de Sergio | Antes de cobrar |
-| P | Importa | Nadie se entera de un fallo de la app en producción: la pantalla de error no avisa | Registro propio de errores, sin importes, conceptos ni nombres. Pide migración | Claude, con OK de Sergio | 05/01 |
+| P | Importa | Nadie se entera de un fallo de la app en producción: la pantalla de error no avisa | Hecho en la rama `errores-app`: recuento por día sin persona ni mensaje (`errores_de_la_app_test.sql`). Falta aplicar `20261228150000` y que alguien mire `salud()`. No ve los fallos sin sesión iniciada ni los que no tumban la pantalla | Sergio aplica | 05/01 |
 
 ## Decisiones de producto que la seguridad no puede tomar
 

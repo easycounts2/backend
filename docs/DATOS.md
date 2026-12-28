@@ -40,6 +40,7 @@ La foto del recibo va aparte: se limpia de ubicación en el móvil, sube a un al
 | Encargos pendientes | `private.outbox` | Nadie por la API | Se vacían al hacerse; la fila, 7 días |
 | Contador de peticiones | `private.request_usage` | Nadie por la API | 1 día. Huella con una sal que cambia a diario; nunca la IP |
 | Métricas de uso | `product_events` | Nadie por la API | 13 meses. Solo con permiso, sin cuenta ni importes |
+| Fallos de la app | `private.app_errors` | Nadie por la API | 90 días. Recuento por día: tipo, pantalla, línea del código, versión y plataforma. Sin cuenta, dispositivo ni mensaje |
 | Movimientos del banco (hoy, demo) | **Solo en el dispositivo** | Su dueño | Hasta desconectar o cerrar sesión |
 | Copia para leer sin conexión, reglas, Bizum/IBAN | **Solo en el dispositivo** | Quien lo desbloquee | Hasta cerrar sesión o borrar la cuenta |
 

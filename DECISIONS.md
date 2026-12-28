@@ -288,6 +288,14 @@ Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama 
 - **El pase no anuncia el banco ni enseña un botón que no paga.** Vuelve a la lista (`INCLUDED_NOW`) cuando haya proveedor.
 - **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
 
+## Enterarse de los fallos de la app (28/12/2026)
+
+Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
+
+- **Registro propio y mínimo, no un servicio externo.** Un recuento por día en nuestra base: sin otro proveedor que tratar en la privacidad ni coste. El mensaje del error no se guarda, porque puede llevar un nombre o un importe; a cambio, algunos fallos costará más reproducirlos.
+- **Solo con la sesión iniciada.** Abrirlo sin sesión sería otra función pública, y su número está limitado por una prueba. Un fallo en la bienvenida o el registro no se ve.
+- **Alarma a partir de 10 fallos entre hoy y ayer.** Es una suposición: ajustarla con el uso real.
+
 ## Hábito: apuntar sin buscar dónde (28/12/2026; lo aprobó Sergio, los detalles son de Claude)
 
 - **Decide Sergio:** «Añadir gasto» es el botón principal del inicio, por delante de «Crear grupo»; el concepto es opcional fuera de coparentalidad; «grupos vivos» es la medida principal y la definición de la meta de 100.000 usuarios.
@@ -298,6 +306,12 @@ Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama 
 - **«Vuestro año» no lleva importes, nombres ni conceptos,** y no existe en coparentalidad. Queda gratis, fuera del pase del grupo: lo propuso Claude y Sergio lo deja así de momento (28/12). Para revertirlo, ponerlo detrás del pase.
 - **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
 - **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
+
+## Reglas de producto (28/12/2026, Sergio)
+
+- **`docs/REGLAS_PRODUCTO.md` se aplica siempre.** Las cambia Sergio.
+- **El resumen para compartir pasa a ser gratis.** Sustituye esa parte de la monetización del 22/12: es como otra persona conoce la app.
+- **El banco, cuando llegue, solo con pase o prueba y con tope semanal de consultas.** Cada consulta cuesta dinero.
 
 ## Ordenar «Tus grupos» (28/12/2026; los detalles son de Claude)
 
