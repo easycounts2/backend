@@ -10,9 +10,11 @@ import { GuestBanner } from '@/components/GuestBanner';
 import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
 import { lastGroup, openExpense, proposeGroup, writableGroups } from '@/features/expenses/entry';
+import { GroupSorter } from '@/features/groups/GroupSorter';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
-import { activeMembers } from '@/features/groups/rules';
+import { arrange, groupOrder } from '@/features/groups/order';
+import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { totalsByCurrency } from '@/features/ledger/totals';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
@@ -128,6 +130,22 @@ export default function Groups() {
   const userId = isGuest ? undefined : session?.user.id;
   const redirected = useRef(false);
 
+  /** `undefined` mientras se lee: así la lista no se ve en un orden y salta a otro. */
+  const me = session?.user.id;
+  const [order, setOrder] = useState<string[] | null | undefined>(undefined);
+  const [sorting, setSorting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void (me ? groupOrder.get(me) : Promise.resolve(null)).then((saved) => {
+      if (alive) setOrder(saved);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [me]);
+
   // Recién registrada, la persona va de la cuenta a la película sin ver pasar esta pantalla.
   const createdAt = session?.user.created_at;
   const [first, setFirst] = useState<'checking' | 'film' | 'no'>('checking');
@@ -175,11 +193,15 @@ export default function Groups() {
   const active = groups.filter((g) => !g.archived_at);
   const archived = groups.filter((g) => g.archived_at);
   const states = useGroupStates(groups, session?.user.id);
-  // Primero donde te toca hacer algo.
-  const sorted = [...active].sort(
-    (a, b) =>
-      Number(states[b.id] ? stateLine(states[b.id]).mine : 0) - Number(states[a.id] ? stateLine(states[a.id]).mine : 0),
-  );
+  // Su orden, si lo ha elegido; si no, primero donde le toca hacer algo.
+  const sorted = arrange(active, order ?? null, (g) => Boolean(states[g.id] && stateLine(states[g.id]).mine));
+
+  const saveOrder = (ids: string[] | null) => {
+    if (!me) return;
+    setOrder(ids);
+    setOrderError(null);
+    (ids ? groupOrder.set(me, ids) : groupOrder.clear(me)).catch(() => setOrderError(t.groups.order.notSaved));
+  };
 
   const writable = writableGroups(groups, session?.user.id, isGuest);
   const wide = useWindowDimensions().width >= 1024;
@@ -194,15 +216,54 @@ export default function Groups() {
   ) : null;
 
   // Un instante de papel en blanco, que es también el primer fotograma de la película.
-  const curtain = first === 'checking' || (first === 'film' && (loading || empty) && !error);
+  const curtain = order === undefined || first === 'checking' || (first === 'film' && (loading || empty) && !error);
   if (curtain) return <Screen scroll={false}>{null}</Screen>;
+
+  // Ordenar es un momento aparte: solo los nombres, y «Listo».
+  if (sorting && active.length > 1)
+    return (
+      <Screen
+        key="ordenar"
+        tabbed
+        dock={editing ? null : <Button label={t.groups.order.done} onPress={() => setSorting(false)} />}>
+        <OfflineNotice since={offlineSince} />
+        <Text variant="display" accessibilityRole="header">
+          {editing ? t.groups.order.renameTitle : t.groups.order.title}
+        </Text>
+        {editing ? null : <Text tone="muted">{t.groups.order.hint}</Text>}
+        <Notice message={orderError} />
+        <GroupSorter
+          groups={sorted}
+          canRename={(g) => !isGuest && isAdminRole(myMember(g, me)?.role)}
+          onOrder={saveOrder}
+          onRenamed={reload}
+          onEditing={setEditing}
+        />
+        {order && !editing ? (
+          <Button label={t.groups.order.auto} variant="ghost" onPress={() => saveOrder(null)} />
+        ) : null}
+      </Screen>
+    );
 
   return (
     <Screen tabbed dock={wide ? null : addExpense}>
       <OfflineNotice since={offlineSince} />
-      <Text variant="display" accessibilityRole="header">
-        {t.groups.title}
-      </Text>
+      <View style={styles.head}>
+        <Text variant="display" accessibilityRole="header" style={styles.title}>
+          {t.groups.title}
+        </Text>
+        {active.length > 1 ? (
+          <Button
+            label={t.groups.order.open}
+            variant="ghost"
+            style={styles.sort}
+            onPress={() => {
+              setEditing(false);
+              setSorting(true);
+            }}
+          />
+        ) : null}
+      </View>
       <Totals groups={sorted} states={states} />
       {wide ? addExpense : null}
 
@@ -258,6 +319,9 @@ export default function Groups() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 120, paddingVertical: space.lg },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
+  title: { flexShrink: 1 },
+  sort: { marginRight: -space.xl },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
   text: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
