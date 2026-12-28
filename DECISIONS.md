@@ -280,3 +280,10 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **«Vuestro año» no lleva importes, nombres ni conceptos,** y no existe en coparentalidad. Queda fuera del pase del grupo: es una suposición de Claude, falta que la confirme Sergio.
 - **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
 - **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
+
+## Ordenar «Tus grupos» (28/12/2026; los detalles son de Claude)
+
+- **El orden es de cada persona y vive en su dispositivo,** sin migración y sin enviarlo a nadie. Si Sergio lo quiere igual en todos sus dispositivos, hará falta guardarlo en Supabase. Para revertirlo, quitar `src/features/groups/order.ts` y `GroupSorter.tsx`.
+- **Sin orden propio, todo sigue igual:** primero donde te toca hacer algo. Con orden propio manda la persona: lo pendiente se marca en su fila, pero no la mueve. Un grupo nuevo sale arriba. «Volver al orden automático» lo deshace.
+- **Ordenar es un modo aparte,** con «Listo»: en la lista normal, tocar abre el grupo y arrastrar desplaza la página. Se arrastra por el asa o se usan las flechas.
+- **El nombre lo cambia quien administra el grupo,** como en Ajustes, con la misma comprobación en el servidor.

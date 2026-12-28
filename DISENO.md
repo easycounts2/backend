@@ -634,3 +634,7 @@ En el gasto, dentro de «Recibo», una fila por cada recibo que subiste tú: el 
 ## 18. Denunciar y aparecer sin cuenta (27/12/2026)
 
 «Denunciar» va al final del gasto y de la ficha de cada persona, como texto y sin rojo: está cuando se busca y no acusa a nadie. Al enviarla, las mitades encajan («Denuncia» y «Recibida»), con la referencia por encima del círculo. En `/sin-cuenta` la mitad de abajo es solo un contorno: esa persona aún no ha dicho nada.
+
+## 19. Ordenar «Tus grupos» (28/12/2026)
+
+La fila deja el símbolo y se queda en el nombre: al ordenar no se leen saldos. La que llevas en la mano pasa a la superficie blanca (elevada en oscuro) y va pegada al dedo; las demás le hacen sitio con `flightSpring`. Con movimiento reducido saltan a su puesto. Dos flechas de tamaño táctil completo hacen lo mismo con teclado y lector de pantalla, que oye el puesto nuevo. Fila de alto fijo, letra ampliable hasta 1,4.
