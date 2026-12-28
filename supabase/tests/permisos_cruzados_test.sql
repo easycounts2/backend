@@ -214,8 +214,8 @@ set local role anon;
 select pg_temp.soy(0);
 do $$ declare n int; begin
   n := pg_temp.atacar('Sin sesión', false);
-  -- 5 hasta el 27/12/2026; 8 con el formulario público de denuncias (aprobado por Sergio).
-  assert n <= 8, format('sin sesión se pueden llamar %s funciones: eran 8', n);
+  -- 5 hasta el 27/12/2026; 8 con el formulario público de denuncias; 11 con la lista de espera, el 28/12 (aprobados por Sergio).
+  assert n <= 11, format('sin sesión se pueden llamar %s funciones: eran 11', n);
 end $$;
 reset role;
 rollback;

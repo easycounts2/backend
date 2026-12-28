@@ -51,7 +51,11 @@ for (const [property, content] of Object.entries(INVITE)) {
   page = page.replace(tag, `$1${content}$2`);
 }
 writeFileSync(invite, page);
-escribirPaginas(dist, { web: process.env.EXPO_PUBLIC_WEB_URL });
+escribirPaginas(dist, {
+  web: process.env.EXPO_PUBLIC_WEB_URL,
+  api: process.env.EXPO_PUBLIC_SUPABASE_URL,
+  clave: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+});
 
 // 3. Política de contenido --------------------------------------------------------------------------------
 const api = process.env.EXPO_PUBLIC_SUPABASE_URL ? new URL(process.env.EXPO_PUBLIC_SUPABASE_URL).origin : '';
