@@ -6,7 +6,7 @@ import { Mark } from '@/components/brand';
 import { Button, Card, Notice, Screen, Text } from '@/components/ui';
 import { formatCents } from '@/domain/money';
 import { useGroupBilling } from '@/features/billing/hooks';
-import { daysLeft, PREMIUM_FEATURES, yearlySavingPercent } from '@/features/billing/plans';
+import { daysLeft, INCLUDED_NOW, yearlySavingPercent } from '@/features/billing/plans';
 import { groupErrorMessage } from '@/features/groups/api';
 import { t } from '@/i18n';
 import { formatDateEs } from '@/features/expenses/rules';
@@ -79,7 +79,6 @@ export default function PremiumScreen() {
           {p.yearly(formatCents(config.yearly_cents, config.currency), yearlySavingPercent(config))}
         </Text>
         <Text tone="muted">{p.perGroup}</Text>
-        <Button label={p.buy} disabled onPress={() => undefined} />
         <Text variant="caption" tone="muted">
           {p.buySoon}
         </Text>
@@ -89,7 +88,7 @@ export default function PremiumScreen() {
         <Text variant="label" tone="muted">
           {p.included}
         </Text>
-        {PREMIUM_FEATURES.map((f) => (
+        {INCLUDED_NOW.map((f) => (
           <Text key={f}>· {p.features[f]}</Text>
         ))}
         <Text variant="label" tone="muted" style={styles.top}>

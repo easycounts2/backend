@@ -1,4 +1,4 @@
-import { daysLeft, FREE_CONFIG, hasPremium, normalizeReferralCode, yearlySavingPercent } from '../plans';
+import { daysLeft, FREE_CONFIG, hasPremium, INCLUDED_NOW, normalizeReferralCode, yearlySavingPercent } from '../plans';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const on = { ...FREE_CONFIG, enabled: true };
@@ -19,6 +19,10 @@ describe('pase de grupo', () => {
   });
   it('el anual de 39,99 € ahorra un 33 % frente a 12 × 4,99 €', () => {
     expect(yearlySavingPercent(FREE_CONFIG)).toBe(33);
+  });
+  it('no vende el banco mientras no exista', () => {
+    expect(INCLUDED_NOW).not.toContain('bank');
+    expect(INCLUDED_NOW).toContain('receipts');
   });
   it('normaliza códigos de invitación', () => {
     expect(normalizeReferralCode(' ab12 cd34 ')).toBe('AB12CD34');

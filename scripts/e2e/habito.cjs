@@ -108,7 +108,9 @@ async function look(p, name) {
     .click();
   await p.waitForURL((u) => u.pathname.includes(viaje));
   check((await field(p, 'Importe').inputValue()) === '84,20', 'al cambiar de grupo no se pierde el importe');
-  check(!/84|importe|concepto/.test(p.url()), 'ni el importe ni el concepto van en la dirección');
+  // Sin los identificadores: uno al azar puede llevar «84» y no es el importe (una de cada ocho veces, más o menos).
+  const sinIds = p.url().replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id');
+  check(!/84|importe|concepto/.test(sinIds), 'ni el importe ni el concepto van en la dirección');
   await look(p, 'nuevo');
   await button(p, 'Guardar gasto').click();
   await p.waitForURL((u) => u.pathname === `/grupos/${viaje}`);
