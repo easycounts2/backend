@@ -323,5 +323,6 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 ## «Tus grupos» sin total y con el saldo en el logo (29/12/2026, Sergio)
 
 - **Fuera el importe total de la cabecera:** los grupos van directamente debajo del título.
-- **El logo de cada grupo cambia con tu saldo:** a cero, el de siempre; te deben, barra de arriba corrida y en verde; debes, barra de abajo en crema. Matiza «azules, no verdes» (27/12) solo para esas dos barras.
-- De Claude: los tonos del crema; correr también la barra crema, porque alineadas significa «al día» y el color no puede ir solo; y que lo pendiente de aceptar ya no mueva el logo de la lista, solo lo diga el texto. Para revertirlo, `balanceMark` en `src/components/brand/groupState.ts`.
+- **El logo de cada grupo cambia con tu saldo:** a cero, el de siempre; te deben, barra de arriba corrida; debes, barra de abajo corrida y en amarillo.
+- **Colores casi pastel, iguales en claro y oscuro, y sin verde** (Sergio, 29/12 12:34; sustituye al verde y al crema de esa mañana). Los tonos exactos son de Claude: cielo y `#4A97EE` si te deben; cielo y amarillo pastel si debes.
+- De Claude: correr también la barra amarilla, porque alineadas significa «al día» y el color no puede ir solo; y que lo pendiente de aceptar ya no mueva el logo de la lista, solo lo diga el texto. Para revertirlo, `balanceMark` en `src/components/brand/groupState.ts`.
