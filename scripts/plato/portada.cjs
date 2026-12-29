@@ -27,6 +27,8 @@ const SHOTS = [
   ['evento', '/grupos/evento'],
   ['nuevo', '/grupos/nuevo'],
   ['entrada', '/primer-grupo'],
+  ['calendario-todos', '/calendario'],
+  ['yo', '/perfil'],
   ['dinero', '/dinero'],
   ['grupos', '/'],
   ['actividad', '/actividad'],

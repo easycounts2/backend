@@ -5,7 +5,7 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="dinero" />
+      <Tabs.Screen name="calendario" />
       <Tabs.Screen name="actividad" />
       <Tabs.Screen name="perfil" />
     </Tabs>

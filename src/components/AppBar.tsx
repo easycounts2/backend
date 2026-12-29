@@ -121,7 +121,7 @@ function Menu({ side = false }: { side?: boolean }) {
   );
   const items = [
     { name: 'groups', to: '/', label: t.tabs.groups },
-    { name: 'money', to: '/dinero', label: t.tabs.money },
+    { name: 'calendar', to: '/calendario', label: t.tabs.calendar },
     { name: 'activity', to: '/actividad', label: t.tabs.activity },
     { name: 'profile', to: '/perfil', label: t.tabs.profile },
   ] as const;

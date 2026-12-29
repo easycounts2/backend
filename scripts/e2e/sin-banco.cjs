@@ -29,7 +29,7 @@ const check = (ok, what) => {
     const tabs = menu(p);
     await tabs.first().waitFor();
     const names = (await tabs.allInnerTexts()).map((x) => x.trim().split('\n').pop());
-    check(names.join() === 'Grupos,Mi dinero,Actividad,Perfil', `${name}: cuatro pestañas (${names.join(', ')})`);
+    check(names.join() === 'Grupos,Calendario,Actividad,Yo', `${name}: cuatro pestañas (${names.join(', ')})`);
     await p.waitForTimeout(1500);
     await shot(p, `sin-banco-${name}-inicio`);
     const issues = await audit(p);
