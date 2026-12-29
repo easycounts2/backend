@@ -16,15 +16,18 @@ export interface Slice {
   rules: RecurringExpense[];
 }
 
-/** Cada grupo activo con lo suyo. El que no se pueda leer falta, y `missing` lo dice. */
-export async function loadSlices(): Promise<{ slices: Slice[]; missing: number }> {
-  const groups = (await listGroups()).filter((g) => !g.archived_at);
+/**
+ * Cada grupo activo con lo suyo. El que no se pueda leer falta, y `missing` lo dice. Con `archived` van también los
+ * archivados, sin recibos por llegar: lo gastado en un viaje sigue gastado aunque se archive.
+ */
+export async function loadSlices(archived = false): Promise<{ slices: Slice[]; missing: number }> {
+  const groups = (await listGroups()).filter((g) => archived || !g.archived_at);
   const all = await Promise.allSettled(
     groups.map(async (group) => {
       const [expenses, balances, rules] = await Promise.all([
         listExpenses(group.id),
         getBalances(group.id),
-        listRecurring(group.id),
+        group.archived_at ? [] : listRecurring(group.id),
       ]);
       return { group, expenses, balances, rules };
     }),

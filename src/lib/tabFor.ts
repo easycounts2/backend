@@ -8,7 +8,6 @@ export function tabFor(path: string): TabIconName {
   if (
     [
       'perfil',
-      'dinero',
       'finanzas',
       'ajustes',
       'ayuda',
