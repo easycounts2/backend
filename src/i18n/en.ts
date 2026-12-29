@@ -148,7 +148,7 @@ export const en: Messages = {
     privacyBody:
       "Controllers: Sergio and Jorge (easycounts). We ask you to confirm that you are 18 or older; we do not store your date of birth. We store your name, email, photo if you upload one, your groups, expenses, recorded payments and acceptances, to provide the service. The database is in the European Union (Ireland, with Supabase); the web app is served by Vercel. Only the people in each group see your expenses, including those who join as observers (for example a lawyer or accountant invited by the group). Every change is kept in a group history so the accounts can be checked. We do not connect to your bank or sell data. If you add an expense in another currency, the app asks Frankfurter (frankfurter.dev) for the ECB reference rate, sending only the two currencies and the date. If you read a receipt with the camera, the text is recognised on your device (on the web, the browser downloads the reading engine once from easycounts); the photo is only uploaded if you attach it to the expense, after removing its location and phone details. Usage metrics: only if you turn them on (we ask after you create your first group, and it is always in Profile). Until you answer, that session’s events wait in the device’s memory and are discarded if you say no; they are events such as “group created” or “expense accepted” with time ranges, tied to a random device identifier and never to your account, with no amounts, descriptions or personal data. You can turn them off at any time and anything pending is deleted. If a screen fails while you are signed in, a daily count goes up by one with the type of failure, the screen, the version and the platform, without your account or anything you had written; it is deleted after 90 days. You can correct your data, download all your data in one file (“Download my data”) and delete your account from Profile, download a group's accounts as CSV or PDF, and withdraw marketing consent whenever you like; for any other right (access, rectification, erasure, objection, restriction or portability), write to us and we will answer within one month at most. You can also complain to the Spanish Data Protection Agency (aepd.es). If you delete your account, expenses stay with the group without your name; reports and month closings already made do keep it, and groups where nobody else has an account are deleted entirely. For three years we keep separately, in case of a claim, which version of these texts you accepted, when, and that you said you were of age, with an encrypted fingerprint of your email instead of the email and without your name; after that it is deleted automatically. If you joined as a guest, without an email, nothing is kept. For children we only store the name or nickname you choose: we never ask for date of birth, documents or health data. We recommend not writing diagnoses or medical details in descriptions or notes; the “Health” category is enough.",
   },
-  tabs: { groups: 'Groups', movements: 'Transactions', activity: 'Activity', profile: 'Profile' },
+  tabs: { groups: 'Groups', activity: 'Activity', profile: 'Profile' },
   demo: {
     tag: 'Demo · made-up data',
     open: 'See a demo without signing up',
@@ -1647,8 +1647,24 @@ export const en: Messages = {
   },
   movements: {
     title: 'Transactions',
+    /** Bajo «Movimientos», en la puerta de Actividad. */
+    door: { sample: 'With sample data', bank: 'Your bank, just for you' },
     demoBank: 'Demo bank',
-    demoBanner: "DEMO MODE · Sample data generated on your phone. It's not your bank and nothing leaves this device.",
+    demoBanner: "DEMO MODE · Made-up data. It's not your bank and none of this reaches your groups.",
+    sample: {
+      flat: 'Sample flat',
+      flatPeople: ['Lucía', 'Marcos'],
+      trip: 'Sample trip',
+      tripPeople: ['Carla'],
+      shared: 'This is a test: nothing was added to your groups and nobody was notified.',
+      undone: 'Undone. The transaction is back in your inbox.',
+      remove: 'Remove sample data',
+      removeTitle: 'Remove sample data?',
+      removeBody:
+        'It is deleted from this device along with anything you tried. You can bring it back whenever you like.',
+      removeConfirm: 'Yes, remove',
+      removed: 'Sample data removed.',
+    },
     waitlist: {
       title: 'Tell me when my bank arrives',
       body: 'We will write once, when connecting real banks is ready. Nothing else.',

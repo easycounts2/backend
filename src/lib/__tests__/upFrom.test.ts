@@ -8,7 +8,10 @@ describe('upFrom: a dónde sube «Volver» sin historial', () => {
   it('el grupo vuelve a la lista de grupos', () => {
     expect(upFrom('grupos/[id]/index', { id: 'g1' })).toBe('/');
   });
-  it('perfil y movimientos vuelven a su pestaña', () => {
+  it('movimientos cuelga de Actividad, por donde se entra', () => {
+    expect(upFrom('movimientos/index', undefined)).toBe('/actividad');
+  });
+  it('perfil y movimientos vuelven a su pantalla', () => {
     expect(upFrom('perfil/borrar-cuenta', undefined)).toBe('/perfil');
     expect(upFrom('movimientos/reglas', undefined)).toBe('/movimientos');
   });

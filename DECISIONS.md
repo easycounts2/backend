@@ -286,7 +286,7 @@ Tomadas por Claude sin preguntar; se revierten deshaciendo el commit de la rama 
 - **Cada error repetido, una comprobación automática.** `reglas_de_la_casa_test.sql` mira el catálogo entero (RLS, vistas, céntimos enteros, `search_path`, escritura a mano), así que una tabla nueva entra sin que nadie escriba su prueba. ESLint prohíbe `parseFloat` en la app.
 - **Los avisos de cobro rechazan compras de prueba y claves sin configurar.** Con la variable vacía, «Bearer undefined» entraba. No estaban desplegados.
 - **El pase no anuncia el banco ni enseña un botón que no paga.** Vuelve a la lista (`INCLUDED_NOW`) cuando haya proveedor.
-- **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
+- **Decide Sergio (tarjeta, 28/12): «Movimientos» se oculta hasta que haya un banco conectado.** Detalles de Claude: tampoco se pregunta por el banco al empezar; quien ya estaba en la lista de espera puede salir desde Perfil; las pantallas siguen en su dirección para poder probarlas. **Cambiado el mismo día: ver «Movimientos con datos de ejemplo».** Todo vuelve con `BANK_READY` en `src/features/bank/available.ts`; al enlazar el banco (PR 55), que lo decida el interruptor del servidor.
 
 ## Enterarse de los fallos de la app (28/12/2026)
 
@@ -319,6 +319,19 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Sin orden propio, todo sigue igual:** primero donde te toca hacer algo. Con orden propio manda la persona: lo pendiente se marca en su fila, pero no la mueve. Un grupo nuevo sale arriba. «Volver al orden automático» lo deshace.
 - **Ordenar es un modo aparte,** con «Listo»: en la lista normal, tocar abre el grupo y arrastrar desplaza la página. Se arrastra por el asa o se usan las flechas.
 - **El nombre lo cambia quien administra el grupo,** como en Ajustes, con la misma comprobación en el servidor.
+
+## Movimientos con datos de ejemplo (28/12/2026)
+
+- **Sergio pide que «Movimientos» vuelva, con datos sintéticos.** Sustituye a la decisión de ocultarla del mismo día. Lo demás del PR 67 sigue: ni el pase ni las preguntas del principio prometen banco. Para ocultarla otra vez, `MOVEMENTS_SAMPLE = false` en `src/features/bank/available.ts`.
+- **Un movimiento inventado no puede llegar a un grupo real** (Claude). Antes sí podía: creaba un gasto falso que otras personas tenían que aceptar. Ahora la demostración usa «Piso de ejemplo» y «Viaje de ejemplo», y `share.ts` rechaza mezclar lo inventado con lo real.
+- **La pestaña abre ya con los datos puestos** (Claude), marcados como demo en cada pantalla. Se quitan con un botón y no vuelven solos.
+
+## La puerta a «Movimientos», en Actividad (29/12/2026, Sergio)
+
+- **Se entra por un botón en Actividad,** translúcido, con profundidad contenida y movimiento. Sergio pidió publicarlo directamente.
+- De Claude: sin pestaña propia, porque dos entradas al mismo sitio se pisan; la ruta `/movimientos` no cambia y «Volver» deja en Actividad. Para recuperar la pestaña, volver a poner `Tabs.Screen name="movimientos"` y mover allí la pantalla.
+- De Claude: el botón dice «Con datos de ejemplo» mientras no haya banco. Con `BANK_READY`, «Tu banco, solo para ti».
+- Rutas valoradas (autoevaluación): botón azul liso (7), tarjeta con los últimos cargos (7,5: enseña datos privados antes de entrar) y las dos barras del logo como hojas tras un cristal (9, elegida).
 
 ## «Tus grupos» sin total y con el saldo en el logo (29/12/2026, Sergio)
 

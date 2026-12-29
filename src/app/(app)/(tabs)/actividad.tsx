@@ -6,7 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
+import { MovementsDoor } from '@/components/MovementsDoor';
 import { ListRow, MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
+import { SHOW_MOVEMENTS } from '@/features/bank/available';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
 import { lastGroup, openExpense, proposeGroup, writableGroups } from '@/features/expenses/entry';
 import { rememberExpenses } from '@/features/expenses/hooks';
@@ -111,6 +113,7 @@ export default function Activity() {
           {/* Abierto mientras algo te espera; entero cuando no. */}
           <Mark size={76} apart={toDecide.length ? 0.8 : 0} />
         </View>
+        {SHOW_MOVEMENTS ? <MovementsDoor /> : null}
         <Notice message={error} />
         {loading && !toDecide.length && !recent.length ? <SkeletonList rows={2} /> : null}
         {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} action={start} /> : null}

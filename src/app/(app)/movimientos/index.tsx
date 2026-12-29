@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { DemoBanner } from '@/components/DemoBanner';
 import { BrandIcon } from '@/components/BrandIcon';
 import { BarFace, LivingMark, Mark, useMarkSize } from '@/components/brand';
+import { MovementsMark } from '@/components/MovementsDoor';
 import { Button, Card, ListRow, Notice, Rule, Screen, Section, ScreenSkeleton, Text, useToast } from '@/components/ui';
 import {
   connectionStatus,
@@ -14,13 +15,13 @@ import {
   UNDO_SECONDS,
   visibleInbox,
 } from '@/features/bank/rules';
+import { useShareGroups } from '@/features/bank/demoGroups';
 import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { suggestionFor } from '@/features/bank/shareRules';
 import { useAutoShare } from '@/features/bank/useAutoShare';
 import { useBank } from '@/features/bank/hooks';
 import { updateInbox } from '@/features/bank/store';
 import { formatDateEs } from '@/features/expenses/rules';
-import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { locale, t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
@@ -32,7 +33,7 @@ export default function Movements() {
   const money = useMoney();
   const { colors } = useTheme();
   const size = Math.min(useMarkSize(420), 320);
-  const { data: groups } = useGroups();
+  const { data: groups, nameOf: groupName } = useShareGroups(bank);
   const [showHidden, setShowHidden] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export default function Movements() {
 
   if (bank.loading) {
     return (
-      <Screen>
+      <Screen title={m.title}>
         <ScreenSkeleton />
       </Screen>
     );
@@ -61,10 +62,13 @@ export default function Movements() {
 
   if (!c) {
     return (
-      <Screen key="intro">
-        <Text variant="display" accessibilityRole="header">
-          {m.intro.title}
-        </Text>
+      <Screen key="intro" title={m.title}>
+        <View style={styles.head}>
+          <Text variant="display" accessibilityRole="header" style={styles.flex}>
+            {m.intro.title}
+          </Text>
+          <MovementsMark />
+        </View>
         <Notice tone="info" message={notice} />
         {/* Arriba, lo tuyo. Abajo, solo el contorno: lo que ve el grupo mientras no compartas nada. */}
         <View style={styles.circle}>
@@ -99,7 +103,7 @@ export default function Movements() {
     );
   }
 
-  const groupName = (id: string) => groups.find((g) => g.id === id)?.name ?? '—';
+  const demo = c.mode === 'demo';
   const items = visibleInbox(bank.transactions, bank.inbox, showHidden);
   const hiddenCount = bank.transactions.filter((x) => bank.inbox.hidden.includes(x.id)).length;
   const allowed = groups.filter((g) => !g.archived_at && canWrite(myMember(g, bank.userId)?.role)).map((g) => g.id);
@@ -123,15 +127,18 @@ export default function Movements() {
   async function disconnect() {
     await bank.disconnect();
     setConfirmOff(false);
-    setNotice(m.status.disconnected);
+    setNotice(demo ? m.sample.removed : m.status.disconnected);
   }
 
   return (
-    <Screen key="bandeja">
-      <Text variant="display" accessibilityRole="header">
-        {m.title}
-      </Text>
-      {c.mode === 'demo' ? <DemoBanner /> : null}
+    <Screen key="bandeja" title={m.title}>
+      <View style={styles.head}>
+        <Text variant="display" accessibilityRole="header" style={styles.flex}>
+          {m.title}
+        </Text>
+        <MovementsMark />
+      </View>
+      {demo ? <DemoBanner /> : null}
       <Notice tone="info" message={notice} />
       {status === 'expiring' ? <Notice tone="info" message={m.status.expiring(daysLeft(c))} /> : null}
       {status === 'expired' ? <Notice message={m.status.expired} /> : null}
@@ -291,8 +298,8 @@ export default function Movements() {
         )}
         {confirmOff ? (
           <View style={styles.confirm}>
-            <Text variant="heading">{m.status.disconnectTitle}</Text>
-            <Text>{m.status.disconnectBody}</Text>
+            <Text variant="heading">{demo ? m.sample.removeTitle : m.status.disconnectTitle}</Text>
+            <Text>{demo ? m.sample.removeBody : m.status.disconnectBody}</Text>
             <View style={styles.buttons}>
               <Button
                 label={t.expenses.detail.cancel}
@@ -300,13 +307,23 @@ export default function Movements() {
                 style={styles.flex}
                 onPress={() => setConfirmOff(false)}
               />
-              <Button label={m.status.disconnectConfirm} variant="danger" style={styles.flex} onPress={disconnect} />
+              <Button
+                label={demo ? m.sample.removeConfirm : m.status.disconnectConfirm}
+                variant="danger"
+                style={styles.flex}
+                onPress={disconnect}
+              />
             </View>
           </View>
         ) : (
-          <ListRow icon="banco" label={m.status.disconnect} onPress={() => setConfirmOff(true)} />
+          <ListRow
+            icon="banco"
+            label={demo ? m.sample.remove : m.status.disconnect}
+            onPress={() => setConfirmOff(true)}
+          />
         )}
       </Section>
+      {demo ? <BankWaitlist /> : null}
     </Screen>
   );
 }
@@ -322,6 +339,7 @@ function ShareMark({ shared }: { shared: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   circle: { marginHorizontal: -space.sm, alignItems: 'center' },
   point: { paddingVertical: space.md },
   hint: { paddingVertical: space.md },
