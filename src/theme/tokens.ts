@@ -118,30 +118,13 @@ const dark: Palette = {
 export const palettes = { light, dark } as const;
 
 /**
- * Cristal de la puerta a «Movimientos»: una hoja translúcida (`pane`) sobre un fondo con dos barras. El texto se lee
- * siempre sobre la mezcla; `contrast.test.ts` la calcula y exige AA también encima de las barras.
+ * Cristal de la puerta a «Movimientos»: casi transparente, flota sobre la lista y desenfoca lo que pasa por debajo.
+ * `solid` es para donde no hay desenfoque (apps nativas): ahí el texto de debajo se vería nítido y molestaría.
+ * `contrast.test.ts` mide el texto sobre la mezcla, también con contenido detrás.
  */
 export const glass = {
-  light: {
-    room: brand.azul,
-    bars: brand.cielo,
-    pane: 'rgba(17,58,120,0.72)',
-    edge: 'rgba(17,58,120,0.9)',
-    shine: 'inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -10px 16px -12px rgba(17,27,46,0.55)',
-    ink: '#FFFFFF',
-    inkSoft: brand.bruma,
-    low: '#7C9CC8',
-  },
-  dark: {
-    room: '#24508C',
-    bars: brand.cielo,
-    pane: 'rgba(18,29,49,0.62)',
-    edge: 'rgba(151,201,253,0.55)',
-    shine: 'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -10px 16px -12px rgba(0,0,0,0.6)',
-    ink: '#EDF3FB',
-    inkSoft: '#D3DDEC',
-    low: '#5F7FA8',
-  },
+  light: { pane: 'rgba(201,217,240,0.45)', solid: 'rgba(218,230,246,0.94)', edge: 'rgba(17,58,120,0.28)' },
+  dark: { pane: 'rgba(27,51,88,0.5)', solid: 'rgba(24,44,76,0.94)', edge: 'rgba(151,201,253,0.36)' },
 } as const;
 
 /** Escala de espaciado en múltiplos de 4. */
