@@ -339,3 +339,8 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **El logo de cada grupo cambia con tu saldo:** a cero, el de siempre; te deben, barra de arriba corrida; debes, barra de abajo corrida y en amarillo.
 - **Colores casi pastel, iguales en claro y oscuro, y sin verde** (Sergio, 29/12 12:34; sustituye al verde y al crema de esa mañana). Los tonos exactos son de Claude: cielo y `#4A97EE` si te deben; cielo y amarillo pastel si debes.
 - De Claude: correr también la barra amarilla, porque alineadas significa «al día» y el color no puede ir solo; y que lo pendiente de aceptar ya no mueva el logo de la lista, solo lo diga el texto. Para revertirlo, `balanceMark` en `src/components/brand/groupState.ts`.
+
+## Dependencias con avisos de seguridad (29/12/2026, Claude)
+
+- `overrides` en `package.json` fuerza `node-forge` 1.6, `domutils` 4.1, `css-what` 8.1, `css-select` 7, `glob` 14 y `minimatch` 11: Expo, Jest y `react-native-svg` aún piden versiones con fallos o sin arreglo compatible. Se quita cada línea cuando su paquete se actualice. Para volver atrás: borrar `overrides` y ejecutar `npm install`.
+- Una sola clave por paquete y rango abierto (`glob@>=10`): con dos claves del mismo paquete, `npm ci` de npm 10 da por incompleto el archivo de bloqueo.
