@@ -5,20 +5,23 @@ import { StyleSheet, View } from 'react-native';
 import { LoadState } from '@/components/LoadState';
 import { OfflineNotice } from '@/components/OfflineNotice';
 import { Button, Columns, Notice, Rule, Screen, Section, Skeleton, SkeletonList, Text } from '@/components/ui';
-import { type Mark, Month } from '@/features/calendar/Month';
+import type { DayMark } from '@/features/calendar/events';
+import { Legend } from '@/features/calendar/Legend';
+import { calendarHref } from '@/features/calendar/link';
+import { MonthGrid } from '@/features/calendar/MonthGrid';
 import { useLedger } from '@/features/expenses/hooks';
 import { isoDate } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { activeMembers, canWrite, myMember } from '@/features/groups/rules';
 import { lastDay, monthReceipts, type Receipt, shiftMonth } from '@/features/home/month';
-import { Line } from '@/features/home/parts';
+import { Line, MonthNav } from '@/features/home/parts';
 import { templateOf } from '@/features/home/template';
 import { useExtras } from '@/features/home/useExtras';
 import { dayWords, monthHead, monthName } from '@/features/home/words';
 import { monthOf } from '@/features/planning/rules';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { useMoney } from '@/lib/discreet';
+import { useDiscreet, useMoney } from '@/lib/discreet';
 import { space } from '@/theme';
 
 /** Hasta dónde se mira hacia delante: más allá, un recibo fijo es una suposición. */
@@ -32,6 +35,7 @@ export default function ReceiptCalendar() {
   const ledger = useLedger(id, { glance: true });
   const extras = useExtras(group, isGuest);
   const show = useMoney();
+  const { hidden } = useDiscreet();
   const today = isoDate();
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
@@ -55,12 +59,17 @@ export default function ReceiptCalendar() {
   const mine = sum(coming.filter((x) => x.payer === me?.id));
   const here = month === current;
 
-  const marks = new Map<string, Mark>();
-  if (review) marks.set(review, 'review');
-  for (const r of [...coming, ...done]) {
-    const kind = r.payer === me?.id ? 'mine' : 'theirs';
-    const before = marks.get(r.date);
-    marks.set(r.date, !before || before === 'review' || before === kind ? kind : 'both');
+  // El mismo lenguaje que el calendario de todos los grupos: arriba tu parte, abajo la de los demás.
+  const marks = new Map<string, DayMark>();
+  if (review) marks.set(review, { part: null, coming: true, todo: false, count: 1 });
+  for (const day of new Set([...coming, ...done].map((x) => x.date))) {
+    const own = [...done, ...coming].filter((x) => x.date === day);
+    marks.set(day, {
+      part: own.reduce((a, x) => a + x.mine, 0) / Math.max(1, sum(own)),
+      coming: own.every((x) => !x.expense),
+      todo: false,
+      count: own.length + (day === review ? 1 : 0),
+    });
   }
   const headline = coming.length
     ? here
@@ -137,19 +146,19 @@ export default function ReceiptCalendar() {
                 {intro ? <Text tone="muted">{intro}</Text> : null}
               </View>
             )}
-            <Month
-              month={month}
-              today={today}
-              marks={marks}
+            <MonthNav
               label={monthHead(month, today)}
               onPrev={() => setMonth(shiftMonth(month, -1))}
               onNext={month < shiftMonth(current, AHEAD) ? () => setMonth(shiftMonth(month, 1)) : undefined}
-              legend={[
-                ['mine', c.mine],
-                ...(others.length ? [['theirs', only ? c.theirs(only) : c.theirsMany] as [Mark, string]] : []),
-                ...(review ? [['review', c.review] as [Mark, string]] : []),
-              ]}
             />
+            <MonthGrid
+              month={month}
+              today={today}
+              marks={marks}
+              hidden={hidden}
+              onDay={(d) => router.push(calendarHref(d, 'mes', { groups: [group.id], kinds: [] }))}
+            />
+            <Legend todo={false} />
           </>
         }>
         {waiting ? <SkeletonList rows={3} /> : null}

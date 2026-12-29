@@ -6,7 +6,7 @@
  *     npx expo export -p web --output-dir /tmp/plato
  *   node scripts/plato/servidor.mjs /tmp/plato
  *
- * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion|portada>` elige los datos.
+ * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion|portada|calendario>` elige los datos.
  */
 import { createGzip } from 'node:zlib';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -234,9 +234,10 @@ function scene(name) {
       : [],
   };
   // Marcos debe 69,30 €: 60 a Alex y 9,30 a Lucía.
-  if (name === 'portada') {
+  if (name === 'portada' || name === 'calendario') {
     profiles[0].display_name = 'Eva';
-    return covers(db);
+    const all = { ...covers(db), personal: personal() };
+    return name === 'portada' ? all : dated(all);
   }
   if (name === 'aldia')
     settlements.push(
@@ -264,6 +265,76 @@ function balances(db, g) {
       const s = sum(paid, 'from_member') - sum(paid, 'to_member');
       return { member_id: id, paid_cents: p, owed_cents: o, settled_cents: s, net_cents: p - o + s };
     });
+}
+
+/** Un año de finanzas inventadas: nómina, fijos, compras sueltas, dos límites y dos metas. */
+function personal() {
+  const fixed = (id, kind, concept, amount_cents, category, every, anchor_on) => ({
+    id,
+    kind,
+    concept,
+    amount_cents,
+    currency: 'EUR',
+    category,
+    every,
+    anchor_on,
+    starts_on: anchor_on,
+    ends_on: null,
+  });
+  const entry = (id, concept, amount_cents, category, on_date, kind = 'gasto') => ({
+    id,
+    kind,
+    concept,
+    amount_cents,
+    currency: 'EUR',
+    category,
+    on_date,
+    fixed_id: null,
+    fixed_on: null,
+  });
+  const goal = (id, name, target_cents, by_date, saved_cents) => ({
+    id,
+    name,
+    target_cents,
+    currency: 'EUR',
+    by_date,
+    archived: false,
+    saved_cents,
+  });
+  const past = [7, 8, 9, 10, 11].map((m, i) =>
+    entry(
+      `p${m}`,
+      'Compras del mes',
+      [31250, 48900, 22075, 35600, 41980][i],
+      'ropa',
+      `2026-${String(m).padStart(2, '0')}-14`,
+    ),
+  );
+  return {
+    entries: [
+      entry('a1', 'Zapatillas', 7490, 'ropa', '2026-12-16'),
+      entry('a2', 'Cena con Marta', 2860, 'restaurantes', '2026-12-13'),
+      entry('a3', 'Dentista', 5500, 'salud', '2026-12-09'),
+      entry('a4', 'Venta de la bici', 12000, null, '2026-12-06', 'ingreso'),
+      ...past.reverse(),
+    ],
+    fixed: [
+      fixed('f1', 'ingreso', 'Nómina', 264000, null, 'mes', '2026-07-01'),
+      fixed('f2', 'gasto', 'Gimnasio', 3490, 'salud', 'mes', '2026-07-03'),
+      fixed('f3', 'gasto', 'Abono transporte', 3270, 'transporte', 'mes', '2026-07-05'),
+      fixed('f4', 'gasto', 'Seguro de la moto', 21600, 'transporte', 'ano', '2025-12-28'),
+      fixed('f5', 'gasto', 'Móvil', 1500, 'casa', 'mes', '2026-07-22'),
+    ],
+    limits: [
+      { category: 'ropa', currency: 'EUR', amount_cents: 10000 },
+      { category: 'restaurantes', currency: 'EUR', amount_cents: 2500 },
+    ],
+    goals: [goal('m1', 'Colchón', 300000, '2027-09-30', 126000), goal('m2', 'Portátil', 110000, null, 27500)],
+    aside: [
+      { id: 'x1', goal_id: 'm1', amount_cents: 20000, on_date: '2026-12-02' },
+      { id: 'x2', goal_id: 'm2', amount_cents: 7500, on_date: '2026-12-02' },
+    ],
+  };
 }
 
 /** «portada»: un grupo de cada tipo a mitad de mes (18/12), con lo que enseña su portada. Todo inventado. */
@@ -393,6 +464,49 @@ function covers(base) {
   };
 }
 
+/** «calendario»: lo de «portada» con pagos, plazos, otros meses, otra divisa y un viaje archivado. Todo inventado. */
+function dated(db) {
+  const by = Object.fromEntries(db.groups.map((g) => [g.id, g]));
+  const old = {
+    ...group('roma', 'Roma', 'viaje', [
+      member('roma', 'roma-0', 'Eva', ME, 'owner'),
+      member('roma', 'roma-1', 'Nora', 'u-nora'),
+    ]),
+    archived_at: '2026-09-02T10:00:00Z',
+  };
+  const usa = {
+    ...group('nyc', 'Nueva York', 'viaje', [
+      member('nyc', 'nyc-0', 'Eva', ME, 'owner'),
+      member('nyc', 'nyc-1', 'Hugo', 'u-hugo'),
+    ]),
+    currency: 'USD',
+  };
+  const e = (g, id, text, category, cents, payer, date, extra = {}) => ({
+    ...expense(g, id, text, category, cents, `${g.id}-${payer}`, 1),
+    spent_at: date,
+    created_at: `${date}T10:00:00Z`,
+    currency: g.currency,
+    ...extra,
+  });
+  for (const x of db.expenses) if (x.decide_by) x.decide_by = '2026-12-22T10:00:00Z';
+  const months = ['03', '04', '05', '06', '07', '08', '09', '10', '11'];
+  db.groups.push(old, usa);
+  db.expenses.push(
+    ...months.map((m, i) =>
+      e(by.casa, `alq-${m}`, 'Alquiler', 'alquiler', 96200, 0, `2026-${m}-01`, { recurring_id: `r${i}` }),
+    ),
+    ...months.map((m, i) => e(by.piso, `sup-${m}`, 'Mercado', 'supermercado', 9000 + i * 2311, 1, `2026-${m}-14`)),
+    e(old, 'roma-hotel', 'Hotel en Roma', 'viajes', 48200, 1, '2026-08-20'),
+    e(usa, 'nyc-taxi', 'Taxi', 'transporte', 6400, 1, '2026-12-14'),
+  );
+  db.settlements.push(
+    { ...settlement(by.casa, 'cal-1', 'casa-1', 'casa-0', 24000, 15), created_by: 'u-alex' },
+    settlement(by.piso, 'cal-2', 'piso-0', 'piso-1', 5200, 10),
+    settlement(by.piso, 'cal-ajeno', 'piso-1', 'piso-2', 1111, 10),
+  );
+  return db;
+}
+
 /** Cada visita puede tener su copia: cookie `plato=<clave>.<escena>`. Sin cookie, `pendiente`. */
 const dbs = new Map();
 let db;
@@ -433,6 +547,23 @@ const rpc = {
     const me = member(id, `${id}-yo`, db.profiles[0].display_name, ME, 'owner');
     db.groups.push(group(id, b.p_name, b.p_kind, [me], { requires_approval: b.p_requires_approval ?? false }));
     return id;
+  },
+  // Finanzas personales inventadas. En la escena «vacio» no hay ninguna.
+  mis_finanzas: () => db.personal ?? { entries: [], fixed: [], limits: [], goals: [], aside: [] },
+  guardar_apunte: (b) => {
+    const row = {
+      id: b.p_id ?? `a${db.personal.entries.length + 1}n`,
+      kind: b.p_kind,
+      concept: b.p_concept,
+      amount_cents: b.p_amount_cents,
+      currency: b.p_currency,
+      category: b.p_category ?? null,
+      on_date: b.p_date,
+      fixed_id: b.p_fixed ?? null,
+      fixed_on: b.p_fixed_on ?? null,
+    };
+    db.personal.entries = [row, ...db.personal.entries.filter((e) => e.id !== b.p_id)];
+    return row.id;
   },
   metas: (b) => (db.goals ?? []).filter((g) => g.group_id === b.p_group),
   guardar_meta: (b) => {
