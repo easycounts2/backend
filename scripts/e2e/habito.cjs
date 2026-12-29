@@ -87,13 +87,14 @@ async function look(p, name) {
 
   console.log('\n== Desde el inicio');
   await p.goto(BASE + '/');
-  const main = button(p, 'Añadir gasto');
-  await main.waitFor();
-  const box = await main.boundingBox();
-  const { height } = p.viewportSize();
-  check(box.y > height * 0.6 && box.y + box.height < height - 60, 'el botón está abajo, encima de las pestañas');
+  await button(p, 'Editar').waitFor();
+  await p.waitForTimeout(600);
+  check(
+    (await button(p, 'Añadir gasto').count()) === 0 && (await p.getByText('Dos permisos').count()) === 0,
+    '«Tus grupos» queda limpia: ni «Añadir gasto» ni permisos',
+  );
   await look(p, 'inicio');
-  await main.click();
+  await p.goto(BASE + '/gasto');
   await p.waitForURL(/gasto\/nuevo/);
   check(await sees(p, 'Hijos Hábito'), 'sin usar ninguno, propone el grupo más nuevo y se ve cuál es');
   await field(p, 'Importe').fill('84,20');
@@ -119,8 +120,7 @@ async function look(p, name) {
       count(hijos) === 0,
     'sin concepto se guarda como «Gasto», una sola vez y en el grupo elegido',
   );
-  await p.goto(BASE + '/');
-  await button(p, 'Añadir gasto').click();
+  await p.goto(BASE + '/gasto');
   await p.waitForURL((u) => u.pathname.includes(viaje));
   check(true, 'la próxima vez propone el último usado');
   await p.goto(BASE + '/gasto');
@@ -199,7 +199,7 @@ async function look(p, name) {
   ]) {
     const x = await open(b, 'ana@prueba.es', device);
     await x.goto(BASE + '/');
-    await button(x, 'Añadir gasto').waitFor();
+    await button(x, 'Editar').waitFor();
     await look(x, `inicio-${name}`);
     await x.goto(`${BASE}/grupos/${piso}/anual`);
     await sees(x, `Vuestro ${year}`);

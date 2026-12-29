@@ -21,8 +21,8 @@ import { space } from '@/theme';
 type Field = 'name' | 'email' | 'password';
 
 /**
- * Tres campos, la edad y un botón. Lo opcional (novedades, métricas) se pregunta después, con el primer grupo
- * ya creado (`ConsentCard`). El símbolo de la cabecera sigue su camino hasta la película.
+ * Tres campos, la edad y un botón. Lo opcional (novedades, métricas) no se pregunta: se activa en Perfil.
+ * El símbolo de la cabecera sigue su camino hasta la película.
  */
 export default function SignUp() {
   const [values, setValues] = useState<Record<Field, string>>({ name: '', email: '', password: '' });

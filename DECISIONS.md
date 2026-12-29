@@ -348,6 +348,11 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - De Claude: si lo llevas tú y hay más gente, hay que elegir antes quién se queda a cargo (el servidor no deja un grupo sin propietario); si no hay nadie más, el grupo se archiva; la segunda confirmación no hace caso durante 0,7 s para que un doble toque no elimine; el menú no sale en la película ni en el primer grupo, al aceptar condiciones, con la app bloqueada ni en el informe de solo lectura. Para revertir el menú, `src/components/AppBar.tsx`.
 - El azul que acompaña al amarillo es el oscuro de los dos (`#4A97EE`).
 
+## «Tus grupos» limpia (29/12/2026, Sergio)
+
+- **Fuera de la pantalla, para siempre:** la tarjeta de permisos, los archivados y «Añadir gasto». Quedan los grupos, «Editar», «Crear grupo» y el enlace de invitación.
+- De Claude: los archivados pasan a Perfil > «Grupos archivados», porque sin eso no se podrían consultar ni recuperar. Novedades y métricas ya no se preguntan, solo se activan en Perfil; la política de privacidad lo dice así, sin pedir aceptarla otra vez porque no se usa ningún dato más. Contrapartida: llegarán muy pocas métricas. Para volver atrás, `ConsentCard` en el historial de git.
+
 ## Dependencias con avisos de seguridad (29/12/2026, Claude)
 
 - `overrides` en `package.json` fuerza `node-forge` 1.6, `domutils` 4.1, `css-what` 8.1, `css-select` 7, `glob` 14 y `minimatch` 11: Expo, Jest y `react-native-svg` aún piden versiones con fallos o sin arreglo compatible. Se quita cada línea cuando su paquete se actualice. Para volver atrás: borrar `overrides` y ejecutar `npm install`.
