@@ -54,7 +54,7 @@ const check = (ok, what) => {
     await puerta.dblclick();
     await p.waitForURL(/\/movimientos$/);
     await p.getByText(/^MODO DEMO/).waitFor();
-    await p.getByRole('button', { name: 'Volver' }).last().click();
+    await p.getByRole('button', { name: 'Atrás', exact: true }).last().click();
     await p.waitForURL(/\/actividad$/);
     check(await puerta.isVisible(), `${name}: un doble toque abre una vez y «Volver» deja en Actividad`);
     await puerta.focus();
