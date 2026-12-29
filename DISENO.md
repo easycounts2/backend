@@ -22,10 +22,11 @@ iguales dentro, el «=». El color lo pidió Sergio el 27/12: azules, no verdes.
 | Bruma | `#DCE9FA` | Superficies tranquilas |
 | Tinta | `#111B2E` | Texto |
 | Papel | `#F6F9FD` | Fondo |
-| Te deben (`owed`) | `#2D9D78`; en oscuro `#7ED0AE` | Solo la barra de arriba del símbolo en «Tus grupos» |
-| Debes (`owe`) | `#F0CE7A`; en oscuro `#F5DFA3` | Solo la barra de abajo del símbolo en «Tus grupos» |
+| Saldo, arriba (`balanceTop`) | `#97C9FD` (cielo) | Barra de arriba del símbolo en «Tus grupos», si debes o te deben |
+| Saldo, abajo (`balanceLow`) | `#4A97EE` | Barra de abajo, si te deben |
+| Debes (`owe`) | `#FFE08A`; en oscuro `#FBE3A0` | Barra de abajo, si debes |
 
-Un solo tono, sin degradados ni segundo acento, salvo el verde y el crema del saldo (Sergio, 29/12), que nunca van solos: la barra también se corre y la fila lo dice con palabras. Rojo solo para errores. Letra: Onest, la misma del nombre en el logo, que va
+Un solo tono, sin degradados ni segundo acento, salvo el amarillo pastel de «debes» (Sergio, 29/12), que nunca van solos: la barra también se corre y la fila lo dice con palabras. Rojo solo para errores. Letra: Onest, la misma del nombre en el logo, que va
 trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro y oscuro y que la gama siga siendo azul.
 
 ### 0.2 El símbolo es la interfaz
@@ -42,7 +43,7 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 | La de abajo guardada, con su contorno | Modo discreto. Los largos se igualan para no delatar importes |
 | Gris | Ya no cuenta |
 
-- En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y en verde; debes, la de abajo corrida y en crema. En modo discreto, siempre el logo.
+- En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y las dos en azul pastel; debes, la de abajo corrida y en amarillo pastel. En modo discreto, siempre el logo.
 - `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.
 - El texto se adapta a la barra (`BarFace`): si no cabe dentro, sale a su lado. Una barra más corta que su alto acaba en punto.
 - Gesto: llevar la barra de abajo a ras de la otra **abre** el paso siguiente. Nunca acepta ni paga. La pista va debajo.
