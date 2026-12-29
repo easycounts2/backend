@@ -362,3 +362,7 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 
 - `overrides` en `package.json` fuerza `node-forge` 1.6, `domutils` 4.1, `css-what` 8.1, `css-select` 7, `glob` 14 y `minimatch` 11: Expo, Jest y `react-native-svg` aún piden versiones con fallos o sin arreglo compatible. Se quita cada línea cuando su paquete se actualice. Para volver atrás: borrar `overrides` y ejecutar `npm install`.
 - Una sola clave por paquete y rango abierto (`glob@>=10`): con dos claves del mismo paquete, `npm ci` de npm 10 da por incompleto el archivo de bloqueo.
+
+## Candado de los importes (29/12/2026, Sergio)
+
+- En el grupo, saldos a la vista llevan un candado abierto, en lugar del ojo; ocultos, el candado cerrado de siempre. Para volver atrás, `ver` en vez de `abierto` en `grupos/[id]/index.tsx`.

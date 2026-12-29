@@ -1,7 +1,8 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-/** Los diez iconos del kit de marca (Drive: Kit de marca EasyCounts > 4. Iconos) y `ver`, con el mismo trazo. */
+/** Los diez iconos del kit de marca (Drive: Kit de marca EasyCounts > 4. Iconos), `abierto` y `ver`, con el mismo trazo. */
 export type BrandIconName =
+  | 'abierto'
   | 'acuerdo'
   | 'aprobar'
   | 'banco'
@@ -15,6 +16,7 @@ export type BrandIconName =
   | 'ver';
 
 const PATHS: Record<BrandIconName, string> = {
+  abierto: 'M8 10V7a4 4 0 0 1 7.7-1.5',
   acuerdo: 'M5 5h14v10H9l-4 4zM9 10h6',
   aprobar: 'M8 12.5l2.6 2.5L16 9.5',
   banco: 'M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
@@ -42,7 +44,7 @@ export function BrandIcon({ name, color, size = 24 }: { name: BrandIconName; col
       {name === 'aprobar' ? <Circle cx={12} cy={12} r={9} {...p} /> : null}
       {name === 'ver' ? <Circle cx={12} cy={12} r={3} {...p} /> : null}
       {name === 'hijos' ? <Circle cx={12} cy={7} r={3} {...p} /> : null}
-      {name === 'privado' ? <Rect x={5} y={10} width={14} height={10} rx={3} {...p} /> : null}
+      {name === 'privado' || name === 'abierto' ? <Rect x={5} y={10} width={14} height={10} rx={3} {...p} /> : null}
       {name === 'grupo' ? (
         <>
           <Circle cx={9} cy={8} r={3} {...p} />
