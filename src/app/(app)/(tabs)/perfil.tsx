@@ -138,6 +138,7 @@ export default function ProfileTab() {
           hint={profile?.default_currency}
           onPress={() => router.push('/perfil/editar')}
         />
+        <ListRow label={t.groups.archived} onPress={() => router.push('/perfil/archivados')} />
         {session?.user.email && isBackendConfigured ? (
           <ListRow
             label={t.profile.changeEmail}

@@ -1,15 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { balanceMark, type Pose, RowMark, takeOff } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
-import { ConsentCard } from '@/components/ConsentCard';
 import { GuestBanner } from '@/components/GuestBanner';
-import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text, useToast } from '@/components/ui';
+import { Button, MotionItem, Notice, Rule, Screen, SkeletonList, Text, useToast } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
-import { lastGroup, openExpense, proposeGroup, writableGroups } from '@/features/expenses/entry';
 import { GroupSorter } from '@/features/groups/GroupSorter';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
@@ -46,10 +44,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
   const n = activeMembers(group).length;
   const ok = useMotionAllowed();
   const pose = useRef<(() => Pose | null) | null>(null);
-  const archived = Boolean(group.archived_at);
-  const about = [t.groups.kinds[group.kind], t.groups.members(n), archived ? t.groups.archivedBadge : null]
-    .filter(Boolean)
-    .join(' · ');
+  const about = [t.groups.kinds[group.kind], t.groups.members(n)].join(' · ');
   const now = state ? stateLine(state, (id) => group.members.find((m) => m.id === id)?.display_name ?? '?') : null;
   const net = state && state.net !== 0 ? money(Math.abs(state.net), group.currency as CurrencyCode) : null;
   const side = state && state.net !== 0 ? (state.net > 0 ? t.design.inFavor : t.design.toPay) : null;
@@ -62,7 +57,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
         if (ok && !hidden && state) takeOff(pose.current?.() ?? null, `group:${group.id}`);
         router.push({ pathname: '/grupos/[id]', params: { id: group.id } });
       }}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : archived ? 0.6 : 1 }]}>
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
       <RowMark
         id={`row:${group.id}`}
         poseRef={pose}
@@ -93,7 +88,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
   );
 }
 
-/** Pestaña Grupos: tus grupos activos primero, después los archivados. */
+/** Pestaña Grupos: solo tus grupos activos. Los archivados están en Perfil; apuntar un gasto, dentro del grupo. */
 export default function Groups() {
   const { data: groups, loading, error, reload, offlineSince } = useGroups();
 
@@ -163,7 +158,6 @@ export default function Groups() {
     };
   }, [empty, userId, first]);
   const active = groups.filter((g) => !g.archived_at);
-  const archived = groups.filter((g) => g.archived_at);
   const states = useGroupStates(groups, session?.user.id);
   // Su orden, si lo ha elegido; si no, primero donde le toca hacer algo.
   const sorted = arrange(active, order ?? null, (g) => Boolean(states[g.id] && stateLine(states[g.id]).mine));
@@ -174,18 +168,6 @@ export default function Groups() {
     setOrderError(null);
     (ids ? groupOrder.set(me, ids) : groupOrder.clear(me)).catch(() => setOrderError(t.groups.order.notSaved));
   };
-
-  const writable = writableGroups(groups, session?.user.id, isGuest);
-  const wide = useWindowDimensions().width >= 1024;
-  const addExpense = writable.length ? (
-    <Button
-      label={t.expenses.list.add}
-      onPress={async () => {
-        const last = userId ? await lastGroup.get(userId) : null;
-        openExpense(proposeGroup(writable, last)!.id, 'home');
-      }}
-    />
-  ) : null;
 
   // Un instante de papel en blanco, que es también el primer fotograma de la película.
   const curtain = order === undefined || first === 'checking' || (first === 'film' && (loading || empty) && !error);
@@ -224,7 +206,7 @@ export default function Groups() {
     );
 
   return (
-    <Screen dock={wide ? null : addExpense}>
+    <Screen>
       <OfflineNotice since={offlineSince} />
       <View style={styles.head}>
         <Text variant="display" accessibilityRole="header" style={styles.title}>
@@ -242,7 +224,6 @@ export default function Groups() {
           />
         ) : null}
       </View>
-      {wide ? addExpense : null}
 
       <GuestBanner />
       <OutboxBanner />
@@ -251,7 +232,7 @@ export default function Groups() {
 
       {loading && !groups.length ? (
         <SkeletonList rows={3} />
-      ) : !groups.length && !error ? (
+      ) : !active.length && !error ? (
         <EmptyState
           title={t.groups.emptyTitle}
           body={t.groups.emptyBody}
@@ -269,27 +250,10 @@ export default function Groups() {
         </View>
       )}
 
-      {groups.length ? (
-        <Button
-          label={t.groups.create}
-          variant={addExpense ? 'secondary' : 'primary'}
-          onPress={() => router.push('/grupos/nuevo')}
-        />
+      {active.length ? (
+        <Button label={t.groups.create} variant="secondary" onPress={() => router.push('/grupos/nuevo')} />
       ) : null}
       <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />
-      {/* Lo opcional, cuando ya hay un grupo y después de lo importante: nunca en el registro. */}
-      {groups.length && !isGuest ? <ConsentCard /> : null}
-
-      {archived.length ? (
-        <Section label={t.groups.archived}>
-          {archived.map((g) => (
-            <MotionItem key={g.id}>
-              <GroupRow group={g} />
-              <Rule />
-            </MotionItem>
-          ))}
-        </Section>
-      ) : null}
     </Screen>
   );
 }

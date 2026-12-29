@@ -12,7 +12,7 @@ import { space } from '@/theme';
 /**
  * Condiciones y privacidad para quien entra con Apple/Google o cuando cambian los textos legales.
  * Quien aún no ha dicho que tiene 18 años o más lo marca aquí: con Apple y Google no hay otro sitio.
- * Lo opcional se pregunta después (`ConsentCard`) y lo que ya estuviera dado se respeta.
+ * Lo opcional se activa en Perfil, sin preguntar, y lo que ya estuviera dado se respeta.
  */
 export default function Consents() {
   const { acceptConsents, profile } = useProfile();
