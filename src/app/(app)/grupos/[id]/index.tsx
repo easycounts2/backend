@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BrandIcon } from '@/components/BrandIcon';
 import { LoadState } from '@/components/LoadState';
@@ -22,6 +22,7 @@ import {
   useWide,
 } from '@/components/ui';
 import { useDiscreet, useMoney } from '@/lib/discreet';
+import { openExpense } from '@/features/expenses/entry';
 import { useLedger } from '@/features/expenses/hooks';
 import { waitsForMe } from '@/features/expenses/agreement';
 import { useAgreement } from '@/features/expenses/useAgreement';
@@ -74,6 +75,8 @@ export default function GroupDetail() {
   const { colors } = useTheme();
   const money = useMoney();
   const wide = useWide();
+  // En una pantalla de 320 px el titular grande se come la portada.
+  const big = useWindowDimensions().width < 360 ? 'title' : 'display';
   const channel = useReportChannel();
   const today = isoDate();
   const current = monthOf(today);
@@ -169,7 +172,7 @@ export default function GroupDetail() {
     router.push({ pathname: '/grupos/[id]/gastos', params: { id: group.id, ...(past ? { mes: month } : {}) } });
   const cards: Record<CardKey, () => void> = {
     decide: toExpenses,
-    receipt: go('calendario'),
+    receipt: tabs.includes('receipts') ? () => openTab('receipts') : go('calendario'),
     review: () => openTab('review'),
     goal: () => openTab('goals'),
     permissions: go('preaprobaciones'),
@@ -177,6 +180,9 @@ export default function GroupDetail() {
     balances: () => openTab('balances'),
     budget: () => openTab('budget'),
     share: go('saldos'),
+    day: () => openTab('days'),
+    last: () => openTab('days'),
+    spend: () => openTab('spend'),
   };
   const reloadAll = async () => {
     await Promise.all([ledger.reload(), extras.reload()]);
@@ -186,9 +192,15 @@ export default function GroupDetail() {
     group.kind === 'pareja' && others.length === 1 && me ? t.home.youAnd(others[0].display_name) : group.name;
   const [, monthNo, dayNo] = today.split('-').map(Number);
   const label = (k: TabKey) =>
-    k !== 'now' ? t.home.tabs[k] : byMonth ? t.home.tabs.now : (t.home.nowOf[group.kind] ?? t.home.nowAll);
+    k === 'days' && group.kind === 'amigos'
+      ? t.home.outings.tab
+      : k !== 'now'
+        ? t.home.tabs[k]
+        : byMonth
+          ? t.home.tabs.now
+          : (t.home.nowOf[group.kind] ?? t.home.nowAll);
   const state = closing(group.kind, ledger.data.balances, me?.id, nameOf, show, undecided);
-  const head = tab === 'now' ? null : panelHead(tab, current, others.length === 1);
+  const head = tab === 'now' ? null : panelHead(tab, current, others.length === 1, group.kind);
 
   return (
     <Screen wide title={group.name}>
@@ -227,7 +239,7 @@ export default function GroupDetail() {
 
             {head ? (
               <View style={styles.words}>
-                <Text variant="title" accessibilityRole="header">
+                <Text variant={big} accessibilityRole="header">
                   {head.head}
                 </Text>
                 <Text tone="muted">{head.intro}</Text>
@@ -245,7 +257,7 @@ export default function GroupDetail() {
                   {/* Sin datos cargados no se afirma nada: ni «al día» ni 0,00 €. */}
                   {ready && !(ledger.error && !ledger.data.expenses.length) ? (
                     <>
-                      <Text variant="title" accessibilityRole="header">
+                      <Text variant={big} accessibilityRole="header">
                         {headline(group.kind, sum, show, past ? month : null, !byMonth)}
                       </Text>
                       {state && !past && ledger.data.expenses.length ? <Text tone="muted">{state}</Text> : null}
@@ -300,6 +312,7 @@ export default function GroupDetail() {
             me={me}
             writer={writer}
             month={current}
+            today={today}
             reload={reloadAll}
           />
         )}
@@ -322,6 +335,16 @@ export default function GroupDetail() {
                 <Notice tone="info" message={t.expenses.list.stopped(stopped)} />
                 <Button label={t.expenses.list.stoppedSee} variant="ghost" onPress={go('recurrentes')} />
               </View>
+            ) : null}
+            {ready && !ledger.error && !ledger.data.expenses.length && writer ? (
+              <Section label={t.home.start}>
+                {t.home.starters[group.kind].map((what) => (
+                  <Fragment key={what}>
+                    <ListRow label={what} onPress={() => openExpense(group.id, 'search', { description: what })} />
+                    <Rule />
+                  </Fragment>
+                ))}
+              </Section>
             ) : null}
             <Section
               label={past ? t.home.monthExpenses(monthName(month)) : t.home.latest}

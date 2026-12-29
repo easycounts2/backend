@@ -12,7 +12,7 @@ import { categoryLabel } from '@/features/expenses/categories';
 import { formatBasisPoints } from '@/features/expenses/draft';
 import type { Ledger } from '@/features/expenses/hooks';
 import { netOf, suggestedTransfers } from '@/features/expenses/rules';
-import type { Group, Member } from '@/features/groups/types';
+import type { Group, GroupKind, Member } from '@/features/groups/types';
 import { BalanceBars } from '@/features/ledger/BalanceBars';
 import { budgetProgress } from '@/features/planning/rules';
 import { percentText, t } from '@/i18n';
@@ -21,11 +21,11 @@ import { useDiscreet, useMoney } from '@/lib/discreet';
 import { radius, space, useTheme } from '@/theme';
 
 import { archiveGoal, type Goal, putAside, saveGoal } from './goals';
-import { byChild, goalPercent, inPeriod, monthReceipts } from './month';
-import { Line } from './parts';
-import type { TabKey } from './template';
+import { byCategory, byChild, byDay, goalPercent, inPeriod, monthReceipts, type Receipt } from './month';
+import { ExpenseLine, Line } from './parts';
+import { type TabKey, templateOf } from './template';
 import type { Extras } from './useExtras';
-import { monthName, myTransfers, whole } from './words';
+import { dayWords, monthName, myTransfers, whole } from './words';
 
 export interface PanelProps {
   group: Group;
@@ -38,6 +38,7 @@ export interface PanelProps {
   /** Puede apuntar y cambiar cosas aquí. */
   writer: boolean;
   month: string;
+  today: string;
   reload: () => Promise<void>;
 }
 
@@ -52,15 +53,22 @@ type Place =
   | 'revisar'
   | 'informe'
   | 'saldos'
-  | 'liquidar';
+  | 'liquidar'
+  | 'recurrentes';
 
 function useGo(id: string) {
   return (to: Place) => () => router.push({ pathname: `/grupos/[id]/${to}`, params: { id } });
 }
 
 /** Titular de cada pestaña: qué es y para qué sirve. */
-export function panelHead(tab: Exclude<TabKey, 'now'>, month: string, two: boolean): { head: string; intro: string } {
+export function panelHead(
+  tab: Exclude<TabKey, 'now'>,
+  month: string,
+  two: boolean,
+  kind: GroupKind,
+): { head: string; intro: string } {
   const h = t.home;
+  if (tab === 'days' && kind === 'amigos') return h.outings;
   if (tab === 'review')
     return { head: h.review.head(monthName(month)), intro: two ? h.review.intro : h.review.introMany };
   return { head: h[tab].head, intro: h[tab].intro };
@@ -75,6 +83,9 @@ export function Panel({ tab, ...p }: PanelProps & { tab: Exclude<TabKey, 'now'> 
     report: Report,
     balances: Balances,
     budget: Budget,
+    receipts: Receipts,
+    days: Days,
+    spend: Spend,
   }[tab];
   return <Body {...p} />;
 }
@@ -555,6 +566,139 @@ function Budget({ group, ledger, extras, month, writer, loading, reload }: Panel
           onPress={go('presupuesto')}
         />
       ) : null}
+    </View>
+  );
+}
+
+/** Los recibos del mes: lo que viene, quién lo paga, y lo que ya se ha apuntado solo. */
+function Receipts({ group, ledger, extras, me, month, today, writer, loading, reload }: PanelProps) {
+  const go = useGo(group.id);
+  const money = useMoney();
+  const r = t.home.receipts;
+  if (loading) return <SkeletonList rows={4} />;
+  if (!extras.rules) return <Failed message={r.error} reload={reload} />;
+  const live = new Set(group.members.filter((m) => !m.left_at).map((m) => m.id));
+  const { coming, done } = monthReceipts(extras.rules, ledger.expenses, live, me?.id, month);
+  const name = (id: string) => group.members.find((m) => m.id === id)?.display_name ?? '?';
+  const show = (c: number) => money(c, group.currency);
+  const row = (x: Receipt) => {
+    const detail = `${dayWords(x.date, today)} · ${
+      x.payer === me?.id ? t.home.cards.youPay : t.home.cards.pays(name(x.payer))
+    }`;
+    const share = t.home.list.share(show(x.mine));
+    return (
+      <View key={x.key}>
+        <Line
+          title={x.name}
+          detail={detail}
+          amount={show(x.cents)}
+          side={
+            <Text variant="caption" tone="muted">
+              {share}
+            </Text>
+          }
+          label={[x.name, show(x.cents), detail, share].join(', ')}
+          onPress={
+            x.expense
+              ? () =>
+                  router.push({
+                    pathname: '/grupos/[id]/gasto/[expenseId]',
+                    params: { id: group.id, expenseId: x.expense!.id },
+                  })
+              : go('recurrentes')
+          }
+        />
+        <Rule />
+      </View>
+    );
+  };
+  return (
+    <View style={styles.stack}>
+      {coming.length ? <Section label={r.coming}>{coming.map(row)}</Section> : null}
+      {done.length ? <Section label={r.done}>{done.map(row)}</Section> : null}
+      {coming.length || done.length ? null : <Text tone="muted">{extras.rules.length ? r.noneLeft : r.empty}</Text>}
+      {writer ? (
+        <Button
+          label={r.add}
+          variant={extras.rules.length ? 'secondary' : 'primary'}
+          onPress={() => router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id } })}
+        />
+      ) : null}
+      <Button label={r.title} variant="ghost" onPress={go('calendario')} />
+    </View>
+  );
+}
+
+/** Días que se pintan de una vez; el resto, en la lista de gastos. */
+const DAYS = 14;
+
+function Days({ group, ledger, me, today, loading }: PanelProps) {
+  const go = useGo(group.id);
+  const money = useMoney();
+  if (loading) return <SkeletonList rows={4} />;
+  const days = byDay(ledger.expenses);
+  if (!days.length) return <Text tone="muted">{t.home.days.none}</Text>;
+  const name = (id: string) => group.members.find((m) => m.id === id)?.display_name ?? '?';
+  return (
+    <View style={styles.stack}>
+      {days.slice(0, DAYS).map((d) => (
+        <Section
+          key={d.date}
+          label={dayWords(d.date, today)}
+          action={d.cents ? <Text variant="amount">{money(d.cents, group.currency)}</Text> : null}>
+          {d.expenses.map((e) => {
+            const payer = e.payers[0]?.member_id ?? '';
+            return (
+              <View key={e.id}>
+                <ExpenseLine
+                  expense={e}
+                  me={me?.id}
+                  detail={payer === me?.id ? t.expenses.list.paidByYou : t.expenses.list.paidBy(name(payer))}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/grupos/[id]/gasto/[expenseId]',
+                      params: { id: group.id, expenseId: e.id },
+                    })
+                  }
+                />
+                <Rule />
+              </View>
+            );
+          })}
+        </Section>
+      ))}
+      {days.length > DAYS ? <Button label={t.home.seeAll} variant="secondary" onPress={go('gastos')} /> : null}
+    </View>
+  );
+}
+
+function Spend({ group, ledger, month, loading }: PanelProps) {
+  const go = useGo(group.id);
+  const money = useMoney();
+  const { hidden } = useDiscreet();
+  const { colors } = useTheme();
+  if (loading) return <SkeletonList rows={3} />;
+  const rows = byCategory(inPeriod(ledger.expenses, templateOf(group.kind).period === 'month' ? month : null));
+  if (!rows.length) return <Text tone="muted">{t.home.spend.none}</Text>;
+  const total = rows.reduce((a, x) => a + x.cents, 0);
+  return (
+    <View style={styles.stack}>
+      <Section label={t.home.spend.total} action={<Text variant="amount">{money(total, group.currency)}</Text>} inset>
+        {rows.map((x) => (
+          <View key={x.category} style={styles.share} accessible>
+            <View style={styles.spread}>
+              <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
+                {categoryLabel(x.category)}
+              </Text>
+              <Text variant="amount">{money(x.cents, group.currency)}</Text>
+            </View>
+            <View style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
+              <BarFill ratio={hidden ? 0 : x.cents / total} color={colors.bar} height={10} />
+            </View>
+          </View>
+        ))}
+      </Section>
+      <Button label={t.home.seeAll} variant="secondary" onPress={go('gastos')} />
     </View>
   );
 }
