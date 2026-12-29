@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { RadioList } from '@/components/RadioList';
@@ -12,6 +12,9 @@ import { changeRole, groupErrorMessage, leaveGroup } from './api';
 import { heirs, myMember } from './rules';
 import type { Group } from './types';
 
+/** Lo que tarda en valer «Sí, eliminarlo»: más que un doble toque, menos que leer la pregunta. */
+const PAUSE = 700;
+
 interface Props {
   group: Group;
   userId: string | null;
@@ -23,7 +26,7 @@ interface Props {
 
 /**
  * Quitar un grupo de «Tus grupos», solo para ti: los demás siguen dentro y las cuentas no cambian. Se confirma dos
- * veces, y en la segunda «conservar» ocupa el sitio de «continuar»: un doble toque nunca elimina.
+ * veces, y la segunda no hace caso hasta pasado un momento: un doble toque nunca elimina.
  */
 export function RemoveGroup({ group, userId, net, onCancel, onRemoved }: Props) {
   const r = t.groups.remove;
@@ -34,6 +37,7 @@ export function RemoveGroup({ group, userId, net, onCancel, onRemoved }: Props) 
   const [heir, setHeir] = useState('');
   const [handed, setHanded] = useState(false);
   const [sure, setSure] = useState(false);
+  const asked = useRef(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,11 +47,12 @@ export function RemoveGroup({ group, userId, net, onCancel, onRemoved }: Props) 
   function next() {
     if (options.length && !heir) return setError(r.heirRequired);
     setError(null);
+    asked.current = Date.now();
     setSure(true);
   }
 
   async function go() {
-    if (busy) return;
+    if (busy || Date.now() - asked.current < PAUSE) return;
     setBusy(true);
     setError(null);
     try {
@@ -70,16 +75,18 @@ export function RemoveGroup({ group, userId, net, onCancel, onRemoved }: Props) 
     <View style={styles.form}>
       <Text variant="heading">{group.name}</Text>
       <Notice message={error} />
+      <Text>{closes ? r.closes : r.body}</Text>
+      {balance ? <Text variant="bodyStrong">{balance}</Text> : null}
       {sure ? (
         <>
-          <Text accessibilityLiveRegion="assertive">{closes ? r.sureCloses : r.sure}</Text>
+          <Text variant="bodyStrong" accessibilityLiveRegion="assertive">
+            {closes ? r.sureCloses : r.sure}
+          </Text>
           <Button label={r.keep} disabled={busy} onPress={onCancel} />
           <Button label={r.go} variant="danger" loading={busy} onPress={() => void go()} />
         </>
       ) : (
         <>
-          <Text>{closes ? r.closes : r.body}</Text>
-          {balance ? <Text variant="bodyStrong">{balance}</Text> : null}
           {options.length ? (
             <RadioList
               label={r.heir}
