@@ -252,16 +252,6 @@ async function look(p, name) {
     'se crea un evento desde «Nuevo grupo»',
   );
 
-  console.log('\n== Mi dinero');
-  await p.goto(BASE);
-  await menu(p).nth(3).click();
-  await p.waitForURL(/\/perfil$/);
-  await button(p, /^Mi dinero/).click();
-  await p.waitForURL(/\/dinero$/);
-  check(await sees(p, /Este mes te tocan/), 'dice tu parte del mes');
-  check(await sees(p, 'Casa Plantilla'), 'grupo a grupo');
-  await look(p, 'dinero');
-
   console.log('\n== Calendario');
   await p.goto(BASE);
   await menu(p).nth(1).click();

@@ -111,10 +111,13 @@ create function pg_temp.arg(fn text, nombre text, tipo text) returns text langua
       'p_orig_currency', 'p_fx_rate', 'p_fx_date', 'p_fx_source') then 'null'
     when nombre in ('p_from_date', 'p_spent_at', 'p_settled_on', 'p_start_on') then 'current_date'
     when nombre = 'p_month' then '(current_date - interval ''2 months'')::date'
-    when nombre in ('p_accept', 'p_active', 'p_archived', 'p_agree', 'p_on', 'p_muted', 'p_opt_in', 'p_marketing', 'p_is_extraordinary',
+    when nombre in ('p_target_cents') then '100::bigint'
+    when nombre in ('p_fixed', 'p_fixed_on') then 'null'
+    when nombre = 'p_every' then '''mes'''
+    when nombre in ('p_accept', 'p_back', 'p_active', 'p_archived', 'p_agree', 'p_on', 'p_muted', 'p_opt_in', 'p_marketing', 'p_is_extraordinary',
       'p_requires_approval', 'p_needs_approval') then 'true'
     when nombre in ('p_days', 'p_max_uses') then '5'
-    when nombre in ('p_name', 'p_description', 'p_label', 'p_reason', 'p_question', 'p_answer', 'p_category', 'p_version', 'p_bank') then '''Intruso'''
+    when nombre in ('p_name', 'p_description', 'p_concept', 'p_label', 'p_reason', 'p_question', 'p_answer', 'p_category', 'p_version', 'p_bank') then '''Intruso'''
     when nombre = 'p_currency' then '''EUR'''
     when nombre = 'p_code' then '''ABCDEFGH'''
     when nombre = 'p_hash' then quote_literal(repeat('a', 64))

@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
 import { SettingsButton } from '@/components/SettingsButton';
 import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
-import { ListRow, Rule, Screen, Text } from '@/components/ui';
+import { Screen, Text } from '@/components/ui';
+import { MoneyDoor } from '@/features/personal/MoneyDoor';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useDiscreet } from '@/lib/discreet';
@@ -35,11 +35,7 @@ export default function MeTab() {
 
       <GuestBanner />
 
-      <View>
-        <Rule />
-        <ListRow label={t.home.money.title} hint={t.home.money.private} onPress={() => router.push('/dinero')} />
-        <Rule />
-      </View>
+      <MoneyDoor />
 
       {/* La privacidad no es un interruptor perdido en una lista: es media pantalla que desaparece. */}
       <View style={styles.circle}>
