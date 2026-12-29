@@ -44,6 +44,7 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 | Gris | Ya no cuenta |
 
 - En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y las dos en azul pastel; debes, la de abajo corrida y en amarillo pastel, junto al azul de `balanceLow`.
+- Icono de Actividad (Sergio, 29/12): dos flechas horizontales opuestas, una encima de otra. Con aviso, la de arriba se acorta para no tocar el punto.
 - **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
 - **Editar «Tus grupos»**: a la derecha de cada fila, dos columnas iguales de dos botones: lápiz sobre papelera y subir sobre bajar. En modo discreto, siempre el logo.
 - `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.

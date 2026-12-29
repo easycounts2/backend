@@ -39,8 +39,9 @@ export function TabIcon({
       )}
       {name === 'activity' && (
         <>
-          <Circle cx={12} cy={12} r={9} {...p} />
-          <Path d="M8 12.5l2.6 2.5L16 9.5" {...p} />
+          {/* Ida y vuelta. Con aviso, la línea de arriba se acorta para no tocar el punto. */}
+          <Path d={`M${dot ? 15.5 : 20.5} 8.8H3.5M7 5.3L3.5 8.8 7 12.3`} {...p} />
+          <Path d="M3.5 16.2h17M17 12.7l3.5 3.5-3.5 3.5" {...p} />
           {dot ? <Circle cx={19} cy={5} r={3.6} fill={colors.accent} /> : null}
         </>
       )}
