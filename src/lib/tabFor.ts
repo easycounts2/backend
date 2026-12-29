@@ -5,7 +5,17 @@ export function tabFor(path: string): TabIconName {
   const [, first] = path.split('/');
   if (['actividad', 'movimientos'].includes(first)) return 'activity';
   if (
-    ['perfil', 'ayuda', 'seguridad', 'legal', 'denunciar', 'sin-cuenta', 'borrar-cuenta', 'verificar'].includes(first)
+    [
+      'perfil',
+      'ajustes',
+      'ayuda',
+      'seguridad',
+      'legal',
+      'denunciar',
+      'sin-cuenta',
+      'borrar-cuenta',
+      'verificar',
+    ].includes(first)
   )
     return 'profile';
   return 'groups';

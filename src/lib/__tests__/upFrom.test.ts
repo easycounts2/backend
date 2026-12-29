@@ -11,8 +11,12 @@ describe('upFrom: a dónde sube «Volver» sin historial', () => {
   it('movimientos cuelga de Actividad, por donde se entra', () => {
     expect(upFrom('movimientos/index', undefined)).toBe('/actividad');
   });
-  it('perfil y movimientos vuelven a su pantalla', () => {
-    expect(upFrom('perfil/borrar-cuenta', undefined)).toBe('/perfil');
+  it('la cuenta cuelga de Ajustes, y Ajustes de «Yo»', () => {
+    expect(upFrom('perfil/borrar-cuenta', undefined)).toBe('/ajustes');
+    expect(upFrom('ajustes', undefined)).toBe('/perfil');
+    expect(upFrom('perfil/crear-cuenta', undefined)).toBe('/perfil');
+  });
+  it('las reglas vuelven a movimientos', () => {
     expect(upFrom('movimientos/reglas', undefined)).toBe('/movimientos');
   });
   it('cualquier otra cosa vuelve al inicio', () => {

@@ -353,6 +353,11 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Fuera de la pantalla, para siempre:** la tarjeta de permisos, los archivados y «Añadir gasto». Quedan los grupos, «Editar», «Crear grupo» y el enlace de invitación.
 - De Claude: los archivados pasan a Perfil > «Grupos archivados», porque sin eso no se podrían consultar ni recuperar. Novedades y métricas ya no se preguntan, solo se activan en Perfil; la política de privacidad lo dice así, sin pedir aceptarla otra vez porque no se usa ningún dato más. Contrapartida: llegarán muy pocas métricas. Para volver atrás, `ConsentCard` en el historial de git.
 
+## «Yo» y «Ajustes» (29/12/2026, Sergio)
+
+- «Perfil» pasa a llamarse **«Yo»** («Me» en inglés) y se queda con el nombre, el correo y el modo discreto; el hueco es a propósito, para lo que venga. Todos sus apartados están en **Ajustes**, tras el engranaje de arriba a la derecha, que ocupa el sitio de la foto.
+- De Claude: la dirección sigue siendo `/perfil`, para no romper enlaces; Ajustes es `/ajustes`. «Grupos archivados» va también a Ajustes. La foto se ve y se cambia en «Editar perfil». Los textos legales dicen «Ajustes» donde decían «Perfil», sin pedir aceptarlos otra vez: solo cambia dónde está el botón. Para volver atrás, revertir el PR.
+
 ## Dependencias con avisos de seguridad (29/12/2026, Claude)
 
 - `overrides` en `package.json` fuerza `node-forge` 1.6, `domutils` 4.1, `css-what` 8.1, `css-select` 7, `glob` 14 y `minimatch` 11: Expo, Jest y `react-native-svg` aún piden versiones con fallos o sin arreglo compatible. Se quita cada línea cuando su paquete se actualice. Para volver atrás: borrar `overrides` y ejecutar `npm install`.

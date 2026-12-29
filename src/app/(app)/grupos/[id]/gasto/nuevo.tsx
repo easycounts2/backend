@@ -316,7 +316,7 @@ function ExpenseForm() {
   // En coparentalidad la otra parte tiene que saber qué acepta; en lo demás, el concepto puede esperar.
   const needsConcept = group.kind === 'coparentalidad';
   const descriptionError = needsConcept && tried && !draft.description.trim() ? f.errors.description : null;
-  // Sugerencia solo si aún no hay categoría elegida y está activada en Perfil.
+  // Sugerencia solo si aún no hay categoría elegida y está activada en Ajustes.
   const suggestion =
     catSuggest.enabled && !draft.category ? suggestCategory(draft.description, catSuggest.memory) : null;
   // Lo que se repite necesita una sola persona que pague y no puede ser extraordinario: se dice, no se quita solo.

@@ -14,7 +14,7 @@ export default function FilmReplay() {
       <Film
         name={greetingName(profile?.display_name)}
         replay
-        onDone={() => (router.canGoBack() ? goBackOr('/') : router.replace('/perfil'))}
+        onDone={() => (router.canGoBack() ? goBackOr('/') : router.replace('/ajustes'))}
       />
     </View>
   );

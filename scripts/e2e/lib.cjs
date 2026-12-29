@@ -47,7 +47,8 @@ const TABS = [
   ['inicio', '/'],
   ['actividad', '/actividad'],
   ['movimientos', '/movimientos'],
-  ['perfil', '/perfil'],
+  ['yo', '/perfil'],
+  ['ajustes-cuenta', '/ajustes'],
   ['borrar-cuenta', '/perfil/borrar-cuenta'],
 ];
 

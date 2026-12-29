@@ -43,7 +43,7 @@ export default function ChangeEmailScreen() {
         <>
           <Text>{c.sent(current, sent)}</Text>
           <Text tone="muted">{c.until(current)}</Text>
-          <Button label={c.back} variant="secondary" onPress={() => goBackOr('/perfil')} />
+          <Button label={c.back} variant="secondary" onPress={() => goBackOr('/ajustes')} />
         </>
       ) : (
         <>

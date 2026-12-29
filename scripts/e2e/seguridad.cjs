@@ -135,7 +135,7 @@ const sees = (p, t, timeout = 15000) =>
       ),
     [anaId, g],
   );
-  await phone.goto(`${BASE}/perfil`);
+  await phone.goto(`${BASE}/ajustes`);
   await button(phone, 'Cerrar sesión').click();
   check(await sees(phone, /1 gasto sin enviar/), 'con un gasto sin enviar, avisa antes de salir');
   if (process.env.SHOTS) await phone.screenshot({ path: `${process.env.SHOTS}/seguridad-sin-enviar.png` });
@@ -147,13 +147,13 @@ const sees = (p, t, timeout = 15000) =>
   check(phone.logout.at(-1) === 'local', 'salir de un dispositivo no cierra los demás');
 
   const other = await device();
-  await other.goto(`${BASE}/perfil`);
+  await other.goto(`${BASE}/ajustes`);
   await other.context().setOffline(true);
   await button(other, 'Cerrar sesión en todos los dispositivos').click();
   check(await sees(other, /conexión/i), 'sin conexión, dice que no se ha podido salir de todos');
   await other.context().setOffline(false);
   await button(other, 'Cerrar sesión en todos los dispositivos').click();
-  await other.waitForURL((u) => !u.pathname.includes('perfil'));
+  await other.waitForURL((u) => !u.pathname.includes('ajustes'));
   check(other.logout.at(-1) === 'global', 'con conexión, sale de todos');
 
   // Las cabeceras de Vercel no existen en local: solo se comprueba que están pedidas.

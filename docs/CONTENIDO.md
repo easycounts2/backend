@@ -20,7 +20,7 @@ Contenido que nace de la app real, no de maquetas. Todo se graba en la **demo si
 | P2 · Reparto | Demo → gasto de 84,20 € entre tres: 28,07 + 28,07 + 28,06 | 6 s |
 | P3 · Sello | Demo → «Simular que acepta Lucía»: el saldo rueda de 12,80 € a 42,80 € | 5 s |
 | P4 · Al día | Demo → «Simular el pago» dos veces: encaje y «Todo el piso, al día» | 6 s |
-| P5 · Discreto | Perfil → Modo discreto: los importes pasan a «•••,•• €» | 4 s |
+| P5 · Discreto | Yo → Modo discreto: los importes pasan a «•••,•• €» | 4 s |
 | Tarjeta resumen | Estadísticas → Compartir: texto del mes sin importes | — |
 
 La tarjeta para compartir con imagen (PNG con el símbolo) necesita un módulo nativo de captura
@@ -68,7 +68,7 @@ Analizados por fotogramas (sin sonido). Se toman principios, nunca su estética.
 | 21 | «La deuda no es un juego» | Confeti tachado | Encaje sobrio | «Al día» | «Sin rachas, sin puntos» |
 | 22 | «Pago parcial» | Pago de la mitad | Se acercan, no cierran | Queda lo justo | «No celebramos lo que no está hecho» |
 | 23 | «Invitar sin crear cuenta» | Enlace de invitación | Invitado entra | Acepta un gasto | «Un enlace y dentro» |
-| 24 | «Exporta y vete cuando quieras» | Perfil | Descargar mis datos | JSON | «Tus datos son tuyos» |
+| 24 | «Exporta y vete cuando quieras» | Ajustes | Descargar mis datos | JSON | «Tus datos son tuyos» |
 | 25 | «Mediador en un divorcio» | Enlace de mediador | Vista de solo lectura | Informe | «Lo lee, no lo cambia, y caduca» |
 | 26 | «Presupuesto de casa» | Presupuesto mensual | Gastos dentro | Aviso suave | «Sin sustos a fin de mes» |
 | 27 | «Todo evolucionó. Repartir, no.» (F1) | Tickets y calculadora como piezas de museo | Apertura con retícula | P4 + P6 | «Hasta ahora» |

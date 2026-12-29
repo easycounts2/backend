@@ -8,7 +8,7 @@ import { env } from '@/lib/env';
 
 /**
  * Cómo borrar la cuenta, sin tener que entrar. Google Play pide esta dirección pública en la ficha.
- * El borrado de verdad está en Perfil: aquí se explica y se lleva hasta él.
+ * El borrado de verdad está en Ajustes: aquí se explica y se lleva hasta él.
  */
 export default function DeleteAccountHelp() {
   const { session } = useAuth();

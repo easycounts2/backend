@@ -35,7 +35,7 @@ Sin `.env`, la app arranca en **modo local**: se puede navegar y diseñar sin ba
 src/
   app/                 Pantallas y navegación (Expo Router: cada archivo es una ruta)
     (auth)/            Públicas: bienvenida, registro, acceso
-    (app)/(tabs)/      Privadas: Grupos, Movimientos, Actividad, Perfil
+    (app)/(tabs)/      Privadas: Grupos, Movimientos, Actividad, Yo
   domain/              Lógica de negocio pura y probada: dinero, repartos, saldos, liquidaciones
   components/ui/       Sistema de diseño: Text, Button, Card, TextField, Screen, Logo, Amount
   theme/               Colores, tipografía, espaciado (tokens de marca)
