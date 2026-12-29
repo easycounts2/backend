@@ -45,7 +45,7 @@ const w = t.movements.waitlist;
 describe('sin proveedor de banco, la app no lo promete', () => {
   it('el interruptor está apagado', () => expect(BANK_READY).toBe(false));
 
-  it('«Movimientos» no es una pestaña: se entra por la puerta de Actividad', async () => {
+  it('«Movimientos» no es una pestaña: se entra desde «+»', async () => {
     await show(<TabsLayout />);
     expect(Object.keys(mockTabs)).toEqual(['index', 'calendario', 'actividad', 'perfil']);
   });
@@ -58,6 +58,13 @@ describe('sin proveedor de banco, la app no lo promete', () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/movimientos'));
     await new Promise((r) => setTimeout(r, 200));
     expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it('desde un grupo, la puerta lleva qué grupo es', async () => {
+    mockPush.mockClear();
+    await show(<MovementsDoor group="g1" />);
+    await fireEvent.press(screen.getByRole('button'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/movimientos', params: { group: 'g1' } }));
   });
 
   it('al empezar no se pregunta por el banco, ni el pase lo anuncia', () => {

@@ -11,7 +11,8 @@ export function upFrom(routeName: string, params: Record<string, unknown> | unde
   // «Crear cuenta» se ofrece en «Yo»; lo demás de la cuenta cuelga de Ajustes.
   if (routeName === 'ajustes' || routeName === 'dinero' || routeName === 'perfil/crear-cuenta') return '/perfil';
   if (routeName.startsWith('perfil/')) return '/ajustes';
-  if (routeName === 'movimientos/index') return '/actividad';
+  // Se entra desde «+», que está en todas partes: no hay una pantalla que sea la suya.
+  if (routeName === 'movimientos/index') return '/';
   if (routeName.startsWith('movimientos/')) return '/movimientos';
   return '/';
 }
