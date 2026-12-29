@@ -389,3 +389,12 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
 - El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude).
 - **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
+
+## Calendario de todos los grupos (29/12/2026)
+
+- Pedido por Sergio (punto 3 de su esquema): unido, con semana, mes y año, enlaces desde cada fecha y filtros. Lo que sigue lo decidió Claude y se cambia en `src/features/calendar`:
+- **Solo suma lo aceptado.** Lo pendiente se ve sin sumar; los recibos por llegar van en «por llegar»; cada divisa, aparte.
+- **Los grupos archivados salen**, con sus gastos y sin pedir nada: un viaje cerrado sigue siendo parte del año. Por eso «Lo tuyo» puede ser mayor que en «Mi dinero», que solo mira los activos.
+- **Un pago entre otras dos personas no sale**, y lo rechazado tampoco: su sitio es el historial del grupo.
+- Hasta 12 meses hacia delante: más allá, un recibo fijo es una suposición. Hacia atrás, hasta el primer gasto.
+- El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.
