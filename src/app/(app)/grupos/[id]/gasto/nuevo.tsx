@@ -919,7 +919,7 @@ function ExpenseForm() {
                         },
                       ]}>
                       <CategoryIcon name={c} color={selected ? colors.primary : colors.text} />
-                      <Text variant="caption" tone={selected ? 'primary' : 'default'} numberOfLines={1}>
+                      <Text variant="caption" tone={selected ? 'primary' : 'default'} style={styles.categoryName}>
                         {t.expenses.categories[c]}
                       </Text>
                     </Pressable>
@@ -1077,14 +1077,17 @@ const styles = StyleSheet.create({
   category: {
     minHeight: touchTarget,
     width: '31%',
+    // Tres por fila; dos en un móvil muy estrecho, para que ningún nombre salga cortado.
+    minWidth: 104,
     flexGrow: 1,
     borderWidth: 1.5,
     borderRadius: radius.md,
     paddingVertical: space.sm,
-    paddingHorizontal: space.sm,
+    paddingHorizontal: space.xs,
     alignItems: 'center',
     gap: space.xs,
   },
+  categoryName: { textAlign: 'center' },
   gap: { gap: space.md },
   block: { gap: space.lg, paddingVertical: space.lg },
   how: { gap: space.md, paddingVertical: space.lg },

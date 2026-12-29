@@ -38,7 +38,7 @@ async function open(b, email, device = devices['iPhone 13']) {
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill(email);
+  await p.getByLabel('Correo').first().fill(email);
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));

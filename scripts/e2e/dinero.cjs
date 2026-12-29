@@ -85,7 +85,7 @@ const sees = (p, text) =>
 
   const login = async (p, email) => {
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill(email);
+    await p.getByLabel('Correo').first().fill(email);
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
     await p.waitForURL((u) => !u.pathname.includes('acceso'));
@@ -198,7 +198,7 @@ const sees = (p, text) =>
   console.log('\n== Quitar a quien debe, y saldarlo después');
   await ana.goto(`${BASE}/grupos/${g}/miembro/${br}`);
   await button(ana, 'Quitar del grupo').click();
-  check(await sees(ana, /^Todavía debe 3\.200,00\s€/), 'el primer toque dice cuánto debe');
+  check(await sees(ana, /^Todavía le toca poner 3\.200,00\s€/), 'el primer toque dice cuánto debe');
   check(q(`select left_at is null from group_members where id = '${br}'`) === 't', 'y no quita a nadie');
   await look(ana, 'quitar');
   await button(ana, 'Quitar del grupo').click();

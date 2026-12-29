@@ -387,8 +387,20 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 
 - **Grupos, Calendario, «+», Actividad y Yo** (Sergio, 29/12, a propuesta de Claude). Sustituye a «Mi dinero» y «Perfil» como pestañas; «Mi dinero» pasa a Yo hasta que lleguen las finanzas personales.
 - «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
-- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude; sustituido por el apartado siguiente).
+- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude; sustituido por el apartado del calendario).
 - **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
+
+## Finanzas personales en «Yo» (29/12/2026)
+
+- **Un apartado propio dentro de Yo, profesional por dentro y ligero a la vista** (Sergio, 29/12). Sustituye a «Mi dinero». Todo lo que sigue es de Claude y se puede cambiar.
+- Cinco vistas: Este mes, Fijos, Límites, Metas y Año. Se escribe en `/finanzas/apunte`, aparte del «+» de los grupos: lo propio y lo compartido no se mezclan ni por error.
+- **Entra = gastado + por llegar + apartado + lo que queda**, al céntimo. De los grupos cuenta solo su parte de lo aceptado; lo pendiente se dice y no suma. Las divisas no se convierten ni se suman.
+- Si sale más de lo que entra, el titular dice la misma diferencia que enseñan las barras; lo apartado no es un gasto y se nombra aparte (`leadOf`).
+- Cambiar un fijo vale desde una fecha: el pasado no se reescribe. «Solo esta vez» sustituye a esa vez; cero es «esta vez no hubo».
+- Un límite no bloquea ni avisa fuera de esa pantalla, y pasarse no va en rojo: sin culpa (`docs/REGLAS_PRODUCTO.md`).
+- Sin registro de cambios en la base: no hay otra persona a la que dar cuentas. Las metas son una cuenta, no mueven dinero.
+- Un grupo que se deja sale también de los meses pasados: la app ya no puede leerlo.
+- Revertir: volver a poner la fila de «Mi dinero» en `perfil.tsx`. Las tablas son nuevas y pueden quedarse sin uso.
 
 ## «Movimientos» se abre desde «+» (29/12/2026)
 
@@ -418,7 +430,7 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Lo personal se filtra como un grupo más, «Personal»**, y solo aparece si hay algo apuntado en Yo. Lo ve solo su dueño: el calendario de cada grupo no lo lee. Los ingresos se ven sin restar de «Lo tuyo». Si lo personal no carga, los grupos siguen y se avisa.
 - El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.
 
-## Finanzas personales en «Yo» (29/12/2026)
+## Fase 6: diseño, textos y funciones (29/12/2026, Claude)
 
 - **Un apartado propio dentro de Yo, profesional por dentro y ligero a la vista** (Sergio, 29/12). Sustituye a «Mi dinero». Todo lo que sigue es de Claude y se puede cambiar.
 - Cinco vistas: Este mes, Fijos, Límites, Metas y Año. Se escribe en `/finanzas/apunte`, aparte del «+» de los grupos: lo propio y lo compartido no se mezclan ni por error.
@@ -429,3 +441,10 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - Sin registro de cambios en la base: no hay otra persona a la que dar cuentas. Las metas son una cuenta, no mueven dinero.
 - Un grupo que se deja sale también de los meses pasados: la app ya no puede leerlo.
 - Revertir: volver a poner la fila de «Mi dinero» en `perfil.tsx`. Las tablas son nuevas y pueden quedarse sin uso.
+Sergio pidió la revisión; estas elecciones son de Claude y se deshacen cambiando `es.ts` y `en.ts` (salvo donde se dice).
+
+- **Una palabra para cada cosa.** «Recibo» es lo fijo (luz, alquiler) y «tique», la foto o el PDF de una compra. «Permiso» sustituye a «preaprobación». «Correo» sustituye a «email». La pantalla «Gastos recurrentes» es «Recibos fijos»; el interruptor del formulario sigue siendo «Gasto recurrente», que es como lo pidió Sergio. El servidor conserva sus mensajes: `serverMessages.ts` los traduce al enseñarlos. Los textos legales, el ZIP de datos y la frase cerrada «Falta el recibo» (la valida el servidor) no cambian.
+- **Sin «deber» ni «deuda» al hablar de una persona:** «te toca poner», «a tu favor», «Ponen / Reciben». «Nadie debe nada» se queda: es una buena noticia.
+- **Tú eres «Tú».** En saldos y paneles nadie lee su nombre en tercera persona: «Marcos te paga».
+- **Actividad no repite:** lo que te toca decidir sale arriba y ya no vuelve a salir en «Lo último apuntado».
+- **La política de privacidad nombra las finanzas personales y las metas.** Sube `CONSENT_VERSION`, no `OLDEST_VALID_VERSION`: nadie tiene que volver a aceptar. Sigue siendo provisional hasta que la vea un abogado.

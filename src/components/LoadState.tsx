@@ -1,7 +1,7 @@
 import { t } from '@/i18n';
 import { goBackOr } from '@/lib/upFrom';
 
-import { Button, Notice, Screen, Spinner } from './ui';
+import { Button, Notice, Screen, ScreenSkeleton } from './ui';
 
 /**
  * Pantalla de carga o de fallo de carga. Nunca deja un indicador girando para siempre:
@@ -22,7 +22,7 @@ export function LoadState({
   if (loading) {
     return (
       <Screen>
-        <Spinner accessibilityLabel={t.common.loading} />
+        <ScreenSkeleton />
       </Screen>
     );
   }

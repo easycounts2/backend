@@ -63,7 +63,7 @@ async function look(p, name) {
   const enter = async (mail) => {
     const p = await person(b, mail);
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill(mail);
+    await p.getByLabel('Correo').first().fill(mail);
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await button(p, 'Iniciar sesión').click();
     await p.waitForURL((u) => !u.pathname.includes('acceso'));
@@ -74,20 +74,20 @@ async function look(p, name) {
   console.log('\n== Bruno no puede con el de Carla');
   const bruno = await enter('bruno@prueba.es');
   await bruno.goto(`${BASE}/grupos/${g}/gasto/${e}`);
-  await seen(row(bruno, 'Ver recibo'));
+  await seen(row(bruno, 'Ver tique'));
   await bruno.waitForTimeout(800);
-  check(!(await bruno.getByText(/Borrar (el )?recibo/).count()), 'a Bruno no se le ofrece borrarlo');
+  check(!(await bruno.getByText(/Borrar (el )?tique/).count()), 'a Bruno no se le ofrece borrarlo');
 
   console.log('\n== Carla borra un recibo aceptado');
   const carla = await enter(email);
   await carla.goto(`${BASE}/grupos/${g}/gasto/${e}`);
-  check(await seen(row(carla, 'Borrar recibo')), 'puede borrar el que se ve');
-  check(await seen(row(carla, /^Borrar el recibo anterior, del/)), 'y el que cambió');
-  await row(carla, /^Borrar el recibo anterior, del/).click();
+  check(await seen(row(carla, 'Borrar tique')), 'puede borrar el que se ve');
+  check(await seen(row(carla, /^Borrar el tique anterior, del/)), 'y el que cambió');
+  await row(carla, /^Borrar el tique anterior, del/).click();
   await row(carla, 'Pulsa otra vez para borrarlo').click();
-  await seen(row(carla, 'Recibo borrado. El gasto sigue como estaba.'));
+  await seen(row(carla, 'Tique borrado. El gasto sigue como estaba.'));
   check(files() === 'dos.jpg', 'el anterior desaparece del almacén y el actual no');
-  await row(carla, 'Borrar recibo').click();
+  await row(carla, 'Borrar tique').click();
   check(await seen(row(carla, /El historial dirá que lo has borrado/)), 'antes de borrarlo se le avisa de lo que pasa');
   check(files() === 'dos.jpg', 'el primer toque no borra nada');
   await row(carla, 'Pulsa otra vez para borrarlo').scrollIntoViewIfNeeded();
@@ -100,9 +100,9 @@ async function look(p, name) {
     'el gasto sigue aceptado',
   );
   await bruno.reload();
-  check(await seen(row(bruno, 'Ha borrado el recibo que subió.')), 'Bruno ve que lo ha borrado');
-  check(!(await bruno.getByText('Ver recibo').filter({ visible: true }).count()), 'y ya no se ofrece abrirlo');
-  await row(bruno, 'Ha borrado el recibo que subió.').scrollIntoViewIfNeeded();
+  check(await seen(row(bruno, 'Ha borrado el tique que subió.')), 'Bruno ve que lo ha borrado');
+  check(!(await bruno.getByText('Ver tique').filter({ visible: true }).count()), 'y ya no se ofrece abrirlo');
+  await row(bruno, 'Ha borrado el tique que subió.').scrollIntoViewIfNeeded();
   await look(bruno, 'historial');
 
   console.log('\n== Descargar mis datos');
@@ -133,7 +133,7 @@ async function look(p, name) {
 
   console.log('\n== Borrar la cuenta con los recibos');
   await carla.goto(BASE + '/perfil/borrar-cuenta');
-  const also = carla.getByRole('switch', { name: 'Borrar también mis recibos' });
+  const also = carla.getByRole('switch', { name: 'Borrar también mis tiques' });
   check(await seen(also), 'se pregunta por los recibos');
   check(!(await also.isChecked()), 'y no viene marcado');
   await also.click();

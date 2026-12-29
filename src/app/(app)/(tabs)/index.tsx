@@ -56,7 +56,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
         <Text style={styles.name} numberOfLines={1}>
           {group.name}
         </Text>
-        <Text variant={now?.mine ? 'bodyStrong' : 'body'} tone={now?.mine ? 'default' : 'muted'} numberOfLines={1}>
+        <Text variant={now?.mine ? 'bodyStrong' : 'body'} tone={now?.mine ? 'default' : 'muted'} numberOfLines={2}>
           {now?.line ?? about}
         </Text>
         {net ? (

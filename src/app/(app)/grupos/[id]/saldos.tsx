@@ -170,6 +170,15 @@ export default function Balances() {
   const settle = (from: string, to: string) => () =>
     router.push({ pathname: '/grupos/[id]/liquidar', params: { id: group.id, from, to } });
   const label = (mid: string) => (mid === me?.id ? t.groups.you : name(mid));
+  /** Contigo se dice «te paga» o «pagas»: nadie se lee por su nombre en tercera persona. */
+  const pays = (from: string, to: string) =>
+    from === me?.id ? b.youPay(name(to)) : to === me?.id ? b.paysYou(name(from)) : b.pays(name(from), name(to));
+  const paid = (from: string, to: string) =>
+    from === me?.id
+      ? b.explainPaidTo(name(to))
+      : to === me?.id
+        ? b.explainPaidBy(name(from))
+        : b.pays(name(from), name(to));
   const mineFirst = [...transfers].sort(
     (x, y) => Number(y.from === me?.id || y.to === me?.id) - Number(x.from === me?.id || x.to === me?.id),
   );
@@ -209,7 +218,7 @@ export default function Balances() {
               <Fragment key={`${tr.from}-${tr.to}`}>
                 <View style={styles.row}>
                   <Text variant="bodyStrong" style={styles.flex}>
-                    {b.pays(name(tr.from), name(tr.to))}
+                    {pays(tr.from, tr.to)}
                   </Text>
                   <Amount cents={tr.amount} currency={currency} />
                 </View>
@@ -269,7 +278,7 @@ export default function Balances() {
               <View style={styles.row}>
                 <View style={styles.flex}>
                   <Text variant="bodyStrong" style={st.voided_at ? styles.voided : undefined}>
-                    {b.pays(name(st.from_member), name(st.to_member))}
+                    {paid(st.from_member, st.to_member)}
                   </Text>
                   <Text variant="caption" tone="muted">
                     {[

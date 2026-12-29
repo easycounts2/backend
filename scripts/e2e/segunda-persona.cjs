@@ -75,7 +75,10 @@ async function group(ana, kind, name) {
   const ana = await phone(b, 'ana');
   await ana.goto(BASE + '/registro');
   await ana.getByLabel('Nombre').first().fill('Ana');
-  await ana.getByLabel(/email/i).first().fill(`ana${stamp}@prueba.es`);
+  await ana
+    .getByLabel(/correo/i)
+    .first()
+    .fill(`ana${stamp}@prueba.es`);
   await ana
     .getByLabel(/contraseña/i)
     .first()

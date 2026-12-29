@@ -43,7 +43,7 @@ async function look(p, name) {
   const enter = async (email) => {
     const p = await person(b, email);
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill(email);
+    await p.getByLabel('Correo').first().fill(email);
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await button(p, 'Iniciar sesión').click();
     await p.waitForURL((u) => !u.pathname.includes('acceso'));

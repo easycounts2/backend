@@ -35,7 +35,10 @@ async function look(p, name) {
   const ana = await person(b, 'edad');
   await ana.goto(BASE + '/registro');
   await ana.getByLabel('Nombre').first().fill('Ana');
-  await ana.getByLabel(/email/i).first().fill(email);
+  await ana
+    .getByLabel(/correo/i)
+    .first()
+    .fill(email);
   await ana
     .getByLabel(/contraseña/i)
     .first()
@@ -79,7 +82,10 @@ async function look(p, name) {
   check((await api('profiles?select=id')).status === 200, 'pero sí ver su propio perfil');
   const bruno = await person(b, 'google');
   await bruno.goto(BASE + '/acceso');
-  await bruno.getByLabel(/email/i).first().fill(other);
+  await bruno
+    .getByLabel(/correo/i)
+    .first()
+    .fill(other);
   await bruno
     .getByLabel(/contraseña/i)
     .first()

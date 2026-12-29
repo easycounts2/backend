@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui';
 import { formatDateEs } from '@/features/expenses/rules';
 import { t } from '@/i18n';
+import { space, touchTarget } from '@/theme';
 
 import { calendarHref } from './link';
 
@@ -16,7 +17,6 @@ export function DateLink({ date, more = [] }: { date: string; more?: readonly (s
       accessibilityRole="link"
       accessibilityLabel={`${[said, ...rest].join(', ')}. ${t.calendar.inCalendar}`}
       onPress={() => router.push(calendarHref(date))}
-      hitSlop={{ top: 10, bottom: 10 }}
       style={({ pressed }) => [styles.line, pressed ? styles.pressed : null]}>
       <Text tone="muted">
         <Text tone="primary" style={styles.date}>
@@ -29,7 +29,8 @@ export function DateLink({ date, more = [] }: { date: string; more?: readonly (s
 }
 
 const styles = StyleSheet.create({
-  line: { alignSelf: 'flex-start' },
+  // Alto de dedo sin separar más la línea de lo que la rodea.
+  line: { alignSelf: 'flex-start', minHeight: touchTarget, justifyContent: 'center', marginVertical: -space.sm },
   date: { textDecorationLine: 'underline' },
   pressed: { opacity: 0.6 },
 });

@@ -23,7 +23,7 @@ const check = (ok, what) => {
     p.label = name;
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill('ana@prueba.es');
+    await p.getByLabel('Correo').first().fill('ana@prueba.es');
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
     const tabs = menu(p);
