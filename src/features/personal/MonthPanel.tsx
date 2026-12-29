@@ -13,7 +13,7 @@ import { useDiscreet } from '@/lib/discreet';
 import { space, useTheme } from '@/theme';
 
 import { Figure, ItemLine, type Money } from './parts';
-import { type MonthView, perDay } from './rules';
+import { leadOf, type MonthView, perDay } from './rules';
 
 /** Lo que te queda, dicho en una frase. Sin ingresos apuntados no se inventa: se dice lo que va saliendo. */
 export function headline(v: MonthView, month: string, today: string, money: Money): string {
@@ -21,12 +21,14 @@ export function headline(v: MonthView, month: string, today: string, money: Mone
   const now = monthOf(today);
   const show = (cents: number) => whole(money(cents, v.currency));
   const name = monthName(month);
-  const { left, out } = v.sums;
+  const { out } = v.sums;
+  const { kind, cents } = leadOf(v.sums);
   if (v.empty) return month === now ? h.none : h.nonePast(name);
   if (!v.sums.in) return month === now ? h.out(show(out)) : (month < now ? h.outPast : h.outNext)(name, show(out));
-  if (left === 0) return h.even;
-  if (left < 0) return month < now ? h.overPast(name, show(-left)) : h.over(show(-left));
-  return month === now ? h.left(show(left)) : (month < now ? h.leftPast : h.leftNext)(name, show(left));
+  if (kind === 'even') return h.even;
+  if (kind === 'aside') return h.aside(show(cents));
+  if (kind === 'over') return month < now ? h.overPast(name, show(cents)) : h.over(show(cents));
+  return month === now ? h.left(show(cents)) : (month < now ? h.leftPast : h.leftNext)(name, show(cents));
 }
 
 export function MonthPanel({
@@ -45,14 +47,17 @@ export function MonthPanel({
   const p = t.personal;
   const { colors } = useTheme();
   const { hidden } = useDiscreet();
-  const size = Math.min(useMarkSize(420), 340);
+  const size = Math.min(useMarkSize(420), 280);
   const { sums } = v;
   const show = (cents: number) => money(cents, v.currency);
   const daily = sums.in ? perDay(sums.left, month, today) : null;
   const both = sums.in + sums.out;
-  const notes = [
+  const kept = whole(show(Math.abs(sums.aside)));
+  // La primera frase acompaña a la cifra; las demás van bajo el símbolo, para que se vea sin bajar.
+  const [first, ...more] = [
     daily !== null ? p.perDay(whole(show(daily - (daily % 100))), dayOfEnd(month)) : null,
     sums.in && v.expected && month >= monthOf(today) ? p.expected(whole(show(v.expected))) : null,
+    sums.in && sums.aside ? (sums.aside < 0 ? p.usedAside : sums.left < 0 ? p.alsoAside : p.lessAside)(kept) : null,
     !sums.in ? p.noIncome : null,
     sums.waiting ? p.waiting(whole(show(sums.waiting))) : null,
   ].filter((x): x is string => Boolean(x));
@@ -70,11 +75,7 @@ export function MonthPanel({
             <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
               {headline(v, month, today, money)}
             </Text>
-            {notes.map((n) => (
-              <Text key={n} tone="muted">
-                {n}
-              </Text>
-            ))}
+            {first ? <Text tone="muted">{first}</Text> : null}
           </View>
           {both ? (
             <View style={styles.mark}>
@@ -94,6 +95,15 @@ export function MonthPanel({
               />
             </View>
           ) : null}
+          {more.length ? (
+            <View style={styles.words}>
+              {more.map((n) => (
+                <Text key={n} tone="muted">
+                  {n}
+                </Text>
+              ))}
+            </View>
+          ) : null}
           {!sums.in && month >= monthOf(today) ? (
             <Button
               label={p.addIncome}
@@ -103,56 +113,58 @@ export function MonthPanel({
           ) : null}
         </>
       }>
-      <Section label={p.rows.title}>
-        <Figure title={p.rows.in} amount={show(sums.in)} count={v.income.length} color={colors.ring}>
-          {v.income.map((i) => (
-            <ItemLine key={i.key} item={i} day={dayWords(i.date, today)} money={money} />
-          ))}
-        </Figure>
-        <Figure
-          title={p.rows.spent}
-          amount={show(sums.spent)}
-          count={v.done.length + v.groups.filter((g) => g.spent).length}
-          color={colors.bar}>
-          {v.groups
-            .filter((g) => g.spent)
-            .map((g) => (
-              <GroupLine key={g.id} id={g.id} name={g.name} amount={show(g.spent)} to="gastos" />
+      {v.empty ? null : (
+        <Section label={p.rows.title}>
+          <Figure title={p.rows.in} amount={show(sums.in)} count={v.income.length} color={colors.ring}>
+            {v.income.map((i) => (
+              <ItemLine key={i.key} item={i} day={dayWords(i.date, today)} money={money} />
             ))}
-          {[...v.done].reverse().map((i) => (
-            <ItemLine key={i.key} item={i} day={dayWords(i.date, today)} money={money} />
-          ))}
-        </Figure>
-        <Figure
-          title={p.rows.coming}
-          amount={show(sums.coming)}
-          count={v.coming.length + v.groups.filter((g) => g.coming).length}
-          color={colors.barSoft}>
-          {v.groups
-            .filter((g) => g.coming)
-            .map((g) => (
-              <GroupLine key={g.id} id={g.id} name={g.name} amount={show(g.coming)} to="calendario" />
+          </Figure>
+          <Figure
+            title={p.rows.spent}
+            amount={show(sums.spent)}
+            count={v.done.length + v.groups.filter((g) => g.spent).length}
+            color={colors.bar}>
+            {v.groups
+              .filter((g) => g.spent)
+              .map((g) => (
+                <GroupLine key={g.id} id={g.id} name={g.name} amount={show(g.spent)} to="gastos" />
+              ))}
+            {[...v.done].reverse().map((i) => (
+              <ItemLine key={i.key} item={i} day={dayWords(i.date, today)} money={money} />
             ))}
-          {v.coming.map((i) => (
-            <ItemLine key={i.key} item={i} day={dayWords(i.date, today)} money={money} />
-          ))}
-        </Figure>
-        <Figure title={p.rows.aside} amount={show(sums.aside)} count={v.aside.length}>
-          {v.aside.map(({ goal, cents }) => {
-            const what = cents > 0 ? p.rows.toGoal : p.rows.fromGoal;
-            const amount = show(Math.abs(cents));
-            return (
-              <Line
-                key={goal.id}
-                title={goal.name}
-                detail={what}
-                amount={amount}
-                label={[goal.name, what, amount].join(', ')}
-              />
-            );
-          })}
-        </Figure>
-      </Section>
+          </Figure>
+          <Figure
+            title={p.rows.coming}
+            amount={show(sums.coming)}
+            count={v.coming.length + v.groups.filter((g) => g.coming).length}
+            color={colors.barSoft}>
+            {v.groups
+              .filter((g) => g.coming)
+              .map((g) => (
+                <GroupLine key={g.id} id={g.id} name={g.name} amount={show(g.coming)} to="calendario" />
+              ))}
+            {v.coming.map((i) => (
+              <ItemLine key={i.key} item={i} day={dayWords(i.date, today)} money={money} />
+            ))}
+          </Figure>
+          <Figure title={p.rows.aside} amount={show(sums.aside)} count={v.aside.length}>
+            {v.aside.map(({ goal, cents }) => {
+              const what = cents > 0 ? p.rows.toGoal : p.rows.fromGoal;
+              const amount = show(Math.abs(cents));
+              return (
+                <Line
+                  key={goal.id}
+                  title={goal.name}
+                  detail={what}
+                  amount={amount}
+                  label={[goal.name, what, amount].join(', ')}
+                />
+              );
+            })}
+          </Figure>
+        </Section>
+      )}
     </Columns>
   );
 }

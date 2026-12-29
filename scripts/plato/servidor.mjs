@@ -318,7 +318,7 @@ function personal() {
       ...past.reverse(),
     ],
     fixed: [
-      fixed('f1', 'ingreso', 'Nómina', 184000, null, 'mes', '2026-07-01'),
+      fixed('f1', 'ingreso', 'Nómina', 264000, null, 'mes', '2026-07-01'),
       fixed('f2', 'gasto', 'Gimnasio', 3490, 'salud', 'mes', '2026-07-03'),
       fixed('f3', 'gasto', 'Abono transporte', 3270, 'transporte', 'mes', '2026-07-05'),
       fixed('f4', 'gasto', 'Seguro de la moto', 21600, 'transporte', 'ano', '2025-12-28'),

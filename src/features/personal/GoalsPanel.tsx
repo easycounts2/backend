@@ -76,6 +76,14 @@ export function GoalsPanel({
     if (ok) setForm(null);
   };
 
+  const drop = async (id: string) => {
+    const ok = await act(['quitar', id], () => removeMyGoal(id), {
+      message: g.removed,
+      undo: () => removeMyGoal(id, true),
+    });
+    if (ok) setForm(null);
+  };
+
   const editor = form ? (
     <View style={styles.form}>
       <Notice message={error} />
@@ -114,6 +122,9 @@ export function GoalsPanel({
         disabled={!valid}
         onPress={() => void send()}
       />
+      {form.kind === 'goal' && current ? (
+        <Button label={g.remove} variant="secondary" disabled={busy} onPress={() => void drop(current.id)} />
+      ) : null}
       <Button label={t.personal.cancel} variant="ghost" disabled={busy} onPress={() => setForm(null)} />
     </View>
   ) : null;
@@ -176,40 +187,30 @@ export function GoalsPanel({
             {form?.id === goal.id ? (
               editor
             ) : (
-              <View>
-                <View style={styles.buttons}>
-                  <Button label={g.put} style={styles.flex} disabled={busy} onPress={start('put', goal)} />
-                  {goal.saved_cents ? (
-                    <Button
-                      label={g.out}
-                      variant="secondary"
-                      style={styles.flex}
-                      disabled={busy}
-                      onPress={start('out', goal)}
-                    />
-                  ) : null}
-                </View>
-                <View style={styles.buttons}>
+              <View style={styles.buttons}>
+                <Button
+                  label={g.put}
+                  variant="secondary"
+                  style={styles.grow}
+                  disabled={busy}
+                  onPress={start('put', goal)}
+                />
+                {goal.saved_cents ? (
                   <Button
-                    label={g.edit}
+                    label={g.out}
                     variant="ghost"
-                    style={styles.flex}
+                    style={styles.tight}
                     disabled={busy}
-                    onPress={start('goal', goal)}
+                    onPress={start('out', goal)}
                   />
-                  <Button
-                    label={g.remove}
-                    variant="ghost"
-                    style={styles.flex}
-                    disabled={busy}
-                    onPress={() =>
-                      void act(['quitar', goal.id], () => removeMyGoal(goal.id), {
-                        message: g.removed,
-                        undo: () => removeMyGoal(goal.id, true),
-                      })
-                    }
-                  />
-                </View>
+                ) : null}
+                <Button
+                  label={g.edit}
+                  variant="ghost"
+                  style={styles.tight}
+                  disabled={busy}
+                  onPress={start('goal', goal)}
+                />
               </View>
             )}
           </View>
@@ -225,5 +226,8 @@ const styles = StyleSheet.create({
   form: { gap: space.md, paddingTop: space.sm },
   box: { borderWidth: 1, borderRadius: radius.card, padding: space.lg, gap: space.md },
   spread: { flexDirection: 'row', alignItems: 'baseline', gap: space.md },
-  buttons: { flexDirection: 'row', gap: space.sm },
+  // En 320 px «Apartar» ocupa su fila y los otros dos bajan.
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  grow: { flexGrow: 1, minWidth: 112 },
+  tight: { paddingHorizontal: space.md },
 });

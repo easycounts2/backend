@@ -101,10 +101,9 @@ const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate(
   );
   const spent = visible(p.getByRole('button', { name: /^Gastado, / })).last();
   await spent.waitFor();
-  const shown = (await spent.getAttribute('aria-label')).split(', ')[1];
   const cents = (s) => Number(s.replace(/[^\d,-]/g, '').replace(',', '')) || 0;
   const label = (await spent.getAttribute('aria-label')).replace('Gastado, ', '').replace(/, \d+ apuntes?$/, '');
-  check(cents(label) === share + 5990, `gastado = su parte aceptada + lo suyo (${shown}; ${share + 5990} céntimos)`);
+  check(cents(label) === share + 5990, `gastado = su parte aceptada + lo suyo (${label}; ${share + 5990} céntimos)`);
   await spent.click();
   check(await sees(p, 'Zapatos'), 'la cifra se abre y enseña de qué está hecha');
   await look(p, 'mes');
@@ -124,6 +123,10 @@ const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate(
   await button(p, 'Deshacer').click();
   await p.waitForTimeout(1200);
   check(rows('my_entries', 'concept, amount_cents') === 'Zapatos|6000', 'deshacer lo devuelve igual');
+  await visible(p.getByRole('button', { name: /^Gastado, / }))
+    .last()
+    .click();
+  check(await sees(p, 'Zapatos'), 'y la lista de debajo lo enseña sin recargar');
 
   console.log('\n== Un fijo que sube: el pasado no cambia');
   const start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
@@ -135,7 +138,7 @@ const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate(
   await p.waitForURL(/\/finanzas(\?.*)?$/);
   const gym = q(`select id from private.my_fixed where concept = 'Gimnasio' and user_id = '${ana}'`);
   await p.goto(`${BASE}/finanzas/apunte?fijo=${gym}&dia=${iso(first)}`);
-  await radio(p, 'De aquí en adelante').click();
+  await radio(p, 'Desde ahora').click();
   await field(p, 'Importe').fill('35');
   await button(p, 'Guardar').click();
   await p.waitForURL(/\/finanzas(\?.*)?$/);
@@ -162,7 +165,9 @@ const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate(
 
   console.log('\n== Límites y metas');
   await p.goto(`${BASE}/finanzas?ver=limites`);
-  await button(p, 'Poner límite en Ropa').click();
+  await visible(p.getByRole('button', { name: /^Poner límite en Ropa\./ }))
+    .last()
+    .click();
   await field(p, 'Límite al mes en ropa').fill('50');
   await button(p, 'Guardar').click();
   check(await sees(p, /10,00.€ por encima/), 'pasarse se dice con palabras');
@@ -175,7 +180,7 @@ const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate(
   await button(p, 'Apartar').click();
   await field(p, 'Importe').fill('250');
   await button(p, 'Apartar').click();
-  check(await sees(p, /^250 € de 1\.000 €$/), 'apartado');
+  check(await sees(p, /^250\s€ de 1\.000\s€$/), 'apartado');
   await button(p, 'Sacar').click();
   await field(p, 'Importe').fill('251');
   check(await sees(p, 'No puedes sacar más de lo que hay'), 'no se saca más de lo que hay');

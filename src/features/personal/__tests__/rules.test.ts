@@ -8,6 +8,7 @@ import {
   fixedDates,
   fixedRows,
   itemsBetween,
+  leadOf,
   monthlyCents,
   monthView,
   nextDate,
@@ -200,6 +201,21 @@ describe('el mes', () => {
       ['Seguro', 833],
     ]);
     expect(monthlyCents(1200, 'semana')).toBe(5200);
+  });
+});
+
+describe('la cifra que manda', () => {
+  const lead = (entra: number, out: number, aside: number) =>
+    leadOf({ in: entra, spent: out, coming: 0, out, aside, left: entra - out - aside, waiting: 0 });
+  it('si sale más de lo que entra, dice lo mismo que las barras, aunque haya algo apartado', () =>
+    expect(lead(196000, 210732, 27500)).toEqual({ kind: 'over', cents: 14732 }));
+  it('si solo no cabe lo apartado, no lo llama gasto', () =>
+    expect(lead(1000, 900, 150)).toEqual({ kind: 'aside', cents: 50 }));
+  it('lo que queda descuenta lo apartado', () => expect(lead(1000, 700, 100)).toEqual({ kind: 'left', cents: 200 }));
+  it('«entra lo mismo que sale» solo si es verdad', () => {
+    expect(lead(1000, 1000, 0).kind).toBe('even');
+    expect(lead(1000, 900, 100)).toEqual({ kind: 'left', cents: 0 });
+    expect(lead(1000, 1100, -100)).toEqual({ kind: 'left', cents: 0 });
   });
 });
 

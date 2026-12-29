@@ -31,17 +31,18 @@ export function MoneyDoor() {
         currency: currenciesOf(data, slices)[0],
       })
     : null;
-  const head = view && !view.empty ? headline(view, month, today, money) : p.doorHint;
+  const head = view && !view.empty ? headline(view, month, today, money) : null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${p.yours}. ${head}. ${p.open}`}
+      accessibilityLabel={`${p.yours}. ${head ?? p.doorHint}. ${p.open}`}
       onPress={() => router.push('/finanzas' as never)}
       style={({ pressed }) => [styles.box, { backgroundColor: colors.primarySoft, opacity: pressed ? 0.7 : 1 }]}>
       <Text variant="label" tone="muted">
         {p.yours}
       </Text>
-      <Text variant="title">{head}</Text>
+      <Text variant="title">{head ?? p.doorTitle}</Text>
+      {head ? null : <Text tone="muted">{p.doorHint}</Text>}
       <View style={styles.foot}>
         <Text variant="bodyStrong" tone="primary">
           {p.open}
