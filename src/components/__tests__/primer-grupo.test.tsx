@@ -74,11 +74,16 @@ const more = () => press(f.more);
 it('saluda, y de entrada solo enseña lo que funciona: sin «Saltar», divisas ni Finanzas personales', async () => {
   expect(screen.getByText(f.hello('Ana'))).toBeTruthy();
   expect(screen.getAllByRole('checkbox').map((c) => c.props.accessibilityLabel)).toEqual(
-    (['pareja', 'piso', 'coparentalidad'] as const).map((k) => t.groups.kinds[k]),
+    (['familia', 'pareja', 'coparentalidad', 'piso', 'viaje'] as const).map((k) => t.groups.kinds[k]),
   );
   expect(screen.queryByText(/Saltar|divisa|Finanzas/)).toBeNull();
   await more();
-  expect(screen.getAllByRole('checkbox')).toHaveLength(7);
+  expect(
+    screen
+      .getAllByRole('checkbox')
+      .slice(5)
+      .map((c) => c.props.accessibilityLabel),
+  ).toEqual((['amigos', 'evento', 'otro'] as const).map((k) => t.groups.kinds[k]));
 });
 
 it('se puede quitar lo elegido, y sin nada elegido no se sigue', async () => {
@@ -136,7 +141,7 @@ it('lo escrito a mano se respeta al volver atrás', async () => {
 it('si falla al crear, se queda en el nombre y lo explica', async () => {
   mockCreate.mockRejectedValue(new Error('Sin conexión'));
   await more();
-  await pick('viaje');
+  await pick('evento');
   await press(f.next);
   await press(f.submit);
   expect(await screen.findByText('Sin conexión')).toBeTruthy();

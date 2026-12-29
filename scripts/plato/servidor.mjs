@@ -282,6 +282,7 @@ function covers(base) {
     g('familia', 'Los del pueblo', 'familia', ['Eva', 'Tomás', 'Julia', 'Pepa']),
     g('viaje', 'Lisboa en marzo', 'viaje', ['Eva', 'Nora', 'Iván']),
     g('amigos', 'Cenas de los jueves', 'amigos', ['Eva', 'Nora', 'Hugo']),
+    g('evento', 'Boda de Nora', 'evento', ['Eva', 'Hugo', 'Iván']),
   ];
   const by = Object.fromEntries(groups.map((x) => [x.id, x]));
   Object.assign(by.casa.members[0], { default_basis_points: 6000 });
@@ -322,6 +323,8 @@ function covers(base) {
       e('viaje', 'vuelos', 'Vuelos', 'viajes', 41250, 0, 4),
       e('viaje', 'hotel', 'Hotel', 'viajes', 38600, 1, 6, true),
       e('amigos', 'cena', 'Cena japonesa', 'restaurantes', 9630, 2, 10),
+      e('evento', 'regalo', 'Regalo de boda', 'ocio', 24000, 0, 6),
+      e('evento', 'autobus', 'Autobús', 'transporte', 9000, 1, 13, true),
     ],
     recurring_expenses: rules.map(([group_id, id, description, amount_cents, payer, next_on]) => ({
       id: `${group_id}-${id}`,

@@ -72,9 +72,9 @@ const VISTAS = [
     check(ultima.y + ultima.height <= alto, 'las opciones se ven sin desplazar');
     await look('para-que');
     await button(p, 'Más opciones').click();
-    await box(p, 'Viaje').waitFor();
+    await box(p, 'Eventos').waitFor();
     await look('mas-opciones');
-    await box(p, 'Piso').click();
+    await box(p, 'Piso compartido').click();
     await box(p, 'Pareja').click();
     await look('dos-elegidos');
     await button(p, 'Continuar').click();

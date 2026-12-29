@@ -200,7 +200,7 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 
 - **Se pregunta para qué, no con quién,** y se puede elegir más de uno (folios de Sergio). Cada elección crea su grupo.
 - **Fuera «Saltar» y las divisas** (folios de Sergio). Si falla la red sale «Ver mis grupos», para no encerrar a nadie (Claude). La divisa es la del perfil.
-- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). La cuarta, Finanzas personales, aparece cuando exista.
+- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). **Sustituida el 29/12**: ver «Tipos de grupo definitivos». La cuarta, Finanzas personales, aparece cuando exista.
 - **El botón dice qué falta** («Elige al menos una opción») y cada opción lleva su icono (Claude, 28/12, del prototipo de Lovable que pidió Sergio). Los iconos son los del kit, no los de barras del prototipo: dos barras iguales ya significan «al día» (`DISENO.md` §0.2). Revertir: `pickOne` e `icon` en `primer-grupo.tsx`.
 - **Con varios grupos se acaba en la lista** y no invitando: invitar pide elegir a cuál (Claude). Con uno, todo sigue igual.
 - **Pendiente:** si el grupo se crea pero la respuesta se pierde, reintentar crea otro. Ya pasaba; se arregla con una clave de cliente, que pide migración.
@@ -376,3 +376,9 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - Las tablas de metas están en `private` y solo se llega por funciones. `permisos_cruzados_test.sql` mira las tablas de `public`; esto lo cubre `metas_test.sql`.
 - «Mi dinero» suma tu parte en todos los grupos, por divisa y sin mezclar. No enseña movimientos del banco.
 - Para volver atrás: revertir el PR. La migración solo añade; puede quedarse.
+
+## Tipos de grupo definitivos (29/12/2026)
+
+- **Familia, Pareja, Coparentalidad, Piso compartido y Viajes; en «Más opciones», Amigos, Eventos y Otro** (Sergio). El mismo orden en la entrada, en «Nuevo grupo» y en los ajustes del grupo.
+- «Eventos» es un tipo nuevo (`evento`), con la plantilla de los viajes: no va por meses (Claude). Migración `20261229191000_tipo_evento`. Un valor de un enum no se quita: para revertir, se saca de `MORE_KINDS`.
+- En las métricas, un evento cuenta como `other`: el catálogo de la base de datos no lo distingue (Claude).

@@ -81,6 +81,7 @@ async function look(p, name) {
   const casa = group('Casa Plantilla', 'pareja');
   const hijos = group('Hijos Plantilla', 'coparentalidad');
   const viaje = group('Viaje Plantilla', 'viaje');
+  const evento = group('Boda Plantilla', 'evento');
   add(casa, 'Compra', 8421);
   add(casa, 'Cine', 1500);
   add(hijos, 'Dentista', 6000);
@@ -182,7 +183,25 @@ async function look(p, name) {
   await p.goto(`${BASE}/grupos/${viaje}/gastos`);
   check(await sees(p, 'Hotel'), 'y enseña el gasto de hace dos meses');
 
+  console.log('\n== Evento');
+  await p.goto(`${BASE}/grupos/${evento}`);
+  check((await tabNames(p)) === 'El evento,Saldos,Metas,Acuerdo', `pestañas de evento: ${await tabNames(p)}`);
+  await look(p, 'evento');
+  await p.goto(`${BASE}/grupos/nuevo`);
+  await p.getByRole('radio', { name: 'Viajes', exact: true }).waitFor();
+  check((await p.getByRole('radio', { name: 'Eventos', exact: true }).count()) === 0, 'Eventos va en «Más opciones»');
+  await button(p, 'Más opciones').click();
+  await p.getByRole('radio', { name: 'Eventos', exact: true }).click();
+  await look(p, 'nuevo-grupo');
+  await button(p, 'Crear grupo').click();
+  await p.waitForURL(/invitar/);
+  check(
+    q(`select count(*) from groups where kind = 'evento' and name = 'El evento'`) === '1',
+    'se crea un evento desde «Nuevo grupo»',
+  );
+
   console.log('\n== Mi dinero');
+  await p.goto(BASE);
   await menu(p).nth(1).click();
   await p.waitForURL(/\/dinero$/);
   check(await sees(p, /Este mes te tocan/), 'dice tu parte del mes');

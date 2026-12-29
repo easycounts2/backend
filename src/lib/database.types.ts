@@ -1405,7 +1405,7 @@ export type Database = {
       approval_mode: 'preapproved' | 'ask' | 'inform' | 'urgent';
       expense_message_kind: 'question' | 'answer' | 'dispute' | 'withdrawn' | 'system';
       expense_status: 'pending' | 'accepted' | 'rejected' | 'disputed';
-      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'otro';
+      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'evento' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
       notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder' | 'month_ready';
       preapproval_status: 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
@@ -1431,7 +1431,7 @@ export const Constants = {
       approval_mode: ['preapproved', 'ask', 'inform', 'urgent'],
       expense_message_kind: ['question', 'answer', 'dispute', 'withdrawn', 'system'],
       expense_status: ['pending', 'accepted', 'rejected', 'disputed'],
-      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'familia', 'amigos', 'otro'],
+      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'familia', 'amigos', 'evento', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
       notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder', 'month_ready'],
       preapproval_status: ['pending', 'approved', 'rejected', 'used', 'cancelled'],

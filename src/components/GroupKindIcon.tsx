@@ -9,6 +9,7 @@ const BRAND: Partial<Record<GroupKind, BrandIconName>> = {
   pareja: 'grupo',
   coparentalidad: 'acuerdo',
   familia: 'hijos',
+  evento: 'evento',
   otro: 'ticket',
 };
 const CATEGORY: Partial<Record<GroupKind, CategoryId>> = { piso: 'casa', viaje: 'viajes', amigos: 'ocio' };

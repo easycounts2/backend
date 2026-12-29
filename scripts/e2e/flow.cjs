@@ -28,7 +28,7 @@ async function register(p, name, email) {
   try {
     await register(ana, 'Ana', 'ana@prueba.es');
     await shot(ana, 'primer-grupo');
-    await ana.getByText('Piso', { exact: true }).last().click();
+    await ana.getByText('Piso compartido', { exact: true }).last().click();
     await ana.getByRole('button', { name: 'Continuar' }).click();
     await ana
       .getByLabel(/Nombre del grupo/)

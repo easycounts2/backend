@@ -54,6 +54,12 @@ export const TEMPLATES: Record<GroupKind, Template> = {
     cards: ['decide', 'share', 'balances', 'goal'],
     acceptAll: true,
   },
+  evento: {
+    period: 'all',
+    tabs: ['now', 'balances', 'goals', 'agreement'],
+    cards: ['decide', 'share', 'balances', 'goal'],
+    acceptAll: true,
+  },
   otro: {
     period: 'month',
     tabs: ['now', 'agreement', 'balances', 'review'],

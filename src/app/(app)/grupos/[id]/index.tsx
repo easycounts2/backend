@@ -186,7 +186,7 @@ export default function GroupDetail() {
     group.kind === 'pareja' && others.length === 1 && me ? t.home.youAnd(others[0].display_name) : group.name;
   const [, monthNo, dayNo] = today.split('-').map(Number);
   const label = (k: TabKey) =>
-    k !== 'now' ? t.home.tabs[k] : group.kind === 'viaje' ? t.home.nowTrip : byMonth ? t.home.tabs.now : t.home.nowAll;
+    k !== 'now' ? t.home.tabs[k] : byMonth ? t.home.tabs.now : (t.home.nowOf[group.kind] ?? t.home.nowAll);
   const state = closing(group.kind, ledger.data.balances, me?.id, nameOf, show, undecided);
   const head = tab === 'now' ? null : panelHead(tab, current, others.length === 1);
 

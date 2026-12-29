@@ -5,7 +5,8 @@ import { Button, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/c
 import { BANK_READY } from '@/features/bank/available';
 import { createGroup, groupErrorMessage, redeemReferral } from '@/features/groups/api';
 import { normalizeReferralCode } from '@/features/billing/plans';
-import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
+import { KindPicker } from '@/features/groups/KindPicker';
+import { CURRENCIES } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { readPreset } from '@/features/onboarding/plan';
 import { filmStore } from '@/features/film';
@@ -70,7 +71,7 @@ export default function NewGroup() {
         autoFocus
         returnKeyType="done"
       />
-      <ChipGroup label={t.groups.new.kind} options={kindOptions} value={kind} onChange={setKind} />
+      <KindPicker value={kind} onChange={setKind} />
       <Text variant="caption" tone="muted">
         {t.groups.kindHints[kind]}
       </Text>
