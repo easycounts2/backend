@@ -21,10 +21,10 @@ const web = Platform.OS === 'web';
 const blur = (web ? { backdropFilter: 'blur(8px)' } : {}) as ViewStyle;
 
 /**
- * La puerta a tus movimientos: el botón de siempre, al pie de Actividad y casi transparente, para que la lista se
- * adivine por debajo. Al entrar se levanta; al volver, se posa en su sitio.
+ * La puerta a tus movimientos: el botón de siempre, al pie de lo que abre «+» y casi transparente, para que el
+ * formulario se adivine por debajo. Al entrar se levanta; al volver, se posa en su sitio.
  */
-export function MovementsDoor() {
+export function MovementsDoor({ group }: { group?: string }) {
   const { colors, scheme } = useTheme();
   const g = glass[scheme];
   const ok = useMotionAllowed();
@@ -45,7 +45,10 @@ export function MovementsDoor() {
   const enter = () => {
     if (entering.current) return;
     if (ok) up.set(withTiming(1, { duration: OPENING }));
-    entering.current = setTimeout(() => router.push('/movimientos'), ok ? OPENING : 0);
+    entering.current = setTimeout(
+      () => router.push(group ? { pathname: '/movimientos', params: { group } } : '/movimientos'),
+      ok ? OPENING : 0,
+    );
   };
   const lift = useAnimatedStyle(() => ({ transform: [{ translateY: -LIFT * up.get() }] }));
 
