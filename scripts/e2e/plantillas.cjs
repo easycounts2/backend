@@ -185,6 +185,7 @@ async function look(p, name) {
 
   console.log('\n== Evento');
   await p.goto(`${BASE}/grupos/${evento}`);
+  check(await sees(p, 'Aún no cuenta ningún gasto'), 'un evento tampoco va por meses');
   check((await tabNames(p)) === 'El evento,Saldos,Metas,Acuerdo', `pestañas de evento: ${await tabNames(p)}`);
   await look(p, 'evento');
   await p.goto(`${BASE}/grupos/nuevo`);
