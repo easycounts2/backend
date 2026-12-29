@@ -92,7 +92,7 @@ export default function DeleteAccount() {
       ) : null}
       <Notice message={error} />
       <Button label={t.deleteAccount.submit} variant="danger" loading={busy} onPress={submit} />
-      <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => goBackOr('/perfil')} />
+      <Button label={t.deleteAccount.cancel} variant="ghost" onPress={() => goBackOr('/ajustes')} />
     </Screen>
   );
 }

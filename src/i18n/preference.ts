@@ -1,4 +1,4 @@
-/** Idioma elegido en Perfil. Se lee al arrancar, antes de pintar nada, así que tiene que ser síncrono. */
+/** Idioma elegido en Ajustes. Se lee al arrancar, antes de pintar nada, así que tiene que ser síncrono. */
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 

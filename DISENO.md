@@ -506,7 +506,7 @@ encima de nada. No hay «Saltar» ni divisas (Sergio, 27/12); si falla la red, s
 
 - **Registro:** Apple y Google arriba en cuanto estén activos; tres campos, sin datos de ejemplo; cada campo avisa al salir de
   él y el aviso ocupa un sitio reservado, así que el botón no se mueve. Una línea legal con dos enlaces. Novedades y métricas
-  no se preguntan: se activan en Perfil.
+  no se preguntan: se activan en Ajustes.
 - **Invitar:** arriba, la misma tarjeta que verá la otra persona. Los valores por defecto se leen en una línea; rol (con su
   explicación entera), caducidad y aprobación se abren si se quieren cambiar. En coparentalidad, tener el enlace no basta.
 

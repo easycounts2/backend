@@ -9,7 +9,7 @@ export default function ChangePassword() {
       <Text variant="display" accessibilityRole="header">
         {t.auth.newPassword.changeTitle}
       </Text>
-      <NewPasswordForm onDone={() => goBackOr('/perfil')} />
+      <NewPasswordForm onDone={() => goBackOr('/ajustes')} />
     </Screen>
   );
 }

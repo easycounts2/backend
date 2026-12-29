@@ -109,7 +109,7 @@ async function look(p, name) {
   put('tres.jpg');
   const old = as(carlaId, "select public.crear_grupo('Viaje viejo', 'viaje')");
   q(`update group_members set left_at = now() where group_id = '${old}'`);
-  await carla.goto(BASE + '/perfil');
+  await carla.goto(BASE + '/ajustes');
   const [file] = await Promise.all([carla.waitForEvent('download'), row(carla, 'Descargar mis datos').click()]);
   check(/^easycounts-mis-datos-\d{4}-\d\d-\d\d\.zip$/.test(file.suggestedFilename()), 'baja un ZIP con la fecha');
   const zip = '/tmp/e2e/mis-datos.zip';

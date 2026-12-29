@@ -29,7 +29,7 @@ const check = (ok, what) => {
     const tabs = p.getByRole('tab');
     await tabs.first().waitFor();
     const names = (await tabs.allInnerTexts()).map((x) => x.trim().split('\n').pop());
-    check(names.join() === 'Grupos,Actividad,Perfil', `${name}: tres pestañas (${names.join(', ')})`);
+    check(names.join() === 'Grupos,Actividad,Yo', `${name}: tres pestañas (${names.join(', ')})`);
     await p.waitForTimeout(1500);
     await shot(p, `sin-banco-${name}-inicio`);
     const issues = await audit(p);
@@ -105,7 +105,7 @@ const check = (ok, what) => {
     await p.getByRole('button', { name: /^A partes iguales/ }).click();
     await p.waitForURL(/grupos\/nuevo/);
     check(!/banco/i.test(await text(p)), `${name}: dos preguntas y directo a «Nuevo grupo», sin banco`);
-    await p.goto(BASE + '/perfil');
+    await p.goto(BASE + '/ajustes');
     const leave = p.getByRole('button', { name: 'Salir de la lista' });
     if (name === 'movil') {
       await leave.waitFor();
@@ -115,7 +115,7 @@ const check = (ok, what) => {
       await leave.waitFor({ state: 'detached' });
       check(
         q(`select count(*) from public.bank_waitlist where user_id = ${ana}`) === '0',
-        'desde Perfil se sale de la lista',
+        'desde Ajustes se sale de la lista',
       );
     } else {
       await p.waitForTimeout(2500);

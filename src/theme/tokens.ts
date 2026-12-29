@@ -244,5 +244,5 @@ export type TypeVariant = keyof typeof type;
 /** Tamaño mínimo de zona táctil (Apple HIG 44 pt, Material 48 dp). */
 export const touchTarget = Platform.select({ android: 48, default: 44 });
 
-/** Dónde se guarda en el dispositivo el tema elegido en Perfil. */
+/** Dónde se guarda en el dispositivo el tema elegido en Ajustes. */
 export const THEME_KEY = 'easycounts.theme';
