@@ -215,8 +215,14 @@ async function look(p, name) {
   await p.goto(BASE);
   await menu(p).nth(1).click();
   await p.waitForURL(/\/calendario$/);
-  await p.getByRole('button', { name: 'Mes siguiente' }).filter({ visible: true }).last().click();
-  check(await sees(p, 'Internet'), 'los recibos de los grupos salen en el calendario de todos');
+  const due = q('select current_date + 1');
+  await p.goto(`${BASE}/calendario?vista=mes&dia=${due}`);
+  await button(p, /^Internet, 39,00/).click();
+  await p.waitForURL(new RegExp(`/grupos/${casa}/recurrentes`));
+  check(true, 'el recibo de un grupo sale en el calendario de todos, en su día, y abre su grupo');
+  await p.goto(`${BASE}/calendario?vista=mes&dia=${due}&grupos=${casa}&tipos=pagos`);
+  await p.getByText(/Nada este día con estos filtros/).waitFor();
+  check(!(await sees(p, 'Internet')), 'y con otro filtro no sale');
   await look(p, 'calendario');
 
   const errors = [...p.errors, ...bruno.errors];

@@ -3,7 +3,17 @@ import type { Group, GroupKind } from '@/features/groups/types';
 import { moneyView } from '@/features/home/money';
 
 import { rangeOf } from '../dates';
-import { applyFilters, dayMarks, eventsIn, nearest, NO_FILTERS, readFilters, type Source, sums } from '../events';
+import {
+  applyFilters,
+  dayMarks,
+  eventsIn,
+  NO_FILTERS,
+  type PersonalDay,
+  readFilters,
+  type Source,
+  sums,
+  yearSums,
+} from '../events';
 
 const TODAY = '2026-12-18';
 const DEC = rangeOf('mes', TODAY);
@@ -285,12 +295,61 @@ describe('lo que se dibuja en cada día', () => {
   });
   it('un recibo por llegar se distingue de lo que ya cuenta', () =>
     expect(dayMarks(all([src(group('a'), { rules: [rule('a')] })])).get('2026-12-31')?.coming).toBe(true));
-  it('de un día vacío lleva a lo siguiente, y si no queda nada, a lo anterior', () => {
-    const list = all([
-      src(group('a'), { expenses: [expense('a', '1'), expense('a', '2', { spent_at: '2026-12-20' })] }),
-    ]);
-    expect(nearest(list, '2026-12-10')?.title).toBe('2');
-    expect(nearest(list, '2026-12-25')?.title).toBe('2');
-    expect(nearest([], '2026-12-25')).toBeNull();
+});
+
+describe('el año', () => {
+  it('doce meses que suman lo mismo que el año, sin juntar lo previsto con lo aceptado', () => {
+    const range = rangeOf('ano', TODAY);
+    const out = all(
+      [
+        src(group('a'), {
+          expenses: [expense('a', '1'), expense('a', '2', { spent_at: '2026-03-01' })],
+          rules: [rule('a')],
+        }),
+      ],
+      range,
+    );
+    const year = yearSums(out, '2026', 'EUR');
+    expect(year).toHaveLength(12);
+    expect(year.reduce((n, m) => n + m.mine, 0)).toBe(sums(out)[0].mine);
+    expect(year[11]).toEqual({ month: '2026-12-01', mine: 334, rest: 667, coming: false, todo: false });
+  });
+  it('un mes que solo tiene recibos por llegar se dice como previsto', () => {
+    const out = all([src(group('a'), { rules: [rule('a')] })], rangeOf('ano', '2027-01-01'));
+    expect(yearSums(out, '2027', 'EUR')[0]).toEqual({
+      month: '2027-01-01',
+      mine: 2484,
+      rest: 4966,
+      coming: true,
+      todo: false,
+    });
+  });
+});
+
+describe('lo personal', () => {
+  const day = (p: Partial<PersonalDay>): PersonalDay => ({
+    key: 'k',
+    date: '2026-12-05',
+    title: 'Gimnasio',
+    cents: 3000,
+    currency: 'EUR',
+    kind: 'gasto',
+    done: true,
+    href: '/finanzas',
+    ...p,
+  });
+  const out = eventsIn([src(group('a'), { expenses: [expense('a', 'cena')] })], 'u-yo', DEC, TODAY, [
+    day({}),
+    day({ key: 'n', kind: 'ingreso', cents: 150000 }),
+    day({ key: 'm', kind: 'meta' }),
+    day({ key: 'f', done: false, date: '2026-12-20' }),
+    day({ key: 'z', date: '2027-01-01' }),
+  ]);
+  it('un gasto suma entero; un ingreso o una meta no son gasto; lo que falta va aparte', () =>
+    expect(sums(out)).toEqual([{ currency: 'EUR', mine: 3334, total: 4001, coming: 3000 }]));
+  it('se quita al mirar un grupo y se ve solo al elegirlo', () => {
+    expect(applyFilters(out, { groups: ['a'], kinds: [] }).map((e) => e.title)).toEqual(['cena']);
+    expect(applyFilters(out, { groups: ['personal'], kinds: [] })).toHaveLength(4);
+    expect(applyFilters(out, { groups: ['personal'], kinds: ['ingresos'] })).toHaveLength(1);
   });
 });

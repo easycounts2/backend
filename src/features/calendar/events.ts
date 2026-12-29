@@ -12,8 +12,8 @@ import { monthOf } from '@/features/planning/rules';
 
 import { type Range, within } from './dates';
 
-export const KINDS = ['gastos', 'recibos', 'pagos', 'decidir'] as const;
-/** Lo que se puede filtrar. */
+export const KINDS = ['gastos', 'recibos', 'pagos', 'decidir', 'ingresos', 'metas'] as const;
+/** Lo que se puede filtrar. Los dos últimos solo existen en lo personal. */
 export type Kind = (typeof KINDS)[number];
 
 /**
@@ -45,7 +45,23 @@ export type CalEvent = Base &
     | { type: 'payment'; other: string; toMe: boolean }
     | { type: 'deadline' | 'document'; expenseId: string }
     | { type: 'review' }
+    | { type: 'personal'; entry: PersonalDay['kind']; href: string }
   );
+
+/** Un apunte personal con fecha, tal como lo da `features/personal`. Solo lo ve su dueño. */
+export interface PersonalDay {
+  key: string;
+  date: string;
+  title: string;
+  cents: number;
+  currency: string;
+  kind: 'gasto' | 'ingreso' | 'meta';
+  /** False: su día aún no ha llegado. */
+  done: boolean;
+  href: string;
+}
+/** Lo personal se filtra como un grupo más; el identificador no puede chocar con el de un grupo (uuid). */
+export const PERSONAL = 'personal';
 
 export interface Source {
   group: Group;
@@ -149,10 +165,35 @@ function groupEvents(
   return out;
 }
 
+const PERSONAL_KIND = { gasto: 'gastos', ingreso: 'ingresos', meta: 'metas' } as const;
+/** Lo tuyo fuera de los grupos. Un gasto es entero tuyo; un ingreso o una meta se ven, pero no son gasto. */
+const personalEvents = (days: readonly PersonalDay[]): CalEvent[] =>
+  days.map((d) => ({
+    type: 'personal',
+    key: `${PERSONAL}:${d.key}`,
+    date: d.date,
+    groupId: PERSONAL,
+    group: '',
+    currency: d.currency,
+    kinds: [PERSONAL_KIND[d.kind]],
+    state: d.kind !== 'gasto' ? 'none' : d.done ? 'counts' : 'coming',
+    todo: false,
+    title: d.title,
+    cents: d.cents,
+    mine: d.kind === 'gasto' ? d.cents : 0,
+    entry: d.kind,
+    href: d.href,
+  }));
+
 /** Todo lo que cae en el periodo, por día y, dentro, primero lo que te toca. */
-export function eventsIn(sources: readonly Source[], userId: string | null, range: Range, today: string): CalEvent[] {
-  return sources
-    .flatMap((s) => groupEvents(s, userId, range, today))
+export function eventsIn(
+  sources: readonly Source[],
+  userId: string | null,
+  range: Range,
+  today: string,
+  personal: readonly PersonalDay[] = [],
+): CalEvent[] {
+  return [...sources.flatMap((s) => groupEvents(s, userId, range, today)), ...personalEvents(personal)]
     .filter((e) => within(e.date, range))
     .sort(
       (a, b) =>
@@ -250,7 +291,26 @@ export function dayMarks(events: readonly CalEvent[]): Map<string, DayMark> {
   );
 }
 
-/** El primer día con algo a partir de ese, sin contarlo; si no queda ninguno, el último de antes. */
-export function nearest(events: readonly CalEvent[], day: string): CalEvent | null {
-  return events.find((e) => e.date > day) ?? events.filter((e) => e.date < day).at(-1) ?? null;
+export interface MonthSum {
+  month: string;
+  mine: number;
+  /** Lo de los demás en esos mismos gastos. */
+  rest: number;
+  /** No hay nada aceptado aún: son recibos por llegar. */
+  coming: boolean;
+  todo: boolean;
+}
+/** Los doce meses de un año en una divisa. Con algo ya aceptado no se le suma lo previsto: serían dos cosas en una cifra. */
+export function yearSums(events: readonly CalEvent[], year: string, currency: string): MonthSum[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const month = `${year}-${String(i + 1).padStart(2, '0')}-01`;
+    const own = events.filter((e) => monthOf(e.date) === month);
+    const add = (state: State) =>
+      own
+        .filter((e) => e.currency === currency && e.state === state)
+        .reduce((a, e) => ({ mine: a.mine + e.mine, rest: a.rest + e.cents - e.mine }), { mine: 0, rest: 0 });
+    const done = add('counts');
+    const coming = !done.mine && !done.rest;
+    return { month, ...(coming ? add('coming') : done), coming, todo: own.some((e) => e.todo) };
+  });
 }

@@ -36,6 +36,7 @@ import {
   withdrawDispute,
 } from '@/features/expenses/api';
 import { canDispute, hasOpenQuestion } from '@/features/expenses/approvalRules';
+import { DateLink } from '@/features/calendar/DateLink';
 import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense, useMyReceipts } from '@/features/expenses/hooks';
 import { canManageExpense, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
@@ -288,15 +289,13 @@ export default function ExpenseDetail() {
                   expense.payers.every((p) => p.member_id === me?.id),
                 )}
               </Text>
-              <Text tone="muted">
-                {[
-                  formatDateEs(expense.spent_at),
+              <DateLink
+                date={expense.spent_at}
+                more={[
                   categoryLabel(expense.category),
                   expense.is_extraordinary ? t.expenses.list.extraordinary : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
+                ]}
+              />
             </View>
 
             {/* Al escribir, la pantalla es solo eso: el símbolo deja sitio a tus palabras. */}
