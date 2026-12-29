@@ -81,7 +81,8 @@ export function MonthPanel({
             <View style={styles.mark}>
               <LivingMark
                 size={size}
-                fraction={sums.in / both}
+                // En modo discreto el largo de la barra tampoco cuenta nada.
+                fraction={hidden ? 0.5 : sums.in / both}
                 open={0}
                 veiled={hidden}
                 top={{
