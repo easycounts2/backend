@@ -7,6 +7,7 @@ import { GuestBanner } from '@/components/GuestBanner';
 import { shareFraction, useMarkSize } from '@/components/brand';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
+import { MovementsDoor } from '@/components/MovementsDoor';
 import {
   Button,
   Checkbox,
@@ -22,6 +23,7 @@ import {
   TextField,
   useToast,
 } from '@/components/ui';
+import { SHOW_MOVEMENTS } from '@/features/bank/available';
 import { centsToInput, type CurrencyCode, formatCents, localizeDecimal, parseAmount } from '@/domain';
 import {
   expenseErrorMessage,
@@ -277,11 +279,10 @@ function ExpenseForm() {
   const draft = edited ?? initial;
   // El tipo de cambio no hace falta mirarlo: al cambiarlo cambia el importe.
   const now = JSON.stringify([draft, date, note.trim(), extraordinary, childId]);
-  const guard = useLeaveGuard(
-    editing
-      ? opened !== null && opened !== now
-      : Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan || repeat),
-  );
+  const written = Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan || repeat);
+  const guard = useLeaveGuard(editing ? opened !== null && opened !== now : written);
+  // En blanco aún no hay nada que guardar: abajo está la otra manera de apuntar, traerlo de tus movimientos.
+  const door = SHOW_MOVEMENTS && !editing && !written && !tried && fx === null && !guard.ask;
 
   if (!loading && !group) {
     return <LoadState loading={false} error={error} onRetry={() => void reload()} backTo={`/grupos/${id}`} />;
@@ -611,25 +612,29 @@ function ExpenseForm() {
       pinned
       title={editing ? f.titleEdit : f.titleNew}
       dock={
-        guard.ask ?? (
-          <View style={styles.dock}>
-            {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
-            {effect !== null ? (
-              <Text variant="caption" style={styles.center} accessibilityLiveRegion="polite">
-                {effect > 0
-                  ? f.effectOwed(formatCents(effect, currency))
-                  : effect < 0
-                    ? f.effectOwe(formatCents(-effect, currency))
-                    : f.effectNone}
-              </Text>
-            ) : null}
-            <Button
-              label={editing ? f.saveEdit : repeat ? t.expenses.repeat.save[repeat] : f.save}
-              loading={saving}
-              disabled={Boolean(result.error) && tried}
-              onPress={save}
-            />
-          </View>
+        door ? (
+          <MovementsDoor group={group.id} />
+        ) : (
+          (guard.ask ?? (
+            <View style={styles.dock}>
+              {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
+              {effect !== null ? (
+                <Text variant="caption" style={styles.center} accessibilityLiveRegion="polite">
+                  {effect > 0
+                    ? f.effectOwed(formatCents(effect, currency))
+                    : effect < 0
+                      ? f.effectOwe(formatCents(-effect, currency))
+                      : f.effectNone}
+                </Text>
+              ) : null}
+              <Button
+                label={editing ? f.saveEdit : repeat ? t.expenses.repeat.save[repeat] : f.save}
+                loading={saving}
+                disabled={Boolean(result.error) && tried}
+                onPress={save}
+              />
+            </View>
+          ))
         )
       }>
       <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew }} />

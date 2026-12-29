@@ -13,7 +13,8 @@ export function upFrom(routeName: string, params: Record<string, unknown> | unde
     return '/perfil';
   if (routeName.startsWith('finanzas/')) return '/finanzas';
   if (routeName.startsWith('perfil/')) return '/ajustes';
-  if (routeName === 'movimientos/index') return '/actividad';
+  // Se entra desde «+», que está en todas partes: no hay una pantalla que sea la suya.
+  if (routeName === 'movimientos/index') return '/';
   if (routeName.startsWith('movimientos/')) return '/movimientos';
   return '/';
 }

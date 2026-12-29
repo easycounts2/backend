@@ -43,3 +43,40 @@ describe('un movimiento de ejemplo no sale del dispositivo', () => {
     expect(saveExpense).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('un movimiento se reparte como un gasto apuntado a mano', () => {
+  const [a, b, c] = realGroup.members;
+  const cents = (parts: { amount_cents: number }[]) => parts.map((x) => x.amount_cents);
+  const share = async (group: Group, amountCents: number) => {
+    await shareTransaction({ tx: { ...tx, id: 'banco-1', amountCents }, group, userId: 'u1' });
+    return (saveExpense as jest.Mock).mock.calls[0][0];
+  };
+
+  it('con el reparto acordado del grupo, sin perder un céntimo', async () => {
+    const pair = {
+      ...realGroup,
+      members: [
+        { ...a, default_basis_points: 7000 },
+        { ...b, default_basis_points: 3000 },
+      ],
+    };
+    const sent = await share(pair, -1001);
+    expect(sent.split).toBe('percent');
+    expect(sent.payers).toEqual([{ member_id: a.id, amount_cents: 1001 }]);
+    expect(cents(sent.shares)).toEqual([701, 300]);
+    expect(sent.shares.map((x: { weight: number }) => x.weight)).toEqual([7000, 3000]);
+  });
+
+  it('a partes iguales si no hay acuerdo o está a medias', async () => {
+    const half = { ...realGroup, members: [{ ...a, default_basis_points: 7000 }, b, c] };
+    const sent = await share(half, -1000);
+    expect(sent.split).toBe('equal');
+    expect(cents(sent.shares).reduce((x, y) => x + y)).toBe(1000);
+    expect(Math.max(...cents(sent.shares)) - Math.min(...cents(sent.shares))).toBeLessThanOrEqual(1);
+  });
+
+  it('quien solo observa no entra en el reparto', async () => {
+    const watched = { ...realGroup, members: [a, b, { ...c, role: 'observer' as const }] };
+    expect((await share(watched, -1000)).shares).toHaveLength(2);
+  });
+});
