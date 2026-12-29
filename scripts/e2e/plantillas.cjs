@@ -82,6 +82,10 @@ async function look(p, name) {
   const hijos = group('Hijos Plantilla', 'coparentalidad');
   const viaje = group('Viaje Plantilla', 'viaje');
   const evento = group('Boda Plantilla', 'evento');
+  const piso = group('Piso Plantilla', 'piso');
+  const familia = group('Familia Plantilla', 'familia');
+  const amigos = group('Amigos Plantilla', 'amigos');
+  const otro = group('Otro Plantilla', 'otro');
   add(casa, 'Compra', 8421);
   add(casa, 'Cine', 1500);
   add(hijos, 'Dentista', 6000);
@@ -168,7 +172,7 @@ async function look(p, name) {
   console.log('\n== Coparentalidad');
   await p.goto(`${BASE}/grupos/${hijos}`);
   check(await sees(p, '1 gasto'), 'también avisa de lo que espera');
-  check((await tabNames(p)) === 'Este mes,Acuerdo,Hijos,Informe', `pestañas de coparentalidad: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'Este mes,Hijos,Informe,Acuerdo', `pestañas de coparentalidad: ${await tabNames(p)}`);
   check((await p.getByText(/Repaso|Meta|cerraseis/).count()) === 0, 'sin metas, repaso ni «si cerraseis hoy»');
   await look(p, 'coparentalidad');
   await p.goto(`${BASE}/grupos/${hijos}/gastos`);
@@ -179,15 +183,62 @@ async function look(p, name) {
   console.log('\n== Viaje');
   await p.goto(`${BASE}/grupos/${viaje}`);
   check(await sees(p, 'Aún no cuenta ningún gasto'), 'un viaje no va por meses');
-  check((await tabNames(p)) === 'El viaje,Saldos,Metas,Acuerdo', `pestañas de viaje: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'El viaje,Día a día,Saldos,Metas', `pestañas de viaje: ${await tabNames(p)}`);
   await p.goto(`${BASE}/grupos/${viaje}/gastos`);
   check(await sees(p, 'Hotel'), 'y enseña el gasto de hace dos meses');
+  // Importes impares a propósito: cada día y cada categoría tienen que sumar justo el titular.
+  const yes = (g) =>
+    q(`select id from expenses where group_id = '${g}' and status = 'pending'`)
+      .split('\n')
+      .forEach((e) => as(anaId, `select public.decidir_gasto('${e}', true)`));
+  add(viaje, 'Museo', 3333, 'current_date - 1');
+  add(viaje, 'Comida', 1001);
+  yes(viaje);
+  add(viaje, 'Sin aceptar', 7777);
+  await p.goto(`${BASE}/grupos/${viaje}`);
+  check(await sees(p, /El viaje va por 243,34/), 'el titular suma lo aceptado, sin lo pendiente');
+  check(await sees(p, '10,01 €'), 'la tarjeta de hoy dice lo de hoy');
+  await visible(p.getByRole('tab', { name: 'Día a día', exact: true })).click();
+  for (const x of ['Hoy', 'Ayer', 'Sin aceptar']) check(await sees(p, x), `día a día: sale «${x}»`);
+  check(await sees(p, '33,33 €'), 'cada día lleva su suma');
+  await look(p, 'viaje-dias');
+
+  console.log('\n== Piso, familia, amigos y otro');
+  for (const [g, name, want, open_, text] of [
+    [piso, 'piso', 'Este mes,Recibos,Saldos,Acuerdo', 'Recibos', /Añade el alquiler, la luz o internet una vez/],
+    [familia, 'familia', 'Este mes,Presupuesto,Metas,Acuerdo', 'Presupuesto', 'Todavía no hay presupuesto.'],
+    [amigos, 'amigos', 'Gastos,Quedadas,Saldos,Acuerdo', 'Quedadas', /saldrá aquí en su día/],
+    [otro, 'otro', 'Este mes,Saldos,En qué se va,Acuerdo', 'En qué se va', 'Todavía no cuenta ningún gasto.'],
+  ]) {
+    await p.goto(`${BASE}/grupos/${g}`);
+    check(await sees(p, 'Para empezar'), `${name}: vacío, propone primeros gastos`);
+    check((await tabNames(p)) === want, `pestañas de ${name}: ${await tabNames(p)}`);
+    await look(p, name);
+    await visible(p.getByRole('tab', { name: open_, exact: true })).click();
+    check(await sees(p, text), `${name}: ${open_} explica qué falta`);
+    await look(p, `${name}-vacio`);
+  }
+  await p.goto(`${BASE}/grupos/${piso}`);
+  await button(p, 'Alquiler').click();
+  await p.waitForURL(/gasto\/nuevo/);
+  check((await field(p, 'Concepto').inputValue()) === 'Alquiler', 'un primer gasto propuesto rellena el concepto');
+  check(status(piso) === '', 'y no apunta nada por su cuenta');
+  add(piso, 'Compra', 2501);
+  await p.goto(`${BASE}/grupos/${piso}`);
+  check(await sees(p, '1 gasto'), 'piso: avisa de lo que espera');
+  check((await visible(p.getByText('Para empezar')).count()) === 0, 'con gastos, las propuestas se quitan');
 
   console.log('\n== Evento');
   await p.goto(`${BASE}/grupos/${evento}`);
   check(await sees(p, 'Aún no cuenta ningún gasto'), 'un evento tampoco va por meses');
-  check((await tabNames(p)) === 'El evento,Saldos,Metas,Acuerdo', `pestañas de evento: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'El evento,En qué se va,Saldos,Metas', `pestañas de evento: ${await tabNames(p)}`);
   await look(p, 'evento');
+  add(evento, 'Regalo', 5001);
+  add(evento, 'Flores', 2502);
+  yes(evento);
+  await p.goto(`${BASE}/grupos/${evento}?ver=spend`);
+  check(await sees(p, '75,03 €'), 'evento: las categorías suman justo el total');
+  await look(p, 'evento-gasto');
   await p.goto(`${BASE}/grupos/nuevo`);
   await p.getByRole('radio', { name: 'Viajes', exact: true }).waitFor();
   check((await p.getByRole('radio', { name: 'Eventos', exact: true }).count()) === 0, 'Eventos va en «Más opciones»');

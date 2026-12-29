@@ -35,7 +35,7 @@ import { Panel, panelHead } from '@/features/home/panels';
 import { ExpenseLine, Faces, MonthNav, TabStrip } from '@/features/home/parts';
 import { type CardKey, type TabKey, templateOf } from '@/features/home/template';
 import { useExtras } from '@/features/home/useExtras';
-import { closing, dayWords, headline, monthHead, monthName } from '@/features/home/words';
+import { closing, dayWords, headline, monthHead, monthName, tabLabel } from '@/features/home/words';
 import { JoinRequests } from '@/features/groups/JoinRequests';
 import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
@@ -191,14 +191,6 @@ export default function GroupDetail() {
   const pair =
     group.kind === 'pareja' && others.length === 1 && me ? t.home.youAnd(others[0].display_name) : group.name;
   const [, monthNo, dayNo] = today.split('-').map(Number);
-  const label = (k: TabKey) =>
-    k === 'days' && group.kind === 'amigos'
-      ? t.home.outings.tab
-      : k !== 'now'
-        ? t.home.tabs[k]
-        : byMonth
-          ? t.home.tabs.now
-          : (t.home.nowOf[group.kind] ?? t.home.nowAll);
   const state = closing(group.kind, ledger.data.balances, me?.id, nameOf, show, undecided);
   const head = tab === 'now' ? null : panelHead(tab, current, others.length === 1, group.kind);
 
@@ -227,11 +219,15 @@ export default function GroupDetail() {
             <OfflineNotice since={ledger.offlineSince ?? offlineSince} />
             <View style={styles.eyebrow}>
               <Text variant="label" tone="muted" style={styles.flex} numberOfLines={2}>
-                {`${pair} · ${dayNo} ${t.home.monthsShort[monthNo - 1]}`}
+                {`${pair}\u00a0· ${dayNo}\u00a0${t.home.monthsShort[monthNo - 1]}`}
               </Text>
               {me ? <Faces names={[t.groups.you, ...others.map((m) => m.display_name)]} /> : null}
             </View>
-            <TabStrip tabs={tabs.map((key) => ({ key, label: label(key) }))} open={tab} onOpen={openTab} />
+            <TabStrip
+              tabs={tabs.map((key) => ({ key, label: tabLabel(group.kind, key) }))}
+              open={tab}
+              onOpen={openTab}
+            />
 
             {archived ? <Notice tone="info" message={t.groups.detail.archivedNotice} /> : null}
             {me?.role === 'observer' ? <Notice tone="info" message={t.groups.detail.readOnly} /> : null}

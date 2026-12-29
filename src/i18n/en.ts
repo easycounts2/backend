@@ -2347,7 +2347,7 @@ export const en: Messages = {
       last: 'Latest',
       lastNone: 'None yet',
       lastNoneHint: 'Add the first one',
-      spend: 'Where most goes',
+      spend: 'Most spent on',
       spendNone: 'Nothing yet',
       spendNoneHint: 'It comes from each expense',
       unknown: 'No data',
@@ -2414,6 +2414,7 @@ export const en: Messages = {
       add: 'Add a regular bill',
       error: "We couldn't read the regular bills.",
     },
+    brings: (tabs: string[]) => `Comes with: ${tabs.join(' · ')}`,
     start: 'To get started',
     starters: {
       familia: ['Weekly groceries', 'Electricity', 'Pharmacy'],

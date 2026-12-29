@@ -5,6 +5,7 @@ import type { GroupKind } from '@/features/groups/types';
 import { t } from '@/i18n';
 
 import { daysBetween } from './month';
+import { type TabKey, templateOf } from './template';
 
 const capital = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}`;
 /** El mes dentro de una frase: «noviembre». */
@@ -71,3 +72,12 @@ export function closing(
   if (net > 0) return other ? c.toMe(other, v) : c.toMeMany(v);
   return other ? c.fromMe(other, v) : c.fromMeMany(v);
 }
+
+/** Cómo se llama cada pestaña en este tipo de grupo. */
+export function tabLabel(kind: GroupKind, k: TabKey): string {
+  const h = t.home;
+  if (k === 'days' && kind === 'amigos') return h.outings.tab;
+  if (k !== 'now') return h.tabs[k];
+  return templateOf(kind).period === 'month' ? h.tabs.now : (h.nowOf[kind] ?? h.nowAll);
+}
+export const templateTabs = (kind: GroupKind) => templateOf(kind).tabs.map((k) => tabLabel(kind, k));

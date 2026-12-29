@@ -2352,7 +2352,7 @@ export const es = {
       last: 'La última',
       lastNone: 'Ninguna aún',
       lastNoneHint: 'Apuntad la primera',
-      spend: 'Donde más se va',
+      spend: 'Más gasto en',
       spendNone: 'Nada aún',
       spendNoneHint: 'Sale de cada gasto',
       unknown: 'Sin datos',
@@ -2419,6 +2419,7 @@ export const es = {
       add: 'Añadir un recibo fijo',
       error: 'No hemos podido leer los recibos fijos.',
     },
+    brings: (tabs: string[]) => `Trae: ${tabs.join(' · ')}`,
     start: 'Para empezar',
     /** Primeros gastos habituales de cada tipo. Solo rellenan el concepto: no apuntan nada. */
     starters: {

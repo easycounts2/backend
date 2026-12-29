@@ -389,3 +389,13 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
 - El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude).
 - **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
+
+## Plantilla propia para cada tipo de grupo (29/12/2026)
+
+- Fase 2 de Sergio. Antes, viaje, amigos y eventos compartían plantilla. Ahora no se repite ninguna (Claude, `src/features/home/template.ts`; lo exige `template.test.ts`): piso lleva «Recibos»; viaje, «Día a día»; amigos, «Quedadas»; evento, «En qué se va»; familia abre por el presupuesto; coparentalidad, por hijos e informe.
+- El piso pierde la pestaña «Repaso»: cerrar el mes sigue en «Acuerdo». Viaje pierde «Acuerdo»: las reglas siguen en los ajustes del grupo. Amigos pierde «Metas».
+- Una quedada es un día con gastos: no se guarda nada nuevo. Dos planes el mismo día salen juntos.
+- Un grupo vacío propone tres primeros gastos de su tipo. Solo rellenan el concepto.
+- En «Nuevo grupo» se elige primero el tipo, porque de él salen el nombre y lo que trae.
+- «Tu parte» lleva las dos barras de la marca: la tuya y la de los demás. Titulares a 40 px y tarjetas sin borde en claro, como en la imagen de Sergio; a menos de 360 px, titulares a 32.
+- Sin migraciones. Para volver atrás: revertir el PR.

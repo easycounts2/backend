@@ -191,7 +191,9 @@ export function Cards({
               },
             ]}>
             <View style={styles.top}>
-              <BrandIcon name={ICON[key]} color={hot ? fg : colors.bar} size={20} />
+              <View style={styles.icon}>
+                <BrandIcon name={ICON[key]} color={hot ? fg : colors.bar} size={20} />
+              </View>
               <Text variant="caption" style={[styles.fit, { color: soft }]} numberOfLines={2}>
                 {label}
               </Text>
@@ -237,7 +239,9 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  fit: { flex: 1 },
+  // En 320 px el texto cede; el icono, no.
+  icon: { flexShrink: 0 },
+  fit: { flex: 1, minWidth: 0 },
   what: { gap: 2 },
   bars: { gap: 4 },
   bar: { borderRadius: radius.pill, overflow: 'hidden' },

@@ -582,9 +582,14 @@ function Receipts({ group, ledger, extras, me, month, today, writer, loading, re
   const name = (id: string) => group.members.find((m) => m.id === id)?.display_name ?? '?';
   const show = (c: number) => money(c, group.currency);
   const row = (x: Receipt) => {
-    const detail = `${dayWords(x.date, today)} · ${
-      x.payer === me?.id ? t.home.cards.youPay : t.home.cards.pays(name(x.payer))
-    }`;
+    const mine = x.payer === me?.id;
+    const l = t.expenses.list;
+    const who = x.expense
+      ? (mine ? l.paidByYou : l.paidBy(name(x.payer))).replace(/^./, (c) => c.toLowerCase())
+      : mine
+        ? t.home.cards.youPay
+        : t.home.cards.pays(name(x.payer));
+    const detail = `${dayWords(x.date, today)} · ${who}`;
     const share = t.home.list.share(show(x.mine));
     return (
       <View key={x.key}>
@@ -618,11 +623,7 @@ function Receipts({ group, ledger, extras, me, month, today, writer, loading, re
       {done.length ? <Section label={r.done}>{done.map(row)}</Section> : null}
       {coming.length || done.length ? null : <Text tone="muted">{extras.rules.length ? r.noneLeft : r.empty}</Text>}
       {writer ? (
-        <Button
-          label={r.add}
-          variant={extras.rules.length ? 'secondary' : 'primary'}
-          onPress={() => router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id } })}
-        />
+        <Button label={r.add} variant={extras.rules.length ? 'secondary' : 'primary'} onPress={go('recurrentes')} />
       ) : null}
       <Button label={r.title} variant="ghost" onPress={go('calendario')} />
     </View>
