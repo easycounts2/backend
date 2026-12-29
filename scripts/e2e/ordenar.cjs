@@ -261,6 +261,32 @@ const first = (p) => p.mouse.wheel(0, -5000);
   await button(ana, 'Editar').waitFor();
   check((await ana.getByRole('button', { name: 'Editar', exact: true }).count()) === 1, 'hay una sola lista de grupos');
 
+  console.log('\n== Archivados, solo en Perfil');
+  q(`update groups set archived_at = now() where id = '${g1}'`);
+  await ana.goto(BASE + '/');
+  await button(ana, 'Editar').waitFor();
+  await ana.waitForTimeout(600);
+  check((await ana.getByText(/Archivad|Casa Orden/).count()) === 0, 'un grupo archivado no sale en «Tus grupos»');
+  await ana.getByRole('tab').nth(2).click();
+  await button(ana, 'Grupos archivados').click();
+  await ana.waitForURL(/\/perfil\/archivados$/);
+  await visible(ana.getByRole('button', { name: /^Casa Orden/ }))
+    .first()
+    .waitFor();
+  await look(ana, 'archivados');
+  await visible(ana.getByRole('button', { name: /^Casa Orden/ }))
+    .first()
+    .click();
+  await ana.waitForURL(new RegExp(g1));
+  await ana.goto(`${BASE}/grupos/${g1}/ajustes`);
+  await button(ana, 'Recuperar grupo').click();
+  await button(ana, 'Archivar grupo').waitFor();
+  await ana.goto(BASE + '/');
+  await visible(ana.getByRole('button', { name: /^Casa Orden/ }))
+    .first()
+    .waitFor();
+  check(true, 'desde Perfil se encuentra y, al recuperarlo, vuelve a la lista');
+
   for (const p of [ana, bruno, wide]) check(!p.errors.length, `sin errores de página ${p.errors.join(' | ')}`);
   q(`update groups set archived_at = now() where id in (${Object.values(id).map((x) => `'${x}'`)})`);
   await b.close();

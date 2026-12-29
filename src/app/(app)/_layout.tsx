@@ -56,6 +56,7 @@ function AppNavigator() {
         <Stack.Protected guard={free}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="perfil/editar" options={{ headerShown: true, title: t.profile.edit }} />
+          <Stack.Screen name="perfil/archivados" options={{ headerShown: true, title: t.groups.archived }} />
           <Stack.Screen name="perfil/borrar-cuenta" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/contrasena" options={{ headerShown: true }} />
           <Stack.Screen name="perfil/correo" options={{ headerShown: true }} />

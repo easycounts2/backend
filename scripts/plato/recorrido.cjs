@@ -167,15 +167,12 @@ const ok = (n, c, x = '') => {
     await p.goto(U + '/');
     await p.waitForTimeout(1500);
     await p.S('c1');
-    ok('permisos tras el grupo', (await p.getByText('Dos permisos').count()) === 1);
-    await ax(p, 'grupos con permisos');
+    ok('sin permisos en la lista', (await p.getByText('Dos permisos').count()) === 0);
+    await ax(p, 'grupos');
     ok(
       'nada guardado antes',
       !(await p.evaluate(() => Object.keys(localStorage).some((k) => /analytics\.(queue|install)/.test(k)))),
     );
-    await p.getByRole('button', { name: 'No, gracias' }).click();
-    await p.waitForTimeout(400);
-    ok('se va', (await p.getByText('Dos permisos').count()) === 0);
     await p.context().close();
   }
   console.log('== segunda persona');
