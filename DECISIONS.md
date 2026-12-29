@@ -319,3 +319,9 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Sin orden propio, todo sigue igual:** primero donde te toca hacer algo. Con orden propio manda la persona: lo pendiente se marca en su fila, pero no la mueve. Un grupo nuevo sale arriba. «Volver al orden automático» lo deshace.
 - **Ordenar es un modo aparte,** con «Listo»: en la lista normal, tocar abre el grupo y arrastrar desplaza la página. Se arrastra por el asa o se usan las flechas.
 - **El nombre lo cambia quien administra el grupo,** como en Ajustes, con la misma comprobación en el servidor.
+
+## «Tus grupos» sin total y con el saldo en el logo (29/12/2026, Sergio)
+
+- **Fuera el importe total de la cabecera:** los grupos van directamente debajo del título.
+- **El logo de cada grupo cambia con tu saldo:** a cero, el de siempre; te deben, barra de arriba corrida y en verde; debes, barra de abajo en crema. Matiza «azules, no verdes» (27/12) solo para esas dos barras.
+- De Claude: los tonos del crema; correr también la barra crema, porque alineadas significa «al día» y el color no puede ir solo; y que lo pendiente de aceptar ya no mueva el logo de la lista, solo lo diga el texto. Para revertirlo, `balanceMark` en `src/components/brand/groupState.ts`.

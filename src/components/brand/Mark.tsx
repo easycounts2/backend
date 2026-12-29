@@ -37,7 +37,7 @@ export type MarkProps = {
 
 /** Cómo está dibujado `Mark` si su esquina está en `at` (ver `Pose` en flight.tsx). */
 export function markPose(at: { x: number; y: number }, props: MarkProps) {
-  const { size: d = 56, fraction = 0.5, apart = 0, shift = 0 } = props;
+  const { size: d = 56, fraction = 0.5, apart = 0, shift = 0, bar, low } = props;
   return {
     ...at,
     d,
@@ -45,7 +45,9 @@ export function markPose(at: { x: number; y: number }, props: MarkProps) {
     shape: 'logo' as const,
     topOut: -shift * d * step.shift,
     lowOut: apart * d * step.apart,
-    soft: apart > 0 ? 1 : 0,
+    soft: apart > 0 && !low ? 1 : 0,
+    bar,
+    low,
   };
 }
 

@@ -38,6 +38,9 @@ export interface Pose {
   lowOut: number;
   /** 1 = la barra de abajo va en claro (algo espera). */
   soft: number;
+  /** Color de cada barra, si no es el del logo. */
+  bar?: string;
+  low?: string;
 }
 
 interface Trip {
@@ -246,6 +249,8 @@ function Body({
 }) {
   const { colors } = useTheme();
   const box = barsBox(d, markShape[shape]);
+  // Cada proporción lleva los colores de su extremo: al fundirse una en otra, se funde también el color.
+  const tint = fades > 0 ? to : from;
   const [a, b] = [barLengths(from.fraction), barLengths(to.fraction)];
   // En proporción al diámetro: el tamaño lo pone la escala de fuera.
   const outs = [from.topOut / from.d, to.topOut / to.d, from.lowOut / from.d, to.lowOut / to.d].map((v) => v * d);
@@ -270,10 +275,10 @@ function Body({
     <Animated.View style={[styles.half, { width: d, height: d }, seen]}>
       <Ring d={d} shape={markShape[shape]} color={colors.ring} />
       <Animated.View style={[styles.bar, pill, { left: box.x, top: box.top }, topMove]}>
-        <Fill width={box.width} h={box.h} long={topLong} color={colors.bar} />
+        <Fill width={box.width} h={box.h} long={topLong} color={tint.bar ?? colors.bar} />
       </Animated.View>
       <Animated.View style={[styles.bar, pill, { left: box.x, top: box.bottom }, lowMove]}>
-        <Fill width={box.width} h={box.h} long={lowLong} color={colors.bar}>
+        <Fill width={box.width} h={box.h} long={lowLong} color={tint.low ?? colors.bar}>
           <Animated.View style={[pill, { backgroundColor: colors.barSoft }, pale]} />
         </Fill>
       </Animated.View>
