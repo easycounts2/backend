@@ -30,7 +30,7 @@ async function open(browser, label, email, desktop) {
   p.on('console', (m) => m.type() === 'error' && p.errors.push('console: ' + m.text().slice(0, 200)));
   await p.goto(BASE + '/acceso');
   await p.waitForTimeout(1500);
-  await p.getByLabel('Email').first().fill(email);
+  await p.getByLabel('Correo').first().fill(email);
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForTimeout(3500);

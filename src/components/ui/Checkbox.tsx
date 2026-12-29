@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -11,11 +12,13 @@ interface Props {
   onChange: (value: boolean) => void;
   /** Falta marcarla: el borde lo dice, y quien la usa explica por qué al lado. */
   invalid?: boolean;
+  /** Lo que se ve en lugar del texto; `label` sigue siendo lo que se lee en voz alta. */
+  children?: ReactNode;
   /** Enlace opcional a la derecha (p. ej. "Leer"). */
   action?: { label: string; onPress: () => void };
 }
 
-export function Checkbox({ label, checked, onChange, invalid, action }: Props) {
+export function Checkbox({ label, checked, onChange, invalid, action, children }: Props) {
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
@@ -47,7 +50,7 @@ export function Checkbox({ label, checked, onChange, invalid, action }: Props) {
             </Svg>
           ) : null}
         </View>
-        <Text style={styles.label}>{label}</Text>
+        {children ?? <Text style={styles.label}>{label}</Text>}
       </Pressable>
       {action ? (
         <Pressable accessibilityRole="link" onPress={action.onPress} hitSlop={8} style={styles.action}>

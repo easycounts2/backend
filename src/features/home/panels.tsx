@@ -101,7 +101,7 @@ function Fact({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-function Agreement({ group, members, agreement, writer }: PanelProps) {
+function Agreement({ group, members, me, agreement, writer }: PanelProps) {
   const go = useGo(group.id);
   const { colors } = useTheme();
   const a = t.home.agreement;
@@ -123,7 +123,7 @@ function Agreement({ group, members, agreement, writer }: PanelProps) {
               <View key={m.id} style={styles.share} accessible>
                 <View style={styles.spread}>
                   <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
-                    {m.display_name}
+                    {m.id === me?.id ? t.groups.you : m.display_name}
                   </Text>
                   <Text variant="amount">{percentText(formatBasisPoints(bp))}</Text>
                 </View>
@@ -480,17 +480,18 @@ function Report({ group }: PanelProps) {
   );
 }
 
-function Balances({ group, ledger, members, writer, loading, reload }: PanelProps) {
+function Balances({ group, ledger, members, me, writer, loading, reload }: PanelProps) {
   const go = useGo(group.id);
   const money = useMoney();
   const b = t.home.balances;
   if (!ledger.balances.length)
     return loading ? <SkeletonList rows={3} /> : <Failed message={t.home.cards.unknownHint} reload={reload} />;
-  const name = (id: string) => group.members.find((m) => m.id === id)?.display_name ?? '?';
+  const name = (id: string) =>
+    id === me?.id ? t.groups.you : (group.members.find((m) => m.id === id)?.display_name ?? '?');
   const pays = suggestedTransfers(ledger.balances);
   const people = group.members
     .filter((m) => members.includes(m) || netOf(ledger.balances, m.id))
-    .map((m) => ({ id: m.id, name: m.display_name, net: netOf(ledger.balances, m.id) }));
+    .map((m) => ({ id: m.id, name: name(m.id), net: netOf(ledger.balances, m.id) }));
   return (
     <View style={styles.stack}>
       {pays.length ? (

@@ -7,9 +7,10 @@ import { Button, Checkbox, Notice, Rule, Screen, SkeletonList, Text } from '@/co
 import { decideExpense, expenseErrorMessage } from '@/features/expenses/api';
 import { acceptAll, awaitingMe, myShare } from '@/features/expenses/bulk';
 import { useLedger } from '@/features/expenses/hooks';
-import { formatDateEs } from '@/features/expenses/rules';
+import { isoDate } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { myMember } from '@/features/groups/rules';
+import { dayWords } from '@/features/home/words';
 import { t } from '@/i18n';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -118,12 +119,23 @@ export default function ReviewMany() {
                 <Checkbox
                   label={r.row(e.description, money(e.amount_cents, e.currency), money(myShare(e, me?.id), e.currency))}
                   checked={picked.has(e.id)}
-                  onChange={(on) => toggle(e.id, on)}
-                />
+                  onChange={(on) => toggle(e.id, on)}>
+                  <View style={styles.what}>
+                    <Text variant="bodyStrong" style={styles.flex}>
+                      {e.description}
+                    </Text>
+                    <View style={styles.sums}>
+                      <Text variant="amount">{money(e.amount_cents, e.currency)}</Text>
+                      <Text variant="caption" tone="muted">
+                        {t.home.list.share(money(myShare(e, me?.id), e.currency))}
+                      </Text>
+                    </View>
+                  </View>
+                </Checkbox>
                 <View style={styles.meta}>
                   <Text variant="caption" tone="muted" style={styles.flex}>
                     {[
-                      formatDateEs(e.spent_at),
+                      dayWords(e.spent_at, isoDate()),
                       t.expenses.list.paidBy(names.get(e.payers[0]?.member_id ?? '') ?? '?'),
                       e.receipt_path ? r.hasReceipt : null,
                     ]
@@ -156,9 +168,11 @@ export default function ReviewMany() {
 }
 
 const styles = StyleSheet.create({
-  item: { paddingTop: space.md },
+  item: { paddingTop: space.sm },
   // Alineado con el texto de la casilla.
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: 24 + space.md },
+  what: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sums: { alignItems: 'flex-end' },
   flex: { flex: 1 },
   open: { minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: space.sm },
 });

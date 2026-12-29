@@ -19,7 +19,7 @@ const check = (ok, what) => {
   const p = await ctx.newPage();
   p.label = 'movil';
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill('ana@prueba.es');
+  await p.getByLabel('Correo').first().fill('ana@prueba.es');
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.getByRole('tab').first().waitFor();

@@ -35,7 +35,7 @@ async function open(b, email) {
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill(email);
+  await p.getByLabel('Correo').first().fill(email);
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));
@@ -110,6 +110,14 @@ async function look(p, name) {
   await p.reload();
   check(await sees(p, /^7 gastos/), 'recargar la dirección de buscar funciona');
 
+  console.log('\n== Actividad');
+  await p.goto(`${BASE}/actividad`);
+  check(await sees(p, /^Te toca decidir \d+ cosas$/), 'Actividad dice cuántas cosas te tocan');
+  check(
+    (await visible(p.getByText('Café', { exact: true })).count()) === 1,
+    'y lo que ya está arriba no se repite abajo',
+  );
+
   console.log('\n== Aceptar varios');
   await p.goto(`${BASE}/grupos/${g}/gastos`);
   await visible(p.getByText('Elegir cuáles (3)')).last().click();
@@ -135,7 +143,7 @@ async function look(p, name) {
   console.log('\n== Recurrentes');
   const a = await open(b, 'ana@prueba.es');
   await a.goto(`${BASE}/grupos/${g}/recurrentes`);
-  await button(a, 'Nuevo gasto recurrente').click();
+  await button(a, 'Nuevo recibo fijo').click();
   await field(a, 'Concepto').fill('Alquiler');
   await field(a, 'Importe').fill('900,01');
   await visible(a.getByRole('radio', { name: 'Por porcentaje' }))
@@ -171,17 +179,14 @@ async function look(p, name) {
   await a.goto(`${BASE}/grupos/${g}/gasto/${compra}`);
   const [chooser] = await Promise.all([a.waitForEvent('filechooser'), visible(a.getByText(/PDF/)).last().click()]);
   await chooser.setFiles({ name: 'factura.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') });
-  check(await sees(a, 'Ver recibo'), 'un PDF queda adjunto');
+  check(await sees(a, 'Ver tique'), 'un PDF queda adjunto');
   check(/\.pdf$/.test(q(`select receipt_path from expenses where id='${compra}'`)), 'y se guarda como PDF');
   await look(a, 'recibo-pdf');
-  const [tab] = await Promise.all([
-    a.context().waitForEvent('page'),
-    visible(a.getByText('Ver recibo')).last().click(),
-  ]);
+  const [tab] = await Promise.all([a.context().waitForEvent('page'), visible(a.getByText('Ver tique')).last().click()]);
   await tab.waitForURL(/sign/);
   check(/RECIBO DE PRUEBA/.test(await tab.content()), 'el recibo se abre en otra pestaña');
   await tab.close();
-  const remove = visible(a.getByText('Borrar recibo', { exact: true })).last();
+  const remove = visible(a.getByText('Borrar tique', { exact: true })).last();
   await remove.click();
   await a.waitForTimeout(700);
   check(q(`select receipt_path is not null from expenses where id='${compra}'`) === 't', 'el primer toque solo avisa');

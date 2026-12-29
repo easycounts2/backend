@@ -113,10 +113,10 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
     'Choose a category or a child (the general split is in Settings)',
   'Elige una divisa distinta de la del grupo': "Choose a currency other than the group's",
   'Esa persona no pertenece al grupo': "That person isn't in the group",
-  'Esa preaprobación no está aprobada': "That pre-approval hasn't been approved",
-  'Esa preaprobación no existe': "That pre-approval doesn't exist",
-  'Esa preaprobación ya está decidida': 'That pre-approval has already been decided',
-  'Esa preaprobación ya se usó en otro gasto': 'That pre-approval has already been used for another expense',
+  'Esa preaprobación no está aprobada': "That approval hasn't been given",
+  'Esa preaprobación no existe': "That approval doesn't exist",
+  'Esa preaprobación ya está decidida': 'That approval has already been decided',
+  'Esa preaprobación ya se usó en otro gasto': 'That approval has already been used for another expense',
   'Esa regla no existe': "That rule doesn't exist",
   'Escribe la respuesta': 'Write the answer',
   'Escribe quién es (por ejemplo, «Mediadora Laura Gómez»)': 'Say who it is (for example, "Mediator Laura Gómez")',
@@ -188,7 +188,7 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'No puedes cerrar meses en este grupo': "You can't close months in this group",
   'No puedes decidir en este grupo': "You can't decide in this group",
   'No puedes invitar con ese rol': "You can't invite with that role",
-  'No puedes pedir preaprobaciones en este grupo': "You can't ask for pre-approvals in this group",
+  'No puedes pedir preaprobaciones en este grupo': "You can't ask for approvals in this group",
   'No puedes proponer accesos en este grupo': "You can't propose access in this group",
   'No puedes quitar a esta persona': "You can't remove this person",
   'No puedes registrar pagos en este grupo': "You can't record payments in this group",
@@ -253,6 +253,26 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
     "There's already a proposed or active access: revoke it before creating another",
 };
 
+/** El servidor llama «recibo» y «preaprobación» a lo que en la app son «tique» y «permiso». */
+const SAID_ES: Record<string, string> = {
+  'Ha borrado el recibo que subió.': 'Ha borrado el tique que subió.',
+  'Solo puede borrar un recibo quien lo subió': 'Solo puede borrar un tique quien lo subió',
+  'Venció el plazo para adjuntar el recibo: ahora pide permiso.':
+    'Venció el plazo para adjuntar el tique: ahora pide permiso.',
+  'Ruta de recibo no válida': 'Ruta de tique no válida',
+  'El recibo no se ha subido': 'El tique no se ha subido',
+  'El recibo ya forma parte de lo que se ha aceptado: se puede cambiar, pero no quitar':
+    'El tique ya forma parte de lo que se ha aceptado: se puede cambiar, pero no quitar',
+  'Indica en cuántos días hay que adjuntar el recibo': 'Indica en cuántos días hay que adjuntar el tique',
+  'Esa preaprobación no está aprobada': 'Ese permiso no está aprobado',
+  'Esa preaprobación no existe': 'Ese permiso no existe',
+  'Esa preaprobación ya está decidida': 'Ese permiso ya está decidido',
+  'Esa preaprobación ya se usó en otro gasto': 'Ese permiso ya se usó en otro gasto',
+  'Este grupo pide preaprobación para los gastos extraordinarios':
+    'En este grupo, los gastos extraordinarios piden permiso antes',
+  'No puedes pedir preaprobaciones en este grupo': 'No puedes pedir permisos en este grupo',
+};
+
 const amount = (cents: number, locale: string) =>
   (cents / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -273,7 +293,7 @@ const PATTERNS = Object.entries(SERVER_MESSAGES_EN).map(([es, en]) => ({
 /** Un mensaje del servidor listo para enseñar. El mensaje no dice la moneda, así que el importe va sin símbolo. */
 export function serverMessage(message: string, language: Lang = appLang): string {
   const money = (s: string) => s.replace(/(-?\d+) céntimos/g, (_, c: string) => amount(Number(c), localeFor(language)));
-  if (language === 'es') return money(message);
+  if (language === 'es') return SAID_ES[message] ?? money(message);
   for (const p of PATTERNS) {
     const m = p.es.exec(message);
     if (!m) continue;

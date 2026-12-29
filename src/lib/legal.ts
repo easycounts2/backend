@@ -1,5 +1,5 @@
 /** Versión de los textos legales que se guarda con cada aceptación. Cambia cuando cambia el texto. */
-export const CONSENT_VERSION = '2026-12-27';
+export const CONSENT_VERSION = '2026-12-29';
 
 /**
  * La más antigua que sigue valiendo. Subirla obliga a todo el mundo a aceptar otra vez: se hará una sola vez,

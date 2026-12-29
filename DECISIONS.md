@@ -429,3 +429,13 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - Hasta 12 meses hacia delante: más allá, un recibo fijo es una suposición. Hacia atrás, hasta lo primero apuntado.
 - **Lo personal se filtra como un grupo más, «Personal»**, y solo aparece si hay algo apuntado en Yo. Lo ve solo su dueño: el calendario de cada grupo no lo lee. Los ingresos se ven sin restar de «Lo tuyo». Si lo personal no carga, los grupos siguen y se avisa.
 - El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.
+
+## Fase 6: diseño, textos y funciones (29/12/2026, Claude)
+
+Sergio pidió la revisión; estas elecciones son de Claude y se deshacen cambiando `es.ts` y `en.ts` (salvo donde se dice).
+
+- **Una palabra para cada cosa.** «Recibo» es lo fijo (luz, alquiler) y «tique», la foto o el PDF de una compra. «Permiso» sustituye a «preaprobación». «Correo» sustituye a «email». La pantalla «Gastos recurrentes» es «Recibos fijos»; el interruptor del formulario sigue siendo «Gasto recurrente», que es como lo pidió Sergio. El servidor conserva sus mensajes: `serverMessages.ts` los traduce al enseñarlos. Los textos legales, el ZIP de datos y la frase cerrada «Falta el recibo» (la valida el servidor) no cambian.
+- **Sin «deber» ni «deuda» al hablar de una persona:** «te toca poner», «a tu favor», «Ponen / Reciben». «Nadie debe nada» se queda: es una buena noticia.
+- **Tú eres «Tú».** En saldos y paneles nadie lee su nombre en tercera persona: «Marcos te paga».
+- **Actividad no repite:** lo que te toca decidir sale arriba y ya no vuelve a salir en «Lo último apuntado».
+- **La política de privacidad nombra las finanzas personales y las metas.** Sube `CONSENT_VERSION`, no `OLDEST_VALID_VERSION`: nadie tiene que volver a aceptar. Sigue siendo provisional hasta que la vea un abogado.

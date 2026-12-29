@@ -133,3 +133,20 @@ Qué se ha comprobado, cómo y con qué resultado. Solo entra lo que se ha ejecu
 - Cambiar el correo con mensajes reales, adjuntar y abrir un PDF en un iPhone real.
 - Sin conexión en un iPhone real con la web instalada: iOS puede borrar la copia si no se abre en semanas.
 - De la rama `infra-confianza`: la app con sesión iniciada contra la base ya migrada, `cf-connecting-ip` real, el trabajador de la bandeja con un móvil (la respuesta de Expo se contrastó con su documentación el 24/12: un aviso suelto se habría leído como fallo y repetido), y restaurar una copia en un proyecto de Supabase. No la ha revisado nadie que no la haya escrito.
+
+## Fase 6: revisión final (29/12/2026)
+
+Datos inventados, en local. Rama `revision-final`.
+
+| Qué                                                                                          | Resultado                                                                                                                                        |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run check`                                                                              | Verde                                                                                                                                            |
+| Recorridos de dos personas (los 23 guiones de `scripts/e2e/run.sh`) e inglés                 | Verde, pasados por partes: dos se corrigieron (buscaban «Email» y un número fijo de avisos) y se repitieron                                      |
+| Consultas contra PostgREST                                                                   | 48 consultas y 84 llamadas, bien                                                                                                                 |
+| 116 vistas en móvil (390 px), con axe AA                                                     | Sin desbordes, sin errores y sin incidencias. Antes: 1 de accesibilidad (texto legal)                                                            |
+| Oscuro (39 vistas cambiadas) con axe AA; 320 px (38); inglés (39); tableta y escritorio (18) | Sin desbordes ni incidencias. En inglés, «Edit» mide 31 px de ancho por 48 de alto                                                               |
+| Error y espera en 22 pantallas                                                               | Todas explican el fallo y dejan reintentar                                                                                                       |
+| `revision.cjs extremos` y `axe`, `calendario.cjs`, `portada.cjs`                             | Verde                                                                                                                                            |
+| Supabase real, solo lectura                                                                  | 49 migraciones aplicadas, las mismas que en el repo. Ninguna función desplegada (`bandeja`, cobro). Protección de contraseñas filtradas, apagada |
+
+**Sin probar:** móvil real (teclado sobre «Movimientos», 60 fps, Safari), lector de pantalla, y el tipo de cambio de Frankfurter, que este entorno no alcanza.

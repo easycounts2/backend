@@ -26,6 +26,12 @@ describe('mensajes del servidor', () => {
     expect(serverMessage(raw, 'en')).toBe("The split (84.20) doesn't match the total (1,234.56)");
   });
 
+  it('en castellano, el recibo de una compra es «tique» y la preaprobación, «permiso», como en las pantallas', () => {
+    const shown = [...raised, 'Ha borrado el recibo que subió.'].map((m) => serverMessage(m, 'es'));
+    expect(shown.filter((m) => /recibo |recibo:|preaprobaci/i.test(m))).toEqual([]);
+    expect(serverMessage('Ha borrado el recibo que subió.', 'es')).toBe('Ha borrado el tique que subió.');
+  });
+
   it('en inglés salen en inglés, y lo desconocido se enseña tal cual', () => {
     expect(serverMessage('Ese gasto no existe', 'en')).toBe("That expense doesn't exist");
     expect(serverMessage('Los porcentajes deben sumar 100 % (ahora suman 90)', 'en')).toBe(

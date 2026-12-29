@@ -84,7 +84,7 @@ export default function GroupYear() {
       {head}
       <OfflineNotice since={ledger.offlineSince} />
       <Text variant="display" accessibilityRole="header">
-        {s.year.title(year)}
+        {s.year.open}
       </Text>
       {years.length > 1 ? (
         <ChipGroup
