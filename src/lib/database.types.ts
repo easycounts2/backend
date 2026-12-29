@@ -1264,6 +1264,7 @@ export type Database = {
       confirmar_liquidacion: { Args: { p_settlement: string }; Returns: undefined };
       crear_grupo: {
         Args: {
+          p_client_key?: string;
           p_currency?: string;
           p_kind?: Database['public']['Enums']['group_kind'];
           p_name: string;

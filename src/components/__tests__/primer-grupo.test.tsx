@@ -17,6 +17,7 @@ jest.mock('expo-router', () => ({
   },
   useLocalSearchParams: () => ({}),
 }));
+jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual('crypto').randomUUID() }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ session: { user: { id: 'u' } } }) }));
 jest.mock('@/lib/profile', () => ({
   useProfile: () => ({ profile: { display_name: 'Ana', default_currency: 'EUR' } }),
@@ -26,6 +27,7 @@ jest.mock('@/features/groups/api', () => ({
   groupErrorMessage: (e: Error) => e.message,
 }));
 const f = t.firstGroup;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
 beforeEach(async () => {
@@ -59,6 +61,7 @@ it('el sitio de la otra persona nunca lleva el nombre del grupo, y acaba invitan
     kind: 'piso',
     currency: 'EUR',
     requiresApproval: false,
+    clientKey: expect.stringMatching(UUID),
   });
   expect(screen.getByLabelText(`${f.and} ${f.others.piso}`)).toBeTruthy();
   expect(mockPush).not.toHaveBeenCalled();
@@ -144,4 +147,25 @@ it('si falla al crear, se queda en el nombre y lo explica', async () => {
   // Sin «Saltar», un fallo no puede dejar a nadie encerrado.
   await press(f.seeGroups);
   expect(mockDismiss).toHaveBeenCalledWith('/');
+});
+
+it('reintentar es el mismo envío: misma clave aunque cambie el nombre o se vuelva atrás, y una distinta por grupo', async () => {
+  mockCreate.mockRejectedValueOnce(new Error('Sin conexión')).mockRejectedValueOnce(new Error('Sin conexión'));
+  await pick('pareja');
+  await pick('piso');
+  await press(f.next);
+  await press(f.submitMany(2));
+  expect(await screen.findByText('Sin conexión')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText(t.groups.kinds.pareja), 'Nosotros');
+  await press(f.back);
+  await press(f.next);
+  await press(f.submitMany(2));
+  expect(await screen.findByText('Sin conexión')).toBeTruthy();
+  await press(f.submitMany(2));
+  await waitFor(() => expect(screen.getByText(f.doneMany(2))).toBeTruthy());
+  const sent = mockCreate.mock.calls.map(([g]) => [g.kind, g.clientKey]);
+  expect(sent.map(([kind]) => kind)).toEqual(['pareja', 'pareja', 'pareja', 'piso']);
+  expect(sent[0][1]).toMatch(UUID);
+  expect(new Set(sent.slice(0, 3).map(([, key]) => key)).size).toBe(1);
+  expect(sent[3][1]).not.toBe(sent[0][1]);
 });

@@ -62,6 +62,8 @@ export async function createGroup(input: {
   kind: GroupKind;
   currency: string;
   requiresApproval?: boolean;
+  /** La misma en cada reintento: si se perdió la respuesta, devuelve el grupo ya creado en vez de otro. */
+  clientKey: string;
 }): Promise<string> {
   return run(
     db().rpc('crear_grupo', {
@@ -69,6 +71,7 @@ export async function createGroup(input: {
       p_kind: input.kind,
       p_currency: input.currency,
       p_requires_approval: input.requiresApproval,
+      p_client_key: input.clientKey,
     }),
   ) as Promise<string>;
 }

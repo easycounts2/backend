@@ -203,7 +203,7 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 - **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). La cuarta, Finanzas personales, aparece cuando exista.
 - **El botón dice qué falta** («Elige al menos una opción») y cada opción lleva su icono (Claude, 28/12, del prototipo de Lovable que pidió Sergio). Los iconos son los del kit, no los de barras del prototipo: dos barras iguales ya significan «al día» (`DISENO.md` §0.2). Revertir: `pickOne` e `icon` en `primer-grupo.tsx`.
 - **Con varios grupos se acaba en la lista** y no invitando: invitar pide elegir a cuál (Claude). Con uno, todo sigue igual.
-- **Pendiente:** si el grupo se crea pero la respuesta se pierde, reintentar crea otro. Ya pasaba; se arregla con una clave de cliente, que pide migración.
+- **Reintentar no duplica** (paso 3, confirmado por Sergio el 28/12). Cada grupo lleva una clave de cliente, también en «Nuevo grupo». Detalles de Claude: si se perdió la respuesta y se cambia el nombre, vale el último, salvo que ya haya entrado alguien, haya gastos o se haya cambiado en Ajustes; la clave se guarda aparte del grupo, donde nadie la lee. Límites: la clave vive en la pantalla, así que si se recarga la app tras el fallo y se crea otra vez, sí salen dos; si el grupo se creó sin que la app lo supiera y se vuelve atrás a quitarlo, sigue en la lista.
 
 ## Vercel en el plan gratuito (27/12/2026)
 

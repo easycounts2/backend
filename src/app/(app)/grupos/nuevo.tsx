@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
@@ -25,6 +26,7 @@ export default function NewGroup() {
   const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [approval, setApproval] = useState<boolean | null>(null);
   const [code, setCode] = useState('');
+  const [clientKey] = useState(() => Crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requiresApproval = approval ?? kind === 'coparentalidad';
@@ -39,7 +41,7 @@ export default function NewGroup() {
     setBusy(true);
     setError(null);
     try {
-      const id = await createGroup({ name: finalName, kind, currency, requiresApproval });
+      const id = await createGroup({ name: finalName, kind, currency, requiresApproval, clientKey });
       // Un código que no vale no impide crear el grupo: el grupo ya existe y no se pierde nada.
       if (referral) await redeemReferral(id, referral).catch(() => undefined);
       void Promise.all([analytics.isFirst('group_created'), filmStore.outcome(session?.user.id)])
