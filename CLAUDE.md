@@ -42,3 +42,6 @@ También decide él, con Jorge, titular de cuentas, precios, nombre y qué públ
 `PROGRESS.md` estado y siguiente paso · `DECISIONS.md` qué se decidió y quién · `REVIEW.md` qué es fallar · `TASTE.md` gusto con
 ejemplos · `DISENO.md` sistema visual completo · `docs/REGLAS_PRODUCTO.md` reglas de
 producto, se aplican siempre · `QA.md` evidencia · `docs/TRABAJO.md` brief y cierre de tareas.
+
+**Cómo leerlos:** cada línea leída se vuelve a pagar en todos los pasos siguientes. Busca primero (`grep -n`) y lee solo el apartado; ninguno
+de estos archivos se lee entero salvo `PROGRESS.md`. Lo antiguo está en `docs/historial/`. Al cerrar, `QA.md` lleva una fila breve.
