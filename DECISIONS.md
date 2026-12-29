@@ -328,6 +328,7 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 
 ## La puerta a «Movimientos», en Actividad (29/12/2026, Sergio)
 
+- **Segunda versión el mismo día (Sergio):** la primera era grande, azul maciza y arriba. Ahora es literalmente el botón «Añadir gasto», abajo y con el fondo casi transparente. «Con datos de ejemplo» ya no cabe en el botón: lo dice el lector de pantalla y, nada más entrar, el aviso «MODO DEMO». Sustituye a lo que sigue sobre el aspecto.
 - **Se entra por un botón en Actividad,** translúcido, con profundidad contenida y movimiento. Sergio pidió publicarlo directamente.
 - De Claude: sin pestaña propia, porque dos entradas al mismo sitio se pisan; la ruta `/movimientos` no cambia y «Volver» deja en Actividad. Para recuperar la pestaña, volver a poner `Tabs.Screen name="movimientos"` y mover allí la pantalla.
 - De Claude: el botón dice «Con datos de ejemplo» mientras no haya banco. Con `BANK_READY`, «Tu banco, solo para ti».

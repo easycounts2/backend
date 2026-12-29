@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
-import { MovementsDoor } from '@/components/MovementsDoor';
+import { DOOR_SPACE, MovementsDoor } from '@/components/MovementsDoor';
 import { ListRow, MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
 import { SHOW_MOVEMENTS } from '@/features/bank/available';
 import { expenseErrorMessage, type InboxItem, listInbox } from '@/features/expenses/api';
@@ -95,7 +95,7 @@ export default function Activity() {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, SHOW_MOVEMENTS && styles.clear]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -113,7 +113,6 @@ export default function Activity() {
           {/* Abierto mientras algo te espera; entero cuando no. */}
           <Mark size={76} apart={toDecide.length ? 0.8 : 0} />
         </View>
-        {SHOW_MOVEMENTS ? <MovementsDoor /> : null}
         <Notice message={error} />
         {loading && !toDecide.length && !recent.length ? <SkeletonList rows={2} /> : null}
         {empty ? <EmptyState title={a.emptyTitle} body={a.emptyBody} action={start} /> : null}
@@ -198,6 +197,7 @@ export default function Activity() {
           </Section>
         ) : null}
       </ScrollView>
+      {SHOW_MOVEMENTS ? <MovementsDoor /> : null}
     </SafeAreaView>
   );
 }
@@ -205,6 +205,8 @@ export default function Activity() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: space.xl, gap: space.xl, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  // Lo último de la lista se puede subir por encima del botón que flota.
+  clear: { paddingBottom: DOOR_SPACE + space.lg },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88, paddingVertical: space.md },
   flex: { flex: 1, gap: 2 },
