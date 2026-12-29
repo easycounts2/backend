@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>easycounts en el móvil</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--fondo:#dce9fa;--tinta:#111b2e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--fondo);color:var(--tinta);font:500 14px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#mandos{display:flex;gap:8px;justify-content:center;align-items:center;padding:10px;flex:none}
+select,button{font:inherit;color:inherit;background:#f6f9fd;border:1px solid #97c9fd;border-radius:12px;height:44px;padding:0 14px;cursor:pointer}
+:focus-visible{outline:2px solid #0d6ad7;outline-offset:2px}
+#escala{min-width:52px;font-variant-numeric:tabular-nums}
+#mesa{flex:1;min-height:0;overflow:auto;display:flex;padding:0 12px 12px}
+#hueco{margin:auto;position:relative;flex:none}
+#movil{position:absolute;left:0;top:0;transform-origin:0 0;background:#0c0e12;box-shadow:inset 0 0 0 2px #6d727b,inset 0 0 0 4px #23262c,0 24px 50px -18px rgba(17,58,120,.55)}
+.boton{position:absolute;width:4px;background:#5b606a;border-radius:2px}
+#pantalla{position:absolute;overflow:hidden;background:var(--app,#f6f9fd);color:var(--letra,#111b2e)}
+#estado{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+#estado svg{display:block;height:13px;width:auto}
+#camara{position:absolute;left:50%;transform:translateX(-50%);background:#000}
+iframe{position:absolute;left:0;border:0;width:100%;background:var(--app,#f6f9fd)}
+#gesto{position:absolute;left:50%;transform:translateX(-50%);background:currentColor;border-radius:9px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="mandos">
+  <select id="modelo" aria-label="Modelo de móvil"></select>
+  <button id="tamano" type="button"></button>
+  <button id="recargar" type="button">Recargar</button>
+  <span id="escala" aria-live="polite"></span>
+</div>
+<div id="mesa"><div id="hueco"><div id="movil">
+  <div id="pantalla">
+    <iframe id="app" title="easycounts" src="/"></iframe>
+    <div id="estado" aria-hidden="true"><span id="hora"></span>
+      <svg viewBox="0 0 78 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.5" width="3" height="7.5" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M25 4.4a11 11 0 0 1 15 0l-1.6 1.7a8.600 8.600 0 0 0-11.800 0zM28 7.500a6.700 6.700 0 0 1 9 0l-1.700 1.700a4.300 4.300 0 0 0-5.600 0zM32.500 12.700l-2-2a2.900 2.900 0 0 1 4 0z"/><rect x="48.500" y=".5" width="24" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="50.500" y="2.500" width="20" height="8" rx="2"/><path d="M74.500 4.500c1.500.6 1.500 3.400 0 4z" opacity=".5"/></svg>
+    </div>
+    <div id="camara" aria-hidden="true"></div>
+    <div id="gesto" aria-hidden="true"></div>
+  </div>
+</div></div></div>
+<script>
+// Medidas en puntos (CSS px): ancho, alto, barra de estado, margen inferior y radio de la pantalla.
+const MODELOS = {
+  iphone16: { nombre: 'iPhone 15 / 16', w: 393, h: 852, arriba: 59, abajo: 34, radio: 55, camara: [126, 37, 11] },
+  iphone16pro: { nombre: 'iPhone 16 Pro', w: 402, h: 874, arriba: 62, abajo: 34, radio: 62, camara: [126, 37, 14] },
+  iphonemax: { nombre: 'iPhone 16 Pro Max', w: 440, h: 956, arriba: 62, abajo: 34, radio: 62, camara: [126, 37, 14] },
+  android: { nombre: 'Android (412 × 915)', w: 412, h: 915, arriba: 40, abajo: 24, radio: 42, camara: [20, 20, 10] },
+};
+const BORDE = 12;
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+let real = false;
+for (const [id, m] of Object.entries(MODELOS)) $('modelo').add(new Option(m.nombre, id));
+
+const actual = () => MODELOS[$('modelo').value];
+const medir = () => {
+  const m = actual(), W = m.w + BORDE * 2, H = m.h + BORDE * 2;
+  const e = real ? 1 : Math.min(1, (innerHeight - $('mandos').offsetHeight - 12) / H, (innerWidth - 24) / W);
+  $('hueco').style.cssText = `width:${W * e}px;height:${H * e}px`;
+  $('movil').style.transform = e === 1 ? 'none' : `scale(${e})`;
+  $('escala').textContent = `${Math.round(e * 100)} %`;
+  $('tamano').textContent = real ? 'Ajustar a la ventana' : 'Tamaño 100 %';
+};
+const vestir = () => {
+  const m = actual(), iphone = $('modelo').value !== 'android', [cw, ch, cy] = m.camara;
+  Object.assign($('movil').style, { width: `${m.w + BORDE * 2}px`, height: `${m.h + BORDE * 2}px`, borderRadius: `${m.radio + BORDE}px` });
+  Object.assign($('pantalla').style, { left: `${BORDE}px`, top: `${BORDE}px`, width: `${m.w}px`, height: `${m.h}px`, borderRadius: `${m.radio}px` });
+  // La app instalada empieza debajo de la barra de estado y llega hasta el borde de abajo.
+  Object.assign(app.style, { top: `${m.arriba}px`, height: `${m.h - m.arriba}px` });
+  Object.assign($('estado').style, { height: `${m.arriba}px`, padding: iphone ? '4px 30px 0 50px' : '0 22px', fontSize: iphone ? '17px' : '14px' });
+  Object.assign($('camara').style, { width: `${cw}px`, height: `${ch}px`, top: `${cy}px`, borderRadius: `${ch}px` });
+  Object.assign($('gesto').style, { width: iphone ? '139px' : '108px', height: iphone ? '5px' : '4px', bottom: iphone ? '8px' : '10px' });
+  document.querySelectorAll('.boton').forEach((b) => b.remove());
+  const botones = iphone ? [['left', 118, 32], ['left', 178, 62], ['left', 254, 62], ['right', 200, 100]] : [['right', 170, 96], ['right', 300, 56]];
+  for (const [lado, top, alto] of botones) {
+    const b = document.createElement('i');
+    b.className = 'boton';
+    b.style.cssText = `${lado}:-3px;top:${top}px;height:${alto}px`;
+    $('movil').append(b);
+  }
+  margenes();
+  medir();
+};
+// Dentro de un marco el navegador da márgenes seguros de 0: se ponen los del móvil. Y sin barras de ordenador.
+const margenes = () => {
+  const d = app.contentDocument;
+  if (!d?.head) return;
+  let s = d.getElementById('vista-movil');
+  if (!s) { s = d.createElement('style'); s.id = 'vista-movil'; d.head.append(s); }
+  s.textContent = `*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}body>div[style*="safe-area-inset-bottom"]{padding-bottom:${actual().abajo}px!important}`;
+};
+// La barra de estado toma el color de la pantalla que tiene debajo.
+const color = () => {
+  const d = app.contentDocument, v = app.contentWindow;
+  if (!d?.body) return;
+  let el = d.elementFromPoint(actual().w / 2, 1), c = '';
+  for (; el; el = el.parentElement) {
+    c = v.getComputedStyle(el).backgroundColor;
+    if (/^rgb\(/.test(c)) break;
+    c = '';
+  }
+  c ||= v.getComputedStyle(d.body).backgroundColor;
+  const [r, g, b] = (c.match(/[\d.]+/g) ?? [255, 255, 255]).map(Number);
+  $('pantalla').style.setProperty('--app', c);
+  $('pantalla').style.setProperty('--letra', r * 0.299 + g * 0.587 + b * 0.114 > 140 ? '#111b2e' : '#f6f9fd');
+};
+const reloj = () => { $('hora').textContent = new Date().toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' }); };
+
+app.addEventListener('load', () => { margenes(); color(); });
+$('modelo').addEventListener('change', vestir);
+$('tamano').addEventListener('click', () => { real = !real; medir(); });
+$('recargar').addEventListener('click', () => app.contentWindow.location.reload());
+addEventListener('resize', medir);
+setInterval(() => { reloj(); color(); }, 500);
+reloj();
+vestir();
+</script>
+</body>
+</html>
