@@ -389,3 +389,11 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
 - El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude).
 - **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
+
+## «Movimientos» se abre desde «+» (29/12/2026)
+
+- **Sergio:** el «+» mantiene abajo el botón «Movimientos», como en producción. Sale de Actividad, para no tener dos puertas al mismo sitio (Claude).
+- De Claude: con el gasto en blanco, abajo está «Movimientos»; en cuanto se escribe algo, «Guardar gasto» ocupa ese sitio. Así hay una sola acción abajo y nunca se pierde lo escrito. Para tenerlos a la vez, pintar los dos en `dock` de `gasto/nuevo.tsx`.
+- De Claude: el botón va en la barra y no flotando. Flotando quedaba encima del anillo y el texto no se leía (visto en captura).
+- De Claude: un movimiento se reparte como un gasto a mano: con el reparto acordado del grupo si está completo y, si no, a partes iguales. Antes iba siempre a partes iguales, también en un grupo 70/30. Vuelta atrás: `shareSplit` en `src/features/bank/share.ts`.
+- Si «+» se abre dentro de un grupo, ese grupo va ya elegido al compartir. Con datos de ejemplo no se nota: solo valen los grupos de ejemplo.

@@ -59,7 +59,7 @@ const check = (ok, what) => {
     const alto = p.viewportSize().height;
     check(caja.height <= 48 && caja.y > alto * 0.7, `${name}: botón fino (${caja.height} px) y abajo`);
     await puerta.dblclick();
-    await p.waitForURL(/\/movimientos$/);
+    await p.waitForURL(/\/movimientos(\?|$)/);
     await p.getByText(/^MODO DEMO/).waitFor();
     await p.getByRole('button', { name: 'Atrás', exact: true }).last().click();
     await p.waitForURL(/\/gasto\/nuevo/);
