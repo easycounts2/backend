@@ -48,6 +48,7 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 - **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Mi dinero, «+», Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
 - **«+»**: círculo azul que asoma 14 px sobre la línea del menú; en escritorio, arriba del lateral. Dentro de un grupo apunta ahí; fuera, en el último usado, a la vista y cambiable. Sin cuenta no está. Apuntando ya un gasto, descansa.
 - **Portada de grupo** (`src/features/home`): la misma forma para todos los tipos. Quiénes y fecha, cuatro pestañas, mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. Qué lleva cada tipo, en `template.ts`:
+- **Plantillas** (`template.ts`): cada tipo tiene pestañas y tarjetas propias. «Tu parte» lleva dos barras de 6 px, la tuya arriba y la de los demás abajo, con longitud proporcional. Titular `display`; `title` a menos de 360 px. En claro, las tarjetas no llevan borde.
 
 | Tipo | Pestañas | Tarjetas |
 | --- | --- | --- |
