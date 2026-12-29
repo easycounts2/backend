@@ -21,7 +21,7 @@ import { space } from '@/theme';
 type Field = 'name' | 'email' | 'password';
 
 /**
- * Tres campos, la edad y un botón. Lo opcional (novedades, métricas) no se pregunta: se activa en Perfil.
+ * Tres campos, la edad y un botón. Lo opcional (novedades, métricas) no se pregunta: se activa en Ajustes.
  * El símbolo de la cabecera sigue su camino hasta la película.
  */
 export default function SignUp() {

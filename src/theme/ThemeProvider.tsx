@@ -6,7 +6,7 @@ import { useTopEdge } from '@/lib/topEdge';
 
 import { Palette, palettes, THEME_KEY } from './tokens';
 
-/** Lo que elige la persona en Perfil: seguir al sistema o forzar claro/oscuro. */
+/** Lo que elige la persona en Ajustes: seguir al sistema o forzar claro/oscuro. */
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 interface ThemeValue {

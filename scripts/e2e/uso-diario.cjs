@@ -188,7 +188,7 @@ async function look(p, name) {
   check(q(`select receipt_path is null from expenses where id='${compra}'`) === 't', 'el segundo lo borra');
 
   console.log('\n== Correo e idioma');
-  await a.goto(`${BASE}/perfil`);
+  await a.goto(`${BASE}/ajustes`);
   await visible(a.getByText('Cambiar correo')).last().click();
   await a.waitForURL(/correo/);
   await field(a, 'Correo nuevo').fill('ANA@prueba.es');
@@ -198,14 +198,14 @@ async function look(p, name) {
   await button(a, 'Enviar enlace').click();
   check(await sees(a, /Hasta entonces sigues entrando con ana@prueba\.es/), 'no dice que ya ha cambiado');
   await look(a, 'correo');
-  await a.goto(`${BASE}/perfil`);
+  await a.goto(`${BASE}/ajustes`);
   await visible(a.getByRole('radio', { name: 'English' }))
     .last()
     .click();
-  check(await sees(a, 'Profile', 25000), 'el idioma cambia al elegirlo');
+  check(await sees(a, 'Settings', 25000), 'el idioma cambia al elegirlo');
   await look(a, 'idioma');
   await a.reload();
-  check(await sees(a, 'Profile', 25000), 'y se recuerda');
+  check(await sees(a, 'Settings', 25000), 'y se recuerda');
 
   for (const [n, x] of Object.entries({ ana: a, bruno: p }))
     check(!x.errors.length, `sin errores (${n}) ${x.errors[0] ?? ''}`);

@@ -29,14 +29,14 @@ El perfil `submit` está vacío a propósito: **no se envía nada a revisión si
 | --- | --- | --- | --- |
 | Vibración (paso, sello, al día) | `src/lib/haptics.ts` | Android e iPhone en cualquier compilación EAS | Nada; solo probar en un móvil real |
 | Leer recibos en el móvil (Apple Vision / ML Kit) | `src/features/expenses/ocr.ts` | Compilaciones EAS (no Expo Go ni web) | Nada; solo probar con 10 tickets reales |
-| Avisos push | `src/lib/push.ts`, migración `20261222073909_movil_push` | Activables en Perfil | **Android:** proyecto de Firebase y `google-services.json` subido a EAS (gratis); **iPhone:** clave APNs de la cuenta Apple Developer; **envío:** función del servidor con un token de acceso de Expo guardado como secreto en Supabase (lo pone Sergio) |
+| Avisos push | `src/lib/push.ts`, migración `20261222073909_movil_push` | Activables en Ajustes | **Android:** proyecto de Firebase y `google-services.json` subido a EAS (gratis); **iPhone:** clave APNs de la cuenta Apple Developer; **envío:** función del servidor con un token de acceso de Expo guardado como secreto en Supabase (lo pone Sergio) |
 | Widgets (saldo del grupo) | No empezado | — | iPhone: objetivo nativo de WidgetKit (plugin `@bacons/apple-targets`) y App Group, que exige la cuenta Apple Developer. Android: `react-native-android-widget`. Propuesta: dejarlo para después de la beta |
 | Entrar con Apple / Google | `src/lib/authActions.ts` | Botones ocultos hasta activarlos en Supabase | Apple: Services ID + clave en Apple Developer. Google: cliente OAuth en Google Cloud. Ambos se pegan en Supabase › Auth › Providers |
 | Desbloqueo con Face ID / huella | `src/lib/appLock.ts` | Compilaciones EAS | Nada |
 
 ## Avisos push: cómo están hechos
 
-- El permiso se pide solo cuando la persona activa «Avisos en este móvil» en Perfil, nunca al abrir la app.
+- El permiso se pide solo cuando la persona activa «Avisos en este móvil» en Ajustes, nunca al abrir la app.
 - El token se guarda con `guardar_token_push`; la tabla `push_tokens` no se puede leer por la API (ni su dueño).
 - Desactivar o cerrar sesión borra el token del dispositivo. Borrar la cuenta los borra en cascada.
 - Los invitados sin cuenta no reciben push.

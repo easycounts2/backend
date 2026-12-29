@@ -26,7 +26,7 @@ html,body{background-color:var(--fondo)}
 @keyframes arranque{from{transform:translateX(0)}to{transform:translateX(var(--x,-4px))}}
 @media (prefers-reduced-motion:reduce){#arranque rect{animation:none}}`;
 
-/** El tema elegido en Perfil manda sobre el del móvil desde el primer fotograma, antes de que llegue la app. */
+/** El tema elegido en Ajustes manda sobre el del móvil desde el primer fotograma, antes de que llegue la app. */
 const THEME = `try{var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.tema=t}catch(e){}`;
 
 /**

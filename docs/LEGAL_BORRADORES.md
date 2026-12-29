@@ -55,7 +55,7 @@
 
 **Tus derechos.**
 - Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad, y retirar cualquier consentimiento.
-- Desde Perfil puedes descargar tus datos y borrar tu cuenta.
+- Desde Ajustes puedes descargar tus datos y borrar tu cuenta.
 - Para lo demás, escribe a [EMAIL DE PRIVACIDAD]. Respondemos en un mes como máximo.
 - Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
 
@@ -89,7 +89,7 @@
    - **Desistimiento.** Al empezar a usar el pase aceptas su ejecución inmediata. Con ello pierdes el derecho de desistimiento de 14 días (art. 103 m) de la Ley General para la Defensa de los Consumidores). [Revisar redacción.]
 7. **Uso aceptable.** No se permite usar easycounts para acosar, para fines ilícitos ni para intentar acceder a datos de otros grupos.
 8. **Responsabilidad.** Ponemos los medios razonables para que la app funcione y tus datos estén seguros. No respondemos de los acuerdos económicos entre las personas del grupo.
-9. **Baja.** Puedes borrar tu cuenta cuando quieras desde Perfil. Podemos cerrar cuentas que incumplan estas condiciones, con aviso previo salvo en casos graves.
+9. **Baja.** Puedes borrar tu cuenta cuando quieras desde Ajustes. Podemos cerrar cuentas que incumplan estas condiciones, con aviso previo salvo en casos graves.
 10. **Cambios.** Si cambian estas condiciones, te lo diremos en la app y tendrás que aceptarlas de nuevo.
 11. **Ley y tribunales.** Se aplica la ley española. Como consumidor, puedes acudir a los tribunales de tu domicilio.
 

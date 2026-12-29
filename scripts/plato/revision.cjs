@@ -262,7 +262,7 @@ async function borde(browser) {
     await look(page, `${name} ${colorScheme}`);
     await ctx.close();
   });
-  // Tema elegido en Perfil distinto del del móvil: bien ya sin la app (JavaScript bloqueado) y al cambiarlo en vivo.
+  // Tema elegido en Ajustes distinto del del móvil: bien ya sin la app (JavaScript bloqueado) y al cambiarlo en vivo.
   for (const [mine, colorScheme] of [
     ['dark', 'light'],
     ['light', 'dark'],
@@ -273,10 +273,10 @@ async function borde(browser) {
       env: { ...bank, 'easycounts.theme': mine },
     });
     await page.route('**/*.js', (r) => r.abort());
-    await page.goto(`${URL_}/perfil`);
+    await page.goto(`${URL_}/ajustes`);
     const early = await look(page, `arranque ${mine}`);
     await page.unroute('**/*.js');
-    await page.goto(`${URL_}/perfil`);
+    await page.goto(`${URL_}/ajustes`);
     await page.waitForTimeout(1500);
     const late = await look(page, `perfil ${mine}`);
     if (early !== late) fail(`arranque ${mine}: ${early}, con la app ${late}`);
@@ -310,6 +310,7 @@ const INNER = [
   '/movimientos/conectar',
   '/movimientos/reglas',
   '/movimientos/compartir',
+  '/ajustes',
   '/perfil/editar',
   '/perfil/contrasena',
   '/perfil/borrar-cuenta',
@@ -377,8 +378,8 @@ async function volver(browser) {
   });
   // Con historial vuelve a la pantalla de la que se vino, no al inicio.
   for (const [from, link, to] of [
-    ['/perfil', 'Tu seguridad', '/seguridad'],
-    ['/perfil', 'Política de privacidad', '/legal/privacidad'],
+    ['/ajustes', 'Tu seguridad', '/seguridad'],
+    ['/ajustes', 'Política de privacidad', '/legal/privacidad'],
     ['/grupos/piso/informe', 'Abrir la página de verificación', '/verificar'],
   ]) {
     const { ctx, page } = await open(browser, `vuelta${to.replace(/\W/g, '')}`, 'pendiente', {

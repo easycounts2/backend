@@ -122,7 +122,8 @@ const SHOTS = [
     },
   ],
   ['actividad', '/actividad'],
-  ['perfil', '/perfil'],
+  ['yo', '/perfil'],
+  ['ajustes-cuenta', '/ajustes'],
   ['perfil-discreto', '/grupos/piso', { discreet: 1 }],
   ['borrar-cuenta', '/perfil/borrar-cuenta'],
 ];

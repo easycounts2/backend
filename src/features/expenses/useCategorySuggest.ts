@@ -20,7 +20,7 @@ function parseMemory(raw: string | null): CategoryMemory {
 }
 
 /**
- * Sugerencia de categoría: activada por defecto, se apaga en Perfil y entonces se borra lo aprendido.
+ * Sugerencia de categoría: activada por defecto, se apaga en Ajustes y entonces se borra lo aprendido.
  * Lo aprendido se queda en este dispositivo; no se envía a ningún sitio.
  */
 export function useCategorySuggest() {

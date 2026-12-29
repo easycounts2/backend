@@ -60,7 +60,7 @@ Frankfurter (tipos de cambio) recibe dos monedas y una fecha: ningún dato perso
 
 | Derecho | Cómo | Probado |
 | --- | --- | --- |
-| Acceso y portabilidad | Perfil › «Descargar mis datos»; grupo: CSV, PDF e informe con todas las versiones | `myData.test.ts`, `dinero.cjs`, `registro_encadenado_test.sql` |
-| Supresión | Perfil › «Borrar mi cuenta» | `privacidad_y_borrado_test.sql`: busca el nombre y el id en **todas** las tablas. Los archivos los borra el trabajador, sin desplegar |
-| Retirar permisos | Métricas y novedades en Perfil; enlaces en el grupo; sesiones, una o todas | `fase1_cuentas_test.sql`, `seguridad.cjs` |
+| Acceso y portabilidad | Ajustes › «Descargar mis datos»; grupo: CSV, PDF e informe con todas las versiones | `myData.test.ts`, `dinero.cjs`, `registro_encadenado_test.sql` |
+| Supresión | Ajustes › «Borrar mi cuenta» | `privacidad_y_borrado_test.sql`: busca el nombre y el id en **todas** las tablas. Los archivos los borra el trabajador, sin desplegar |
+| Retirar permisos | Métricas y novedades en Ajustes; enlaces en el grupo; sesiones, una o todas | `fase1_cuentas_test.sql`, `seguridad.cjs` |
 | Desconectar el banco | Movimientos › desconectar (demo) | Con banco real habrá que repetirlo |

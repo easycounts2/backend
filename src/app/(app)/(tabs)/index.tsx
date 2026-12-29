@@ -88,7 +88,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
   );
 }
 
-/** Pestaña Grupos: solo tus grupos activos. Los archivados están en Perfil; apuntar un gasto, dentro del grupo. */
+/** Pestaña Grupos: solo tus grupos activos. Los archivados están en Ajustes; apuntar un gasto, dentro del grupo. */
 export default function Groups() {
   const { data: groups, loading, error, reload, offlineSince } = useGroups();
 

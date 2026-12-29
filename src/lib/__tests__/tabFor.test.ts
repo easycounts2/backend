@@ -8,6 +8,7 @@ describe('el menú fijo', () => {
     ['/unirse/token', 'groups'],
     ['/actividad', 'activity'],
     ['/movimientos/reglas', 'activity'],
+    ['/ajustes', 'profile'],
     ['/perfil/editar', 'profile'],
     ['/ayuda', 'profile'],
     ['/legal/privacidad', 'profile'],

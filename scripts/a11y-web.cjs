@@ -52,6 +52,7 @@ const [, , scheme = 'light', width = '390'] = process.argv;
     '/movimientos',
     '/actividad',
     '/perfil',
+    '/ajustes',
     '/perfil/editar',
     '/perfil/borrar-cuenta',
     '/legal/privacidad',

@@ -1,5 +1,5 @@
 /**
- * Avisos push en este dispositivo. Solo se pide permiso cuando la persona lo activa en Perfil,
+ * Avisos push en este dispositivo. Solo se pide permiso cuando la persona lo activa en Ajustes,
  * nunca al abrir la app. El token se guarda en Supabase (nadie lo lee por la API) y se borra al
  * desactivar o cerrar sesión. En web no hay push.
  *

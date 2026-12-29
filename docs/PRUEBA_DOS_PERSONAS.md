@@ -56,4 +56,4 @@ Al terminar, tres preguntas a B, sin comentar sus respuestas:
 
 ## Al acabar
 
-B borra su acceso en Perfil › Borrar mi cuenta. A archiva los dos grupos en sus ajustes.
+B borra su acceso en Ajustes › Borrar mi cuenta. A archiva los dos grupos en sus ajustes.

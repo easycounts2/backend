@@ -218,7 +218,15 @@ const first = (p) => p.mouse.wheel(0, -5000);
     const paths = ['', '/saldos', '/liquidar', '/invitar', '/ajustes', '/gasto/nuevo', '/buscar', '/estadisticas'];
     for (const path of [
       ...paths.map((x) => `/grupos/${g1}${x}`),
-      ...['/movimientos', '/movimientos/reglas', '/perfil/editar', '/ayuda', '/seguridad', '/legal/privacidad'],
+      ...[
+        '/movimientos',
+        '/movimientos/reglas',
+        '/ajustes',
+        '/perfil/editar',
+        '/ayuda',
+        '/seguridad',
+        '/legal/privacidad',
+      ],
     ]) {
       await p.goto(BASE + path);
       const tabs = p.getByRole('tab');
@@ -261,13 +269,29 @@ const first = (p) => p.mouse.wheel(0, -5000);
   await button(ana, 'Editar').waitFor();
   check((await ana.getByRole('button', { name: 'Editar', exact: true }).count()) === 1, 'hay una sola lista de grupos');
 
-  console.log('\n== Archivados, solo en Perfil');
+  console.log('\n== Archivados, solo en Ajustes');
   q(`update groups set archived_at = now() where id = '${g1}'`);
   await ana.goto(BASE + '/');
   await button(ana, 'Editar').waitFor();
   await ana.waitForTimeout(600);
   check((await ana.getByText(/Archivad|Casa Orden/).count()) === 0, 'un grupo archivado no sale en «Tus grupos»');
   await ana.getByRole('tab').nth(2).click();
+  const gear = button(ana, 'Ajustes');
+  await gear.waitFor();
+  const spot = await gear.boundingBox();
+  check(
+    spot.width >= 44 && spot.height >= 44 && spot.y < 120 && spot.x > ana.viewportSize().width / 2,
+    '«Ajustes» está arriba a la derecha y se toca bien',
+  );
+  check((await ana.getByText(/Cerrar sesión|Apariencia/).count()) === 0, '«Yo» no lleva ningún ajuste');
+  await look(ana, 'yo');
+  await gear.click();
+  await ana.waitForURL(/\/ajustes$/);
+  await button(ana, 'Editar perfil').waitFor();
+  await look(ana, 'ajustes');
+  await ana.getByRole('tab').nth(2).click();
+  await ana.waitForURL(/\/perfil$/);
+  await button(ana, 'Ajustes').click();
   await button(ana, 'Grupos archivados').click();
   await ana.waitForURL(/\/perfil\/archivados$/);
   await visible(ana.getByRole('button', { name: /^Casa Orden/ }))
@@ -285,7 +309,7 @@ const first = (p) => p.mouse.wheel(0, -5000);
   await visible(ana.getByRole('button', { name: /^Casa Orden/ }))
     .first()
     .waitFor();
-  check(true, 'desde Perfil se encuentra y, al recuperarlo, vuelve a la lista');
+  check(true, 'desde Ajustes se encuentra y, al recuperarlo, vuelve a la lista');
 
   for (const p of [ana, bruno, wide]) check(!p.errors.length, `sin errores de página ${p.errors.join(' | ')}`);
   q(`update groups set archived_at = now() where id in (${Object.values(id).map((x) => `'${x}'`)})`);

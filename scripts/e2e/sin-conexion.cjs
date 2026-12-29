@@ -119,7 +119,7 @@ const sees = (p, t, timeout = 12000) =>
   );
 
   await ctx.unrouteAll({ behavior: 'ignoreErrors' });
-  await p.goto(`${BASE}/perfil`);
+  await p.goto(`${BASE}/ajustes`);
   await sees(p, 'Cerrar sesión');
   await p.getByText('Cerrar sesión', { exact: true }).filter({ visible: true }).last().click();
   await p.waitForURL(/bienvenida|acceso|empezar/, { timeout: 15000 }).catch(() => undefined);
