@@ -47,7 +47,7 @@ describe('sin proveedor de banco, la app no lo promete', () => {
 
   it('«Movimientos» no es una pestaña: se entra por la puerta de Actividad', async () => {
     await show(<TabsLayout />);
-    expect(Object.keys(mockTabs)).toEqual(['index', 'dinero', 'actividad', 'perfil']);
+    expect(Object.keys(mockTabs)).toEqual(['index', 'calendario', 'actividad', 'perfil']);
   });
 
   it('la puerta dice que los datos son de ejemplo y un doble toque entra una sola vez', async () => {

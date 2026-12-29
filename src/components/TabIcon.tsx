@@ -2,7 +2,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
 
-export type TabIconName = 'groups' | 'money' | 'activity' | 'profile';
+export type TabIconName = 'groups' | 'calendar' | 'activity' | 'profile';
 
 /** Iconos de trazo propios (1,6 px, puntas redondeadas), coherentes con la marca. */
 export function TabIcon({
@@ -37,8 +37,14 @@ export function TabIcon({
           <Path d="M11 9.9h9.4M11 14.1h9.4" {...p} strokeWidth={on ? 2.8 : 1.6} />
         </>
       )}
-      {/* Tres columnas, una por cosa que mirar: tu parte, lo puesto y lo que viene. */}
-      {name === 'money' && <Path d="M5.5 19.5v-6M12 19.5v-15M18.5 19.5v-10" {...p} strokeWidth={on ? 3 : 2} />}
+      {name === 'calendar' && (
+        <>
+          <Rect x={4} y={5.5} width={16} height={14.5} rx={4} {...p} fill={on ? color : 'none'} />
+          <Path d="M8.5 3.2v4M15.5 3.2v4" {...p} />
+          {/* Las dos barras del símbolo, como dos apuntes del mes. */}
+          <Path d="M8.5 12h7M8.5 15.8h4" {...p} stroke={on ? colors.background : color} />
+        </>
+      )}
       {name === 'activity' && (
         <>
           <Path d="M6 16.8V11a6 6 0 0 1 12 0v5.8l1.5 1.7h-15zM10 21.2h4" {...p} fill={on && !dot ? color : 'none'} />

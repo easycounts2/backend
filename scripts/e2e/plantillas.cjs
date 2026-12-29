@@ -185,6 +185,7 @@ async function look(p, name) {
 
   console.log('\n== Evento');
   await p.goto(`${BASE}/grupos/${evento}`);
+  check(await sees(p, 'Aún no cuenta ningún gasto'), 'un evento tampoco va por meses');
   check((await tabNames(p)) === 'El evento,Saldos,Metas,Acuerdo', `pestañas de evento: ${await tabNames(p)}`);
   await look(p, 'evento');
   await p.goto(`${BASE}/grupos/nuevo`);
@@ -202,11 +203,21 @@ async function look(p, name) {
 
   console.log('\n== Mi dinero');
   await p.goto(BASE);
-  await menu(p).nth(1).click();
+  await menu(p).nth(3).click();
+  await p.waitForURL(/\/perfil$/);
+  await button(p, /^Mi dinero/).click();
   await p.waitForURL(/\/dinero$/);
   check(await sees(p, /Este mes te tocan/), 'dice tu parte del mes');
   check(await sees(p, 'Casa Plantilla'), 'grupo a grupo');
   await look(p, 'dinero');
+
+  console.log('\n== Calendario');
+  await p.goto(BASE);
+  await menu(p).nth(1).click();
+  await p.waitForURL(/\/calendario$/);
+  await p.getByRole('button', { name: 'Mes siguiente' }).filter({ visible: true }).last().click();
+  check(await sees(p, 'Internet'), 'los recibos de los grupos salen en el calendario de todos');
+  await look(p, 'calendario');
 
   const errors = [...p.errors, ...bruno.errors];
   check(!errors.length, `sin errores de página ${errors.join(' | ')}`);
