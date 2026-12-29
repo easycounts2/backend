@@ -117,6 +117,33 @@ const dark: Palette = {
 
 export const palettes = { light, dark } as const;
 
+/**
+ * Cristal de la puerta a «Movimientos»: una hoja translúcida (`pane`) sobre un fondo con dos barras. El texto se lee
+ * siempre sobre la mezcla; `contrast.test.ts` la calcula y exige AA también encima de las barras.
+ */
+export const glass = {
+  light: {
+    room: brand.azul,
+    bars: brand.cielo,
+    pane: 'rgba(17,58,120,0.72)',
+    edge: 'rgba(17,58,120,0.9)',
+    shine: 'inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -10px 16px -12px rgba(17,27,46,0.55)',
+    ink: '#FFFFFF',
+    inkSoft: brand.bruma,
+    low: '#7C9CC8',
+  },
+  dark: {
+    room: '#24508C',
+    bars: brand.cielo,
+    pane: 'rgba(18,29,49,0.62)',
+    edge: 'rgba(151,201,253,0.55)',
+    shine: 'inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -10px 16px -12px rgba(0,0,0,0.6)',
+    ink: '#EDF3FB',
+    inkSoft: '#D3DDEC',
+    low: '#5F7FA8',
+  },
+} as const;
+
 /** Escala de espaciado en múltiplos de 4. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 

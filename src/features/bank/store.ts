@@ -28,6 +28,9 @@ export const bankStore = {
   setInbox: (userId: string, s: InboxState) => AsyncStorage.setItem(key(userId, 'inbox'), JSON.stringify(s)),
   getRules: (userId: string) => read<ShareRule[]>(key(userId, 'rules'), []),
   setRules: (userId: string, r: ShareRule[]) => AsyncStorage.setItem(key(userId, 'rules'), JSON.stringify(r)),
+  /** Quien quitó los datos de ejemplo no los vuelve a encontrar puestos. */
+  getSampleOff: (userId: string) => read<boolean>(key(userId, 'sampleOff'), false),
+  setSampleOff: (userId: string, off: boolean) => AsyncStorage.setItem(key(userId, 'sampleOff'), JSON.stringify(off)),
   /** Desconectar borra del dispositivo la conexión, la bandeja y las reglas. Los gastos ya compartidos siguen en sus grupos. */
   async clear(userId: string) {
     await AsyncStorage.multiRemove([key(userId, 'connection'), key(userId, 'inbox'), key(userId, 'rules')]);

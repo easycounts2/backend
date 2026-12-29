@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DemoBanner } from '@/components/DemoBanner';
 import { Mark, useMarkSize } from '@/components/brand';
 import {
   Amount,
@@ -18,6 +19,7 @@ import {
   TextField,
 } from '@/components/ui';
 import { type CurrencyCode, splitExpense } from '@/domain';
+import { useShareGroups } from '@/features/bank/demoGroups';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
 import { sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
@@ -26,7 +28,6 @@ import { expenseErrorMessage } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
 import { formatDateEs } from '@/features/expenses/rules';
 import { useAgreement } from '@/features/expenses/useAgreement';
-import { useGroups } from '@/features/groups/hooks';
 import { canWrite, myMember } from '@/features/groups/rules';
 import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { t } from '@/i18n';
@@ -41,7 +42,7 @@ export default function ShareMovement() {
   const { tx: txId, group: suggestedGroup } = useLocalSearchParams<{ tx: string; group?: string }>();
   const bank = useBank();
   const size = Math.min(useMarkSize(460), 300);
-  const { data: groups, loading: loadingGroups } = useGroups();
+  const { data: groups, loading: loadingGroups } = useShareGroups(bank);
   const [groupId, setGroupId] = useState<string | null>(suggestedGroup ?? null);
   const [concept, setConcept] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,9 +60,10 @@ export default function ShareMovement() {
   }, [done]);
 
   const userId = bank.userId;
+  const demo = bank.connection?.mode === 'demo';
   const writable = groups.filter((g) => !g.archived_at && canWrite(myMember(g, userId)?.role));
   const group = writable.find((g) => g.id === (groupId ?? (writable.length === 1 ? writable[0].id : null)));
-  const { agreement } = useAgreement(group?.id);
+  const { agreement } = useAgreement(demo ? undefined : group?.id);
 
   const tx = bank.transactions.find((x) => x.id === txId);
   if (bank.loading || bank.syncing || loadingGroups) {
@@ -80,17 +82,20 @@ export default function ShareMovement() {
         <Text variant="display" accessibilityRole="header" accessibilityLiveRegion="polite">
           {s.done}
         </Text>
+        {demo ? <Text>{t.movements.sample.shared}</Text> : null}
         <Mark size={200} settle />
         <Notice tone={notice?.tone ?? 'info'} message={notice?.message} />
-        <Button
-          label={s.seeExpense}
-          onPress={() =>
-            router.replace({
-              pathname: '/grupos/[id]/gasto/[expenseId]',
-              params: { id: done.groupId, expenseId: done.expenseId },
-            })
-          }
-        />
+        {demo ? null : (
+          <Button
+            label={s.seeExpense}
+            onPress={() =>
+              router.replace({
+                pathname: '/grupos/[id]/gasto/[expenseId]',
+                params: { id: done.groupId, expenseId: done.expenseId },
+              })
+            }
+          />
+        )}
         {left > 0 ? <Button label={s.undo(left)} variant="ghost" loading={busy} onPress={undo} /> : null}
         {tx && bank.inbox.shared[tx.id] ? (
           <Button
@@ -108,7 +113,7 @@ export default function ShareMovement() {
             }
           />
         ) : null}
-        <Button label={t.common.back} variant="ghost" onPress={() => goBackOr('/movimientos')} />
+        <Button label={t.common.back} variant={demo ? 'primary' : 'ghost'} onPress={() => goBackOr('/movimientos')} />
       </Screen>
     );
   }
@@ -157,7 +162,7 @@ export default function ShareMovement() {
     setBusy(true);
     try {
       await bank.saveInbox(await unshareTransaction(userId, tx.id, done.expenseId, s.undoReason));
-      setNotice({ message: s.undone, tone: 'info' });
+      setNotice({ message: demo ? t.movements.sample.undone : s.undone, tone: 'info' });
       setDone({ ...done, until: 0 });
     } catch (e) {
       setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
@@ -181,6 +186,7 @@ export default function ShareMovement() {
       <Text variant="display" accessibilityRole="header">
         {s.title}
       </Text>
+      {demo ? <DemoBanner /> : null}
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 
       {writable.length === 0 ? (

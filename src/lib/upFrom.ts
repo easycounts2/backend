@@ -9,6 +9,7 @@ export function upFrom(routeName: string, params: Record<string, unknown> | unde
   const id = typeof params?.id === 'string' ? params.id : undefined;
   if (id && routeName.startsWith('grupos/[id]/') && routeName !== 'grupos/[id]/index') return `/grupos/${id}`;
   if (routeName.startsWith('perfil/')) return '/perfil';
+  if (routeName === 'movimientos/index') return '/actividad';
   if (routeName.startsWith('movimientos/')) return '/movimientos';
   return '/';
 }

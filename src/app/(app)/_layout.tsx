@@ -63,6 +63,7 @@ function AppNavigator() {
           <Stack.Screen name="pelicula" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="gasto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
+          <Stack.Screen name="movimientos/index" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="movimientos/reglas" options={{ headerShown: true }} />

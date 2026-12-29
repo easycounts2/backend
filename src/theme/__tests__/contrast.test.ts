@@ -1,4 +1,4 @@
-import { palettes } from '../tokens';
+import { glass, palettes } from '../tokens';
 
 /** Contraste WCAG 2.1 entre dos colores #RRGGBB. */
 function luminance(hex: string) {
@@ -68,5 +68,23 @@ describe('preferencia de tema', () => {
     expect(resolveScheme('system', null)).toBe('light');
     expect(resolveScheme('light', 'dark')).toBe('light');
     expect(resolveScheme('dark', 'light')).toBe('dark');
+  });
+});
+
+/** Lo que se ve de verdad: un rgba() encima de un color opaco. */
+function over(rgba: string, below: string) {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number);
+  const mix = [r, g, b].map((c, i) => Math.round(c * a + parseInt(below.slice(1 + i * 2, 3 + i * 2), 16) * (1 - a)));
+  return '#' + mix.map((c) => c.toString(16).padStart(2, '0')).join('');
+}
+
+describe.each(['light', 'dark'] as const)('cristal de la puerta en modo %s', (scheme) => {
+  const g = glass[scheme];
+  it.each(['room', 'bars'] as const)('texto y detalle cumplen AA sobre el cristal, con %s detrás', (below) => {
+    for (const ink of [g.ink, g.inkSoft]) expect(contrast(ink, over(g.pane, g[below]))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('el borde se distingue del fondo de la pantalla (3:1)', () => {
+    const edge = over(g.edge, over(g.pane, g.room));
+    expect(contrast(edge, palettes[scheme].background)).toBeGreaterThanOrEqual(3);
   });
 });
