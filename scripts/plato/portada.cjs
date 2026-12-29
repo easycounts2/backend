@@ -34,6 +34,7 @@ const SHOTS = [
 ];
 const SIZES = {
   movil: { width: 390, height: 844 },
+  bajo: { width: 390, height: 664 },
   320: { width: 320, height: 640 },
   tableta: { width: 820, height: 1100 },
   escritorio: { width: 1280, height: 800 },

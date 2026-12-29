@@ -44,7 +44,7 @@ export default function FirstGroup() {
   const [playing, setPlaying] = useState(pelicula === '1');
   const { width, height } = useWindowDimensions();
   // En pantallas bajas se encoge: la pregunta y las opciones tienen que verse sin desplazar.
-  const size = Math.min(useMarkSize(440), width >= 1024 ? 440 : Math.max(120, Math.min(320, (height - 380) * 0.65)));
+  const size = Math.min(useMarkSize(440), width >= 1024 ? 440 : Math.max(104, Math.min(320, (height - 500) * 0.65)));
   /** Con el símbolo tan pequeño, «Tú» e «y…» pisaban el anillo. El lector de pantalla los lee igual. */
   const tags = size >= 168;
   const [kinds, setKinds] = useState<GroupKind[]>([]);
