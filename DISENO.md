@@ -68,6 +68,25 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 
 - Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra) y casi transparente, en la barra de abajo de lo que abre «+». Con el gasto en blanco está ella; al escribir, en el mismo sitio aparece «Guardar gasto». Al entrar se levanta y las barras del símbolo de la pantalla se alinean. AA medido en claro y oscuro (`contrast.test.ts`).
 
+### 0.2 bis Calendario (`src/features/calendar`)
+
+Una pestaña con todo lo que tiene fecha en tus grupos: gastos, recibos fijos, pagos tuyos, plazos y repasos.
+
+| Pieza | Qué dice |
+| --- | --- |
+| Dos barras bajo el día | Las del logo: arriba tu parte, abajo la de los demás, con su proporción exacta de ese día |
+| Azul / cielo | Ya cuenta / recibo por llegar. Lo que espera decisión no mueve las barras |
+| Punto | Te toca algo: decidir, confirmar un cobro o añadir un recibo |
+| Aro | Hay algo, sin importe de gasto (un pago, un repaso) |
+| Titular | El periodo y «Lo tuyo». Por llegar y otra divisa, aparte: nunca se suman |
+
+- **Semana**, lista por días. **Mes**, cuadrícula y debajo el día elegido. **Año**, doce filas con la misma escala. Tocar baja un nivel: año, mes, día, gasto.
+- Todo va en la dirección (`calendarHref`): `/calendario?vista=mes&dia=2026-12-18&grupos=…&tipos=…`. Sin importes ni conceptos. La fecha de un gasto (`DateLink`) y los días del calendario de cada grupo llevan ahí.
+- Los filtros se abren en su sitio y el botón dice cuántas cosas quedan. Un día vacío ofrece lo siguiente.
+- Deslizar de lado pasa de periodo siguiendo el dedo; con movimiento reducido, solo un fundido. Con importes ocultos, las barras se igualan.
+- Rutas valoradas (Claude): puntos de color por grupo, 6 (arcoíris, y no dice cuánto); mapa de calor, 7 (juzga el gasto y es de cualquiera); agenda sin cuadrícula, 7,5 (clara, pero sin forma de mes; se queda como «Semana»); **las barras del logo en cada día, 9**.
+- Autoevaluación sobre capturas, no es una aprobación: Mes 9,1 · Semana 9 · Año 9 · Filtros 9. Falta un móvil real.
+
 ### 0.3 Película
 
 Ya no hay vídeo: se dibuja en código con el mismo símbolo, en unos 14 s y sin sonido. Saluda por el nombre, la noche sale del

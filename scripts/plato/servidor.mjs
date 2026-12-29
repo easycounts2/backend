@@ -6,7 +6,7 @@
  *     npx expo export -p web --output-dir /tmp/plato
  *   node scripts/plato/servidor.mjs /tmp/plato
  *
- * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion|portada>` elige los datos.
+ * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion|portada|calendario>` elige los datos.
  */
 import { createGzip } from 'node:zlib';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -234,9 +234,10 @@ function scene(name) {
       : [],
   };
   // Marcos debe 69,30 €: 60 a Alex y 9,30 a Lucía.
-  if (name === 'portada') {
+  if (name === 'portada' || name === 'calendario') {
     profiles[0].display_name = 'Eva';
-    return { ...covers(db), personal: personal() };
+    const all = { ...covers(db), personal: personal() };
+    return name === 'portada' ? all : dated(all);
   }
   if (name === 'aldia')
     settlements.push(
@@ -461,6 +462,49 @@ function covers(base) {
       mine_cents,
     })),
   };
+}
+
+/** «calendario»: lo de «portada» con pagos, plazos, otros meses, otra divisa y un viaje archivado. Todo inventado. */
+function dated(db) {
+  const by = Object.fromEntries(db.groups.map((g) => [g.id, g]));
+  const old = {
+    ...group('roma', 'Roma', 'viaje', [
+      member('roma', 'roma-0', 'Eva', ME, 'owner'),
+      member('roma', 'roma-1', 'Nora', 'u-nora'),
+    ]),
+    archived_at: '2026-09-02T10:00:00Z',
+  };
+  const usa = {
+    ...group('nyc', 'Nueva York', 'viaje', [
+      member('nyc', 'nyc-0', 'Eva', ME, 'owner'),
+      member('nyc', 'nyc-1', 'Hugo', 'u-hugo'),
+    ]),
+    currency: 'USD',
+  };
+  const e = (g, id, text, category, cents, payer, date, extra = {}) => ({
+    ...expense(g, id, text, category, cents, `${g.id}-${payer}`, 1),
+    spent_at: date,
+    created_at: `${date}T10:00:00Z`,
+    currency: g.currency,
+    ...extra,
+  });
+  for (const x of db.expenses) if (x.decide_by) x.decide_by = '2026-12-22T10:00:00Z';
+  const months = ['03', '04', '05', '06', '07', '08', '09', '10', '11'];
+  db.groups.push(old, usa);
+  db.expenses.push(
+    ...months.map((m, i) =>
+      e(by.casa, `alq-${m}`, 'Alquiler', 'alquiler', 96200, 0, `2026-${m}-01`, { recurring_id: `r${i}` }),
+    ),
+    ...months.map((m, i) => e(by.piso, `sup-${m}`, 'Mercado', 'supermercado', 9000 + i * 2311, 1, `2026-${m}-14`)),
+    e(old, 'roma-hotel', 'Hotel en Roma', 'viajes', 48200, 1, '2026-08-20'),
+    e(usa, 'nyc-taxi', 'Taxi', 'transporte', 6400, 1, '2026-12-14'),
+  );
+  db.settlements.push(
+    { ...settlement(by.casa, 'cal-1', 'casa-1', 'casa-0', 24000, 15), created_by: 'u-alex' },
+    settlement(by.piso, 'cal-2', 'piso-0', 'piso-1', 5200, 10),
+    settlement(by.piso, 'cal-ajeno', 'piso-1', 'piso-2', 1111, 10),
+  );
+  return db;
 }
 
 /** Cada visita puede tener su copia: cookie `plato=<clave>.<escena>`. Sin cookie, `pendiente`. */

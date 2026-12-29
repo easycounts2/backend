@@ -387,7 +387,7 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 
 - **Grupos, Calendario, «+», Actividad y Yo** (Sergio, 29/12, a propuesta de Claude). Sustituye a «Mi dinero» y «Perfil» como pestañas; «Mi dinero» pasa a Yo hasta que lleguen las finanzas personales.
 - «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
-- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude).
+- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude; sustituido por el apartado del calendario).
 - **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
 
 ## Finanzas personales en «Yo» (29/12/2026)
@@ -419,3 +419,13 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - En «Nuevo grupo» se elige primero el tipo, porque de él salen el nombre y lo que trae.
 - «Tu parte» lleva las dos barras de la marca: la tuya y la de los demás. Titulares a 40 px y tarjetas sin borde en claro, como en la imagen de Sergio; a menos de 360 px, titulares a 32.
 - Sin migraciones. Para volver atrás: revertir el PR.
+
+## Calendario de todos los grupos (29/12/2026)
+
+- Pedido por Sergio (punto 3 de su esquema): unido, con semana, mes y año, enlaces desde cada fecha y filtros. Lo que sigue lo decidió Claude y se cambia en `src/features/calendar`:
+- **Solo suma lo aceptado.** Lo pendiente se ve sin sumar; los recibos por llegar van en «por llegar»; cada divisa, aparte.
+- **Los grupos archivados salen**, con sus gastos y sin pedir nada: un viaje cerrado sigue siendo parte del año. Las cuentas de Yo también los cuentan.
+- **Un pago entre otras dos personas no sale**, y lo rechazado tampoco: su sitio es el historial del grupo.
+- Hasta 12 meses hacia delante: más allá, un recibo fijo es una suposición. Hacia atrás, hasta lo primero apuntado.
+- **Lo personal se filtra como un grupo más, «Personal»**, y solo aparece si hay algo apuntado en Yo. Lo ve solo su dueño: el calendario de cada grupo no lo lee. Los ingresos se ven sin restar de «Lo tuyo». Si lo personal no carga, los grupos siguen y se avisa.
+- El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.
