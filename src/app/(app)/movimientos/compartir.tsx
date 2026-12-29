@@ -18,11 +18,11 @@ import {
   Text,
   TextField,
 } from '@/components/ui';
-import { type CurrencyCode, splitExpense } from '@/domain';
+import type { CurrencyCode } from '@/domain';
 import { useShareGroups } from '@/features/bank/demoGroups';
 import { useBank } from '@/features/bank/hooks';
 import { clock, isShareable, previewForGroup, UNDO_SECONDS } from '@/features/bank/rules';
-import { sharePeople, shareTransaction, unshareTransaction } from '@/features/bank/share';
+import { sharePeople, shareSplit, shareTransaction, unshareTransaction } from '@/features/bank/share';
 import { isRunning } from '@/features/expenses/agreement';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
@@ -139,8 +139,8 @@ export default function ShareMovement() {
   const description = (concept ?? preview.description).trim();
   const me = group ? myMember(group, userId) : null;
   const people = group ? sharePeople(group) : [];
-  const split =
-    people.length > 0 ? splitExpense(preview.amountCents, { kind: 'equal', members: people.map((p) => p.id) }) : {};
+  const shown = group && me ? shareSplit(group, me.id, preview.amountCents) : null;
+  const split = shown?.split ?? {};
 
   async function share() {
     if (!group || !me || !tx || !userId) return;
@@ -233,7 +233,7 @@ export default function ShareMovement() {
       </Section>
 
       {group ? (
-        <Section label={s.split}>
+        <Section label={shown?.kind === 'percent' ? t.expenses.form.agreed : s.split}>
           {people.map((p) => (
             <Fragment key={p.id}>
               <View style={styles.person}>

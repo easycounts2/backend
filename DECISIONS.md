@@ -387,18 +387,8 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 
 - **Grupos, Calendario, «+», Actividad y Yo** (Sergio, 29/12, a propuesta de Claude). Sustituye a «Mi dinero» y «Perfil» como pestañas; «Mi dinero» pasa a Yo hasta que lleguen las finanzas personales.
 - «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
-- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude; sustituido por el apartado siguiente).
+- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude; sustituido por el apartado del calendario).
 - **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
-
-## Calendario de todos los grupos (29/12/2026)
-
-- Pedido por Sergio (punto 3 de su esquema): unido, con semana, mes y año, enlaces desde cada fecha y filtros. Lo que sigue lo decidió Claude y se cambia en `src/features/calendar`:
-- **Solo suma lo aceptado.** Lo pendiente se ve sin sumar; los recibos por llegar van en «por llegar»; cada divisa, aparte.
-- **Los grupos archivados salen**, con sus gastos y sin pedir nada: un viaje cerrado sigue siendo parte del año. Las cuentas de Yo también los cuentan.
-- **Un pago entre otras dos personas no sale**, y lo rechazado tampoco: su sitio es el historial del grupo.
-- Hasta 12 meses hacia delante: más allá, un recibo fijo es una suposición. Hacia atrás, hasta lo primero apuntado.
-- **Lo personal se filtra como un grupo más, «Personal»**, y solo aparece si hay algo apuntado en Yo. Lo ve solo su dueño: el calendario de cada grupo no lo lee. Los ingresos se ven sin restar de «Lo tuyo». Si lo personal no carga, los grupos siguen y se avisa.
-- El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.
 
 ## Finanzas personales en «Yo» (29/12/2026)
 
@@ -412,7 +402,16 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - Un grupo que se deja sale también de los meses pasados: la app ya no puede leerlo.
 - Revertir: volver a poner la fila de «Mi dinero» en `perfil.tsx`. Las tablas son nuevas y pueden quedarse sin uso.
 
+## «Movimientos» se abre desde «+» (29/12/2026)
+
+- **Sergio:** el «+» mantiene abajo el botón «Movimientos», como en producción. Sale de Actividad, para no tener dos puertas al mismo sitio (Claude).
+- De Claude: con el gasto en blanco, abajo está «Movimientos»; en cuanto se escribe algo, «Guardar gasto» ocupa ese sitio. Así hay una sola acción abajo y nunca se pierde lo escrito. Para tenerlos a la vez, pintar los dos en `dock` de `gasto/nuevo.tsx`.
+- De Claude: el botón va en la barra y no flotando. Flotando quedaba encima del anillo y el texto no se leía (visto en captura).
+- De Claude: un movimiento se reparte como un gasto a mano: con el reparto acordado del grupo si está completo y, si no, a partes iguales. Antes iba siempre a partes iguales, también en un grupo 70/30. Vuelta atrás: `shareSplit` en `src/features/bank/share.ts`.
+- Si «+» se abre dentro de un grupo, ese grupo va ya elegido al compartir. Con datos de ejemplo no se nota: solo valen los grupos de ejemplo.
+
 ## Plantilla propia para cada tipo de grupo (29/12/2026)
+
 - Fase 2 de Sergio. Antes, viaje, amigos y eventos compartían plantilla. Ahora no se repite ninguna (Claude, `src/features/home/template.ts`; lo exige `template.test.ts`): piso lleva «Recibos»; viaje, «Día a día»; amigos, «Quedadas»; evento, «En qué se va»; familia abre por el presupuesto; coparentalidad, por hijos e informe.
 - El piso pierde la pestaña «Repaso»: cerrar el mes sigue en «Acuerdo». Viaje pierde «Acuerdo»: las reglas siguen en los ajustes del grupo. Amigos pierde «Metas».
 - Una quedada es un día con gastos: no se guarda nada nuevo. Dos planes el mismo día salen juntos.
@@ -420,3 +419,13 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - En «Nuevo grupo» se elige primero el tipo, porque de él salen el nombre y lo que trae.
 - «Tu parte» lleva las dos barras de la marca: la tuya y la de los demás. Titulares a 40 px y tarjetas sin borde en claro, como en la imagen de Sergio; a menos de 360 px, titulares a 32.
 - Sin migraciones. Para volver atrás: revertir el PR.
+
+## Calendario de todos los grupos (29/12/2026)
+
+- Pedido por Sergio (punto 3 de su esquema): unido, con semana, mes y año, enlaces desde cada fecha y filtros. Lo que sigue lo decidió Claude y se cambia en `src/features/calendar`:
+- **Solo suma lo aceptado.** Lo pendiente se ve sin sumar; los recibos por llegar van en «por llegar»; cada divisa, aparte.
+- **Los grupos archivados salen**, con sus gastos y sin pedir nada: un viaje cerrado sigue siendo parte del año. Las cuentas de Yo también los cuentan.
+- **Un pago entre otras dos personas no sale**, y lo rechazado tampoco: su sitio es el historial del grupo.
+- Hasta 12 meses hacia delante: más allá, un recibo fijo es una suposición. Hacia atrás, hasta lo primero apuntado.
+- **Lo personal se filtra como un grupo más, «Personal»**, y solo aparece si hay algo apuntado en Yo. Lo ve solo su dueño: el calendario de cada grupo no lo lee. Los ingresos se ven sin restar de «Lo tuyo». Si lo personal no carga, los grupos siguen y se avisa.
+- El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.

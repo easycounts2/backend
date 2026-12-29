@@ -81,15 +81,7 @@ function over(rgba: string, below: string) {
 describe.each(['light', 'dark'] as const)('cristal de la puerta en modo %s', (scheme) => {
   const p = palettes[scheme];
   const g = glass[scheme];
-  const rgba = (hex: string, a: number) =>
-    `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},${a})`;
   it('el texto cumple AA sobre el fondo vacío', () => {
     expect(contrast(p.primary, over(g.pane, p.background))).toBeGreaterThanOrEqual(4.5);
-  });
-  it('y con un renglón desenfocado detrás (40 % de tinta, más de lo que deja una línea en negrita)', () => {
-    expect(contrast(p.primary, over(g.pane, over(rgba(p.text, 0.4), p.background)))).toBeGreaterThanOrEqual(4.5);
-  });
-  it('sin desenfoque, aunque detrás haya una letra maciza', () => {
-    expect(contrast(p.primary, over(g.solid, p.text))).toBeGreaterThanOrEqual(4.5);
   });
 });

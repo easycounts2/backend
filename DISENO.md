@@ -66,7 +66,7 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 - Saldos: `BalanceBars`, una barra por persona a los dos lados de un eje. Los dos lados suman siempre lo mismo.
 - Viaje entre pantallas: el símbolo viaja donde lo hay en las dos (gasto y pago). De la lista a la portada del grupo ya no, porque la portada no lo lleva (29/12).
 
-- Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra), al pie de Actividad y casi transparente; la letra pasa al color de acción para que contraste, y desenfoca lo que pasa por debajo. Al entrar se levanta y las barras del símbolo de la pantalla se alinean. Es la única superficie translúcida. AA medido en claro y oscuro, también con texto detrás (`contrast.test.ts`). En las apps nativas, sin desenfoque, es casi opaca.
+- Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra) y casi transparente, en la barra de abajo de lo que abre «+». Con el gasto en blanco está ella; al escribir, en el mismo sitio aparece «Guardar gasto». Al entrar se levanta y las barras del símbolo de la pantalla se alinean. AA medido en claro y oscuro (`contrast.test.ts`).
 
 ### 0.2 bis Calendario (`src/features/calendar`)
 

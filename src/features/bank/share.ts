@@ -1,12 +1,13 @@
 /**
- * Compartir un cargo del banco con un grupo: crea el gasto (pagaste tú, a partes iguales entre quienes
- * deciden) solo con lo que muestra la vista previa, y lo anota en la bandeja privada.
+ * Compartir un cargo del banco con un grupo: crea el gasto (pagaste tú, con el reparto acordado del grupo
+ * o, si no hay, a partes iguales entre quienes deciden) solo con lo que muestra la vista previa, y lo anota en la bandeja privada.
  * Lo usan el flujo manual (con confirmación) y las reglas automáticas que crea el propio usuario.
  */
 import * as Crypto from 'expo-crypto';
 
-import { splitExpense } from '@/domain';
+import { centsToInput } from '@/domain';
 import { deleteExpense, saveExpense } from '@/features/expenses/api';
+import { computeDraft, defaultValues } from '@/features/expenses/draft';
 import { activeMembers, myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 
@@ -26,6 +27,25 @@ export function sharePeople(group: Group) {
   return activeMembers(group).filter((m) => m.role !== 'observer');
 }
 
+/** El mismo reparto que propone «Añadir gasto»: el acordado del grupo si está completo; si no, a partes iguales. */
+export function shareSplit(group: Group, payerId: string, cents: number) {
+  const people = sharePeople(group);
+  const ids = people.map((p) => p.id);
+  const agreed = Object.fromEntries(people.map((p) => [p.id, p.default_basis_points ?? null]));
+  const kind = people.reduce((a, p) => a + (p.default_basis_points ?? 0), 0) === 10000 ? 'percent' : 'equal';
+  const values = defaultValues(kind, ids, { agreed });
+  const draft = {
+    description: '',
+    amount: centsToInput(cents),
+    category: null,
+    payerId,
+    kind,
+    participants: ids,
+    values,
+  };
+  return { kind, ...computeDraft({ ...draft, kind }, group.currency) } as const;
+}
+
 export async function shareTransaction(i: {
   tx: BankTransaction;
   group: Group;
@@ -36,19 +56,19 @@ export async function shareTransaction(i: {
   const me = myMember(i.group, i.userId);
   if (!me) throw new Error('No formas parte de este grupo');
   const preview = previewForGroup(i.tx);
-  const people = sharePeople(i.group);
-  const split = splitExpense(preview.amountCents, { kind: 'equal', members: people.map((p) => p.id) });
   // Lo inventado no sale del dispositivo, y un gasto de verdad no va a un grupo de ejemplo.
   const demo = isDemoId(i.tx.id);
   if (demo !== isDemoId(i.group.id)) throw new Error('Un movimiento de ejemplo solo va a un grupo de ejemplo');
   if (demo) return record(i.userId, i.tx.id, i.group.id, `${DEMO_PREFIX}gasto-${i.tx.id}`);
+  const split = shareSplit(i.group, me.id, preview.amountCents);
+  if (split.error) throw new Error(split.error);
   const expenseId = await saveExpense({
     groupId: i.group.id,
     description: (i.description ?? preview.description).trim(),
     amountCents: preview.amountCents,
-    payers: [{ member_id: me.id, amount_cents: preview.amountCents }],
-    shares: people.map((p) => ({ member_id: p.id, amount_cents: split[p.id] ?? 0 })),
-    split: 'equal',
+    payers: split.payers,
+    shares: split.shares,
+    split: split.kind,
     category: preview.category,
     spentAt: preview.date,
     note: null,
