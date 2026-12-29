@@ -148,7 +148,7 @@ export const es = {
     privacyBody:
       'Responsables: Sergio y Jorge (easycounts). Te pedimos que confirmes que tienes 18 años o más; no guardamos tu fecha de nacimiento. Guardamos tu nombre, email, foto si la subes, tus grupos, gastos, pagos apuntados y aceptaciones, para prestarte el servicio. La base de datos está en la Unión Europea (Irlanda, con Supabase); la web se sirve con Vercel. Solo ven tus gastos las personas de cada grupo, incluidas las que entren como observadoras (por ejemplo, un abogado o una gestoría invitados por el grupo). Cada cambio queda en un historial del grupo para que las cuentas se puedan revisar. No conectamos con tu banco ni vendemos datos. Si apuntas un gasto en otra divisa, la app pide el tipo de referencia del BCE a Frankfurter (frankfurter.dev) enviando solo las dos divisas y la fecha. Si lees un recibo con la cámara, el texto se reconoce en tu dispositivo (en la web, el navegador descarga una vez el motor de lectura desde easycounts); la foto solo se sube si la adjuntas al gasto, y antes se le quitan la ubicación y los datos del móvil. Métricas de uso: solo si las activas (te lo preguntamos después de crear tu primer grupo, y está siempre en Perfil). Hasta que respondes, los eventos de esa sesión esperan en la memoria del dispositivo y se borran si dices que no; son eventos como «grupo creado» o «gasto aceptado» con tramos de tiempo, ligados a un identificador aleatorio del dispositivo y nunca a tu cuenta, sin importes, conceptos ni datos personales. Puedes desactivarlas cuando quieras y se borra lo pendiente. Si una pantalla falla con la sesión iniciada, se suma uno a un recuento diario con el tipo de fallo, la pantalla, la versión y la plataforma, sin tu cuenta ni nada de lo que habías escrito; se borra a los 90 días. Puedes corregir tus datos, borrar los recibos que hayas subido, descargar todos tus datos en un archivo («Descargar mis datos») y borrar tu cuenta desde Perfil, descargar las cuentas de un grupo en CSV o PDF, y retirar tu consentimiento comercial cuando quieras; para cualquier otro derecho (acceso, rectificación, supresión, oposición, limitación o portabilidad), escríbenos y te respondemos en un mes como máximo. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es). Si borras la cuenta, los gastos se conservan para el grupo sin tu nombre, y los recibos que subiste, si no eliges borrarlos; los informes y cierres de mes ya hechos sí lo conservan, y los grupos en los que no queda nadie más con cuenta se borran enteros. Durante tres años guardamos aparte, por si hay una reclamación, qué versión de estos textos aceptaste, cuándo y que dijiste ser mayor de edad, con una huella cifrada de tu correo en lugar del correo y sin tu nombre; después se borra solo. Si entraste como invitado, sin correo, no queda nada. De los hijos solo guardamos el nombre o apodo que elijas: no pedimos fecha de nacimiento, documentos ni datos de salud. Te recomendamos no escribir diagnósticos ni detalles médicos en conceptos o notas; basta con la categoría «Salud».',
   },
-  tabs: { groups: 'Grupos', movements: 'Movimientos', activity: 'Actividad', profile: 'Perfil' },
+  tabs: { groups: 'Grupos', activity: 'Actividad', profile: 'Perfil' },
   demo: {
     tag: 'Demo · datos inventados',
     open: 'Ver una demo sin registrarte',
@@ -1653,8 +1653,23 @@ export const es = {
   },
   movements: {
     title: 'Movimientos',
+    /** Bajo «Movimientos», en la puerta de Actividad. */
+    door: { sample: 'Con datos de ejemplo', bank: 'Tu banco, solo para ti' },
     demoBank: 'Banco de demostración',
-    demoBanner: 'MODO DEMO · Datos de ejemplo generados en tu móvil. No es tu banco y no sale nada de aquí.',
+    demoBanner: 'MODO DEMO · Datos inventados. No es tu banco y nada de esto llega a tus grupos.',
+    sample: {
+      flat: 'Piso de ejemplo',
+      flatPeople: ['Lucía', 'Marcos'],
+      trip: 'Viaje de ejemplo',
+      tripPeople: ['Carla'],
+      shared: 'Es una prueba: no hemos apuntado nada en tus grupos ni avisado a nadie.',
+      undone: 'Deshecho. El movimiento vuelve a tu bandeja.',
+      remove: 'Quitar los datos de ejemplo',
+      removeTitle: '¿Quitar los datos de ejemplo?',
+      removeBody: 'Se borran de este dispositivo con lo que hayas probado. Puedes volver a ponerlos cuando quieras.',
+      removeConfirm: 'Sí, quitar',
+      removed: 'Datos de ejemplo quitados.',
+    },
     waitlist: {
       title: 'Avísame cuando llegue mi banco',
       body: 'Te escribimos una sola vez, cuando la conexión con bancos reales esté lista. Nada más.',

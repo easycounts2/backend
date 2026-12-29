@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import TabsLayout from '@/app/(app)/(tabs)/_layout';
+import { MovementsDoor } from '@/components/MovementsDoor';
 import { BANK_READY } from '@/features/bank/available';
 import { BankWaitlist } from '@/features/bank/BankWaitlist';
 import { INCLUDED_NOW } from '@/features/billing/plans';
@@ -11,6 +12,7 @@ import { ThemeProvider } from '@/theme';
 
 const mockTabs: Record<string, { href?: string | null }> = {};
 let mockJoined = false;
+const mockPush = jest.fn();
 
 jest.mock('expo-router', () => {
   function Tabs({ children }: { children: ReactNode }) {
@@ -20,7 +22,11 @@ jest.mock('expo-router', () => {
     mockTabs[name] = options;
     return null;
   };
-  return { Tabs, useFocusEffect: (f: () => void) => jest.requireActual('react').useEffect(f, [f]) };
+  return {
+    Tabs,
+    router: { push: (to: string) => mockPush(to) },
+    useFocusEffect: (f: () => void) => jest.requireActual('react').useEffect(f, [f]),
+  };
 });
 jest.mock('expo-router/tabs', () => ({ BottomTabBar: () => null }));
 jest.mock('@/features/ledger/attention', () => ({ useAttention: () => false }));
@@ -36,13 +42,22 @@ jest.mock('@/lib/supabase', () => ({
 const show = (what: ReactNode) => render(<ThemeProvider>{what}</ThemeProvider>);
 const w = t.movements.waitlist;
 
-describe('sin proveedor de banco, la app no lo ofrece', () => {
+describe('sin proveedor de banco, la app no lo promete', () => {
   it('el interruptor está apagado', () => expect(BANK_READY).toBe(false));
 
-  it('«Movimientos» no sale entre las pestañas; las otras tres, sí', async () => {
+  it('«Movimientos» no es una pestaña: se entra por la puerta de Actividad', async () => {
     await show(<TabsLayout />);
-    expect(mockTabs.movimientos.href).toBeNull();
-    for (const name of ['index', 'actividad', 'perfil']) expect(mockTabs[name].href).toBeUndefined();
+    expect(Object.keys(mockTabs)).toEqual(['index', 'actividad', 'perfil']);
+  });
+
+  it('la puerta dice que los datos son de ejemplo y un doble toque entra una sola vez', async () => {
+    await show(<MovementsDoor />);
+    const door = screen.getByRole('button', { name: `${t.movements.title}. ${t.movements.door.sample}` });
+    await fireEvent.press(door);
+    await fireEvent.press(door);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/movimientos'));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(mockPush).toHaveBeenCalledTimes(1);
   });
 
   it('al empezar no se pregunta por el banco, ni el pase lo anuncia', () => {

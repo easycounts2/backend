@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { useAuth } from '@/lib/auth';
 
+import { BANK_READY, SHOW_MOVEMENTS } from './available';
 import { createDemoProvider } from './demoProvider';
 import { consentExpiry, emptyInbox, type InboxState } from './rules';
 import type { ShareRule } from './shareRules';
@@ -12,6 +13,22 @@ import { useFocusLoad } from '@/lib/useFocusLoad';
 /** Proveedor activo. Hoy solo hay demo; aquí se enchufará el proveedor AISP real (ver PROGRESS.md). */
 export function getProvider(): BankProvider {
   return createDemoProvider();
+}
+
+async function newConnection(selectedAccountIds?: string[]): Promise<BankConnection> {
+  const p = getProvider();
+  const now = new Date();
+  const accounts = await p.listAccounts();
+  return {
+    mode: p.mode,
+    institutionName: p.institutionName,
+    accounts,
+    selectedAccountIds: selectedAccountIds ?? accounts.map((a) => a.id),
+    consentGrantedAt: now.toISOString(),
+    consentExpiresAt: consentExpiry(now).toISOString(),
+    lastSyncAt: null,
+    lastError: null,
+  };
 }
 
 const SYNC_DAYS = 60;
@@ -61,11 +78,15 @@ export function useBank() {
       setLoading(false);
       return;
     }
-    const [c, s, r] = await Promise.all([
+    const [saved, s, r, off] = await Promise.all([
       bankStore.getConnection(userId),
       bankStore.getInbox(userId),
       bankStore.getRules(userId),
+      bankStore.getSampleOff(userId),
     ]);
+    // Sin banco que conectar, se abre ya con los datos de ejemplo: no hay permiso que pedir para datos inventados.
+    const sample = SHOW_MOVEMENTS && !BANK_READY && !off && getProvider().mode === 'demo';
+    const c = saved ?? (sample ? await newConnection() : null);
     setConnection(c);
     setInbox(s);
     setRules(r);
@@ -77,18 +98,8 @@ export function useBank() {
 
   async function connect(selectedAccountIds: string[]) {
     if (!userId) return;
-    const p = getProvider();
-    const now = new Date();
-    const c: BankConnection = {
-      mode: p.mode,
-      institutionName: p.institutionName,
-      accounts: await p.listAccounts(),
-      selectedAccountIds,
-      consentGrantedAt: now.toISOString(),
-      consentExpiresAt: consentExpiry(now).toISOString(),
-      lastSyncAt: null,
-      lastError: null,
-    };
+    const c = await newConnection(selectedAccountIds);
+    await bankStore.setSampleOff(userId, false);
     await bankStore.setConnection(userId, c);
     setConnection(c);
     await sync(c);
@@ -98,6 +109,7 @@ export function useBank() {
     if (!userId) return;
     await getProvider().revoke();
     await bankStore.clear(userId);
+    await bankStore.setSampleOff(userId, true);
     setConnection(null);
     setTransactions([]);
     setInbox(emptyInbox);

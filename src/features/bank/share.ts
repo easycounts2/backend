@@ -10,6 +10,7 @@ import { deleteExpense, saveExpense } from '@/features/expenses/api';
 import { activeMembers, myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 
+import { DEMO_PREFIX, isDemoId } from './demoProvider';
 import { previewForGroup, type InboxState } from './rules';
 import { uuidFromHex } from './shareRules';
 import { updateInbox } from './store';
@@ -37,6 +38,10 @@ export async function shareTransaction(i: {
   const preview = previewForGroup(i.tx);
   const people = sharePeople(i.group);
   const split = splitExpense(preview.amountCents, { kind: 'equal', members: people.map((p) => p.id) });
+  // Lo inventado no sale del dispositivo, y un gasto de verdad no va a un grupo de ejemplo.
+  const demo = isDemoId(i.tx.id);
+  if (demo !== isDemoId(i.group.id)) throw new Error('Un movimiento de ejemplo solo va a un grupo de ejemplo');
+  if (demo) return record(i.userId, i.tx.id, i.group.id, `${DEMO_PREFIX}gasto-${i.tx.id}`);
   const expenseId = await saveExpense({
     groupId: i.group.id,
     description: (i.description ?? preview.description).trim(),
@@ -51,9 +56,13 @@ export async function shareTransaction(i: {
     preapprovalId: null,
     clientKey: i.clientKey ?? (await clientKeyFor(i.tx.id, i.group.id)),
   });
-  const inbox = await updateInbox(i.userId, (st) => ({
+  return record(i.userId, i.tx.id, i.group.id, expenseId);
+}
+
+async function record(userId: string, txId: string, groupId: string, expenseId: string) {
+  const inbox = await updateInbox(userId, (st) => ({
     ...st,
-    shared: { ...st.shared, [i.tx.id]: { groupId: i.group.id, expenseId, at: new Date().toISOString() } },
+    shared: { ...st.shared, [txId]: { groupId, expenseId, at: new Date().toISOString() } },
   }));
   return { expenseId, inbox };
 }
@@ -63,7 +72,7 @@ export async function shareTransaction(i: {
  * Deja de sugerirse y ninguna regla lo vuelve a compartir solo; a mano se puede compartir otra vez.
  */
 export async function unshareTransaction(userId: string, txId: string, expenseId: string, reason: string) {
-  await deleteExpense(expenseId, reason);
+  if (!isDemoId(expenseId)) await deleteExpense(expenseId, reason);
   return updateInbox(userId, (st) => {
     const shared = { ...st.shared };
     delete shared[txId];

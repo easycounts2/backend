@@ -6,6 +6,10 @@ import { t } from '@/i18n';
 
 import type { BankAccount, BankProvider, BankTransaction } from './types';
 
+/** Todo identificador de la demostración empieza así: es lo que impide que llegue al servidor. */
+export const DEMO_PREFIX = 'demo-';
+export const isDemoId = (id: string) => id.startsWith(DEMO_PREFIX);
+
 const ACCOUNTS: BankAccount[] = [
   { id: 'demo-corriente', name: 'Cuenta corriente (demo)', last4: '0042', currency: 'EUR' },
   { id: 'demo-ahorro', name: 'Cuenta de ahorro (demo)', last4: '7731', currency: 'EUR' },
@@ -13,9 +17,9 @@ const ACCOUNTS: BankAccount[] = [
 
 // Plantillas: [concepto del banco, céntimos (negativo = cargo), categoría sugerida, cada cuántos días]
 const TEMPLATES: [string, number, string | null, number][] = [
-  ['COMPRA TARJ 4532********1234 MERCADONA VALENCIA', -6345, 'supermercado', 5],
+  ['COMPRA TARJ 4532********1234 MERCADONA', -6345, 'supermercado', 5],
   ['RECIBO IBERDROLA CLIENTES SAU REF 2026120001', -8720, 'casa', 30],
-  ['TRANSF. ALQUILER DICIEMBRE ES12 3456 7890 1234 5678', -95000, 'alquiler', 30],
+  ['TRANSF. ALQUILER ES12 3456 7890 1234 5678', -95000, 'alquiler', 30],
   ['COMPRA TARJ 4532********1234 FARMACIA LOPEZ', -1890, 'salud', 11],
   ['COMPRA TARJ 4532********1234 DECATHLON', -4599, 'ropa', 17],
   ['BIZUM RECIBIDO DE ANA - CENA', 2350, null, 13],
@@ -37,7 +41,7 @@ export function demoTransactions(today: Date = new Date(), days = 60): BankTrans
     for (let ago = i % every; ago < days; ago += every) {
       const date = isoDaysAgo(ago, today);
       out.push({
-        id: `demo-${i}-${date}`,
+        id: `${DEMO_PREFIX}${i}-${date}`,
         accountId: i % 4 === 3 ? 'demo-ahorro' : 'demo-corriente',
         date,
         rawConcept: concept,
