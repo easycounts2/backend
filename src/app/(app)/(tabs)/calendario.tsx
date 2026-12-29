@@ -7,7 +7,17 @@ import { EmptyState } from '@/components/EmptyState';
 import { OfflineNotice } from '@/components/OfflineNotice';
 import { useWide } from '@/components/ui/Columns';
 import { Button, Columns, Notice, Rule, Screen, Section, Skeleton, SkeletonList, Text } from '@/components/ui';
-import { addDays, daysFrom, isDay, rangeOf, shift, type View as Vista, VIEWS, within } from '@/features/calendar/dates';
+import {
+  addDays,
+  daysFrom,
+  isDay,
+  type Range,
+  rangeOf,
+  shift,
+  type View as Vista,
+  VIEWS,
+  within,
+} from '@/features/calendar/dates';
 import { DayCell } from '@/features/calendar/DayCell';
 import { EventLine } from '@/features/calendar/EventLine';
 import {
@@ -17,6 +27,7 @@ import {
   eventsIn,
   type Filters,
   KINDS,
+  PERSONAL,
   readFilters,
   sums,
   yearSums,
@@ -24,23 +35,20 @@ import {
 import { FilterPanel } from '@/features/calendar/FilterPanel';
 import { Legend } from '@/features/calendar/Legend';
 import { calendarHref } from '@/features/calendar/link';
-import { type CalendarData, loadCalendar } from '@/features/calendar/load';
 import { MonthGrid } from '@/features/calendar/MonthGrid';
 import { Swipe } from '@/features/calendar/Swipe';
+import { useCalendar } from '@/features/calendar/useCalendar';
 import { dayFull, dayTitle, periodTitle, say } from '@/features/calendar/words';
 import { YearRows } from '@/features/calendar/YearRows';
-import { expenseErrorMessage } from '@/features/expenses/api';
 import { isoDate } from '@/features/expenses/rules';
+import { personalDays } from '@/features/personal/calendar';
 import { Segment } from '@/features/home/parts';
 import { dayWords, whole } from '@/features/home/words';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useDiscreet, useMoney } from '@/lib/discreet';
-import { loadWithCache, peek } from '@/lib/offlineCache';
-import { useFocusLoad } from '@/lib/useFocusLoad';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
-const KEY = 'calendario';
 /** Más allá de un año, un recibo fijo es una suposición. */
 const AHEAD = 12;
 
@@ -55,58 +63,38 @@ export default function CalendarTab() {
   const wide = useWide();
   const money = useMoney();
   const p = useLocalSearchParams<{ vista?: string; dia?: string; grupos?: string; tipos?: string }>();
-  const [data, setData] = useState<CalendarData | null>(() => peek<CalendarData>(KEY));
-  const [since, setSince] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, personal, personalFailed, since, error, reload } = useCalendar();
   const [filtering, setFiltering] = useState(false);
-  const turn = useRef(0);
   const dragging = useRef(false);
-
-  const load = useCallback(async () => {
-    const mine = ++turn.current;
-    const show = (d: CalendarData, offline: string | null) => {
-      if (mine !== turn.current) return;
-      setData(d);
-      setSince(offline);
-    };
-    try {
-      setError(null);
-      const r = await loadWithCache(KEY, loadCalendar, (d) => show(d, null));
-      show(r.data, r.offlineSince);
-    } catch (e) {
-      if (mine === turn.current) setError(expenseErrorMessage(e));
-    }
-  }, []);
-  useFocusLoad(load);
 
   const c = t.calendar;
   const today = isoDate();
   const view: Vista = VIEWS.find((v) => v === p.vista) ?? 'mes';
   const day = isDay(p.dia) ? p.dia : today;
   const range = useMemo(() => rangeOf(view, day), [view, day]);
+  const sources = useMemo(() => data?.sources ?? [], [data]);
+  /** Quien no apunta nada suyo no ve un filtro que no filtra nada. */
+  const own = personal && personal.entries.length + personal.fixed.length + personal.goals.length > 0 ? personal : null;
   const filters = useMemo(
-    () =>
-      readFilters(
-        p.grupos,
-        p.tipos,
-        (data?.sources ?? []).map((s) => s.group.id),
-      ),
-    [p.grupos, p.tipos, data],
+    () => readFilters(p.grupos, p.tipos, [...(own ? [PERSONAL] : []), ...sources.map((s) => s.group.id)]),
+    [p.grupos, p.tipos, own, sources],
   );
   const count = filters.groups.length + filters.kinds.length;
-  const sources = useMemo(() => data?.sources ?? [], [data]);
-  const events = useMemo(
-    () => applyFilters(eventsIn(sources, userId, range, today), filters),
-    [sources, userId, range, today, filters],
+  const find = useCallback(
+    (r: Range) =>
+      applyFilters(eventsIn(sources, userId, r, today, own ? personalDays(own, r.from, r.to, today) : []), filters),
+    [sources, userId, today, own, filters],
   );
+  const events = useMemo(() => find(range), [find, range]);
   const marks = useMemo(() => dayMarks(events), [events]);
   /** El primer día con algo: antes no hay nada que buscar. */
   const first = useMemo(
     () =>
-      sources
-        .flatMap((s) => [...s.expenses.map((e) => e.spent_at), ...s.settlements.map((x) => x.settled_on)])
-        .sort()[0],
-    [sources],
+      [
+        ...sources.flatMap((s) => [...s.expenses.map((e) => e.spent_at), ...s.settlements.map((x) => x.settled_on)]),
+        ...(own ? [...own.entries.map((e) => e.on_date), ...own.fixed.map((f) => f.starts_on)] : []),
+      ].sort()[0],
+    [sources, own],
   );
 
   const go = (to: { vista?: Vista; dia?: string }, f: Filters = filters) =>
@@ -122,7 +110,9 @@ export default function CalendarTab() {
       <Text variant="label" tone="muted" style={styles.flex}>
         {c.title}
       </Text>
-      {sources.length ? <FilterButton count={count} open={filtering} onPress={() => setFiltering((v) => !v)} /> : null}
+      {sources.length || own ? (
+        <FilterButton count={count} open={filtering} onPress={() => setFiltering((v) => !v)} />
+      ) : null}
     </View>
   );
 
@@ -132,7 +122,7 @@ export default function CalendarTab() {
         {head}
         <Notice message={error} />
         {error ? (
-          <Button label={t.common.retry} variant="secondary" onPress={() => void load()} />
+          <Button label={t.common.retry} variant="secondary" onPress={() => void reload()} />
         ) : (
           <>
             <Skeleton width="60%" height={44} round={12} />
@@ -142,7 +132,7 @@ export default function CalendarTab() {
         )}
       </Screen>
     );
-  if (!sources.length)
+  if (!sources.length && !own)
     return (
       <Screen>
         {head}
@@ -188,11 +178,14 @@ export default function CalendarTab() {
             {head}
             {filtering ? (
               <FilterPanel
-                places={sources.map(({ group: g }) => ({
-                  value: g.id,
-                  label: g.archived_at ? c.archived(g.name) : g.name,
-                }))}
-                kinds={KINDS.slice(0, 4)}
+                places={[
+                  ...(own ? [{ value: PERSONAL, label: c.personal }] : []),
+                  ...sources.map(({ group: g }) => ({
+                    value: g.id,
+                    label: g.archived_at ? c.archived(g.name) : g.name,
+                  })),
+                ]}
+                kinds={own ? KINDS : KINDS.slice(0, 4)}
                 value={filters}
                 onChange={(f) => go({}, f)}
                 found={events.length}
@@ -200,6 +193,7 @@ export default function CalendarTab() {
               />
             ) : null}
             {data.missing ? <Notice tone="info" message={t.home.money.partial} /> : null}
+            {personalFailed ? <Notice tone="info" message={c.personalFailed} /> : null}
             {sources.some((s) => !s.rules) ? <Notice tone="info" message={c.rulesFailed} /> : null}
             <Segment
               label={c.view}
@@ -272,12 +266,7 @@ export default function CalendarTab() {
             events={events.filter((e) => e.date === day)}
             filtered={count > 0}
             next={
-              events.some((e) => e.date === day)
-                ? undefined
-                : applyFilters(
-                    eventsIn(sources, userId, { from: addDays(day, 1), to: addDays(day, 62) }, today),
-                    filters,
-                  )[0]
+              events.some((e) => e.date === day) ? undefined : find({ from: addDays(day, 1), to: addDays(day, 62) })[0]
             }
             onDay={(d) => go({ dia: d })}
           />

@@ -1,19 +1,10 @@
 import type { Expense, RecurringExpense, Settlement } from '@/features/expenses/types';
 import type { Group, GroupKind } from '@/features/groups/types';
-import { moneyView } from '@/features/home/money';
+import { inPeriod, totals } from '@/features/home/month';
+import type { PersonalDay } from '@/features/personal/calendar';
 
 import { rangeOf } from '../dates';
-import {
-  applyFilters,
-  dayMarks,
-  eventsIn,
-  NO_FILTERS,
-  type PersonalDay,
-  readFilters,
-  type Source,
-  sums,
-  yearSums,
-} from '../events';
+import { applyFilters, dayMarks, eventsIn, NO_FILTERS, readFilters, type Source, sums, yearSums } from '../events';
 
 const TODAY = '2026-12-18';
 const DEC = rangeOf('mes', TODAY);
@@ -129,15 +120,14 @@ describe('el calendario de todos los grupos', () => {
     expect(sums(out)).toEqual([{ currency: 'EUR', mine: 334, total: 1001, coming: 2484 }]);
   });
 
-  it('dice lo mismo que «Mi dinero» para el mismo mes', () => {
+  it('dice lo mismo que la portada del grupo para el mismo mes', () => {
     const expenses = [
       expense('a', '1'),
       expense('a', '2', { amount_cents: 700 }),
       expense('a', '3', waiting('a', 'yo')),
     ];
-    const g = group('a');
-    const money = moneyView([{ group: g, expenses, balances: [], rules: [] }], 'u-yo', DEC.from);
-    expect(sums(all([src(g, { expenses })]))[0].mine).toBe(money.totals[0].mine);
+    const cover = totals(inPeriod(expenses, DEC.from), 'a-yo');
+    expect(sums(all([src(group('a'), { expenses })]))[0]).toMatchObject({ mine: cover.mine, total: cover.total });
   });
 
   it('no mezcla divisas', () => {

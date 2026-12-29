@@ -8,6 +8,7 @@ import { myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
 import { comingReceipts, lastDay, shiftMonth } from '@/features/home/month';
 import { templateOf } from '@/features/home/template';
+import type { PersonalDay } from '@/features/personal/calendar';
 import { monthOf } from '@/features/planning/rules';
 
 import { type Range, within } from './dates';
@@ -48,18 +49,6 @@ export type CalEvent = Base &
     | { type: 'personal'; entry: PersonalDay['kind']; href: string }
   );
 
-/** Un apunte personal con fecha, tal como lo da `features/personal`. Solo lo ve su dueño. */
-export interface PersonalDay {
-  key: string;
-  date: string;
-  title: string;
-  cents: number;
-  currency: string;
-  kind: 'gasto' | 'ingreso' | 'meta';
-  /** False: su día aún no ha llegado. */
-  done: boolean;
-  href: string;
-}
 /** Lo personal se filtra como un grupo más; el identificador no puede chocar con el de un grupo (uuid). */
 export const PERSONAL = 'personal';
 
@@ -166,11 +155,11 @@ function groupEvents(
 }
 
 const PERSONAL_KIND = { gasto: 'gastos', ingreso: 'ingresos', meta: 'metas' } as const;
-/** Lo tuyo fuera de los grupos. Un gasto es entero tuyo; un ingreso o una meta se ven, pero no son gasto. */
+/** Lo tuyo fuera de los grupos: solo lo ve su dueño. Un gasto es entero tuyo; un ingreso o una meta se ven, pero no son gasto. */
 const personalEvents = (days: readonly PersonalDay[]): CalEvent[] =>
   days.map((d) => ({
     type: 'personal',
-    key: `${PERSONAL}:${d.key}`,
+    key: d.key,
     date: d.date,
     groupId: PERSONAL,
     group: '',

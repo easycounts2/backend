@@ -1173,6 +1173,60 @@ export type Database = {
         Returns: undefined;
       };
       archivar_meta: { Args: { p_id: string }; Returns: undefined };
+      mis_finanzas: { Args: { p_from?: string }; Returns: Json };
+      guardar_apunte: {
+        Args: {
+          p_kind: string;
+          p_concept: string;
+          p_amount_cents: number;
+          p_date: string;
+          p_category?: string;
+          p_currency?: string;
+          p_id?: string;
+          p_client_key?: string;
+          p_fixed?: string;
+          p_fixed_on?: string;
+        };
+        Returns: string;
+      };
+      borrar_apunte: { Args: { p_id: string }; Returns: undefined };
+      guardar_fijo: {
+        Args: {
+          p_kind: string;
+          p_concept: string;
+          p_amount_cents: number;
+          p_every: string;
+          p_anchor: string;
+          p_from: string;
+          p_category?: string;
+          p_currency?: string;
+          p_id?: string;
+          p_client_key?: string;
+        };
+        Returns: string;
+      };
+      parar_fijo: { Args: { p_id: string; p_until?: string }; Returns: undefined };
+      borrar_fijo: { Args: { p_id: string }; Returns: undefined };
+      guardar_limite: {
+        Args: { p_category: string; p_amount_cents: number | null; p_currency?: string };
+        Returns: undefined;
+      };
+      guardar_mi_meta: {
+        Args: {
+          p_name: string;
+          p_target_cents: number;
+          p_by?: string;
+          p_currency?: string;
+          p_id?: string;
+          p_client_key?: string;
+        };
+        Returns: string;
+      };
+      apartar_en_mi_meta: {
+        Args: { p_id: string; p_amount_cents: number; p_date: string; p_client_key?: string };
+        Returns: undefined;
+      };
+      quitar_mi_meta: { Args: { p_id: string; p_back?: boolean }; Returns: undefined };
       mis_metas: {
         Args: Record<string, never>;
         Returns: { goal: string; group_id: string; amount_cents: number; created_at: string }[];

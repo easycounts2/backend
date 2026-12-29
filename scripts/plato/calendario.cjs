@@ -115,6 +115,28 @@ const TESTS = [
     check(await sees(p, 'Cena japonesa'), 'quitarlos lo devuelve todo');
   },
   async (b) => {
+    const p = await open(b, '/calendario?dia=2026-12-16');
+    await button(p, /^Zapatillas/).waitFor();
+    check(await sees(p, 'Dentista'), 'lo personal y lo de los grupos, el mismo día');
+    await button(p, 'Filtrar').click();
+    await p.getByRole('checkbox', { name: 'Personal' }).click();
+    check(!(await sees(p, 'Dentista')) && (await sees(p, 'Zapatillas')), '«Personal» deja solo lo tuyo');
+    // 74,90 + 28,60 + 55,00 + 34,90 + 32,70 ya pasados; por llegar, móvil 15,00 y moto 216,00.
+    check(await sees(p, 'Lo tuyo: 226,10 €'), 'suma tus gastos, sin restar ingresos');
+    check(await sees(p, /Por llegar, 231/), 'y lo que falta va aparte');
+    await p.getByRole('checkbox', { name: 'Ingresos' }).click();
+    await button(p, 'Ver 2 cosas').click();
+    await button(p, /^martes 1 de diciembre/).click();
+    await button(p, /^Nómina/).click();
+    await p.waitForURL(/\/finanzas\/apunte/);
+    check(true, 'un apunte personal abre su ficha en Yo');
+    const down = await open(b, '/calendario?dia=2026-12-16', {
+      prep: (q) => q.route('**/rpc/mis_finanzas', (r) => r.fulfill({ status: 500, body: '{"message":"x"}' })),
+    });
+    await down.getByText(/No hemos podido leer lo personal/).waitFor();
+    check(await sees(down, 'Dentista'), 'si lo personal falla, los grupos siguen y se avisa');
+  },
+  async (b) => {
     const p = await open(b, '/grupos/casa/calendario');
     await button(p, /^Ver el martes 22 de diciembre/).click();
     await p.waitForURL(/\/calendario\?.*dia=2026-12-22.*grupos=casa/);
@@ -143,9 +165,9 @@ const TESTS = [
     check(await sees(p, 'Hotel en Roma'), 'un viaje archivado sigue en su fecha');
     await button(p, 'Ir a hoy').click();
     check(query(p).get('dia') === '2026-12-18', '«Hoy» vuelve');
-    await p.goto(`${URL_}/calendario?dia=2026-03-05`);
+    await p.goto(`${URL_}/calendario?dia=2025-12-05`);
     await button(p, 'Mes anterior').waitFor();
-    check(await button(p, 'Mes anterior').isDisabled(), 'antes del primer gasto no hay a dónde ir');
+    check(await button(p, 'Mes anterior').isDisabled(), 'antes de lo primero apuntado no hay a dónde ir');
     await p.goto(`${URL_}/calendario?dia=2026-02-31&vista=hack&grupos=zz&tipos=x`);
     await button(p, /^Hoy, viernes 18/).waitFor();
     check(await button(p, 'Filtrar').isVisible(), 'una dirección inventada abre hoy, sin filtros');

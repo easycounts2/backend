@@ -9,7 +9,9 @@ export function upFrom(routeName: string, params: Record<string, unknown> | unde
   const id = typeof params?.id === 'string' ? params.id : undefined;
   if (id && routeName.startsWith('grupos/[id]/') && routeName !== 'grupos/[id]/index') return `/grupos/${id}`;
   // «Crear cuenta» se ofrece en «Yo»; lo demás de la cuenta cuelga de Ajustes.
-  if (routeName === 'ajustes' || routeName === 'dinero' || routeName === 'perfil/crear-cuenta') return '/perfil';
+  if (routeName === 'ajustes' || routeName === 'finanzas/index' || routeName === 'perfil/crear-cuenta')
+    return '/perfil';
+  if (routeName.startsWith('finanzas/')) return '/finanzas';
   if (routeName.startsWith('perfil/')) return '/ajustes';
   if (routeName === 'movimientos/index') return '/actividad';
   if (routeName.startsWith('movimientos/')) return '/movimientos';
