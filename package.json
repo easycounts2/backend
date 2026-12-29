@@ -68,6 +68,14 @@
     "supabase": "^3.7.0",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "domutils": "^4.1.2",
+    "css-what": "^8.1.0",
+    "glob@>=10": "^14.0.6",
+    "minimatch@>=9": "^11.0.30",
+    "node-forge": "^1.6.0"
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
