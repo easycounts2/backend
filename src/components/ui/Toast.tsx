@@ -28,7 +28,8 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
-export function ToastProvider({ children }: { children: React.ReactNode }) {
+/** `lift`: alto de lo que haya fijo abajo, para no taparlo. */
+export function ToastProvider({ children, lift = 0 }: { children: React.ReactNode; lift?: number }) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const seq = useRef(0);
 
@@ -49,17 +50,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {toast ? <ToastView key={toast.id} toast={toast} onClose={() => setToast(null)} /> : null}
+      {toast ? <ToastView key={toast.id} toast={toast} lift={lift} onClose={() => setToast(null)} /> : null}
     </ToastContext.Provider>
   );
 }
 
-function ToastView({ toast, onClose }: { toast: ToastState; onClose: () => void }) {
+function ToastView({ toast, lift, onClose }: { toast: ToastState; lift: number; onClose: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const ok = useMotionAllowed();
   return (
-    <View pointerEvents="box-none" style={[styles.host, { bottom: insets.bottom + 88 }]}>
+    <View pointerEvents="box-none" style={[styles.host, { bottom: insets.bottom + 88 + lift }]}>
       <Animated.View
         entering={ok ? FadeInDown.duration(220) : undefined}
         exiting={ok ? FadeOutDown.duration(160) : undefined}

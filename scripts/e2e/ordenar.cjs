@@ -31,7 +31,7 @@ async function open(b, email, options = devices['iPhone 13']) {
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));
-  await button(p, 'Ordenar').waitFor();
+  await button(p, 'Editar').waitFor();
   return p;
 }
 async function look(p, name) {
@@ -78,8 +78,8 @@ const first = (p) => p.mouse.wheel(0, -5000);
   const ana = await open(b, 'ana@prueba.es');
   const start = await seen(ana);
   await look(ana, 'lista');
-  await button(ana, 'Ordenar').click();
-  await ana.getByText('Ordena tus grupos').waitFor();
+  await button(ana, 'Editar').click();
+  await ana.getByText('Edita tus grupos').waitFor();
   check((await seen(ana)) === start, 'al entrar a ordenar, los grupos están como en la lista');
   await look(ana, 'modo');
 
@@ -136,10 +136,10 @@ const first = (p) => p.mouse.wheel(0, -5000);
   check(mine === dragged.replace('Piso', 'Casa'), 'cambiar el nombre no cambia el orden');
 
   await button(ana, 'Listo').click();
-  await button(ana, 'Ordenar').waitFor();
+  await button(ana, 'Editar').waitFor();
   check((await seen(ana, renamed)) === mine, 'la lista queda en el orden elegido');
   await ana.reload();
-  await button(ana, 'Ordenar').waitFor();
+  await button(ana, 'Editar').waitFor();
   check((await seen(ana, renamed)) === mine, 'y sigue igual al volver a abrir la app');
   await first(ana);
   await look(ana, 'lista-ordenada');
@@ -147,15 +147,15 @@ const first = (p) => p.mouse.wheel(0, -5000);
   // Bruno no administra: puede ordenar lo suyo, no cambiar nombres. Y el orden de Ana no le llega.
   const bruno = await open(b, 'bruno@prueba.es', { viewport: { width: 320, height: 640 }, colorScheme: 'dark' });
   check((await seen(bruno, renamed)) === start.replace('Piso', 'Casa'), 'el orden de Ana no cambia la lista de Bruno');
-  await button(bruno, 'Ordenar').click();
-  await bruno.getByText('Ordena tus grupos').waitFor();
+  await button(bruno, 'Editar').click();
+  await bruno.getByText('Edita tus grupos').waitFor();
   check(
     (await bruno.getByRole('button', { name: /^Cambiar el nombre de «(Casa|Viaje|Pareja) Orden»/ }).count()) === 0,
     'quien no administra no ve cambiar el nombre',
   );
   await look(bruno, 'oscuro-320');
 
-  await button(ana, 'Ordenar').click();
+  await button(ana, 'Editar').click();
   await button(ana, 'Volver al orden automático').click();
   check(
     (await seen(ana, renamed)) === start.replace('Piso', 'Casa'),
@@ -164,8 +164,100 @@ const first = (p) => p.mouse.wheel(0, -5000);
 
   const wide = await open(b, 'ana@prueba.es', { viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });
   await look(wide, 'escritorio-lista');
-  await button(wide, 'Ordenar').click();
+  await button(wide, 'Editar').click();
   await look(wide, 'escritorio-modo');
+
+  // Eliminar, solo para quien lo elimina y con dos confirmaciones.
+  const inside = (who, g) =>
+    q(`select role from group_members where group_id = '${id[g]}' and user_id = '${who}' and left_at is null`);
+  await button(bruno, 'Eliminar «Viaje Orden» de tus grupos').click();
+  await look(bruno, 'eliminar-1');
+  await button(bruno, 'Continuar').dblclick();
+  await bruno.waitForTimeout(600);
+  check(inside(brunoId, 'Viaje Orden') === 'member', 'un doble toque en «Continuar» no elimina');
+  await button(bruno, 'Eliminar «Viaje Orden» de tus grupos').click();
+  await button(bruno, 'Continuar').click();
+  await look(bruno, 'eliminar-2');
+  await button(bruno, 'Sí, eliminarlo').click();
+  await bruno.getByText('«Viaje Orden» ya no está en tus grupos').waitFor();
+  check((await button(bruno, 'Subir «Viaje Orden»').count()) === 0, 'el grupo desaparece de la lista de Bruno');
+  check(
+    inside(brunoId, 'Viaje Orden') === '' && inside(anaId, 'Viaje Orden') === 'owner',
+    'Bruno está fuera y Ana sigue dentro',
+  );
+
+  // Quien lo lleva elige antes quién se queda a cargo. Si la red falla, no se pierde nada y se puede repetir.
+  await button(wide, 'Eliminar «Pareja Orden» de tus grupos').click();
+  await button(wide, 'Continuar').click();
+  await visible(wide.getByRole('alert')).first().waitFor();
+  await wide.getByRole('radio', { name: /^Bruno/ }).click();
+  await look(wide, 'eliminar-relevo');
+  await button(wide, 'Continuar').click();
+  await wide.route('**/rpc/salir_del_grupo', (r) => r.abort());
+  await button(wide, 'Sí, eliminarlo').click();
+  await visible(wide.getByRole('alert')).first().waitFor();
+  check(inside(anaId, 'Pareja Orden') === 'admin', 'si falla la salida, Ana sigue dentro');
+  await wide.unroute('**/rpc/salir_del_grupo');
+  await button(wide, 'Sí, eliminarlo').click();
+  await wide.getByText('«Pareja Orden» ya no está en tus grupos').waitFor();
+  check(
+    inside(anaId, 'Pareja Orden') === '' && inside(brunoId, 'Pareja Orden') === 'owner',
+    'Ana está fuera y Bruno lo lleva',
+  );
+
+  // El menú está en todas partes, entero, y lleva a su pestaña desde cualquier sitio.
+  const g1 = id['Piso Orden'];
+  for (const [who, p] of [
+    ['móvil', ana],
+    ['escritorio', wide],
+  ]) {
+    const { height } = p.viewportSize();
+    const missing = [];
+    const paths = ['', '/saldos', '/liquidar', '/invitar', '/ajustes', '/gasto/nuevo', '/buscar', '/estadisticas'];
+    for (const path of [
+      ...paths.map((x) => `/grupos/${g1}${x}`),
+      ...['/movimientos', '/movimientos/reglas', '/perfil/editar', '/ayuda', '/seguridad', '/legal/privacidad'],
+    ]) {
+      await p.goto(BASE + path);
+      const tabs = p.getByRole('tab');
+      await tabs.first().waitFor();
+      await p.waitForTimeout(500);
+      const boxes = await Promise.all([0, 1, 2].map((i) => tabs.nth(i).boundingBox()));
+      const fits = boxes.every((r) => r && r.height >= 44 && r.y >= 0 && r.y + r.height <= height);
+      if ((await tabs.count()) !== 3 || !fits) missing.push(path);
+      if (path.endsWith('/saldos')) await look(p, `menu-${who}-saldos`);
+      if (path === '/ayuda') {
+        await tabs.nth(1).click();
+        await p.waitForURL(/\/actividad$/);
+        await tabs.nth(2).click();
+        await p.waitForURL(/\/perfil$/);
+        await tabs.nth(0).click();
+        await button(p, 'Editar').waitFor();
+      }
+    }
+    check(!missing.length, `${who}: el menú está entero en todas las pantallas ${missing.join(' ')}`);
+  }
+
+  // Con navegación de verdad, no se apilan pestañas; y un gasto a medias pregunta antes de irse.
+  await ana.goto(BASE + '/');
+  await button(ana, 'Editar').waitFor();
+  await visible(ana.getByRole('button', { name: /^Casa Orden/ }))
+    .first()
+    .click();
+  await ana.waitForURL(new RegExp(g1));
+  await button(ana, 'Añadir gasto').click();
+  await visible(ana.getByLabel('Importe', { exact: true }))
+    .last()
+    .fill('12');
+  await ana.getByRole('tab').nth(2).click();
+  await button(ana, 'Salir sin guardar').waitFor();
+  check(ana.url().includes('gasto'), 'con un gasto a medias, el menú pregunta antes de salir');
+  await look(ana, 'menu-pregunta');
+  await button(ana, 'Salir sin guardar').click();
+  await ana.waitForURL(/\/perfil$/);
+  await ana.getByRole('tab').nth(0).click();
+  await button(ana, 'Editar').waitFor();
+  check((await ana.getByRole('button', { name: 'Editar', exact: true }).count()) === 1, 'hay una sola lista de grupos');
 
   for (const p of [ana, bruno, wide]) check(!p.errors.length, `sin errores de página ${p.errors.join(' | ')}`);
   q(`update groups set archived_at = now() where id in (${Object.values(id).map((x) => `'${x}'`)})`);

@@ -49,6 +49,12 @@ export function mustTransferBeforeLeaving(g: Pick<Group, 'members'>, userId: str
   return activeMembers(g).some((m) => m.user_id && m.user_id !== userId && m.role !== 'observer');
 }
 
+/** Quién puede quedarse a cargo si te vas siendo propietario. Vacío: no hace falta elegir a nadie. */
+export function heirs(g: Pick<Group, 'members'>, userId: string | null): Member[] {
+  if (!mustTransferBeforeLeaving(g, userId)) return [];
+  return sortMembers(activeMembers(g)).filter((m) => m.user_id && m.user_id !== userId && m.role !== 'observer');
+}
+
 export function isInvitationActive(inv: Invitation, now = new Date()): boolean {
   return !inv.revoked_at && new Date(inv.expires_at) > now && inv.uses < inv.max_uses;
 }

@@ -11,7 +11,7 @@ import { UpButton } from './UpButton';
 
 type Options = Extract<ComponentProps<typeof Stack>['screenOptions'], (...a: never[]) => unknown>;
 
-/** Se abren como hoja: en iOS el sistema no les pone flecha, así que llevan siempre la nuestra. */
+/** Suben desde abajo, sin tapar el menú: llevan siempre nuestra flecha. */
 const SHEETS = [
   'legal/[doc]',
   'movimientos/compartir',
