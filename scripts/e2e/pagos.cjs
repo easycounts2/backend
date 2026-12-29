@@ -31,7 +31,7 @@ const button = (p, name) => p.getByRole('button', { name, exact: true }).filter(
   const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   const p = await ctx.newPage();
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill('bruno@prueba.es');
+  await p.getByLabel('Correo').first().fill('bruno@prueba.es');
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));

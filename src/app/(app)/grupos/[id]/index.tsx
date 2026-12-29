@@ -190,7 +190,6 @@ export default function GroupDetail() {
   // «Tú y Alex» solo cuando sois dos y es cosa de los dos; en lo demás manda el nombre del grupo.
   const pair =
     group.kind === 'pareja' && others.length === 1 && me ? t.home.youAnd(others[0].display_name) : group.name;
-  const [, monthNo, dayNo] = today.split('-').map(Number);
   const state = closing(group.kind, ledger.data.balances, me?.id, nameOf, show, undecided);
   const head = tab === 'now' ? null : panelHead(tab, current, others.length === 1, group.kind);
 
@@ -219,7 +218,7 @@ export default function GroupDetail() {
             <OfflineNotice since={ledger.offlineSince ?? offlineSince} />
             <View style={styles.eyebrow}>
               <Text variant="label" tone="muted" style={styles.flex} numberOfLines={2}>
-                {`${pair}\u00a0· ${dayNo}\u00a0${t.home.monthsShort[monthNo - 1]}`}
+                {pair}
               </Text>
               {me ? <Faces names={[t.groups.you, ...others.map((m) => m.display_name)]} /> : null}
             </View>

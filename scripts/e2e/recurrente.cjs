@@ -43,7 +43,10 @@ async function open(b, email, opts = {}) {
   p.on('pageerror', (e) => p.errors.push(e.message));
   await p.goto(BASE + '/acceso');
   const en = opts.locale === 'en-GB';
-  await p.getByLabel('Email').first().fill(email);
+  await p
+    .getByLabel(en ? 'Email' : 'Correo')
+    .first()
+    .fill(email);
   await p
     .getByLabel(en ? 'Password' : 'Contraseña')
     .first()

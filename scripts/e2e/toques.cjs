@@ -41,7 +41,7 @@ const covered = (p) =>
     ctx.setDefaultTimeout(12000);
     const p = await ctx.newPage();
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill('ana@prueba.es');
+    await p.getByLabel('Correo').first().fill('ana@prueba.es');
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
     await p.waitForURL((u) => !u.pathname.includes('acceso'));

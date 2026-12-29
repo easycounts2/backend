@@ -43,7 +43,7 @@ const sees = (p, t, timeout = 15000) =>
     p.on('console', (m) => /Content Security Policy/i.test(m.text()) && p.blocked.push(m.text().slice(0, 200)));
     p.on('pageerror', (e) => p.blocked.push(e.message));
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill('ana@prueba.es');
+    await p.getByLabel('Correo').first().fill('ana@prueba.es');
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
     await p.waitForURL((u) => !u.pathname.includes('acceso'));
@@ -104,7 +104,7 @@ const sees = (p, t, timeout = 15000) =>
   });
   await phone.goto(`${BASE}/grupos/${g}/gasto/nuevo`);
   await phone.waitForTimeout(800);
-  const [chooser] = await Promise.all([phone.waitForEvent('filechooser'), button(phone, 'Leer un recibo').click()]);
+  const [chooser] = await Promise.all([phone.waitForEvent('filechooser'), button(phone, 'Leer un tique').click()]);
   await chooser.setFiles({ name: 'tique.jpg', mimeType: 'image/jpeg', buffer: photo });
   const amount = phone.getByLabel('Importe').filter({ visible: true }).first();
   await phone

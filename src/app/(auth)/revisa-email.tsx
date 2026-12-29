@@ -39,18 +39,26 @@ export default function CheckEmail() {
           {t.auth.checkEmail.title}
         </Text>
         <Text tone="muted" style={styles.center}>
-          {isReset ? t.auth.checkEmail.bodyReset(email) : t.auth.checkEmail.bodySignUp(email)}
+          {!email
+            ? t.auth.checkEmail.bodyPlain
+            : isReset
+              ? t.auth.checkEmail.bodyReset(email)
+              : t.auth.checkEmail.bodySignUp(email)}
         </Text>
       </View>
       <Notice message={notice?.message} tone={notice?.tone} />
-      {captcha.node}
-      <Button
-        label={t.auth.checkEmail.resend}
-        variant="secondary"
-        loading={busy}
-        disabled={!captcha.ready}
-        onPress={resend}
-      />
+      {email ? (
+        <>
+          {captcha.node}
+          <Button
+            label={t.auth.checkEmail.resend}
+            variant="secondary"
+            loading={busy}
+            disabled={!captcha.ready}
+            onPress={resend}
+          />
+        </>
+      ) : null}
       <Button label={t.auth.checkEmail.back} variant="ghost" onPress={() => router.replace('/acceso')} />
     </Screen>
   );

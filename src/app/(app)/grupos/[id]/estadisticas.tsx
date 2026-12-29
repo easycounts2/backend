@@ -20,6 +20,7 @@ import { categoryLabel } from '@/features/expenses/categories';
 import { useLedger } from '@/features/expenses/hooks';
 import { isoDate } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
+import { MonthNav } from '@/features/home/parts';
 import { monthLabel } from '@/features/planning/format';
 import { monthOf, previousMonth } from '@/features/planning/rules';
 import { monthlyTrend, monthStats, shareableSummary } from '@/features/stats/stats';
@@ -106,24 +107,11 @@ function GroupStats({ full }: { full: boolean }) {
   return (
     <Screen title={s.title}>
       <Stack.Screen options={{ title: s.title }} />
-      <View style={styles.monthRow}>
-        <Button
-          label="‹"
-          accessibilityLabel={s.prev}
-          variant="secondary"
-          onPress={() => setMonth(previousMonth(month))}
-        />
-        <Text variant="heading" style={styles.monthLabel} accessibilityLiveRegion="polite">
-          {monthLabel(month)}
-        </Text>
-        <Button
-          label="›"
-          accessibilityLabel={s.next}
-          variant="secondary"
-          disabled={month >= current}
-          onPress={() => setMonth(nextMonth(month))}
-        />
-      </View>
+      <MonthNav
+        label={monthLabel(month)}
+        onPrev={() => setMonth(previousMonth(month))}
+        onNext={month < current ? () => setMonth(nextMonth(month)) : undefined}
+      />
 
       <Notice message={ledger.error} />
 
@@ -278,8 +266,6 @@ const styles = StyleSheet.create({
   edge: { borderWidth: 1, overflow: 'hidden' },
   actions: { gap: space.sm },
   circle: { alignItems: 'center' },
-  monthRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  monthLabel: { flex: 1, textAlign: 'center' },
   gap: { gap: space.md },
   gapSm: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },

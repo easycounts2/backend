@@ -685,3 +685,12 @@ La fila deja el símbolo y se queda en el nombre: al ordenar no se leen saldos. 
 - Una sola acción principal por vista. En Límites se toca la fila, sin botones repetidos; en Metas, «Apartar» manda y «Quitar» vive dentro de «Editar».
 - Pasarse de un límite: azul noche y palabras, nunca rojo. En modo discreto las barras tampoco enseñan la proporción.
 - Autoevaluación de Claude con capturas, no de personas usuarias: Este mes 9,2 · Fijos 9 · Límites 9 · Metas 9 · Año 9 · Apuntar 9 · entrada en Yo 9. Límite conocido: a 320 px la pestaña «Año» queda cortada (se desplaza de lado).
+
+## 21. Revisión final (29/12/2026)
+
+- **Cargando:** la silueta de la pantalla (`ScreenSkeleton`), no una rueda suelta. **Error:** siempre con «Reintentar».
+- **Mes:** un solo selector, `MonthNav`, también en Estadísticas.
+- **Fechas en listas de decidir:** «Ayer», «Martes 15»; la fecha con números queda para el detalle y los documentos.
+- **Pestañas:** 44 de ancho como mínimo; si no caben, la abierta se desliza hasta verse entera.
+- **Categorías:** tres por fila, dos en 320 px, con el nombre entero.
+- **Nada se corta con puntos suspensivos** si dice qué te toca: ocupa dos líneas.

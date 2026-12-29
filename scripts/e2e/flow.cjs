@@ -12,7 +12,10 @@ async function register(p, name, email) {
   await p.goto(BASE + '/registro');
   await p.waitForTimeout(1500);
   await p.getByLabel('Nombre').first().fill(name);
-  await p.getByLabel(/email/i).first().fill(email);
+  await p
+    .getByLabel(/correo/i)
+    .first()
+    .fill(email);
   await p
     .getByLabel(/contraseña/i)
     .first()
@@ -60,7 +63,7 @@ async function register(p, name, email) {
     await bruno.getByText('¿No tienes cuenta? Créala').click();
     await bruno.waitForTimeout(1000);
     await bruno.locator('input[aria-label="Nombre"]').last().fill('Bruno');
-    await bruno.locator('input[aria-label*="mail"]').last().fill('bruno@prueba.es');
+    await bruno.locator('input[aria-label*="orreo"]').last().fill('bruno@prueba.es');
     await bruno.locator('input[aria-label^="Contraseña"]').last().fill('Contrasena-segura-1');
     await adult(bruno).click();
     await bruno.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -129,7 +132,7 @@ async function register(p, name, email) {
     await bruno.goto(ana.groupUrl + '/saldos');
     await bruno.waitForTimeout(3000);
     await shot(bruno, 'saldos');
-    check(/Ana paga a Bruno \| 18,25.€/.test(await text(bruno)), 'Saldos: queda que Ana pague 18,25 € a Bruno');
+    check(/Ana te paga \| 18,25.€/.test(await text(bruno)), 'Saldos: queda que Ana pague 18,25 € a Bruno');
     await bruno.getByText('Lo he recibido', { exact: true }).last().click();
     await bruno.waitForTimeout(2500);
     // Ana paga lo que queda

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -45,9 +45,16 @@ export function TabStrip<K extends string>({
   onOpen: (key: K) => void;
 }) {
   const { colors } = useTheme();
+  const strip = useRef<ComponentRef<typeof ScrollView>>(null);
+  const spots = useRef<Partial<Record<K, number>>>({});
+  // La abierta siempre se ve entera, aunque en un móvil estrecho no quepan todas.
+  const show = (key: K) => {
+    const x = spots.current[key];
+    if (x !== undefined) strip.current?.scrollTo({ x: Math.max(0, x - touchTarget), animated: false });
+  };
   return (
     <View style={[styles.strip, { borderBottomColor: colors.border }]}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+      <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
         <View accessibilityRole="tablist" style={styles.tabRow}>
           {tabs.map(({ key, label }) => {
             const on = key === open;
@@ -58,9 +65,18 @@ export function TabStrip<K extends string>({
                 accessibilityState={{ selected: on }}
                 aria-selected={on}
                 accessibilityLabel={label}
-                onPress={() => onOpen(key)}
+                onLayout={(e) => {
+                  spots.current[key] = e.nativeEvent.layout.x;
+                  if (on) show(key);
+                }}
+                onPress={() => {
+                  show(key);
+                  onOpen(key);
+                }}
                 style={({ pressed }) => [styles.tab, pressed ? styles.pressed : null]}>
-                <Text style={{ fontFamily: on ? fonts.semibold : fonts.regular }} tone={on ? 'default' : 'muted'}>
+                <Text
+                  style={[styles.tabName, { fontFamily: on ? fonts.semibold : fonts.regular }]}
+                  tone={on ? 'default' : 'muted'}>
                   {label}
                 </Text>
                 <View style={[styles.under, { backgroundColor: on ? colors.bar : 'transparent' }]} />
@@ -261,8 +277,9 @@ const styles = StyleSheet.create({
   initial: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
   strip: { borderBottomWidth: 1 },
   tabs: { flexGrow: 1 },
-  tabRow: { flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', gap: space.lg },
-  tab: { minHeight: touchTarget, justifyContent: 'center', paddingTop: space.xs },
+  tabRow: { flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', gap: space.sm },
+  tab: { minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center', paddingTop: space.xs },
+  tabName: { textAlign: 'center' },
   under: { height: 3, borderRadius: 2, marginTop: space.sm },
   month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthName: { flex: 1, textAlign: 'center' },
