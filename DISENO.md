@@ -53,7 +53,7 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 - Saldos: `BalanceBars`, una barra por persona a los dos lados de un eje. Los dos lados suman siempre lo mismo.
 - Viaje entre pantallas: el símbolo de la fila crece hasta ser el del grupo; las proporciones del logo se funden en las de la app.
 
-- Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): cristal translúcido sobre las dos barras del logo. Al apoyar el dedo se entreabren, al entrar se separan y el símbolo viaja hasta la pantalla; al volver, se cierran. Es la única superficie translúcida de la app. Texto sobre el cristal, medido con lo peor detrás: AA en claro y oscuro (`contrast.test.ts`).
+- Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra), al pie de Actividad y casi transparente; la letra pasa al color de acción para que contraste, y desenfoca lo que pasa por debajo. Al entrar se levanta y las barras del símbolo de la pantalla se alinean. Es la única superficie translúcida. AA medido en claro y oscuro, también con texto detrás (`contrast.test.ts`). En las apps nativas, sin desenfoque, es casi opaca.
 
 ### 0.3 Película
 

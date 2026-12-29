@@ -1664,7 +1664,7 @@ export const en: Messages = {
   },
   movements: {
     title: 'Transactions',
-    /** Bajo «Movimientos», en la puerta de Actividad. */
+    /** Lo que añade el lector de pantalla al botón «Movimientos» de Actividad. */
     door: { sample: 'With sample data', bank: 'Your bank, just for you' },
     demoBank: 'Demo bank',
     demoBanner: "DEMO MODE · Made-up data. It's not your bank and none of this reaches your groups.",

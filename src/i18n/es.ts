@@ -1670,7 +1670,7 @@ export const es = {
   },
   movements: {
     title: 'Movimientos',
-    /** Bajo «Movimientos», en la puerta de Actividad. */
+    /** Lo que añade el lector de pantalla al botón «Movimientos» de Actividad. */
     door: { sample: 'Con datos de ejemplo', bank: 'Tu banco, solo para ti' },
     demoBank: 'Banco de demostración',
     demoBanner: 'MODO DEMO · Datos inventados. No es tu banco y nada de esto llega a tus grupos.',
