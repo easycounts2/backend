@@ -153,7 +153,7 @@ Fuente: Drive compartido, Marketing > Kit de marca EasyCounts (`easycounts-token
 | `type.label`                      | 12 px, SemiBold, mayúsculas, +16 %                                                                     |
 | `radius`                          | 10 campos, 20 tarjetas, 28 paneles de color, píldora en botones                                        |
 | `touchShadow`                     | La única sombra; solo en lo que se toca                                                                |
-| `BrandIcon`                       | Los diez iconos del kit, trazo de 1,6 px                                                               |
+| `BrandIcon`                       | Los diez del kit, `ver` y `abierto`, trazo de 1,6 px. Saldos a la vista: candado abierto; ocultos: cerrado |
 
 **El color cuenta el estado**: desde el rediseño (§8.3) ya no lo hace un panel de color sino el propio círculo. Con importes ocultos la mitad de abajo se guarda, para no delatar el estado. Sin gastos no se celebra nada.
 
