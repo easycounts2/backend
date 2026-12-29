@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { type Pose, RowMark, takeOff } from '@/components/brand';
+import { balanceMark, type Pose, RowMark, takeOff } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { ConsentCard } from '@/components/ConsentCard';
@@ -16,7 +16,6 @@ import { pendingInvite } from '@/features/groups/invites';
 import { arrange, groupOrder } from '@/features/groups/order';
 import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
 import type { Group } from '@/features/groups/types';
-import { totalsByCurrency } from '@/features/ledger/totals';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
 import { useDiscreet, useMoney } from '@/lib/discreet';
 import { filmBridge, filmStore, isNewAccount } from '@/features/film';
@@ -24,7 +23,7 @@ import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useMotionAllowed } from '@/lib/motion';
 import { useAuth } from '@/lib/auth';
-import { fonts, space } from '@/theme';
+import { fonts, space, useTheme } from '@/theme';
 import { OfflineNotice } from '@/components/OfflineNotice';
 
 /** Lo que se lee de un grupo sin entrar: una frase y, si hay, tu saldo. */
@@ -43,6 +42,7 @@ function stateLine(state: GroupState, name: (id: string) => string = String): { 
 function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
   const money = useMoney();
   const { hidden } = useDiscreet();
+  const { colors } = useTheme();
   const n = activeMembers(group).length;
   const ok = useMotionAllowed();
   const pose = useRef<(() => Pose | null) | null>(null);
@@ -67,8 +67,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
         id={`row:${group.id}`}
         poseRef={pose}
         size={76}
-        apart={state ? Math.max(state.step.kind === 'decide' ? 0.6 : 0, state.apart) : 0}
-        shift={hidden ? 0 : (state?.shift ?? 0)}
+        {...balanceMark(hidden ? 0 : (state?.net ?? 0), colors)}
       />
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
@@ -91,34 +90,6 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
         ) : null}
       </View>
     </Pressable>
-  );
-}
-
-/** Todo lo tuyo de un vistazo. Solo cuando se ha leído el último grupo: un total a medias engaña. */
-function Totals({ groups, states }: { groups: Group[]; states: Record<string, GroupState> }) {
-  const money = useMoney();
-  if (groups.length < 2 || groups.some((g) => !states[g.id])) return null;
-  const parts = totalsByCurrency(groups.map((g) => ({ currency: g.currency, net: states[g.id].net }))).flatMap((x) => [
-    x.inFavor ? ([x.inFavor, x.currency, t.design.inFavor] as const) : null,
-    x.toPay ? ([x.toPay, x.currency, t.design.toPay] as const) : null,
-  ]);
-  const shown = parts.filter((x) => x !== null);
-  if (!shown.length) return null;
-  return (
-    <MotionItem>
-      <View style={styles.totals}>
-        {shown.map(([cents, currency, side]) => (
-          <View key={`${currency}-${side}`}>
-            <Text variant="heading" style={styles.net}>
-              {money(cents, currency as CurrencyCode)}
-            </Text>
-            <Text variant="caption" tone="muted">
-              {side}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </MotionItem>
   );
 }
 
@@ -264,7 +235,6 @@ export default function Groups() {
           />
         ) : null}
       </View>
-      <Totals groups={sorted} states={states} />
       {wide ? addExpense : null}
 
       <GuestBanner />
@@ -321,8 +291,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 120, paddingVertical: space.lg },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
   title: { flexShrink: 1 },
-  sort: { marginRight: -space.xl },
-  totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
+  // Sin relleno a los lados: queda a ras de la rejilla y cabe junto al título en 320 px.
+  sort: { paddingHorizontal: 0 },
   text: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
   net: { fontFamily: fonts.semibold, fontVariant: ['tabular-nums'] },
