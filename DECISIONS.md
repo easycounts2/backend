@@ -411,3 +411,12 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - Sin registro de cambios en la base: no hay otra persona a la que dar cuentas. Las metas son una cuenta, no mueven dinero.
 - Un grupo que se deja sale también de los meses pasados: la app ya no puede leerlo.
 - Revertir: volver a poner la fila de «Mi dinero» en `perfil.tsx`. Las tablas son nuevas y pueden quedarse sin uso.
+
+## Plantilla propia para cada tipo de grupo (29/12/2026)
+- Fase 2 de Sergio. Antes, viaje, amigos y eventos compartían plantilla. Ahora no se repite ninguna (Claude, `src/features/home/template.ts`; lo exige `template.test.ts`): piso lleva «Recibos»; viaje, «Día a día»; amigos, «Quedadas»; evento, «En qué se va»; familia abre por el presupuesto; coparentalidad, por hijos e informe.
+- El piso pierde la pestaña «Repaso»: cerrar el mes sigue en «Acuerdo». Viaje pierde «Acuerdo»: las reglas siguen en los ajustes del grupo. Amigos pierde «Metas».
+- Una quedada es un día con gastos: no se guarda nada nuevo. Dos planes el mismo día salen juntos.
+- Un grupo vacío propone tres primeros gastos de su tipo. Solo rellenan el concepto.
+- En «Nuevo grupo» se elige primero el tipo, porque de él salen el nombre y lo que trae.
+- «Tu parte» lleva las dos barras de la marca: la tuya y la de los demás. Titulares a 40 px y tarjetas sin borde en claro, como en la imagen de Sergio; a menos de 360 px, titulares a 32.
+- Sin migraciones. Para volver atrás: revertir el PR.
