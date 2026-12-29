@@ -2,7 +2,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
 
-export type TabIconName = 'groups' | 'movements' | 'activity' | 'profile';
+export type TabIconName = 'groups' | 'activity' | 'profile';
 
 /** Iconos de trazo propios (1,6 px, puntas redondeadas), coherentes con la marca. */
 export function TabIcon({
@@ -37,7 +37,6 @@ export function TabIcon({
           <Path d="M11 9.9h9.4M11 14.1h9.4" {...p} strokeWidth={on ? 2.8 : 1.6} />
         </>
       )}
-      {name === 'movements' && <Path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" {...p} />}
       {name === 'activity' && (
         <>
           <Circle cx={12} cy={12} r={9} {...p} />

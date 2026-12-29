@@ -29,7 +29,7 @@ const check = (ok, what) => {
     const tabs = p.getByRole('tab');
     await tabs.first().waitFor();
     const names = (await tabs.allInnerTexts()).map((x) => x.trim().split('\n').pop());
-    check(names.join() === 'Grupos,Movimientos,Actividad,Perfil', `${name}: cuatro pestañas (${names.join(', ')})`);
+    check(names.join() === 'Grupos,Actividad,Perfil', `${name}: tres pestañas (${names.join(', ')})`);
     await p.waitForTimeout(1500);
     await shot(p, `sin-banco-${name}-inicio`);
     const issues = await audit(p);
@@ -48,6 +48,17 @@ const check = (ok, what) => {
       check(!v.length, `${name}: ${donde}, accesibilidad AA sin incidencias ${JSON.stringify(v)}`);
     };
     await tabs.nth(1).click();
+    const puerta = p.getByRole('button', { name: 'Movimientos. Con datos de ejemplo' });
+    await puerta.waitFor();
+    await limpia('puerta');
+    await puerta.dblclick();
+    await p.waitForURL(/\/movimientos$/);
+    await p.getByText(/^MODO DEMO/).waitFor();
+    await p.getByRole('button', { name: 'Volver' }).last().click();
+    await p.waitForURL(/\/actividad$/);
+    check(await puerta.isVisible(), `${name}: un doble toque abre una vez y «Volver» deja en Actividad`);
+    await puerta.focus();
+    await p.keyboard.press('Enter');
     await p.getByText(/^MODO DEMO/).waitFor();
     const cargos = p.getByRole('button', { name: /^Compartir\. / });
     check(

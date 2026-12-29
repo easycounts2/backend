@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { DemoBanner } from '@/components/DemoBanner';
 import { BrandIcon } from '@/components/BrandIcon';
 import { BarFace, LivingMark, Mark, useMarkSize } from '@/components/brand';
+import { MovementsMark } from '@/components/MovementsDoor';
 import { Button, Card, ListRow, Notice, Rule, Screen, Section, ScreenSkeleton, Text, useToast } from '@/components/ui';
 import {
   connectionStatus,
@@ -50,7 +51,7 @@ export default function Movements() {
 
   if (bank.loading) {
     return (
-      <Screen>
+      <Screen title={m.title}>
         <ScreenSkeleton />
       </Screen>
     );
@@ -61,10 +62,13 @@ export default function Movements() {
 
   if (!c) {
     return (
-      <Screen key="intro">
-        <Text variant="display" accessibilityRole="header">
-          {m.intro.title}
-        </Text>
+      <Screen key="intro" title={m.title}>
+        <View style={styles.head}>
+          <Text variant="display" accessibilityRole="header" style={styles.flex}>
+            {m.intro.title}
+          </Text>
+          <MovementsMark />
+        </View>
         <Notice tone="info" message={notice} />
         {/* Arriba, lo tuyo. Abajo, solo el contorno: lo que ve el grupo mientras no compartas nada. */}
         <View style={styles.circle}>
@@ -127,10 +131,13 @@ export default function Movements() {
   }
 
   return (
-    <Screen key="bandeja">
-      <Text variant="display" accessibilityRole="header">
-        {m.title}
-      </Text>
+    <Screen key="bandeja" title={m.title}>
+      <View style={styles.head}>
+        <Text variant="display" accessibilityRole="header" style={styles.flex}>
+          {m.title}
+        </Text>
+        <MovementsMark />
+      </View>
       {demo ? <DemoBanner /> : null}
       <Notice tone="info" message={notice} />
       {status === 'expiring' ? <Notice tone="info" message={m.status.expiring(daysLeft(c))} /> : null}
@@ -332,6 +339,7 @@ function ShareMark({ shared }: { shared: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   circle: { marginHorizontal: -space.sm, alignItems: 'center' },
   point: { paddingVertical: space.md },
   hint: { paddingVertical: space.md },

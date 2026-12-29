@@ -326,6 +326,13 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Un movimiento inventado no puede llegar a un grupo real** (Claude). Antes sí podía: creaba un gasto falso que otras personas tenían que aceptar. Ahora la demostración usa «Piso de ejemplo» y «Viaje de ejemplo», y `share.ts` rechaza mezclar lo inventado con lo real.
 - **La pestaña abre ya con los datos puestos** (Claude), marcados como demo en cada pantalla. Se quitan con un botón y no vuelven solos.
 
+## La puerta a «Movimientos», en Actividad (29/12/2026, Sergio)
+
+- **Se entra por un botón en Actividad,** translúcido, con profundidad contenida y movimiento. Sergio pidió publicarlo directamente.
+- De Claude: sin pestaña propia, porque dos entradas al mismo sitio se pisan; la ruta `/movimientos` no cambia y «Volver» deja en Actividad. Para recuperar la pestaña, volver a poner `Tabs.Screen name="movimientos"` y mover allí la pantalla.
+- De Claude: el botón dice «Con datos de ejemplo» mientras no haya banco. Con `BANK_READY`, «Tu banco, solo para ti».
+- Rutas valoradas (autoevaluación): botón azul liso (7), tarjeta con los últimos cargos (7,5: enseña datos privados antes de entrar) y las dos barras del logo como hojas tras un cristal (9, elegida).
+
 ## «Tus grupos» sin total y con el saldo en el logo (29/12/2026, Sergio)
 
 - **Fuera el importe total de la cabecera:** los grupos van directamente debajo del título.
