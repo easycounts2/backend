@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon';
 import { BarFill, Skeleton, Text } from '@/components/ui';
@@ -166,6 +166,8 @@ export function Cards({
 }: Props & { keys: readonly CardKey[]; loading: boolean; onOpen: (key: CardKey) => void }) {
   const { colors, scheme } = useTheme();
   const { hidden } = useDiscreet();
+  // Con 320 px, «Presupuesto» no cabe con el margen normal.
+  const narrow = useWindowDimensions().width < 360;
   const calm = p.group.kind === 'coparentalidad';
   return (
     <View style={styles.grid}>
@@ -184,6 +186,7 @@ export function Cards({
             onPress={() => onOpen(key)}
             style={({ pressed }) => [
               styles.card,
+              narrow ? styles.narrow : null,
               {
                 backgroundColor: bg,
                 borderColor: hot || scheme === 'light' ? bg : colors.border,
@@ -238,6 +241,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.lg,
   },
+  narrow: { padding: space.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   // En 320 px el texto cede; el icono, no.
   icon: { flexShrink: 0 },

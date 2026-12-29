@@ -14,34 +14,34 @@ iguales dentro, el «=». El color lo pidió Sergio el 27/12: azules, no verdes.
 
 ### 0.1 Color y letra
 
-| Nombre | Valor | Dónde |
-| --- | --- | --- |
-| Noche | `#113A78` | Anillo, acciones, icono, película |
-| Azul | `#0D6AD7` | Barras: lo que ya cuenta |
-| Cielo | `#97C9FD` | Lo que espera. En oscuro, las barras y las acciones |
-| Bruma | `#DCE9FA` | Superficies tranquilas |
-| Tinta | `#111B2E` | Texto |
-| Papel | `#F6F9FD` | Fondo |
-| Saldo, arriba (`balanceTop`) | `#97C9FD` (cielo) | Barra de arriba del símbolo en «Tus grupos», si te deben |
-| Saldo, abajo (`balanceLow`) | `#4A97EE` | Barra de abajo si te deben; barra de arriba si debes |
-| Debes (`owe`) | `#FFE08A`; en oscuro `#FBE3A0` | Barra de abajo, si debes |
+| Nombre                       | Valor                          | Dónde                                                    |
+| ---------------------------- | ------------------------------ | -------------------------------------------------------- |
+| Noche                        | `#113A78`                      | Anillo, acciones, icono, película                        |
+| Azul                         | `#0D6AD7`                      | Barras: lo que ya cuenta                                 |
+| Cielo                        | `#97C9FD`                      | Lo que espera. En oscuro, las barras y las acciones      |
+| Bruma                        | `#DCE9FA`                      | Superficies tranquilas                                   |
+| Tinta                        | `#111B2E`                      | Texto                                                    |
+| Papel                        | `#F6F9FD`                      | Fondo                                                    |
+| Saldo, arriba (`balanceTop`) | `#97C9FD` (cielo)              | Barra de arriba del símbolo en «Tus grupos», si te deben |
+| Saldo, abajo (`balanceLow`)  | `#4A97EE`                      | Barra de abajo si te deben; barra de arriba si debes     |
+| Debes (`owe`)                | `#FFE08A`; en oscuro `#FBE3A0` | Barra de abajo, si debes                                 |
 
 Un solo tono, sin degradados ni segundo acento, salvo el amarillo pastel de «debes» (Sergio, 29/12), que nunca van solos: la barra también se corre y la fila lo dice con palabras. Rojo solo para errores. Letra: Onest, la misma del nombre en el logo, que va
 trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro y oscuro y que la gama siga siendo azul.
 
 ### 0.2 El símbolo es la interfaz
 
-| Pieza | Qué dice |
-| --- | --- |
-| Anillo | El total o el grupo |
-| Barra de arriba | Lo tuyo, lo que ya está hecho |
-| Barra de abajo | Lo de los demás, lo que toca ahora |
-| Largo de las barras | El importe: la mayor va entera y la otra guarda la proporción exacta (`barLengths`) |
-| Iguales, a ras y del mismo azul: «=» | Al día. Solo si es verdad |
-| La de abajo fuera y en cielo | Algo espera una decisión |
-| La de arriba corrida hacia dentro | Falta liquidar |
-| La de abajo guardada, con su contorno | Modo discreto. Los largos se igualan para no delatar importes |
-| Gris | Ya no cuenta |
+| Pieza                                 | Qué dice                                                                            |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| Anillo                                | El total o el grupo                                                                 |
+| Barra de arriba                       | Lo tuyo, lo que ya está hecho                                                       |
+| Barra de abajo                        | Lo de los demás, lo que toca ahora                                                  |
+| Largo de las barras                   | El importe: la mayor va entera y la otra guarda la proporción exacta (`barLengths`) |
+| Iguales, a ras y del mismo azul: «=»  | Al día. Solo si es verdad                                                           |
+| La de abajo fuera y en cielo          | Algo espera una decisión                                                            |
+| La de arriba corrida hacia dentro     | Falta liquidar                                                                      |
+| La de abajo guardada, con su contorno | Modo discreto. Los largos se igualan para no delatar importes                       |
+| Gris                                  | Ya no cuenta                                                                        |
 
 - En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y las dos en azul pastel; debes, la de abajo corrida y en amarillo pastel, junto al azul de `balanceLow`.
 - Icono de Actividad: una campana (diseño de Sergio del 29/12, que sustituye a las dos flechas). Con aviso, un punto azul.
@@ -50,13 +50,13 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 - **Portada de grupo** (`src/features/home`): la misma forma para todos los tipos. Quiénes y fecha, cuatro pestañas, mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. Qué lleva cada tipo, en `template.ts`:
 - **Plantillas** (`template.ts`): cada tipo tiene pestañas y tarjetas propias. «Tu parte» lleva dos barras de 6 px, la tuya arriba y la de los demás abajo, con longitud proporcional. Titular `display`; `title` a menos de 360 px. En claro, las tarjetas no llevan borde.
 
-| Tipo | Pestañas | Tarjetas |
-| --- | --- | --- |
-| Pareja | Este mes, Acuerdo, Repaso, Metas | Por aceptar, recibo, repaso, meta |
-| Coparentalidad | Este mes, Acuerdo, Hijos, Informe | Por aceptar (en bruma, sin alzar la voz), recibo, permisos, informe |
-| Piso y otro | Este mes, Acuerdo, Saldos, Repaso | Por aceptar, recibo, saldo, repaso |
-| Familia | Este mes, Acuerdo, Presupuesto, Metas | Por aceptar, recibo, presupuesto, meta |
-| Viaje y amigos (sin meses) | El viaje / Gastos, Saldos, Metas, Acuerdo | Por aceptar, tu parte, saldo, meta |
+| Tipo                       | Pestañas                                  | Tarjetas                                                            |
+| -------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
+| Pareja                     | Este mes, Acuerdo, Repaso, Metas          | Por aceptar, recibo, repaso, meta                                   |
+| Coparentalidad             | Este mes, Acuerdo, Hijos, Informe         | Por aceptar (en bruma, sin alzar la voz), recibo, permisos, informe |
+| Piso y otro                | Este mes, Acuerdo, Saldos, Repaso         | Por aceptar, recibo, saldo, repaso                                  |
+| Familia                    | Este mes, Acuerdo, Presupuesto, Metas     | Por aceptar, recibo, presupuesto, meta                              |
+| Viaje y amigos (sin meses) | El viaje / Gastos, Saldos, Metas, Acuerdo | Por aceptar, tu parte, saldo, meta                                  |
 
 - **Editar «Tus grupos»**: a la derecha de cada fila, dos columnas iguales de dos botones: lápiz sobre papelera y subir sobre bajar. En modo discreto, siempre el logo.
 - `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.
@@ -76,11 +76,11 @@ reducido son las mismas escenas quietas, a ritmo de «Siguiente». La app pesa m
 
 ### 0.4 Rutas valoradas
 
-| Ruta | Juicio |
-| --- | --- |
-| Cambiar solo colores y logo, y dejar el círculo partido dentro | Descartada: dos marcas en una app |
-| Importes dentro de las barras y el anillo como total | **Elegida**: el «=» dice «al día» sin explicarlo |
-| El anillo como gráfico de sectores | Descartada: rompe el logo, que siempre abre a la derecha |
+| Ruta                                                           | Juicio                                                   |
+| -------------------------------------------------------------- | -------------------------------------------------------- |
+| Cambiar solo colores y logo, y dejar el círculo partido dentro | Descartada: dos marcas en una app                        |
+| Importes dentro de las barras y el anillo como total           | **Elegida**: el «=» dice «al día» sin explicarlo         |
+| El anillo como gráfico de sectores                             | Descartada: rompe el logo, que siempre abre a la derecha |
 
 ### 0.5 Imágenes
 
@@ -158,13 +158,13 @@ Reparto del esfuerzo: 80 % excelencia sobria en todas las pantallas, 20 % en un 
 
 Fuente: Drive compartido, Marketing > Kit de marca EasyCounts (`easycounts-tokens.json` y la guía). Los valores de `tokens.ts` son los del kit, claro y oscuro.
 
-| Token                             | Qué es                                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `fields`                          | Campos de color enteros, como las piezas de campaña: `tiza`, `menta`, `pino`, `alba` y `velo` (neutro) |
-| `type.hero` / `display` / `title` | Onest SemiBold 56 / 40 / 32 con interletraje −4 % / −4 % / −2,5 %                                      |
-| `type.label`                      | 12 px, SemiBold, mayúsculas, +16 %                                                                     |
-| `radius`                          | 10 campos, 20 tarjetas, 28 paneles de color, píldora en botones                                        |
-| `touchShadow`                     | La única sombra; solo en lo que se toca                                                                |
+| Token                             | Qué es                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `fields`                          | Campos de color enteros, como las piezas de campaña: `tiza`, `menta`, `pino`, `alba` y `velo` (neutro)     |
+| `type.hero` / `display` / `title` | Onest SemiBold 56 / 40 / 32 con interletraje −4 % / −4 % / −2,5 %                                          |
+| `type.label`                      | 12 px, SemiBold, mayúsculas, +16 %                                                                         |
+| `radius`                          | 10 campos, 20 tarjetas, 28 paneles de color, píldora en botones                                            |
+| `touchShadow`                     | La única sombra; solo en lo que se toca                                                                    |
 | `BrandIcon`                       | Los diez del kit, `ver` y `abierto`, trazo de 1,6 px. Saldos a la vista: candado abierto; ocultos: cerrado |
 
 **El color cuenta el estado**: desde el rediseño (§8.3) ya no lo hace un panel de color sino el propio círculo. Con importes ocultos la mitad de abajo se guarda, para no delatar el estado. Sin gastos no se celebra nada.
