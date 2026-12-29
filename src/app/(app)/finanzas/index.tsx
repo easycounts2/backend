@@ -37,7 +37,7 @@ export default function Finances() {
   const today = isoDate();
   const { data, slices, waiting, partial, since, error, reload } = usePersonal();
   const [month, setMonth] = useState(() =>
-    /^\d{4}-\d{2}$/.test(params.mes ?? '') ? `${params.mes}-01` : monthOf(today),
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(params.mes ?? '') ? `${params.mes}-01` : monthOf(today),
   );
   const [chosen, setChosen] = useState<string | null>(null);
   const tab: Tab = TABS.find(([k]) => k === params.ver)?.[0] ?? 'mes';

@@ -172,13 +172,13 @@ function Form({
     back();
   }
 
-  async function noShow() {
-    const x = { ...input(0), concept: fixed!.concept, date: day! };
-    if (await act([x, day], () => saveOnce(x, fixed!.id, day!), { message: f.changed })) back();
+  // Reciben lo que tocan: el compilador de React lee al pintar las propiedades que usa un cierre, y en uno nuevo no hay.
+  async function noShow(of: Fixed, on: string) {
+    const x = { ...input(0), concept: of.concept, date: on };
+    if (await act([x, on], () => saveOnce(x, of.id, on), { message: f.changed })) back();
   }
 
-  async function remove() {
-    const e = entry!;
+  async function remove(e: Entry) {
     const x = { kind: e.kind, concept: e.concept, cents: e.amount_cents, currency: e.currency, category: e.category };
     const undo = () =>
       e.fixed_id
@@ -188,15 +188,14 @@ function Form({
     if (await act(['borrar', e.id], () => removeEntry(e.id), { message, undo })) back();
   }
 
-  async function stop() {
-    const id = fixed!.id;
+  async function stop({ id, ends_on }: Fixed) {
     const until = dayBefore(day ?? today);
-    const undo = () => stopFixed(id, fixed!.ends_on);
+    const undo = () => stopFixed(id, ends_on);
     if (await act(['parar', id, until], () => stopFixed(id, until), { message: f.stopped, undo })) back();
   }
 
-  async function wipe() {
-    if (await act(['quitar', fixed!.id], () => removeFixed(fixed!.id), { message: f.removed })) back();
+  async function wipe(id: string) {
+    if (await act(['quitar', id], () => removeFixed(id), { message: f.removed })) back();
   }
 
   const title = !old ? f.new : fixed && !entry ? f.editFixed : f.edit;
@@ -314,26 +313,26 @@ function Form({
 
       {old ? (
         <Section inset>
-          {fixed && once && !entry ? (
-            <Button label={f.noShow} variant="secondary" disabled={busy} onPress={() => void noShow()} />
+          {fixed && day && once && !entry ? (
+            <Button label={f.noShow} variant="secondary" disabled={busy} onPress={() => void noShow(fixed, day)} />
           ) : null}
           {entry ? (
             <Button
               label={entry.fixed_id ? f.usual : f.remove}
               variant="secondary"
               disabled={busy}
-              onPress={() => void remove()}
+              onPress={() => void remove(entry)}
             />
           ) : null}
           {fixed && !once ? (
             <>
               {fixed.ends_on ? null : (
-                <Button label={f.stop} variant="secondary" disabled={busy} onPress={() => void stop()} />
+                <Button label={f.stop} variant="secondary" disabled={busy} onPress={() => void stop(fixed)} />
               )}
               {asking ? (
                 <>
                   <Text accessibilityLiveRegion="polite">{f.wipeAsk}</Text>
-                  <Button label={f.wipe} variant="danger" loading={busy} onPress={() => void wipe()} />
+                  <Button label={f.wipe} variant="danger" loading={busy} onPress={() => void wipe(fixed.id)} />
                   <Button label={t.personal.cancel} variant="ghost" onPress={() => setAsking(false)} />
                 </>
               ) : (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ChipGroup, Columns, Notice, Rule, Section, Text, TextField } from '@/components/ui';
 import { centsToInput, parseAmount } from '@/domain';
@@ -123,9 +123,18 @@ export function LimitsPanel({
                   ? l.at
                   : l.left(show(limit - spent));
             const amount = limit ? l.of(show(spent), show(limit)) : show(spent);
+            const editing = form && !form.pick && form.category === category;
             return (
               <View key={category}>
-                <View style={styles.row}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${limit ? l.editFor(name) : l.setFor(name)}. ${[amount, state].filter(Boolean).join(', ')}`}
+                  aria-expanded={Boolean(editing)}
+                  disabled={busy}
+                  onPress={() =>
+                    editing ? setForm(null) : start({ category, amount: limit ? centsToInput(limit) : '', pick: false })
+                  }
+                  style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}>
                   <View style={styles.head}>
                     <Text variant="bodyStrong" style={styles.flex}>
                       {name}
@@ -139,24 +148,13 @@ export function LimitsPanel({
                     label={[name, amount, state].filter(Boolean).join(', ')}
                     hidden={hidden}
                   />
-                  {form && !form.pick && form.category === category ? (
-                    editor
-                  ) : (
-                    <View style={styles.foot}>
-                      <Text variant="caption" tone="muted" style={styles.flex}>
-                        {state ?? l.noLimit}
-                      </Text>
-                      <Button
-                        label={limit ? t.personal.goals.edit : l.set}
-                        accessibilityLabel={limit ? l.editFor(name) : l.setFor(name)}
-                        variant="ghost"
-                        disabled={busy}
-                        style={styles.small}
-                        onPress={() => start({ category, amount: limit ? centsToInput(limit) : '', pick: false })}
-                      />
-                    </View>
-                  )}
-                </View>
+                  {state ? (
+                    <Text variant="caption" tone="muted">
+                      {state}
+                    </Text>
+                  ) : null}
+                </Pressable>
+                {editing ? editor : null}
                 <Rule />
               </View>
             );
@@ -181,8 +179,7 @@ const styles = StyleSheet.create({
   words: { gap: space.sm },
   flex: { flex: 1 },
   form: { gap: space.md, paddingVertical: space.md },
-  row: { gap: space.sm, paddingTop: space.lg, paddingBottom: space.xs },
+  row: { gap: space.sm, paddingVertical: space.lg },
   head: { flexDirection: 'row', alignItems: 'baseline', gap: space.md },
-  foot: { flexDirection: 'row', alignItems: 'center' },
-  small: { paddingHorizontal: 0, minWidth: 72, alignItems: 'flex-end' },
+  pressed: { opacity: 0.6 },
 });

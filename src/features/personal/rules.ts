@@ -198,6 +198,18 @@ export function monthView(
   };
 }
 
+/**
+ * La cifra que manda. Si sale más de lo que entra se dice esa diferencia, la misma que enseñan las barras; lo apartado
+ * para metas no es un gasto, y cuando es lo único que no cabe, se dice así.
+ */
+export function leadOf({ in: entra, out, left }: MonthView['sums']): {
+  kind: 'left' | 'even' | 'over' | 'aside';
+  cents: number;
+} {
+  if (left < 0) return out > entra ? { kind: 'over', cents: out - entra } : { kind: 'aside', cents: -left };
+  return left === 0 && out === entra ? { kind: 'even', cents: 0 } : { kind: 'left', cents: left };
+}
+
 /** Lo que se puede gastar al día de aquí a fin de mes, hoy incluido, hacia abajo. Null si no queda o no es este mes. */
 export function perDay(left: number, month: string, today: string): number | null {
   if (monthOf(today) !== month || left <= 0) return null;
