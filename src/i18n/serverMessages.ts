@@ -174,6 +174,9 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Las reglas han cambiado mientras las mirabas. Revísalas y vuelve a aceptar.':
     'The rules changed while you were looking. Check them and accept again.',
   'No formas parte de este grupo': "You're not part of this group",
+  'No puedes cambiar las metas de este grupo': "You can't change this group's goals",
+  'Esa meta ya no existe': 'That goal no longer exists',
+  'No puedes quitar más de lo que has puesto': "You can't take out more than you've put in",
   'No perteneces a este grupo': "You don't belong to this group",
   'No puedes anular este pago': "You can't cancel this payment",
   'No puedes aprobar tu propia petición': "You can't approve your own request",

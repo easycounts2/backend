@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 
 import { type MyFiles, receiptFile } from './myDataFiles';
 
-export const MY_DATA_VERSION = 4;
+export const MY_DATA_VERSION = 5;
 
 type Row = Record<string, unknown>;
 
@@ -41,6 +41,8 @@ export interface MyDataInput {
   receipts: Row[];
   /** Las denuncias que enviaste y qué se respondió. */
   denuncias: Row[];
+  /** Lo que has apartado en las metas de tus grupos, también en los que has dejado. */
+  goals: Row[];
   /** Móviles con avisos, y tu parte de los grupos que has dejado. */
   others: { devices: Row[]; groups_i_left: Row[] };
 }
@@ -90,6 +92,7 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
     bank_waitlist: i.bankWaitlist,
     my_receipts: i.receipts.map((r) => ({ ...r, file: receiptFile(r.path as string) })),
     reports_i_sent: i.denuncias,
+    my_goal_savings: i.goals,
     devices_with_notices: i.others.devices,
     groups_i_left: i.others.groups_i_left,
     kept_only_on_this_device: [
@@ -159,6 +162,7 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     bankWaitlist,
     receipts,
     denuncias,
+    goals,
     elsewhere,
   ] = await Promise.all([
     db.from('profiles').select('*').eq('id', userId).maybeSingle(),
@@ -210,6 +214,7 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     allRows((a, b) => db.from('bank_waitlist').select('*').eq('user_id', userId).order('user_id').range(a, b)),
     allRows((a, b) => db.rpc('mis_recibos').range(a, b)),
     allRows((a, b) => db.rpc('mis_denuncias').range(a, b)),
+    allRows((a, b) => db.rpc('mis_metas').range(a, b)),
     db.rpc('mis_otros_datos'),
   ]);
   if (profile.error) throw profile.error;
@@ -253,6 +258,7 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     bankWaitlist,
     receipts,
     denuncias,
+    goals,
     others: elsewhere.data as MyDataInput['others'],
   });
   return {

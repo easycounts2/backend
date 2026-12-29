@@ -6,7 +6,7 @@
  *     npx expo export -p web --output-dir /tmp/plato
  *   node scripts/plato/servidor.mjs /tmp/plato
  *
- * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion>` elige los datos.
+ * La cookie `plato=<clave>.<pendiente|cadena|liquidar|aldia|vacio|invitado|peticion|portada>` elige los datos.
  */
 import { createGzip } from 'node:zlib';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -234,6 +234,10 @@ function scene(name) {
       : [],
   };
   // Marcos debe 69,30 €: 60 a Alex y 9,30 a Lucía.
+  if (name === 'portada') {
+    profiles[0].display_name = 'Eva';
+    return covers(db);
+  }
   if (name === 'aldia')
     settlements.push(
       settlement(piso, 's4', 'p-marcos', 'p-alex', 6000, 22),
@@ -260,6 +264,120 @@ function balances(db, g) {
       const s = sum(paid, 'from_member') - sum(paid, 'to_member');
       return { member_id: id, paid_cents: p, owed_cents: o, settled_cents: s, net_cents: p - o + s };
     });
+}
+
+/** «portada»: un grupo de cada tipo a mitad de mes (18/12), con lo que enseña su portada. Todo inventado. */
+function covers(base) {
+  const g = (id, name, kind, names) =>
+    group(
+      id,
+      name,
+      kind,
+      names.map((n, i) => member(id, `${id}-${i}`, n, i ? `u-${n.toLowerCase()}` : ME, i ? 'member' : 'owner')),
+    );
+  const groups = [
+    g('casa', 'Casa', 'pareja', ['Eva', 'Alex']),
+    g('leo', 'Cosas de Leo', 'coparentalidad', ['Eva', 'Irene']),
+    g('piso', 'Piso Lavapiés', 'piso', ['Eva', 'Lucía', 'Marcos']),
+    g('familia', 'Los del pueblo', 'familia', ['Eva', 'Tomás', 'Julia', 'Pepa']),
+    g('viaje', 'Lisboa en marzo', 'viaje', ['Eva', 'Nora', 'Iván']),
+    g('amigos', 'Cenas de los jueves', 'amigos', ['Eva', 'Nora', 'Hugo']),
+    g('evento', 'Boda de Nora', 'evento', ['Eva', 'Hugo', 'Iván']),
+  ];
+  const by = Object.fromEntries(groups.map((x) => [x.id, x]));
+  Object.assign(by.casa.members[0], { default_basis_points: 6000 });
+  Object.assign(by.casa.members[1], { default_basis_points: 4000 });
+  const e = (id, key, text, category, cents, payer, day, wait, extra = {}) => ({
+    ...expense(by[id], `${id}-${key}`, text, category, cents, `${id}-${payer}`, day, wait ? `${id}-0` : null),
+    ...extra,
+  });
+  const tique = { receipt_path: 'x/y.jpg' };
+  const rules = [
+    ['casa', 'internet', 'Internet', 3900, 0, '2026-12-22'],
+    ['casa', 'agua', 'Agua', 2800, 1, '2026-12-28'],
+    ['leo', 'comedor', 'Comedor', 11200, 1, '2027-01-04'],
+    ['piso', 'luz', 'Luz', 7450, 0, '2026-12-23'],
+    ['familia', 'casa', 'Seguro de la casa', 21000, 2, '2026-12-30'],
+  ];
+  return {
+    ...base,
+    groups,
+    settlements: [],
+    approval_rules: [],
+    expenses: [
+      e('casa', 'compra', 'Compra de la semana', 'supermercado', 8420, 1, 17, true, tique),
+      e('casa', 'cine', 'Cine', 'ocio', 1500, 1, 15, true),
+      e('casa', 'farmacia', 'Farmacia', 'salud', 4350, 1, 14, true, tique),
+      e('casa', 'cena', 'Cena del sábado', 'restaurantes', 5600, 0, 12, false, tique),
+      e('casa', 'alquiler', 'Alquiler', 'alquiler', 96200, 0, 1, false, { recurring_id: 'casa-alquiler' }),
+      e('casa', 'regalos', 'Regalos', 'ocio', 38600, 1, 9),
+      e('leo', 'dentista', 'Dentista', 'salud', 6000, 1, 16, true, { ...tique, child_id: 'h1' }),
+      e('leo', 'libros', 'Libros', 'educacion', 8640, 0, 10, false, { child_id: 'h1' }),
+      e('leo', 'natacion', 'Natación', 'ocio', 4200, 1, 5, false, { child_id: 'h2' }),
+      e('leo', 'abrigo', 'Abrigo', 'ropa', 3990, 0, 3),
+      e('piso', 'mercado', 'Mercado', 'supermercado', 8460, 1, 17, true),
+      e('piso', 'limpieza', 'Limpieza', 'casa', 3600, 2, 8),
+      e('piso', 'alquiler', 'Alquiler', 'alquiler', 129000, 0, 1),
+      e('familia', 'compra', 'Compra grande', 'supermercado', 18230, 1, 16),
+      e('familia', 'gas', 'Gas', 'casa', 6420, 0, 11),
+      e('viaje', 'vuelos', 'Vuelos', 'viajes', 41250, 0, 4),
+      e('viaje', 'hotel', 'Hotel', 'viajes', 38600, 1, 6, true),
+      e('amigos', 'cena', 'Cena japonesa', 'restaurantes', 9630, 2, 10),
+      e('evento', 'regalo', 'Regalo de boda', 'ocio', 24000, 0, 6),
+      e('evento', 'autobus', 'Autobús', 'transporte', 9000, 1, 13, true),
+    ],
+    recurring_expenses: rules.map(([group_id, id, description, amount_cents, payer, next_on]) => ({
+      id: `${group_id}-${id}`,
+      group_id,
+      description,
+      amount_cents,
+      next_on,
+      anchor_on: next_on,
+      category: null,
+      frequency: 'monthly',
+      payer_member: `${group_id}-${payer}`,
+      created_by: ME,
+      active: true,
+      members: by[group_id].members.map((m) => m.id),
+      created_at: at(1),
+    })),
+    group_budgets: [
+      { id: 'b1', group_id: 'familia', category: null, amount_cents: 60000 },
+      { id: 'b2', group_id: 'familia', category: 'supermercado', amount_cents: 20000 },
+    ],
+    group_children: [
+      { id: 'h1', group_id: 'leo', name: 'Leo', archived_at: null },
+      { id: 'h2', group_id: 'leo', name: 'Mara', archived_at: null },
+    ],
+    expense_preapprovals: [
+      {
+        id: 'pre1',
+        group_id: 'leo',
+        requested_by_member: 'leo-1',
+        description: 'Campamento de verano',
+        category: null,
+        max_amount_cents: 32000,
+        note: null,
+        status: 'pending',
+        decided_by_member: null,
+        decision_reason: null,
+        created_at: at(16),
+        decided_at: null,
+      },
+    ],
+    goals: [
+      ['m1', 'casa', 'Lisboa', 90000, 54000, 30000],
+      ['m2', 'familia', 'Arreglar el tejado', 240000, 86000, 20000],
+      ['m3', 'viaje', 'Coche de alquiler', 30000, 12000, 6000],
+    ].map(([id, group_id, name, target_cents, saved_cents, mine_cents]) => ({
+      id,
+      group_id,
+      name,
+      target_cents,
+      saved_cents,
+      mine_cents,
+    })),
+  };
 }
 
 /** Cada visita puede tener su copia: cookie `plato=<clave>.<escena>`. Sin cookie, `pendiente`. */
@@ -302,6 +420,32 @@ const rpc = {
     const me = member(id, `${id}-yo`, db.profiles[0].display_name, ME, 'owner');
     db.groups.push(group(id, b.p_name, b.p_kind, [me], { requires_approval: b.p_requires_approval ?? false }));
     return id;
+  },
+  metas: (b) => (db.goals ?? []).filter((g) => g.group_id === b.p_group),
+  guardar_meta: (b) => {
+    db.goals ??= [];
+    const old = db.goals.find((g) => g.id === b.p_id);
+    if (old) return Object.assign(old, { name: b.p_name, target_cents: b.p_amount_cents }).id;
+    const id = `m${db.goals.length + 1}n`;
+    db.goals.push({
+      id,
+      group_id: b.p_group,
+      name: b.p_name,
+      target_cents: b.p_amount_cents,
+      saved_cents: 0,
+      mine_cents: 0,
+    });
+    return id;
+  },
+  apuntar_en_meta: (b) => {
+    const g = db.goals.find((x) => x.id === b.p_id);
+    g.saved_cents += b.p_amount_cents;
+    g.mine_cents += b.p_amount_cents;
+    return g.id;
+  },
+  archivar_meta: (b) => {
+    db.goals = db.goals.filter((g) => g.id !== b.p_id);
+    return null;
   },
   saldos_grupo: (b) => balances(db, b.p_group),
   generar_recurrentes: () => 0,

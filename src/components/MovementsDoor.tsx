@@ -15,7 +15,7 @@ import { Button } from './ui';
 const OPENING = 130;
 const LIFT = 10;
 /** Lo que ocupa abajo, para que la lista deje sitio. */
-export const DOOR_SPACE = 48 + space.md;
+export const DOOR_SPACE = 48 + space.xl;
 
 const web = Platform.OS === 'web';
 const blur = (web ? { backdropFilter: 'blur(8px)' } : {}) as ViewStyle;
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: space.md,
+    bottom: space.xl,
     paddingHorizontal: space.xl,
     alignItems: 'center',
     pointerEvents: 'box-none',

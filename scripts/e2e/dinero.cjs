@@ -57,7 +57,7 @@ const sees = (p, text) =>
   const as = (id, sql) => q(`set request.jwt.claim.sub = '${id}'; ${sql}`).split('\n').pop();
 
   // Un grupo con 640 gastos ya aceptados: más de las 200 filas que se leían antes y más de una página de ahora.
-  const g = as(anaId, "select public.crear_grupo('Historial largo', 'pareja', 'EUR', false)").replace(
+  const g = as(anaId, "select public.crear_grupo('Historial largo', 'amigos', 'EUR', false)").replace(
     /^.*?([0-9a-f-]{36}).*$/s,
     '$1',
   );
@@ -94,11 +94,11 @@ const sees = (p, text) =>
   await login(ana, 'ana@prueba.es');
 
   console.log('\n== CSV, PDF y pantallas con más de 200 gastos');
-  await ana.goto(`${BASE}/grupos/${g}`);
-  check(await sees(ana, /· 640$/), 'la pantalla del grupo cuenta los 640');
+  await ana.goto(`${BASE}/grupos/${g}/gastos`);
+  check(await sees(ana, /· 640$/), 'la lista del grupo cuenta los 640');
   await button(ana, 'Ver más').click();
   await ana.waitForTimeout(500);
-  check((await ana.getByText(/^Gasto \d+$/).count()) === 106, '«Ver más» añade 100, no los 640 de golpe');
+  check((await ana.getByText(/^Gasto \d+$/).count()) === 120, '«Ver más» añade 60, no los 640 de golpe');
   await ana.goto(`${BASE}/grupos/${g}/saldos`);
   const rows = (await download(ana, 'Exportar CSV (Excel)'))
     .toString()

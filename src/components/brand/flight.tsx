@@ -1,6 +1,6 @@
 /**
  * El símbolo no se corta al cambiar de pantalla: se despega de donde estaba, viaja por encima de
- * las rutas y se convierte en el de la siguiente (lista → grupo → gasto o pago, y vuelta).
+ * las rutas y se convierte en el de la siguiente (gasto o pago, y vuelta).
  *
  * Quien sale llama a `takeOff` con su forma exacta y el destino; quien llega se registra con
  * `useLanding` y se queda invisible hasta que el viajero se posa encima. Vive en la raíz porque
@@ -24,7 +24,6 @@ import { flightSpring, markShape, useTheme } from '@/theme';
 
 import { Fill } from './Fill';
 import { barLengths, barsBox } from './geometry';
-import { Mark, markPose, type MarkProps } from './Mark';
 import { Ring } from './Ring';
 
 /** Un símbolo tal y como está dibujado: esquina y diámetro del anillo, reparto y barras corridas, en puntos. */
@@ -156,28 +155,6 @@ export function FlyBack({ to, pose }: { to: string; pose: () => Pose | null }) {
     [to],
   );
   return null;
-}
-
-/** El símbolo pequeño de una lista: sale hacia su pantalla y vuelve a su fila. */
-export function RowMark({
-  id,
-  poseRef,
-  ...mark
-}: MarkProps & { id: string; poseRef: React.RefObject<(() => Pose | null) | null> }) {
-  const box = useRef<ComponentRef<typeof View>>(null);
-  const pose = () => {
-    const at = visibleRect(box.current);
-    return at && markPose(at, mark);
-  };
-  useEffect(() => {
-    poseRef.current = pose;
-  });
-  const away = useLanding(id, pose);
-  return (
-    <View ref={box} collapsable={false} style={{ opacity: away ? 0 : 1 }}>
-      <Mark {...mark} />
-    </View>
-  );
 }
 
 /** Capa de vuelo, encima de todas las rutas. */

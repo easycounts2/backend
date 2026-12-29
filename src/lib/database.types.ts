@@ -1153,6 +1153,30 @@ export type Database = {
       adjuntar_recibo: { Args: { p_expense: string; p_path: string }; Returns: undefined };
       borrar_recibo: { Args: { p_expense: string; p_path: string }; Returns: string };
       borrar_mis_recibos: { Args: Record<string, never>; Returns: string[] };
+      metas: {
+        Args: { p_group: string };
+        Returns: {
+          id: string;
+          name: string;
+          target_cents: number;
+          saved_cents: number;
+          mine_cents: number;
+          created_at: string;
+        }[];
+      };
+      guardar_meta: {
+        Args: { p_group: string; p_name: string; p_amount_cents: number; p_id?: string; p_client_key?: string };
+        Returns: string;
+      };
+      apuntar_en_meta: {
+        Args: { p_id: string; p_amount_cents: number; p_client_key?: string };
+        Returns: undefined;
+      };
+      archivar_meta: { Args: { p_id: string }; Returns: undefined };
+      mis_metas: {
+        Args: Record<string, never>;
+        Returns: { goal: string; group_id: string; amount_cents: number; created_at: string }[];
+      };
       mis_recibos: {
         Args: { p_expense?: string };
         Returns: {
@@ -1381,7 +1405,7 @@ export type Database = {
       approval_mode: 'preapproved' | 'ask' | 'inform' | 'urgent';
       expense_message_kind: 'question' | 'answer' | 'dispute' | 'withdrawn' | 'system';
       expense_status: 'pending' | 'accepted' | 'rejected' | 'disputed';
-      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'otro';
+      group_kind: 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'evento' | 'otro';
       member_role: 'owner' | 'admin' | 'member' | 'observer';
       notice_kind: 'expense_to_decide' | 'expense_decided' | 'settlement' | 'recurring' | 'reminder' | 'month_ready';
       preapproval_status: 'pending' | 'approved' | 'rejected' | 'used' | 'cancelled';
@@ -1407,7 +1431,7 @@ export const Constants = {
       approval_mode: ['preapproved', 'ask', 'inform', 'urgent'],
       expense_message_kind: ['question', 'answer', 'dispute', 'withdrawn', 'system'],
       expense_status: ['pending', 'accepted', 'rejected', 'disputed'],
-      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'familia', 'amigos', 'otro'],
+      group_kind: ['piso', 'pareja', 'viaje', 'coparentalidad', 'familia', 'amigos', 'evento', 'otro'],
       member_role: ['owner', 'admin', 'member', 'observer'],
       notice_kind: ['expense_to_decide', 'expense_decided', 'settlement', 'recurring', 'reminder', 'month_ready'],
       preapproval_status: ['pending', 'approved', 'rejected', 'used', 'cancelled'],

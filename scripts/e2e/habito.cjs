@@ -90,8 +90,10 @@ async function look(p, name) {
   await button(p, 'Editar').waitFor();
   await p.waitForTimeout(600);
   check(
-    (await button(p, 'Añadir gasto').count()) === 0 && (await p.getByText('Dos permisos').count()) === 0,
-    '«Tus grupos» queda limpia: ni «Añadir gasto» ni permisos',
+    (await button(p, 'Añadir gasto').count()) === 1 &&
+      (await p.getByText('Añadir gasto', { exact: true }).count()) === 0 &&
+      (await p.getByText('Dos permisos').count()) === 0,
+    '«Tus grupos» queda limpia: el gasto se apunta con «+», sin otro botón ni permisos',
   );
   await look(p, 'inicio');
   await p.goto(BASE + '/gasto');

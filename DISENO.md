@@ -44,15 +44,26 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 | Gris | Ya no cuenta |
 
 - En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y las dos en azul pastel; debes, la de abajo corrida y en amarillo pastel, junto al azul de `balanceLow`.
-- Icono de Actividad (Sergio, 29/12): dos flechas horizontales opuestas, una encima de otra. Con aviso, la de arriba se acorta para no tocar el punto.
-- **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
+- Icono de Actividad: una campana (diseño de Sergio del 29/12, que sustituye a las dos flechas). Con aviso, un punto azul.
+- **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Mi dinero, «+», Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
+- **«+»**: círculo azul que asoma 14 px sobre la línea del menú; en escritorio, arriba del lateral. Dentro de un grupo apunta ahí; fuera, en el último usado, a la vista y cambiable. Sin cuenta no está. Apuntando ya un gasto, descansa.
+- **Portada de grupo** (`src/features/home`): la misma forma para todos los tipos. Quiénes y fecha, cuatro pestañas, mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. Qué lleva cada tipo, en `template.ts`:
+
+| Tipo | Pestañas | Tarjetas |
+| --- | --- | --- |
+| Pareja | Este mes, Acuerdo, Repaso, Metas | Por aceptar, recibo, repaso, meta |
+| Coparentalidad | Este mes, Acuerdo, Hijos, Informe | Por aceptar (en bruma, sin alzar la voz), recibo, permisos, informe |
+| Piso y otro | Este mes, Acuerdo, Saldos, Repaso | Por aceptar, recibo, saldo, repaso |
+| Familia | Este mes, Acuerdo, Presupuesto, Metas | Por aceptar, recibo, presupuesto, meta |
+| Viaje y amigos (sin meses) | El viaje / Gastos, Saldos, Metas, Acuerdo | Por aceptar, tu parte, saldo, meta |
+
 - **Editar «Tus grupos»**: a la derecha de cada fila, dos columnas iguales de dos botones: lápiz sobre papelera y subir sobre bajar. En modo discreto, siempre el logo.
 - `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.
 - El texto se adapta a la barra (`BarFace`): si no cabe dentro, sale a su lado. Una barra más corta que su alto acaba en punto.
 - Gesto: llevar la barra de abajo a ras de la otra **abre** el paso siguiente. Nunca acepta ni paga. La pista va debajo.
 - Repartir: un asa entre las dos barras (`SplitDial`), con imán en partes iguales. También con teclado y lector de pantalla.
 - Saldos: `BalanceBars`, una barra por persona a los dos lados de un eje. Los dos lados suman siempre lo mismo.
-- Viaje entre pantallas: el símbolo de la fila crece hasta ser el del grupo; las proporciones del logo se funden en las de la app.
+- Viaje entre pantallas: el símbolo viaja donde lo hay en las dos (gasto y pago). De la lista a la portada del grupo ya no, porque la portada no lo lleva (29/12).
 
 - Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra), al pie de Actividad y casi transparente; la letra pasa al color de acción para que contraste, y desenfoca lo que pasa por debajo. Al entrar se levanta y las barras del símbolo de la pantalla se alinean. Es la única superficie translúcida. AA medido en claro y oscuro, también con texto detrás (`contrast.test.ts`). En las apps nativas, sin desenfoque, es casi opaca.
 

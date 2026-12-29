@@ -8,7 +8,7 @@ import { GroupKindIcon } from '@/components/GroupKindIcon';
 import { Button, ChipChecks, Columns, Notice, Screen, Text, TextField } from '@/components/ui';
 import { Film, type FilmOutcome, filmStore, greetingName } from '@/features/film';
 import { createGroup, groupErrorMessage } from '@/features/groups/api';
-import { FIRST_KINDS, kindOptions } from '@/features/groups/kinds';
+import { firstOptions, GROUP_KINDS, kindOptions } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { onboardingStore } from '@/features/onboarding/store';
 import { SafetyAsk } from '@/features/safety/SafetyAsk';
@@ -19,11 +19,6 @@ import { TEMPLATE_OF } from '@/lib/analytics/mapping';
 import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
 import { motion, space, step as marks } from '@/theme';
-
-const FIRST = kindOptions.filter((o) => FIRST_KINDS.includes(o.value));
-const REST = kindOptions.filter((o) => !FIRST_KINDS.includes(o.value));
-/** En el orden de la pantalla, se toquen como se toquen. */
-const ORDER = [...FIRST, ...REST].map((o) => o.value);
 
 /** Fuera de línea al llegar: falta la otra persona. Se acerca al elegir y cuadra al crear el grupo. */
 const OPEN = 1;
@@ -104,7 +99,8 @@ export default function FirstGroup() {
   const nameOf = (k: GroupKind) => typed[k] ?? t.groups.new.suggested[k];
 
   function choose(next: GroupKind[]) {
-    setKinds(ORDER.filter((k) => next.includes(k)));
+    // En el orden de la pantalla, se toquen como se toquen.
+    setKinds(GROUP_KINDS.filter((k) => next.includes(k)));
     setError(null);
   }
 
@@ -242,7 +238,7 @@ export default function FirstGroup() {
                   <Text tone="muted">{f.pick}</Text>
                   <ChipChecks
                     label={f.title}
-                    options={more ? [...FIRST, ...REST] : FIRST}
+                    options={more ? kindOptions : firstOptions}
                     values={kinds}
                     onChange={choose}
                     icon={(k, color) => <GroupKindIcon kind={k} color={color} size={20} />}

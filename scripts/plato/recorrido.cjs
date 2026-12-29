@@ -101,7 +101,7 @@ const ok = (n, c, x = '') => {
     ok('avisa si no elige', (await p.getByText('Elige con quién').count()) === 1);
     const c = () => p.getByLabel('Sergio', { exact: true }).first().boundingBox();
     const c0 = await c();
-    await p.getByRole('radio', { name: 'Piso' }).click();
+    await p.getByRole('radio', { name: 'Piso compartido' }).click();
     await p.waitForTimeout(900);
     const c1 = await c();
     ok(

@@ -2,7 +2,7 @@
 
 Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en [QA.md](QA.md), historial hasta el 22/12 en `git show 967dbed:PROGRESS.md`.
 
-**Actualizado:** 28/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
+**Actualizado:** 29/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
 
 ## Estado
 
@@ -29,6 +29,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 66, hábito: añadir desde el inicio, concepto opcional, salidas en las pantallas vacías, reparto de la última vez, «Vuestro año», dos avisos y grupos vivos. Base (`20261228130000_avisos_y_grupos_vivos`) y web el 28/12 con el OK de Sergio. Falta probarlo con sesión iniciada en producción y en un móvil real. Los dos avisos no llegan a nadie hasta desplegar la `bandeja` (`docs/OPERACION.md` §3), que necesita el `EXPO_ACCESS_TOKEN` de Sergio.
 - PR 80 (29/12), publicado: «Tus grupos» sin total y con el saldo en el logo. PR 81, publicado: sus colores, en pastel. PR 83, publicado: «Editar» con papelera, solo para ti, y menú fijo en toda la app. Rama `grupos-limpio`: «Tus grupos» solo con los grupos; los archivados, en Perfil. Rama `ajustes-y-yo`: Perfil se llama «Yo» y sus apartados pasan a «Ajustes». Rama `icono-actividad`: dos flechas en el icono de Actividad. Sin migraciones. Falta un móvil real.
 - PR 88 (29/12), publicado: candado abierto con los importes a la vista y cerrado con ellos ocultos. Sin migraciones.
+- Rama `menu-y-plantillas` (29/12), **sin publicar**: menú con Mi dinero y «+», portada de grupo con pestañas y tarjetas según el tipo, lista de gastos con su estado, calendario de recibos y metas. Tipos de grupo definitivos, con Eventos. Migraciones `20261229190000_metas` y `20261229191000_tipo_evento` sin aplicar: va **antes** de fusionar. Falta un móvil real.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
 - Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.** Es anterior a la marca nueva (PR 64): lleva el logo viejo.
@@ -37,21 +38,21 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 Encontrados y reproducidos el 23/12 en local con datos inventados. Arreglados y publicados con el PR 33. Los móviles con la app anterior siguen sin enviar la versión que vieron.
 
-| Gravedad | Fallo | Prueba que lo vigila |
-| --- | --- | --- |
-| Bloquea | Se podía aceptar un gasto que cambió después de verlo | `aceptacion_version_test.sql`, recorrido de dos personas |
-| Bloquea | Una preaprobación servía para dos gastos a la vez | `aceptacion_concurrencia_test.sh` |
-| Importa | Doble toque simultáneo: error técnico, sin duplicar | `aceptacion_concurrencia_test.sh` |
-| Importa | El aviso de error al aceptar quedaba detrás de los botones | Recorrido de dos personas, por posición en pantalla |
-| Importa | Sin red, «Algo ha fallado» en vez de hablar de la conexión | — (usa `isNetworkError`, ya probada) |
+| Gravedad | Fallo                                                      | Prueba que lo vigila                                     |
+| -------- | ---------------------------------------------------------- | -------------------------------------------------------- |
+| Bloquea  | Se podía aceptar un gasto que cambió después de verlo      | `aceptacion_version_test.sql`, recorrido de dos personas |
+| Bloquea  | Una preaprobación servía para dos gastos a la vez          | `aceptacion_concurrencia_test.sh`                        |
+| Importa  | Doble toque simultáneo: error técnico, sin duplicar        | `aceptacion_concurrencia_test.sh`                        |
+| Importa  | El aviso de error al aceptar quedaba detrás de los botones | Recorrido de dos personas, por posición en pantalla      |
+| Importa  | Sin red, «Algo ha fallado» en vez de hablar de la conexión | — (usa `isNetworkError`, ya probada)                     |
 
 Arreglados y publicados con el PR 40 (23/12):
 
-| Gravedad | Fallo | Prueba que lo vigila |
-| --- | --- | --- |
-| Bloquea | Con más de 200 gastos, el CSV, el PDF, las estadísticas y el desglose del saldo salían incompletos sin avisar | `readAll.test.ts`, `dinero.cjs` |
-| Bloquea | Importar: una devolución entraba como gasto, 100 USD como 100 €, el 70/30 como 50/50 y dos pagadores como uno | `importCsv.test.ts`, `dinero.cjs` |
-| Importa | Se quitaba del grupo a quien debe dinero con un toque y sin decirlo; al liquidar después salía «?» | `dinero.cjs` |
+| Gravedad | Fallo                                                                                                         | Prueba que lo vigila              |
+| -------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Bloquea  | Con más de 200 gastos, el CSV, el PDF, las estadísticas y el desglose del saldo salían incompletos sin avisar | `readAll.test.ts`, `dinero.cjs`   |
+| Bloquea  | Importar: una devolución entraba como gasto, 100 USD como 100 €, el 70/30 como 50/50 y dos pagadores como uno | `importCsv.test.ts`, `dinero.cjs` |
+| Importa  | Se quitaba del grupo a quien debe dinero con un toque y sin decirlo; al liquidar después salía «?»            | `dinero.cjs`                      |
 
 **Abiertos**, encontrados al revisar el arreglo (ya estaban antes):
 
@@ -62,33 +63,33 @@ Arreglados y publicados con el PR 40 (23/12):
 
 ## Ruta a enero
 
-| # | Qué | Terminado cuando | Fecha | Quién |
-| --- | --- | --- | --- | --- |
-| 1 | Checks de dinero, privacidad, invitación, aprobación y liquidación | Los tres fallos de arriba con prueba en CI y migración aplicada | 27/12 | Claude; Sergio da el OK a la migración |
-| 2 | Compilación Android instalable | APK `preview` abierto en un móvil real | **28/12** | Sergio (instalar el APK, ya compilado, y abrirlo) |
-| 3 | Segunda persona sin ayuda en menos de 2 min | Rondas 1 y 2 de `docs/PRUEBA_DOS_PERSONAS.md`; cierre con 5 parejas | 04/01 | Sergio y Jorge |
-| 4 | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge |
-| 5 | Legal y privacidad | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional | 12/01 | Jorge |
-| 6 | Cuenta de Apple (gasto) y TestFlight | Compilación en un iPhone | 08/01 | Sergio |
-| 7 | Beta con 20–50 personas y una exportación real de Tricount | Lista cerrada y el archivo probado | 15/01 | Sergio y Jorge |
-| 8 | Congelar funciones | Solo correcciones | 25/01 | Todos |
-| 9 | Publicar | Puertas legal, privacidad, pagos y dos personas en verde y OK de Sergio | 30/01 | Sergio |
+| #   | Qué                                                                | Terminado cuando                                                                                              | Fecha     | Quién                                             |
+| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------- |
+| 1   | Checks de dinero, privacidad, invitación, aprobación y liquidación | Los tres fallos de arriba con prueba en CI y migración aplicada                                               | 27/12     | Claude; Sergio da el OK a la migración            |
+| 2   | Compilación Android instalable                                     | APK `preview` abierto en un móvil real                                                                        | **28/12** | Sergio (instalar el APK, ya compilado, y abrirlo) |
+| 3   | Segunda persona sin ayuda en menos de 2 min                        | Rondas 1 y 2 de `docs/PRUEBA_DOS_PERSONAS.md`; cierre con 5 parejas                                           | 04/01     | Sergio y Jorge                                    |
+| 4   | Cuenta de Google Play, 12 personas de prueba (mejor 15) y AAB      | Las 12 dentro el mismo 05/01. El AAB sale del perfil `production`: hace falta el OK de Sergio antes del 03/01 | **05/01** | Sergio y Jorge                                    |
+| 5   | Legal y privacidad                                                 | Textos de `docs/LEGAL_BORRADORES.md` revisados por un profesional                                             | 12/01     | Jorge                                             |
+| 6   | Cuenta de Apple (gasto) y TestFlight                               | Compilación en un iPhone                                                                                      | 08/01     | Sergio                                            |
+| 7   | Beta con 20–50 personas y una exportación real de Tricount         | Lista cerrada y el archivo probado                                                                            | 15/01     | Sergio y Jorge                                    |
+| 8   | Congelar funciones                                                 | Solo correcciones                                                                                             | 25/01     | Todos                                             |
+| 9   | Publicar                                                           | Puertas legal, privacidad, pagos y dos personas en verde y OK de Sergio                                       | 30/01     | Sergio                                            |
 
 **El margen de Google Play es de unos 4 días.** Una cuenta personal nueva necesita 12 personas dentro de la prueba cerrada 14 días seguidos antes de pedir producción, y esa revisión suele tardar hasta 7 días: 05/01 → 19/01 → 26/01. Si la persona número 12 entra el 9, el 30 ya no llega.
 
 ## Bloqueos
 
-| Qué | Quién |
-| --- | --- |
-| Proyecto de Firebase para los avisos en Android | Sergio |
-| Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`) | Sergio y Jorge |
-| Apple Developer, 99 $/año | Sergio |
-| Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`) | Sergio |
-| Sandbox local (`docs/AUDITORIA.md`, «Solo Sergio») | Sergio |
-| Elegir el verde; señalar el vídeo de referencia de la intro | Sergio |
-| Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge |
-| **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas | Sergio y Jorge |
-| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`), para después del lanzamiento | Jorge |
+| Qué                                                                                                                                                                         | Quién          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Proyecto de Firebase para los avisos en Android                                                                                                                             | Sergio         |
+| Tipo de cuenta de Google Play: personal u organización (riesgo 3 de `docs/AUDITORIA.md`)                                                                                    | Sergio y Jorge |
+| Apple Developer, 99 $/año                                                                                                                                                   | Sergio         |
+| Entrar con Google y Apple, CAPTCHA, contraseñas filtradas, correos en castellano (`docs/ACTIVAR.md`)                                                                        | Sergio         |
+| Sandbox local (`docs/AUDITORIA.md`, «Solo Sergio»)                                                                                                                          | Sergio         |
+| Elegir el verde; señalar el vídeo de referencia de la intro                                                                                                                 | Sergio         |
+| Revisión legal (borradores, y textos de `/verificar`, informe y seguridad), precios del pase y, si se cobra, cuentas de cobro (tiendas, RevenueCat, Stripe) antes del 11/01 | Jorge          |
+| **Nombre sin comprobar en OEPM y EUIPO**, y hay apps llamadas «EasyCount». Antes de crear las fichas                                                                        | Sergio y Jorge |
+| Presupuestos de agregadores bancarios (`docs/BANCO_AGREGADORES.md`), para después del lanzamiento                                                                           | Jorge          |
 
 ## Pendiente de código, después de la ruta
 

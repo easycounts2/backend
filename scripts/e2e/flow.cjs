@@ -28,7 +28,7 @@ async function register(p, name, email) {
   try {
     await register(ana, 'Ana', 'ana@prueba.es');
     await shot(ana, 'primer-grupo');
-    await ana.getByText('Piso', { exact: true }).last().click();
+    await ana.getByText('Piso compartido', { exact: true }).last().click();
     await ana.getByRole('button', { name: 'Continuar' }).click();
     await ana
       .getByLabel(/Nombre del grupo/)
@@ -71,7 +71,7 @@ async function register(p, name, email) {
     await ana.goto(ana.groupUrl);
     await ana.waitForTimeout(3000);
     await shot(ana, 'grupo-con-bruno');
-    await bruno.getByText('Añadir gasto', { exact: true }).last().click();
+    await bruno.getByRole('button', { name: 'Añadir gasto', exact: true }).last().click();
     await bruno.waitForTimeout(2000);
     await shot(bruno, 'form-gasto');
     await bruno.locator('input[aria-label="Importe"]').last().fill('90');
@@ -86,7 +86,7 @@ async function register(p, name, email) {
     await bruno.waitForTimeout(3000);
     await shot(bruno, 'gasto-guardado-pendiente');
     check(
-      (await text(bruno)).includes('ESTÁS AL DÍA'),
+      (await text(bruno)).includes('Este mes aún no cuenta ningún gasto'),
       'el gasto de 90 € no cuenta en el saldo hasta que Ana lo acepte',
     );
     await ana.goto(BASE + '/actividad');
@@ -100,7 +100,10 @@ async function register(p, name, email) {
     await ana.goto(ana.groupUrl);
     await ana.waitForTimeout(3500);
     await shot(ana, 'grupo-debe-45');
-    check(/TE TOCA PAGAR A \| Bruno \| 45,00.€/.test(await text(ana)), 'tras aceptar, Ana debe 45,00 € a Bruno');
+    check(
+      /Si cerraseis hoy, le pasarías 45,00.€ a Bruno/.test(await text(ana)),
+      'tras aceptar, Ana debe 45,00 € a Bruno',
+    );
     await ana.goto(ana.groupUrl + '/liquidar');
     await ana.waitForTimeout(3000);
     await ana.locator('input[aria-label="Importe"]').last().fill('26,75');

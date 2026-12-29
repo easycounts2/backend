@@ -11,5 +11,7 @@ export const TEMPLATE_OF: Record<
   familia: 'family',
   viaje: 'trip',
   amigos: 'friends',
+  // El catálogo de la base de datos no distingue los eventos.
+  evento: 'other',
   otro: 'other',
 };

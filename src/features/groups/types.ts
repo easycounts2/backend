@@ -1,5 +1,5 @@
 /** Tipos de grupos y miembros tal como los devuelve Supabase (ver supabase/migrations). */
-export type GroupKind = 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'otro';
+export type GroupKind = 'piso' | 'pareja' | 'viaje' | 'coparentalidad' | 'familia' | 'amigos' | 'evento' | 'otro';
 export type MemberRole = 'owner' | 'admin' | 'member' | 'observer';
 
 export interface Member {
