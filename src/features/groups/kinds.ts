@@ -5,15 +5,15 @@ import type { GroupKind, MemberRole } from './types';
 /** Divisas que ofrece la app (ISO 4217). La base de datos acepta cualquier código de 3 letras. */
 export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'MXN', 'ARS', 'COP', 'CLP'] as const;
 
-export const GROUP_KINDS: GroupKind[] = ['pareja', 'piso', 'viaje', 'coparentalidad', 'familia', 'amigos', 'otro'];
+/** Los cinco que se ofrecen de entrada, en este orden (Sergio, 29/12). */
+export const FIRST_KINDS: readonly GroupKind[] = ['familia', 'pareja', 'coparentalidad', 'piso', 'viaje'];
+/** Detrás de «Más opciones». */
+export const MORE_KINDS: readonly GroupKind[] = ['amigos', 'evento', 'otro'];
+export const GROUP_KINDS: readonly GroupKind[] = [...FIRST_KINDS, ...MORE_KINDS];
 
-export const kindOptions = GROUP_KINDS.map((k) => ({ value: k, label: t.groups.kinds[k] }));
-
-/**
- * Lo que se ofrece al empezar; el resto, en «Más opciones» (Sergio, 27/12). Falta «Finanzas personales», la primera de
- * las cuatro: entra aquí cuando exista. No se enseña una opción que no funciona.
- */
-export const FIRST_KINDS: readonly GroupKind[] = ['pareja', 'piso', 'coparentalidad'];
+const option = (k: GroupKind) => ({ value: k, label: t.groups.kinds[k] });
+export const firstOptions = FIRST_KINDS.map(option);
+export const kindOptions = GROUP_KINDS.map(option);
 
 export const roleLabel = (r: MemberRole) => t.groups.roles[r];
 

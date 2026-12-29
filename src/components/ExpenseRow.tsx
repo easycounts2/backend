@@ -42,13 +42,13 @@ export function ExpenseRow({ expense, payerName, paidByMe, needsMe, told, place,
         {expense.spent_at.slice(8, 10)}
       </Text>
       <View style={styles.text}>
-        <Text variant="bodyStrong" numberOfLines={1} style={expense.status === 'rejected' ? styles.struck : undefined}>
+        <Text variant="bodyStrong" numberOfLines={2} style={expense.status === 'rejected' ? styles.struck : undefined}>
           {expense.description}
         </Text>
         <Text
           variant="caption"
           tone={needsMe && !told ? 'default' : 'muted'}
-          numberOfLines={1}
+          numberOfLines={2}
           style={needsMe && !told ? styles.mine : undefined}>
           {meta}
         </Text>

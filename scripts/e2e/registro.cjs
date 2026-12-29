@@ -41,7 +41,10 @@ async function look(p, name) {
 async function register(p, name, email) {
   await p.goto(BASE + '/registro');
   await p.getByLabel('Nombre').first().fill(name);
-  await p.getByLabel(/email/i).first().fill(email);
+  await p
+    .getByLabel(/correo/i)
+    .first()
+    .fill(email);
   await p
     .getByLabel(/contraseña/i)
     .first()
@@ -199,7 +202,7 @@ const sees = (p, text) =>
   const bruno = await open(b);
   const login = async (p, email) => {
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill(email);
+    await p.getByLabel('Correo').first().fill(email);
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
     await p.waitForURL((u) => !u.pathname.includes('acceso'));

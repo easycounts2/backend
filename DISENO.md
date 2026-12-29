@@ -44,17 +44,48 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 | Gris | Ya no cuenta |
 
 - En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y las dos en azul pastel; debes, la de abajo corrida y en amarillo pastel, junto al azul de `balanceLow`.
-- Icono de Actividad (Sergio, 29/12): dos flechas horizontales opuestas, una encima de otra. Con aviso, la de arriba se acorta para no tocar el punto.
-- **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
+- Icono de Actividad: una campana (diseño de Sergio del 29/12, que sustituye a las dos flechas). Con aviso, un punto azul.
+- **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Mi dinero, «+», Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
+- **«+»**: círculo azul que asoma 14 px sobre la línea del menú; en escritorio, arriba del lateral. Dentro de un grupo apunta ahí; fuera, en el último usado, a la vista y cambiable. Sin cuenta no está. Apuntando ya un gasto, descansa.
+- **Portada de grupo** (`src/features/home`): la misma forma para todos los tipos. Quiénes y fecha, cuatro pestañas, mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. Qué lleva cada tipo, en `template.ts`:
+- **Plantillas** (`template.ts`): cada tipo tiene pestañas y tarjetas propias. «Tu parte» lleva dos barras de 6 px, la tuya arriba y la de los demás abajo, con longitud proporcional. Titular `display`; `title` a menos de 360 px. En claro, las tarjetas no llevan borde.
+
+| Tipo | Pestañas | Tarjetas |
+| --- | --- | --- |
+| Pareja | Este mes, Acuerdo, Repaso, Metas | Por aceptar, recibo, repaso, meta |
+| Coparentalidad | Este mes, Acuerdo, Hijos, Informe | Por aceptar (en bruma, sin alzar la voz), recibo, permisos, informe |
+| Piso y otro | Este mes, Acuerdo, Saldos, Repaso | Por aceptar, recibo, saldo, repaso |
+| Familia | Este mes, Acuerdo, Presupuesto, Metas | Por aceptar, recibo, presupuesto, meta |
+| Viaje y amigos (sin meses) | El viaje / Gastos, Saldos, Metas, Acuerdo | Por aceptar, tu parte, saldo, meta |
+
 - **Editar «Tus grupos»**: a la derecha de cada fila, dos columnas iguales de dos botones: lápiz sobre papelera y subir sobre bajar. En modo discreto, siempre el logo.
 - `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.
 - El texto se adapta a la barra (`BarFace`): si no cabe dentro, sale a su lado. Una barra más corta que su alto acaba en punto.
 - Gesto: llevar la barra de abajo a ras de la otra **abre** el paso siguiente. Nunca acepta ni paga. La pista va debajo.
 - Repartir: un asa entre las dos barras (`SplitDial`), con imán en partes iguales. También con teclado y lector de pantalla.
 - Saldos: `BalanceBars`, una barra por persona a los dos lados de un eje. Los dos lados suman siempre lo mismo.
-- Viaje entre pantallas: el símbolo de la fila crece hasta ser el del grupo; las proporciones del logo se funden en las de la app.
+- Viaje entre pantallas: el símbolo viaja donde lo hay en las dos (gasto y pago). De la lista a la portada del grupo ya no, porque la portada no lo lleva (29/12).
 
-- Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra), al pie de Actividad y casi transparente; la letra pasa al color de acción para que contraste, y desenfoca lo que pasa por debajo. Al entrar se levanta y las barras del símbolo de la pantalla se alinean. Es la única superficie translúcida. AA medido en claro y oscuro, también con texto detrás (`contrast.test.ts`). En las apps nativas, sin desenfoque, es casi opaca.
+- Puerta a «Movimientos» (`MovementsDoor`, colores en `glass`): el mismo botón que «Añadir gasto» (`Button`: ancho, alto, letra) y casi transparente, en la barra de abajo de lo que abre «+». Con el gasto en blanco está ella; al escribir, en el mismo sitio aparece «Guardar gasto». Al entrar se levanta y las barras del símbolo de la pantalla se alinean. AA medido en claro y oscuro (`contrast.test.ts`).
+
+### 0.2 bis Calendario (`src/features/calendar`)
+
+Una pestaña con todo lo que tiene fecha en tus grupos: gastos, recibos fijos, pagos tuyos, plazos y repasos.
+
+| Pieza | Qué dice |
+| --- | --- |
+| Dos barras bajo el día | Las del logo: arriba tu parte, abajo la de los demás, con su proporción exacta de ese día |
+| Azul / cielo | Ya cuenta / recibo por llegar. Lo que espera decisión no mueve las barras |
+| Punto | Te toca algo: decidir, confirmar un cobro o añadir un recibo |
+| Aro | Hay algo, sin importe de gasto (un pago, un repaso) |
+| Titular | El periodo y «Lo tuyo». Por llegar y otra divisa, aparte: nunca se suman |
+
+- **Semana**, lista por días. **Mes**, cuadrícula y debajo el día elegido. **Año**, doce filas con la misma escala. Tocar baja un nivel: año, mes, día, gasto.
+- Todo va en la dirección (`calendarHref`): `/calendario?vista=mes&dia=2026-12-18&grupos=…&tipos=…`. Sin importes ni conceptos. La fecha de un gasto (`DateLink`) y los días del calendario de cada grupo llevan ahí.
+- Los filtros se abren en su sitio y el botón dice cuántas cosas quedan. Un día vacío ofrece lo siguiente.
+- Deslizar de lado pasa de periodo siguiendo el dedo; con movimiento reducido, solo un fundido. Con importes ocultos, las barras se igualan.
+- Rutas valoradas (Claude): puntos de color por grupo, 6 (arcoíris, y no dice cuánto); mapa de calor, 7 (juzga el gasto y es de cualquiera); agenda sin cuadrícula, 7,5 (clara, pero sin forma de mes; se queda como «Semana»); **las barras del logo en cada día, 9**.
+- Autoevaluación sobre capturas, no es una aprobación: Mes 9,1 · Semana 9 · Año 9 · Filtros 9. Falta un móvil real.
 
 ### 0.3 Película
 
@@ -647,3 +678,19 @@ En el gasto, dentro de «Recibo», una fila por cada recibo que subiste tú: el 
 ## 19. Ordenar «Tus grupos» (28/12/2026)
 
 La fila deja el símbolo y se queda en el nombre: al ordenar no se leen saldos. La que llevas en la mano pasa a la superficie blanca (elevada en oscuro) y va pegada al dedo; las demás le hacen sitio con `flightSpring`. Con movimiento reducido saltan a su puesto. Dos flechas de tamaño táctil completo hacen lo mismo con teclado y lector de pantalla, que oye el puesto nuevo. Fila de alto fijo, letra ampliable hasta 1,4.
+
+## 20. Finanzas personales (29/12/2026)
+
+- El símbolo cuenta el mes: arriba «Entra», abajo «Sale», con largo proporcional. El titular dice lo que queda y cada cifra de debajo se abre y enseña de qué está hecha. Es el único foco de la pantalla.
+- Una sola acción principal por vista. En Límites se toca la fila, sin botones repetidos; en Metas, «Apartar» manda y «Quitar» vive dentro de «Editar».
+- Pasarse de un límite: azul noche y palabras, nunca rojo. En modo discreto las barras tampoco enseñan la proporción.
+- Autoevaluación de Claude con capturas, no de personas usuarias: Este mes 9,2 · Fijos 9 · Límites 9 · Metas 9 · Año 9 · Apuntar 9 · entrada en Yo 9. Límite conocido: a 320 px la pestaña «Año» queda cortada (se desplaza de lado).
+
+## 21. Revisión final (29/12/2026)
+
+- **Cargando:** la silueta de la pantalla (`ScreenSkeleton`), no una rueda suelta. **Error:** siempre con «Reintentar».
+- **Mes:** un solo selector, `MonthNav`, también en Estadísticas.
+- **Fechas en listas de decidir:** «Ayer», «Martes 15»; la fecha con números queda para el detalle y los documentos.
+- **Pestañas:** 44 de ancho como mínimo; si no caben, la abierta se desliza hasta verse entera.
+- **Categorías:** tres por fila, dos en 320 px, con el nombre entero.
+- **Nada se corta con puntos suspensivos** si dice qué te toca: ocupa dos líneas.

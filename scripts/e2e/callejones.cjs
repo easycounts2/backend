@@ -94,7 +94,7 @@ async function look(p, name) {
     void d.accept();
   });
   await ana.goto(BASE + '/acceso');
-  await ana.getByLabel('Email').first().fill('ana@prueba.es');
+  await ana.getByLabel('Correo').first().fill('ana@prueba.es');
   await ana.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await ana.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await ana.waitForURL((u) => !u.pathname.includes('acceso'));

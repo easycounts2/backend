@@ -4,6 +4,7 @@ import { GuestBanner } from '@/components/GuestBanner';
 import { SettingsButton } from '@/components/SettingsButton';
 import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
 import { Screen, Text } from '@/components/ui';
+import { MoneyDoor } from '@/features/personal/MoneyDoor';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useDiscreet } from '@/lib/discreet';
@@ -11,7 +12,7 @@ import { isBackendConfigured } from '@/lib/env';
 import { useProfile } from '@/lib/profile';
 import { space } from '@/theme';
 
-/** Pestaña «Yo»: quién eres y el modo discreto. Lo que se configura está en Ajustes, tras el engranaje. */
+/** Pestaña «Yo»: quién eres, tu dinero y el modo discreto. Lo que se configura está en Ajustes, tras el engranaje. */
 export default function MeTab() {
   const { session } = useAuth();
   const { profile } = useProfile();
@@ -33,6 +34,8 @@ export default function MeTab() {
       </View>
 
       <GuestBanner />
+
+      <MoneyDoor />
 
       {/* La privacidad no es un interruptor perdido en una lista: es media pantalla que desaparece. */}
       <View style={styles.circle}>

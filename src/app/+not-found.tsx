@@ -24,4 +24,4 @@ export default function NotFound() {
   );
 }
 
-const styles = StyleSheet.create({ circle: { alignItems: 'center', paddingVertical: space.xl } });
+const styles = StyleSheet.create({ circle: { alignItems: 'center', paddingTop: space.xxxl, paddingBottom: space.xl } });

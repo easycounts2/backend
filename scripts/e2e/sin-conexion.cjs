@@ -44,7 +44,7 @@ const sees = (p, t, timeout = 12000) =>
   await p.evaluate((names) => Promise.all(names.map((n) => caches.open(n))), [old, film]);
 
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill('ana@prueba.es');
+  await p.getByLabel('Correo').first().fill('ana@prueba.es');
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));

@@ -3,10 +3,12 @@ import type { TabIconName } from '@/components/TabIcon';
 /** Qué pestaña del menú se marca en cada dirección: la que la persona tocó para llegar. */
 export function tabFor(path: string): TabIconName {
   const [, first] = path.split('/');
-  if (['actividad', 'movimientos'].includes(first)) return 'activity';
+  if (first === 'calendario') return 'calendar';
+  if (first === 'actividad') return 'activity';
   if (
     [
       'perfil',
+      'finanzas',
       'ajustes',
       'ayuda',
       'seguridad',
@@ -27,3 +29,12 @@ export function tabFor(path: string): TabIconName {
  */
 export const withoutBar = (path: string) =>
   ['pelicula', 'primer-grupo', 'auth', 'mediador', 'nueva-contrasena', 'consentimientos'].includes(path.split('/')[1]);
+
+/** El grupo en el que se está, para que «+» apunte ahí. Sin identificador (crear un grupo), ninguno. */
+export const groupIn = (path: string): string | null => {
+  const id = /^\/grupos\/([^/]+)/.exec(path)?.[1];
+  return id && id !== 'nuevo' ? id : null;
+};
+
+/** Ya se está apuntando un gasto: «+» no abre otro encima. */
+export const addingExpense = (path: string) => path === '/gasto' || path.endsWith('/gasto/nuevo');

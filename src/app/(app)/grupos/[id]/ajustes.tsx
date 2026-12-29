@@ -13,7 +13,8 @@ import { netOf } from '@/features/expenses/rules';
 import { useAgreement } from '@/features/expenses/useAgreement';
 import { archiveGroup, groupErrorMessage, leaveGroup, updateGroup } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
-import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
+import { KindPicker } from '@/features/groups/KindPicker';
+import { CURRENCIES } from '@/features/groups/kinds';
 import { NoticePrefsCard } from '@/features/groups/NoticePrefsCard';
 import { activeMembers, isAdminRole, mustTransferBeforeLeaving, myMember, sortMembers } from '@/features/groups/rules';
 import type { GroupKind } from '@/features/groups/types';
@@ -194,12 +195,7 @@ export default function GroupSettings() {
             onChangeText={(v) => setDraft((d) => ({ ...d, name: v }))}
             maxLength={60}
           />
-          <ChipGroup
-            label={t.groups.new.kind}
-            options={kindOptions}
-            value={kind}
-            onChange={(v) => setDraft((d) => ({ ...d, kind: v }))}
-          />
+          <KindPicker value={kind} onChange={(v) => setDraft((d) => ({ ...d, kind: v }))} />
           <ChipGroup
             label={t.groups.new.currency}
             options={currencies.map((c) => ({ value: c, label: c }))}

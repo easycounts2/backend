@@ -200,7 +200,7 @@ Decisiones técnicas de Claude en ese encargo, reversibles:
 
 - **Se pregunta para qué, no con quién,** y se puede elegir más de uno (folios de Sergio). Cada elección crea su grupo.
 - **Fuera «Saltar» y las divisas** (folios de Sergio). Si falla la red sale «Ver mis grupos», para no encerrar a nadie (Claude). La divisa es la del perfil.
-- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). La cuarta, Finanzas personales, aparece cuando exista.
+- **De entrada, Pareja, Piso y Coparentalidad; el resto en «Más opciones»** (Sergio, 27/12). **Sustituida el 29/12**: ver «Tipos de grupo definitivos». La cuarta, Finanzas personales, aparece cuando exista.
 - **El botón dice qué falta** («Elige al menos una opción») y cada opción lleva su icono (Claude, 28/12, del prototipo de Lovable que pidió Sergio). Los iconos son los del kit, no los de barras del prototipo: dos barras iguales ya significan «al día» (`DISENO.md` §0.2). Revertir: `pickOne` e `icon` en `primer-grupo.tsx`.
 - **Con varios grupos se acaba en la lista** y no invitando: invitar pide elegir a cuál (Claude). Con uno, todo sigue igual.
 - **Pendiente:** si el grupo se crea pero la respuesta se pierde, reintentar crea otro. Ya pasaba; se arregla con una clave de cliente, que pide migración.
@@ -366,3 +366,76 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 ## Candado de los importes (29/12/2026, Sergio)
 
 - En el grupo, saldos a la vista llevan un candado abierto, en lugar del ojo; ocultos, el candado cerrado de siempre. Para volver atrás, `ver` en vez de `abierto` en `grupos/[id]/index.tsx`.
+
+## Menú y portada por tipo de grupo (29/12/2026, Sergio)
+
+- Diseño de Sergio en imagen: menú Grupos, Mi dinero, «+», Actividad y Perfil, fijo como estaba, y portada de grupo con pestañas y tarjetas. **Sustituye** a lo del mismo día en tres cosas: campana en vez de dos flechas, «Perfil» en vez de «Yo» y «+» también en «Tus grupos» (el botón «Añadir gasto» no vuelve). El símbolo grande sale de la portada del grupo; sigue en la lista, el gasto y el pago.
+- De Claude, qué lleva cada tipo (`src/features/home/template.ts`): coparentalidad no tiene metas, repaso ni «si cerraseis hoy», y los gastos se aceptan uno a uno; viaje y amigos no van por meses.
+- «Aceptar los N» acepta justo los que se ven, con la versión vista. El titular solo suma lo aceptado y nunca redondea.
+- **Metas:** cada persona apunta lo que aparta. No mueve dinero, no es un gasto y no toca saldos. El grupo ve el total; lo de cada cual, solo cada cual. Con dos personas, la resta lo revela: es inevitable si el total se ve.
+- Las tablas de metas están en `private` y solo se llega por funciones. `permisos_cruzados_test.sql` mira las tablas de `public`; esto lo cubre `metas_test.sql`.
+- «Mi dinero» suma tu parte en todos los grupos, por divisa y sin mezclar. No enseña movimientos del banco.
+- Para volver atrás: revertir el PR. La migración solo añade; puede quedarse.
+
+## Tipos de grupo definitivos (29/12/2026)
+
+- **Familia, Pareja, Coparentalidad, Piso compartido y Viajes; en «Más opciones», Amigos, Eventos y Otro** (Sergio). El mismo orden en la entrada, en «Nuevo grupo» y en los ajustes del grupo.
+- «Eventos» es un tipo nuevo (`evento`), con la plantilla de los viajes: no va por meses (Claude). Migración `20261229193715_tipo_evento`. Un valor de un enum no se quita: para revertir, se saca de `MORE_KINDS`.
+- En las métricas, un evento cuenta como `other`: el catálogo de la base de datos no lo distingue (Claude).
+
+## Menú definitivo y app por fases (29/12/2026)
+
+- **Grupos, Calendario, «+», Actividad y Yo** (Sergio, 29/12, a propuesta de Claude). Sustituye a «Mi dinero» y «Perfil» como pestañas; «Mi dinero» pasa a Yo hasta que lleguen las finanzas personales.
+- «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
+- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude; sustituido por el apartado del calendario).
+- **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.
+
+## Finanzas personales en «Yo» (29/12/2026)
+
+- **Un apartado propio dentro de Yo, profesional por dentro y ligero a la vista** (Sergio, 29/12). Sustituye a «Mi dinero». Todo lo que sigue es de Claude y se puede cambiar.
+- Cinco vistas: Este mes, Fijos, Límites, Metas y Año. Se escribe en `/finanzas/apunte`, aparte del «+» de los grupos: lo propio y lo compartido no se mezclan ni por error.
+- **Entra = gastado + por llegar + apartado + lo que queda**, al céntimo. De los grupos cuenta solo su parte de lo aceptado; lo pendiente se dice y no suma. Las divisas no se convierten ni se suman.
+- Si sale más de lo que entra, el titular dice la misma diferencia que enseñan las barras; lo apartado no es un gasto y se nombra aparte (`leadOf`).
+- Cambiar un fijo vale desde una fecha: el pasado no se reescribe. «Solo esta vez» sustituye a esa vez; cero es «esta vez no hubo».
+- Un límite no bloquea ni avisa fuera de esa pantalla, y pasarse no va en rojo: sin culpa (`docs/REGLAS_PRODUCTO.md`).
+- Sin registro de cambios en la base: no hay otra persona a la que dar cuentas. Las metas son una cuenta, no mueven dinero.
+- Un grupo que se deja sale también de los meses pasados: la app ya no puede leerlo.
+- Revertir: volver a poner la fila de «Mi dinero» en `perfil.tsx`. Las tablas son nuevas y pueden quedarse sin uso.
+
+## «Movimientos» se abre desde «+» (29/12/2026)
+
+- **Sergio:** el «+» mantiene abajo el botón «Movimientos», como en producción. Sale de Actividad, para no tener dos puertas al mismo sitio (Claude).
+- De Claude: con el gasto en blanco, abajo está «Movimientos»; en cuanto se escribe algo, «Guardar gasto» ocupa ese sitio. Así hay una sola acción abajo y nunca se pierde lo escrito. Para tenerlos a la vez, pintar los dos en `dock` de `gasto/nuevo.tsx`.
+- De Claude: el botón va en la barra y no flotando. Flotando quedaba encima del anillo y el texto no se leía (visto en captura).
+- De Claude: un movimiento se reparte como un gasto a mano: con el reparto acordado del grupo si está completo y, si no, a partes iguales. Antes iba siempre a partes iguales, también en un grupo 70/30. Vuelta atrás: `shareSplit` en `src/features/bank/share.ts`.
+- Si «+» se abre dentro de un grupo, ese grupo va ya elegido al compartir. Con datos de ejemplo no se nota: solo valen los grupos de ejemplo.
+
+## Plantilla propia para cada tipo de grupo (29/12/2026)
+
+- Fase 2 de Sergio. Antes, viaje, amigos y eventos compartían plantilla. Ahora no se repite ninguna (Claude, `src/features/home/template.ts`; lo exige `template.test.ts`): piso lleva «Recibos»; viaje, «Día a día»; amigos, «Quedadas»; evento, «En qué se va»; familia abre por el presupuesto; coparentalidad, por hijos e informe.
+- El piso pierde la pestaña «Repaso»: cerrar el mes sigue en «Acuerdo». Viaje pierde «Acuerdo»: las reglas siguen en los ajustes del grupo. Amigos pierde «Metas».
+- Una quedada es un día con gastos: no se guarda nada nuevo. Dos planes el mismo día salen juntos.
+- Un grupo vacío propone tres primeros gastos de su tipo. Solo rellenan el concepto.
+- En «Nuevo grupo» se elige primero el tipo, porque de él salen el nombre y lo que trae.
+- «Tu parte» lleva las dos barras de la marca: la tuya y la de los demás. Titulares a 40 px y tarjetas sin borde en claro, como en la imagen de Sergio; a menos de 360 px, titulares a 32.
+- Sin migraciones. Para volver atrás: revertir el PR.
+
+## Calendario de todos los grupos (29/12/2026)
+
+- Pedido por Sergio (punto 3 de su esquema): unido, con semana, mes y año, enlaces desde cada fecha y filtros. Lo que sigue lo decidió Claude y se cambia en `src/features/calendar`:
+- **Solo suma lo aceptado.** Lo pendiente se ve sin sumar; los recibos por llegar van en «por llegar»; cada divisa, aparte.
+- **Los grupos archivados salen**, con sus gastos y sin pedir nada: un viaje cerrado sigue siendo parte del año. Las cuentas de Yo también los cuentan.
+- **Un pago entre otras dos personas no sale**, y lo rechazado tampoco: su sitio es el historial del grupo.
+- Hasta 12 meses hacia delante: más allá, un recibo fijo es una suposición. Hacia atrás, hasta lo primero apuntado.
+- **Lo personal se filtra como un grupo más, «Personal»**, y solo aparece si hay algo apuntado en Yo. Lo ve solo su dueño: el calendario de cada grupo no lo lee. Los ingresos se ven sin restar de «Lo tuyo». Si lo personal no carga, los grupos siguen y se avisa.
+- El calendario de cada grupo usa ahora los mismos signos: antes el cielo decía «lo paga otra persona» y en el resto de la app dice «está por llegar». Quién paga lo dice la lista.
+
+## Fase 6: diseño, textos y funciones (29/12/2026, Claude)
+
+Sergio pidió la revisión; estas elecciones son de Claude y se deshacen cambiando `es.ts` y `en.ts` (salvo donde se dice).
+
+- **Una palabra para cada cosa.** «Recibo» es lo fijo (luz, alquiler) y «tique», la foto o el PDF de una compra. «Permiso» sustituye a «preaprobación». «Correo» sustituye a «email». La pantalla «Gastos recurrentes» es «Recibos fijos»; el interruptor del formulario sigue siendo «Gasto recurrente», que es como lo pidió Sergio. El servidor conserva sus mensajes: `serverMessages.ts` los traduce al enseñarlos. Los textos legales, el ZIP de datos y la frase cerrada «Falta el recibo» (la valida el servidor) no cambian.
+- **Sin «deber» ni «deuda» al hablar de una persona:** «te toca poner», «a tu favor», «Ponen / Reciben». «Nadie debe nada» se queda: es una buena noticia.
+- **Tú eres «Tú».** En saldos y paneles nadie lee su nombre en tercera persona: «Marcos te paga».
+- **Actividad no repite:** lo que te toca decidir sale arriba y ya no vuelve a salir en «Lo último apuntado».
+- **La política de privacidad nombra las finanzas personales y las metas.** Sube `CONSENT_VERSION`, no `OLDEST_VALID_VERSION`: nadie tiene que volver a aceptar. Sigue siendo provisional hasta que la vea un abogado.

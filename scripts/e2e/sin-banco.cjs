@@ -1,7 +1,7 @@
 // Sin proveedor de banco, la app no lo promete y «Movimientos» va con datos de ejemplo que no llegan a ningún grupo
 // (src/features/bank/available.ts). Usa la cuenta de Ana que deja flow.cjs.
 const { execSync } = require('child_process');
-const { chromium, devices, BASE, audit, shot, text } = require('./lib.cjs');
+const { chromium, devices, BASE, menu, audit, shot, text } = require('./lib.cjs');
 const q = (sql) => execSync(`PGPASSWORD=postgres psql -h localhost -U postgres rest -Atc "${sql}"`).toString().trim();
 const fails = [];
 const check = (ok, what) => {
@@ -23,13 +23,13 @@ const check = (ok, what) => {
     p.label = name;
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(BASE + '/acceso');
-    await p.getByLabel('Email').first().fill('ana@prueba.es');
+    await p.getByLabel('Correo').first().fill('ana@prueba.es');
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
-    const tabs = p.getByRole('tab');
+    const tabs = menu(p);
     await tabs.first().waitFor();
     const names = (await tabs.allInnerTexts()).map((x) => x.trim().split('\n').pop());
-    check(names.join() === 'Grupos,Actividad,Yo', `${name}: tres pestañas (${names.join(', ')})`);
+    check(names.join() === 'Grupos,Calendario,Actividad,Yo', `${name}: cuatro pestañas (${names.join(', ')})`);
     await p.waitForTimeout(1500);
     await shot(p, `sin-banco-${name}-inicio`);
     const issues = await audit(p);
@@ -47,7 +47,11 @@ const check = (ok, what) => {
       const v = await audit(p);
       check(!v.length, `${name}: ${donde}, accesibilidad AA sin incidencias ${JSON.stringify(v)}`);
     };
-    await tabs.nth(1).click();
+    await tabs.nth(2).click();
+    await p.waitForURL(/\/actividad$/);
+    check(!(await p.getByRole('button', { name: /^Movimientos/ }).count()), `${name}: Actividad ya no lleva la puerta`);
+    await p.getByRole('button', { name: 'Añadir gasto', exact: true }).last().click();
+    await p.waitForURL(/\/gasto\/nuevo/);
     const puerta = p.getByRole('button', { name: 'Movimientos. Con datos de ejemplo' });
     await puerta.waitFor();
     await limpia('puerta');
@@ -55,11 +59,20 @@ const check = (ok, what) => {
     const alto = p.viewportSize().height;
     check(caja.height <= 48 && caja.y > alto * 0.7, `${name}: botón fino (${caja.height} px) y abajo`);
     await puerta.dblclick();
-    await p.waitForURL(/\/movimientos$/);
+    await p.waitForURL(/\/movimientos(\?|$)/);
     await p.getByText(/^MODO DEMO/).waitFor();
     await p.getByRole('button', { name: 'Atrás', exact: true }).last().click();
-    await p.waitForURL(/\/actividad$/);
-    check(await puerta.isVisible(), `${name}: un doble toque abre una vez y «Volver» deja en Actividad`);
+    await p.waitForURL(/\/gasto\/nuevo/);
+    check(await puerta.isVisible(), `${name}: un doble toque abre una vez y «Volver» deja en el gasto`);
+    const guardar = p.getByRole('button', { name: 'Guardar gasto' });
+    const importe = p.getByLabel('Importe', { exact: true }).last();
+    check(!(await guardar.count()), `${name}: en blanco, abajo solo está Movimientos`);
+    await importe.fill('12,50');
+    await guardar.waitFor();
+    check(!(await puerta.count()), `${name}: al escribir, abajo se guarda`);
+    await limpia('escribiendo');
+    await importe.fill('');
+    await puerta.waitFor();
     await puerta.focus();
     await p.keyboard.press('Enter');
     await p.getByText(/^MODO DEMO/).waitFor();

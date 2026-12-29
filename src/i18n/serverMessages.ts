@@ -113,10 +113,10 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
     'Choose a category or a child (the general split is in Settings)',
   'Elige una divisa distinta de la del grupo': "Choose a currency other than the group's",
   'Esa persona no pertenece al grupo': "That person isn't in the group",
-  'Esa preaprobación no está aprobada': "That pre-approval hasn't been approved",
-  'Esa preaprobación no existe': "That pre-approval doesn't exist",
-  'Esa preaprobación ya está decidida': 'That pre-approval has already been decided',
-  'Esa preaprobación ya se usó en otro gasto': 'That pre-approval has already been used for another expense',
+  'Esa preaprobación no está aprobada': "That approval hasn't been given",
+  'Esa preaprobación no existe': "That approval doesn't exist",
+  'Esa preaprobación ya está decidida': 'That approval has already been decided',
+  'Esa preaprobación ya se usó en otro gasto': 'That approval has already been used for another expense',
   'Esa regla no existe': "That rule doesn't exist",
   'Escribe la respuesta': 'Write the answer',
   'Escribe quién es (por ejemplo, «Mediadora Laura Gómez»)': 'Say who it is (for example, "Mediator Laura Gómez")',
@@ -174,6 +174,9 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Las reglas han cambiado mientras las mirabas. Revísalas y vuelve a aceptar.':
     'The rules changed while you were looking. Check them and accept again.',
   'No formas parte de este grupo': "You're not part of this group",
+  'No puedes cambiar las metas de este grupo': "You can't change this group's goals",
+  'Esa meta ya no existe': 'That goal no longer exists',
+  'No puedes quitar más de lo que has puesto': "You can't take out more than you've put in",
   'No perteneces a este grupo': "You don't belong to this group",
   'No puedes anular este pago': "You can't cancel this payment",
   'No puedes aprobar tu propia petición': "You can't approve your own request",
@@ -185,7 +188,7 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'No puedes cerrar meses en este grupo': "You can't close months in this group",
   'No puedes decidir en este grupo': "You can't decide in this group",
   'No puedes invitar con ese rol': "You can't invite with that role",
-  'No puedes pedir preaprobaciones en este grupo': "You can't ask for pre-approvals in this group",
+  'No puedes pedir preaprobaciones en este grupo': "You can't ask for approvals in this group",
   'No puedes proponer accesos en este grupo': "You can't propose access in this group",
   'No puedes quitar a esta persona': "You can't remove this person",
   'No puedes registrar pagos en este grupo': "You can't record payments in this group",
@@ -234,6 +237,12 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Solo se puede poner en disputa un gasto que ya cuenta': 'You can only dispute an expense that already counts',
   'Solo se pueden cerrar meses ya terminados': 'Only months that have ended can be closed',
   'Solo se renombran miembros sin cuenta': 'Only members without an account can be renamed',
+  'Elige cada cuánto se repite': 'Choose how often it repeats',
+  'Elige si es un gasto o un ingreso': "Choose whether it's an expense or income",
+  'Esa divisa no vale': "That currency isn't valid",
+  'Ese apunte ya no existe': 'That item no longer exists',
+  'Falta la fecha': 'The date is missing',
+  'Escribe un nombre de hasta % caracteres': 'Enter a name of up to % characters',
   'Solo un administrador puede fijar el reparto acordado': 'Only an admin can set the agreed split',
   'Un miembro sin cuenta no puede administrar': "A member without an account can't be an admin",
   'Una persona aparece dos veces en el reparto': 'Someone appears twice in the split',
@@ -242,6 +251,26 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Ya hay alguien con ese nombre en el grupo': "There's already someone with that name in the group",
   'Ya hay un acceso propuesto o activo: revócalo antes de crear otro':
     "There's already a proposed or active access: revoke it before creating another",
+};
+
+/** El servidor llama «recibo» y «preaprobación» a lo que en la app son «tique» y «permiso». */
+const SAID_ES: Record<string, string> = {
+  'Ha borrado el recibo que subió.': 'Ha borrado el tique que subió.',
+  'Solo puede borrar un recibo quien lo subió': 'Solo puede borrar un tique quien lo subió',
+  'Venció el plazo para adjuntar el recibo: ahora pide permiso.':
+    'Venció el plazo para adjuntar el tique: ahora pide permiso.',
+  'Ruta de recibo no válida': 'Ruta de tique no válida',
+  'El recibo no se ha subido': 'El tique no se ha subido',
+  'El recibo ya forma parte de lo que se ha aceptado: se puede cambiar, pero no quitar':
+    'El tique ya forma parte de lo que se ha aceptado: se puede cambiar, pero no quitar',
+  'Indica en cuántos días hay que adjuntar el recibo': 'Indica en cuántos días hay que adjuntar el tique',
+  'Esa preaprobación no está aprobada': 'Ese permiso no está aprobado',
+  'Esa preaprobación no existe': 'Ese permiso no existe',
+  'Esa preaprobación ya está decidida': 'Ese permiso ya está decidido',
+  'Esa preaprobación ya se usó en otro gasto': 'Ese permiso ya se usó en otro gasto',
+  'Este grupo pide preaprobación para los gastos extraordinarios':
+    'En este grupo, los gastos extraordinarios piden permiso antes',
+  'No puedes pedir preaprobaciones en este grupo': 'No puedes pedir permisos en este grupo',
 };
 
 const amount = (cents: number, locale: string) =>
@@ -264,7 +293,7 @@ const PATTERNS = Object.entries(SERVER_MESSAGES_EN).map(([es, en]) => ({
 /** Un mensaje del servidor listo para enseñar. El mensaje no dice la moneda, así que el importe va sin símbolo. */
 export function serverMessage(message: string, language: Lang = appLang): string {
   const money = (s: string) => s.replace(/(-?\d+) céntimos/g, (_, c: string) => amount(Number(c), localeFor(language)));
-  if (language === 'es') return money(message);
+  if (language === 'es') return SAID_ES[message] ?? money(message);
   for (const p of PATTERNS) {
     const m = p.es.exec(message);
     if (!m) continue;

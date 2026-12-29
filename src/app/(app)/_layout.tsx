@@ -66,6 +66,8 @@ function AppNavigator() {
           <Stack.Screen name="primer-grupo" options={{ animation: 'fade' }} />
           <Stack.Screen name="empezar" options={{ headerShown: true }} />
           <Stack.Screen name="pelicula" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="finanzas/index" options={{ headerShown: true }} />
+          <Stack.Screen name="finanzas/apunte" options={{ headerShown: true, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="gasto" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/index" options={{ headerShown: true }} />
@@ -74,6 +76,8 @@ function AppNavigator() {
           <Stack.Screen name="movimientos/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/index" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/gastos" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/calendario" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="grupos/[id]/ajustes" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/importar" options={{ headerShown: true }} />

@@ -27,6 +27,8 @@ async function text(page) {
 // Pantallas del grupo y pestañas que recorren galeria.cjs e ingles.cjs.
 const SCREENS = [
   ['grupo', ''],
+  ['gastos', '/gastos'],
+  ['calendario', '/calendario'],
   ['saldos', '/saldos'],
   ['estadisticas', '/estadisticas'],
   ['anual', '/anual'],
@@ -45,6 +47,8 @@ const SCREENS = [
 ];
 const TABS = [
   ['inicio', '/'],
+  ['calendario', '/calendario'],
+  ['finanzas', '/finanzas'],
   ['actividad', '/actividad'],
   ['movimientos', '/movimientos'],
   ['yo', '/perfil'],
@@ -67,4 +71,6 @@ async function audit(p) {
   if (overflow > 0) v.push({ id: 'reflujo-horizontal', n: overflow, ex: [] });
   return v;
 }
-module.exports = { adult, chromium, devices, BASE, SCREENS, TABS, audit, person, shot, text };
+/** Las pestañas del menú fijo; la portada de un grupo tiene las suyas. */
+const menu = (page) => page.getByRole('tablist', { name: 'Menú' }).getByRole('tab');
+module.exports = { adult, menu, chromium, devices, BASE, SCREENS, TABS, audit, person, shot, text };

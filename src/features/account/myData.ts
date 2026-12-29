@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 
 import { type MyFiles, receiptFile } from './myDataFiles';
 
-export const MY_DATA_VERSION = 4;
+export const MY_DATA_VERSION = 6;
 
 type Row = Record<string, unknown>;
 
@@ -41,6 +41,10 @@ export interface MyDataInput {
   receipts: Row[];
   /** Las denuncias que enviaste y qué se respondió. */
   denuncias: Row[];
+  /** Lo que has apartado en las metas de tus grupos, también en los que has dejado. */
+  goals: Row[];
+  /** Tus finanzas personales: apuntes, fijos, límites y metas. */
+  personal: Row;
   /** Móviles con avisos, y tu parte de los grupos que has dejado. */
   others: { devices: Row[]; groups_i_left: Row[] };
 }
@@ -90,6 +94,8 @@ export function buildMyData(i: MyDataInput, now = new Date()) {
     bank_waitlist: i.bankWaitlist,
     my_receipts: i.receipts.map((r) => ({ ...r, file: receiptFile(r.path as string) })),
     reports_i_sent: i.denuncias,
+    my_goal_savings: i.goals,
+    my_personal_finances: i.personal,
     devices_with_notices: i.others.devices,
     groups_i_left: i.others.groups_i_left,
     kept_only_on_this_device: [
@@ -159,7 +165,9 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     bankWaitlist,
     receipts,
     denuncias,
+    goals,
     elsewhere,
+    personal,
   ] = await Promise.all([
     db.from('profiles').select('*').eq('id', userId).maybeSingle(),
     allRows((a, b) => db.from('consent_events').select('*').eq('user_id', userId).order('id').range(a, b)),
@@ -210,10 +218,13 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     allRows((a, b) => db.from('bank_waitlist').select('*').eq('user_id', userId).order('user_id').range(a, b)),
     allRows((a, b) => db.rpc('mis_recibos').range(a, b)),
     allRows((a, b) => db.rpc('mis_denuncias').range(a, b)),
+    allRows((a, b) => db.rpc('mis_metas').range(a, b)),
     db.rpc('mis_otros_datos'),
+    db.rpc('mis_finanzas'),
   ]);
   if (profile.error) throw profile.error;
   if (elsewhere.error) throw elsewhere.error;
+  if (personal.error) throw personal.error;
   const permissions: Row[] = [];
   for (const m of memberships.filter((x) => !x.left_at)) {
     const { data, error } = await db.rpc('historial_permisos', { p_group: m.group_id as string });
@@ -253,6 +264,8 @@ export async function fetchMyData(userId: string, email: string | null): Promise
     bankWaitlist,
     receipts,
     denuncias,
+    goals,
+    personal: personal.data as Row,
     others: elsewhere.data as MyDataInput['others'],
   });
   return {

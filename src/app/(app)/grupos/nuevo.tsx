@@ -1,12 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { Button, ChipGroup, ListRow, Notice, Screen, Text, TextField } from '@/components/ui';
 import { BANK_READY } from '@/features/bank/available';
 import { createGroup, groupErrorMessage, redeemReferral } from '@/features/groups/api';
 import { normalizeReferralCode } from '@/features/billing/plans';
-import { CURRENCIES, kindOptions } from '@/features/groups/kinds';
+import { KindPicker } from '@/features/groups/KindPicker';
+import { CURRENCIES } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
+import { templateTabs } from '@/features/home/words';
 import { readPreset } from '@/features/onboarding/plan';
 import { filmStore } from '@/features/film';
 import { t } from '@/i18n';
@@ -14,6 +17,7 @@ import { analytics, track } from '@/lib/analytics';
 import { TEMPLATE_OF } from '@/lib/analytics/mapping';
 import { useAuth } from '@/lib/auth';
 import { useProfile } from '@/lib/profile';
+import { space } from '@/theme';
 
 export default function NewGroup() {
   const { session } = useAuth();
@@ -60,6 +64,12 @@ export default function NewGroup() {
       <Text variant="display" accessibilityRole="header">
         {t.groups.new.title}
       </Text>
+      {/* Primero para qué es: de ahí salen el nombre propuesto y lo que trae el grupo. */}
+      <KindPicker value={kind} onChange={setKind} />
+      <View accessibilityLiveRegion="polite" style={styles.kind}>
+        <Text tone="muted">{t.groups.kindHints[kind]}</Text>
+        <Text variant="caption">{t.home.brings(templateTabs(kind))}</Text>
+      </View>
       <TextField
         label={t.groups.new.name}
         placeholder={t.groups.new.suggested[kind]}
@@ -67,13 +77,8 @@ export default function NewGroup() {
         value={name}
         onChangeText={setName}
         maxLength={60}
-        autoFocus
         returnKeyType="done"
       />
-      <ChipGroup label={t.groups.new.kind} options={kindOptions} value={kind} onChange={setKind} />
-      <Text variant="caption" tone="muted">
-        {t.groups.kindHints[kind]}
-      </Text>
       <ChipGroup
         label={t.groups.new.currency}
         options={currencies.map((c) => ({ value: c, label: c }))}
@@ -100,3 +105,5 @@ export default function NewGroup() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ kind: { gap: space.xs } });

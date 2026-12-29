@@ -14,6 +14,14 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/grupos/:id/calendario",
+      "destination": "/grupos/[id]/calendario"
+    },
+    {
+      "source": "/grupos/:id/gastos",
+      "destination": "/grupos/[id]/gastos"
+    },
+    {
       "source": "/grupos/:id/premium",
       "destination": "/grupos/[id]/premium"
     },

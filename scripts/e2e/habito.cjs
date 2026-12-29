@@ -36,7 +36,7 @@ async function open(b, email, device = devices['iPhone 13']) {
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill(email);
+  await p.getByLabel('Correo').first().fill(email);
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));
@@ -90,8 +90,10 @@ async function look(p, name) {
   await button(p, 'Editar').waitFor();
   await p.waitForTimeout(600);
   check(
-    (await button(p, 'Añadir gasto').count()) === 0 && (await p.getByText('Dos permisos').count()) === 0,
-    '«Tus grupos» queda limpia: ni «Añadir gasto» ni permisos',
+    (await button(p, 'Añadir gasto').count()) === 1 &&
+      (await p.getByText('Añadir gasto', { exact: true }).count()) === 0 &&
+      (await p.getByText('Dos permisos').count()) === 0,
+    '«Tus grupos» queda limpia: el gasto se apunta con «+», sin otro botón ni permisos',
   );
   await look(p, 'inicio');
   await p.goto(BASE + '/gasto');

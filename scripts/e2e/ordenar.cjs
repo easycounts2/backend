@@ -1,6 +1,6 @@
 // «Tus grupos» en el orden de cada persona: arrastrar por el asa, flechas, cambiar el nombre y volver al automático.
 // Usa las cuentas de Ana y Bruno que deja flow.cjs.
-const { chromium, devices, BASE, audit } = require('./lib.cjs');
+const { chromium, devices, BASE, menu, audit } = require('./lib.cjs');
 const { execSync } = require('child_process');
 
 const fails = [];
@@ -27,7 +27,7 @@ async function open(b, email, options = devices['iPhone 13']) {
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   await p.goto(BASE + '/acceso');
-  await p.getByLabel('Email').first().fill(email);
+  await p.getByLabel('Correo').first().fill(email);
   await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
   await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await p.waitForURL((u) => !u.pathname.includes('acceso'));
@@ -229,17 +229,17 @@ const first = (p) => p.mouse.wheel(0, -5000);
       ],
     ]) {
       await p.goto(BASE + path);
-      const tabs = p.getByRole('tab');
+      const tabs = menu(p);
       await tabs.first().waitFor();
       await p.waitForTimeout(500);
-      const boxes = await Promise.all([0, 1, 2].map((i) => tabs.nth(i).boundingBox()));
+      const boxes = await Promise.all([0, 1, 2, 3].map((i) => tabs.nth(i).boundingBox()));
       const fits = boxes.every((r) => r && r.height >= 44 && r.y >= 0 && r.y + r.height <= height);
-      if ((await tabs.count()) !== 3 || !fits) missing.push(path);
+      if ((await tabs.count()) !== 4 || !fits) missing.push(path);
       if (path.endsWith('/saldos')) await look(p, `menu-${who}-saldos`);
       if (path === '/ayuda') {
-        await tabs.nth(1).click();
-        await p.waitForURL(/\/actividad$/);
         await tabs.nth(2).click();
+        await p.waitForURL(/\/actividad$/);
+        await tabs.nth(3).click();
         await p.waitForURL(/\/perfil$/);
         await tabs.nth(0).click();
         await button(p, 'Editar').waitFor();
@@ -259,13 +259,13 @@ const first = (p) => p.mouse.wheel(0, -5000);
   await visible(ana.getByLabel('Importe', { exact: true }))
     .last()
     .fill('12');
-  await ana.getByRole('tab').nth(2).click();
+  await menu(ana).nth(3).click();
   await button(ana, 'Salir sin guardar').waitFor();
   check(ana.url().includes('gasto'), 'con un gasto a medias, el menú pregunta antes de salir');
   await look(ana, 'menu-pregunta');
   await button(ana, 'Salir sin guardar').click();
   await ana.waitForURL(/\/perfil$/);
-  await ana.getByRole('tab').nth(0).click();
+  await menu(ana).nth(0).click();
   await button(ana, 'Editar').waitFor();
   check((await ana.getByRole('button', { name: 'Editar', exact: true }).count()) === 1, 'hay una sola lista de grupos');
 
@@ -275,7 +275,7 @@ const first = (p) => p.mouse.wheel(0, -5000);
   await button(ana, 'Editar').waitFor();
   await ana.waitForTimeout(600);
   check((await ana.getByText(/Archivad|Casa Orden/).count()) === 0, 'un grupo archivado no sale en «Tus grupos»');
-  await ana.getByRole('tab').nth(2).click();
+  await menu(ana).nth(3).click();
   const gear = button(ana, 'Ajustes');
   await gear.waitFor();
   const spot = await gear.boundingBox();
@@ -289,7 +289,7 @@ const first = (p) => p.mouse.wheel(0, -5000);
   await ana.waitForURL(/\/ajustes$/);
   await button(ana, 'Editar perfil').waitFor();
   await look(ana, 'ajustes');
-  await ana.getByRole('tab').nth(2).click();
+  await menu(ana).nth(3).click();
   await ana.waitForURL(/\/perfil$/);
   await button(ana, 'Ajustes').click();
   await button(ana, 'Grupos archivados').click();

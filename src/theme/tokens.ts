@@ -117,14 +117,10 @@ const dark: Palette = {
 
 export const palettes = { light, dark } as const;
 
-/**
- * Cristal de la puerta a «Movimientos»: casi transparente, flota sobre la lista y desenfoca lo que pasa por debajo.
- * `solid` es para donde no hay desenfoque (apps nativas): ahí el texto de debajo se vería nítido y molestaría.
- * `contrast.test.ts` mide el texto sobre la mezcla, también con contenido detrás.
- */
+/** Botón «Movimientos» de «+»: el fondo casi transparente. `contrast.test.ts` mide el texto sobre la mezcla. */
 export const glass = {
-  light: { pane: 'rgba(201,217,240,0.45)', solid: 'rgba(218,230,246,0.94)', edge: 'rgba(17,58,120,0.28)' },
-  dark: { pane: 'rgba(27,51,88,0.5)', solid: 'rgba(24,44,76,0.94)', edge: 'rgba(151,201,253,0.36)' },
+  light: { pane: 'rgba(201,217,240,0.45)', edge: 'rgba(17,58,120,0.28)' },
+  dark: { pane: 'rgba(27,51,88,0.5)', edge: 'rgba(151,201,253,0.36)' },
 } as const;
 
 /** Escala de espaciado en múltiplos de 4. */

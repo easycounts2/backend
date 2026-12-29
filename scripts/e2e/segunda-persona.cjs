@@ -75,7 +75,10 @@ async function group(ana, kind, name) {
   const ana = await phone(b, 'ana');
   await ana.goto(BASE + '/registro');
   await ana.getByLabel('Nombre').first().fill('Ana');
-  await ana.getByLabel(/email/i).first().fill(`ana${stamp}@prueba.es`);
+  await ana
+    .getByLabel(/correo/i)
+    .first()
+    .fill(`ana${stamp}@prueba.es`);
   await ana
     .getByLabel(/contraseña/i)
     .first()
@@ -85,7 +88,7 @@ async function group(ana, kind, name) {
   await ana.waitForURL(/primer-grupo/, { timeout: 30000 });
 
   for (const c of [
-    { kind: 'Piso', name: 'Piso Malasaña', approval: false, who: 'Bruno' },
+    { kind: 'Piso compartido', name: 'Piso Malasaña', approval: false, who: 'Bruno' },
     { kind: 'Coparentalidad', name: 'Las niñas', approval: true, who: 'Marta' },
   ]) {
     c.name = free(c.name);

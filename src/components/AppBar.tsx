@@ -1,14 +1,18 @@
 import { router, usePathname } from 'expo-router';
-import { type PropsWithChildren, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { Fragment, type PropsWithChildren, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 
 import { Logo, Text } from '@/components/ui';
+import { writableGroups } from '@/features/expenses/entry';
+import type { Group } from '@/features/groups/types';
 import { useAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
-import { tabFor, withoutBar } from '@/lib/tabFor';
+import { peek } from '@/lib/offlineCache';
+import { addingExpense, groupIn, tabFor, withoutBar } from '@/lib/tabFor';
 import { fonts, radius, space, useTheme } from '@/theme';
 
 import { TabIcon } from './TabIcon';
@@ -16,6 +20,9 @@ import { TabIcon } from './TabIcon';
 /** Alto del menú, sin el borde del móvil. */
 export const BAR_HEIGHT = 62;
 const SIDE = 96;
+/** «+»: círculo que asoma por encima de la línea del menú. */
+const PLUS = 56;
+const RISE = 14;
 
 /**
  * Mientras se carga la cuenta, o si toca aceptar las condiciones o poner contraseña nueva, no hay a dónde ir:
@@ -82,9 +89,39 @@ function Menu({ side = false }: { side?: boolean }) {
   const insets = useSafeAreaInsets();
   const waiting = useAttention();
   const path = usePathname();
+  const { session, isGuest } = useAuth();
   const open = tabFor(path);
+  const busy = addingExpense(path);
+  // Sin cuenta no se apunta: en vez de un botón que no puede cumplir, no está.
+  const add = isGuest ? null : (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t.expenses.list.add}
+      accessibilityState={{ disabled: busy }}
+      disabled={busy}
+      onPress={() => {
+        const id = groupIn(path);
+        const group = id ? peek<Group>(`group.${id}`) : null;
+        // En un grupo archivado, o donde solo se mira, propone otro.
+        if (group && writableGroups([group], session?.user.id).length)
+          router.push({ pathname: '/grupos/[id]/gasto/nuevo', params: { id: group.id } });
+        else router.push('/gasto');
+      }}
+      style={({ pressed }) => [
+        styles.plus,
+        { backgroundColor: colors.bar },
+        side ? styles.plusSide : { marginTop: -RISE },
+        busy ? styles.resting : null,
+        pressed ? styles.pressed : null,
+      ]}>
+      <Svg width={26} height={26} viewBox="0 0 26 26">
+        <Path d="M13 4v18M4 13h18" stroke={colors.onBar} strokeWidth={2.6} strokeLinecap="round" />
+      </Svg>
+    </Pressable>
+  );
   const items = [
     { name: 'groups', to: '/', label: t.tabs.groups },
+    { name: 'calendar', to: '/calendario', label: t.tabs.calendar },
     { name: 'activity', to: '/actividad', label: t.tabs.activity },
     { name: 'profile', to: '/perfil', label: t.tabs.profile },
   ] as const;
@@ -101,35 +138,44 @@ function Menu({ side = false }: { side?: boolean }) {
           <Logo size={30} />
         </View>
       ) : null}
-      <View accessibilityRole="tablist" style={side ? styles.column : styles.line}>
-        {items.map(({ name, to, label }) => {
+      {side ? add : null}
+      <View accessibilityRole="tablist" accessibilityLabel={t.tabs.menu} style={side ? styles.column : styles.line}>
+        {items.map(({ name, to, label }, i) => {
           const on = name === open;
           const dot = name === 'activity' && waiting;
           const color = on ? colors.primary : colors.textMuted;
           return (
-            <Pressable
-              key={name}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              aria-selected={on}
-              accessibilityLabel={dot ? t.activity.waiting : label}
-              onPress={() => {
-                // Vuelve a la pestaña que ya está debajo en vez de apilar otra igual.
-                if (path !== to) router.dismissTo(to);
-              }}
-              style={({ pressed }) => [
-                side ? styles.sideItem : styles.item,
-                side && on ? { backgroundColor: colors.primarySoft } : null,
-                pressed ? styles.pressed : null,
-              ]}>
-              <TabIcon name={name} color={color} on={on} dot={dot} />
-              <Text style={[styles.label, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                {label}
-              </Text>
-            </Pressable>
+            <Fragment key={name}>
+              {/* El hueco de «+», que va aparte: no es una pestaña. */}
+              {i === 2 && add && !side ? <View style={styles.gap} /> : null}
+              <Pressable
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                aria-selected={on}
+                accessibilityLabel={dot ? t.activity.waiting : label}
+                onPress={() => {
+                  // Vuelve a la pestaña que ya está debajo en vez de apilar otra igual.
+                  if (path !== to) router.dismissTo(to);
+                }}
+                style={({ pressed }) => [
+                  side ? styles.sideItem : styles.item,
+                  side && on ? { backgroundColor: colors.primarySoft } : null,
+                  pressed ? styles.pressed : null,
+                ]}>
+                <TabIcon name={name} color={color} on={on} dot={dot} />
+                <Text style={[styles.label, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                  {label}
+                </Text>
+              </Pressable>
+            </Fragment>
           );
         })}
       </View>
+      {add && !side ? (
+        <View style={styles.center} pointerEvents="box-none">
+          {add}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -138,9 +184,14 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row' },
   bottom: { borderTopWidth: 1 },
-  // Tres partes iguales, con el mismo ancho máximo que el contenido en tableta.
+  // Partes iguales, con «+» en el centro y el mismo ancho máximo que el contenido en tableta.
   line: { flex: 1, flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center' },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  gap: { width: PLUS + space.sm },
+  center: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
+  plus: { width: PLUS, height: PLUS, borderRadius: PLUS / 2, alignItems: 'center', justifyContent: 'center' },
+  plusSide: { marginBottom: space.xl },
+  resting: { opacity: 0.4 },
   side: { borderRightWidth: 1, alignItems: 'center' },
   brand: { alignItems: 'center', paddingBottom: space.xl },
   column: { gap: space.sm },

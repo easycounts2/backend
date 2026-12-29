@@ -47,6 +47,8 @@ const base = {
   referralCodes: [],
   bankWaitlist: [],
   denuncias: [{ reference: 'A1B2C-3D4E5', status: 'recibida' }],
+  goals: [{ goal: 'Lisboa', amount_cents: 5000 }],
+  personal: { entries: [{ concept: 'Zapatos', amount_cents: 5990 }] },
   receipts: [{ path: 'g1/e1/uno.jpg', expense_id: 'e1' }],
   others: { devices: [{ platform: 'ios' }], groups_i_left: [{ group: { id: 'g9' } }] },
 };

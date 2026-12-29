@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -29,6 +29,8 @@ import { space, touchTarget, useTheme } from '@/theme';
 
 /** Bandeja privada de movimientos sobre la capa bancaria intercambiable (hoy, solo modo demo). */
 export default function Movements() {
+  // El grupo desde el que se abrió «+»: va ya elegido al compartir, y se puede cambiar.
+  const { group: from } = useLocalSearchParams<{ group?: string }>();
   const bank = useBank();
   const money = useMoney();
   const { colors } = useTheme();
@@ -188,10 +190,11 @@ export default function Movements() {
                         ? m.suggestion.byRule(groupName(suggestion.groupId))
                         : m.suggestion.byHistory(groupName(suggestion.groupId), suggestion.reason.merchant)
                       : m.inbox.onlyYou;
+              const target = suggestion?.groupId ?? allowed.find((id) => id === from);
               const share = () =>
                 router.push({
                   pathname: '/movimientos/compartir',
-                  params: suggestion ? { tx: tx.id, group: suggestion.groupId } : { tx: tx.id },
+                  params: target ? { tx: tx.id, group: target } : { tx: tx.id },
                 });
               return (
                 <View key={tx.id}>

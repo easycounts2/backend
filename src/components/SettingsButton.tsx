@@ -7,7 +7,7 @@ import { touchTarget, useTheme } from '@/theme';
 
 const ICON = 26;
 
-/** El engranaje de «Yo». El dibujo acaba en el margen de la pantalla; el área para el dedo es mayor. */
+/** El engranaje de «Perfil». El dibujo acaba en el margen de la pantalla; el área para el dedo es mayor. */
 export function SettingsButton() {
   const { colors } = useTheme();
   const p = { stroke: colors.text, strokeWidth: 1.6, strokeLinejoin: 'round' as const, fill: 'none' };
