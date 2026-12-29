@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { ConsentCard } from '@/components/ConsentCard';
 import { GuestBanner } from '@/components/GuestBanner';
-import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text } from '@/components/ui';
+import { Button, MotionItem, Notice, Rule, Screen, Section, SkeletonList, Text, useToast } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
 import { lastGroup, openExpense, proposeGroup, writableGroups } from '@/features/expenses/entry';
 import { GroupSorter } from '@/features/groups/GroupSorter';
@@ -97,6 +97,7 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
 export default function Groups() {
   const { data: groups, loading, error, reload, offlineSince } = useGroups();
 
+  const toast = useToast();
   const { session, isGuest } = useAuth();
   const userId = isGuest ? undefined : session?.user.id;
   const redirected = useRef(false);
@@ -105,7 +106,7 @@ export default function Groups() {
   const me = session?.user.id;
   const [order, setOrder] = useState<string[] | null | undefined>(undefined);
   const [sorting, setSorting] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const [orderError, setOrderError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
@@ -190,18 +191,17 @@ export default function Groups() {
   const curtain = order === undefined || first === 'checking' || (first === 'film' && (loading || empty) && !error);
   if (curtain) return <Screen scroll={false}>{null}</Screen>;
 
-  // Ordenar es un momento aparte: solo los nombres, y «Listo».
-  if (sorting && active.length > 1)
+  // Editar es un momento aparte: solo los nombres, y «Listo».
+  if (sorting && active.length)
     return (
       <Screen
         key="ordenar"
-        tabbed
         dock={editing ? null : <Button label={t.groups.order.done} onPress={() => setSorting(false)} />}>
         <OfflineNotice since={offlineSince} />
         <Text variant="display" accessibilityRole="header">
-          {editing ? t.groups.order.renameTitle : t.groups.order.title}
+          {editing ?? t.groups.order.title}
         </Text>
-        {editing ? null : <Text tone="muted">{t.groups.order.hint}</Text>}
+        {editing || active.length < 2 ? null : <Text tone="muted">{t.groups.order.hint}</Text>}
         <Notice message={orderError} />
         <GroupSorter
           groups={sorted}
@@ -209,6 +209,13 @@ export default function Groups() {
           onOrder={saveOrder}
           onRenamed={reload}
           onEditing={setEditing}
+          userId={me ?? null}
+          net={(g) => states[g.id]?.net}
+          onRemoved={async (g) => {
+            await reload();
+            if (active.length === 1) setSorting(false);
+            toast({ message: t.groups.remove.done(g.name) });
+          }}
         />
         {order && !editing ? (
           <Button label={t.groups.order.auto} variant="ghost" onPress={() => saveOrder(null)} />
@@ -217,19 +224,19 @@ export default function Groups() {
     );
 
   return (
-    <Screen tabbed dock={wide ? null : addExpense}>
+    <Screen dock={wide ? null : addExpense}>
       <OfflineNotice since={offlineSince} />
       <View style={styles.head}>
         <Text variant="display" accessibilityRole="header" style={styles.title}>
           {t.groups.title}
         </Text>
-        {active.length > 1 ? (
+        {active.length ? (
           <Button
             label={t.groups.order.open}
             variant="ghost"
             style={styles.sort}
             onPress={() => {
-              setEditing(false);
+              setEditing(null);
               setSorting(true);
             }}
           />

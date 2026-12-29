@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { LockScreen } from '@/components/LockScreen';
+import { useHoldBar } from '@/components/AppBar';
 import { useBar } from '@/components/bar';
 import { t } from '@/i18n';
 import { analytics } from '@/lib/analytics';
@@ -28,16 +29,18 @@ function AppNavigator() {
       .catch(() => undefined);
   }, [scheme]);
 
-  if ((loading && !profile) || !ready) {
+  const waiting = (loading && !profile) || !ready;
+  const mustConsent = !passwordRecovery && needsConsent(profile);
+  const free = !passwordRecovery && !mustConsent;
+  useHoldBar(waiting || !free);
+
+  if (waiting) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
         <Spinner late color={colors.primary} accessibilityLabel={t.common.loading} />
       </View>
     );
   }
-
-  const mustConsent = !passwordRecovery && needsConsent(profile);
-  const free = !passwordRecovery && !mustConsent;
 
   return (
     <View style={{ flex: 1 }}>
@@ -65,21 +68,24 @@ function AppNavigator() {
           <Stack.Screen name="grupos/nuevo" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/index" options={{ headerShown: true }} />
           <Stack.Screen name="movimientos/conectar" options={{ headerShown: true }} />
-          <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="movimientos/compartir" options={{ headerShown: true, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="movimientos/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/index" options={{ headerShown: true }} />
-          <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="grupos/[id]/ajustes" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/importar" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/recurrentes" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/buscar" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/revisar" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/miembro/[memberId]" options={{ headerShown: true }} />
-          <Stack.Screen name="grupos/[id]/gasto/nuevo" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen
+            name="grupos/[id]/gasto/nuevo"
+            options={{ headerShown: true, animation: 'slide_from_bottom' }}
+          />
           <Stack.Screen name="grupos/[id]/gasto/[expenseId]" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/saldos" options={{ headerShown: true }} />
-          <Stack.Screen name="grupos/[id]/liquidar" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="grupos/[id]/liquidar" options={{ headerShown: true, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="grupos/[id]/preaprobaciones" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/acuerdo" options={{ headerShown: true }} />

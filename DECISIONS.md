@@ -337,8 +337,15 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 
 - **Fuera el importe total de la cabecera:** los grupos van directamente debajo del título.
 - **El logo de cada grupo cambia con tu saldo:** a cero, el de siempre; te deben, barra de arriba corrida; debes, barra de abajo corrida y en amarillo.
-- **Colores casi pastel, iguales en claro y oscuro, y sin verde** (Sergio, 29/12 12:34; sustituye al verde y al crema de esa mañana). Los tonos exactos son de Claude: cielo y `#4A97EE` si te deben; cielo y amarillo pastel si debes.
+- **Colores casi pastel, iguales en claro y oscuro, y sin verde** (Sergio, 29/12 12:34; sustituye al verde y al crema de esa mañana). Los tonos exactos son de Claude: cielo y `#4A97EE` si te deben; `#4A97EE` y amarillo pastel si debes.
 - De Claude: correr también la barra amarilla, porque alineadas significa «al día» y el color no puede ir solo; y que lo pendiente de aceptar ya no mueva el logo de la lista, solo lo diga el texto. Para revertirlo, `balanceMark` en `src/components/brand/groupState.ts`.
+
+## Editar grupos, eliminar para ti y menú fijo (29/12/2026, Sergio)
+
+- **«Ordenar» pasa a «Editar»,** con papelera bajo el lápiz. Eliminar un grupo es solo para quien lo elimina: usa la misma función que «Salir del grupo», así que los demás siguen dentro y las cuentas no cambian. Doble confirmación.
+- **El menú inferior está siempre,** en cualquier pantalla de la app. En escritorio sigue a la izquierda.
+- De Claude: si lo llevas tú y hay más gente, hay que elegir antes quién se queda a cargo (el servidor no deja un grupo sin propietario); si no hay nadie más, el grupo se archiva; la segunda confirmación no hace caso durante 0,7 s para que un doble toque no elimine; el menú no sale en la película ni en el primer grupo, al aceptar condiciones, con la app bloqueada ni en el informe de solo lectura. Para revertir el menú, `src/components/AppBar.tsx`.
+- El azul que acompaña al amarillo es el oscuro de los dos (`#4A97EE`).
 
 ## Dependencias con avisos de seguridad (29/12/2026, Claude)
 

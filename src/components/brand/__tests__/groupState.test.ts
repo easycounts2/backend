@@ -41,7 +41,7 @@ describe('balanceMark: el símbolo de la lista dice cómo estás tú', () => {
   });
   it('debes: solo la de abajo, corrida y en amarillo', () => {
     const m = balanceMark(-1, colors);
-    expect(m).toMatchObject({ shift: 0, bar: 'cielo', low: 'amarillo' });
+    expect(m).toMatchObject({ shift: 0, bar: 'azul', low: 'amarillo' });
     expect(m.apart).toBeGreaterThan(0);
   });
 });
