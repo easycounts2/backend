@@ -13,6 +13,7 @@ import { flightSpring, fonts, radius, space, touchTarget, useTheme } from '@/the
 
 import { groupErrorMessage, updateGroup } from './api';
 import { moveTo } from './order';
+import { RemoveGroup } from './RemoveGroup';
 import type { Group } from './types';
 
 /** Alto fijo de cada fila: el puesto sale de dividir. Caben las dos flechas, una sobre otra. */
@@ -25,28 +26,33 @@ interface Props {
   onOrder: (ids: string[]) => void;
   /** Tras guardar un nombre: la lista se vuelve a leer. */
   onRenamed: () => Promise<void>;
-  /** Con un nombre a medias no se sale sin querer. */
-  onEditing: (editing: boolean) => void;
+  userId: string | null;
+  /** Tu saldo en el grupo, si se ha podido leer. */
+  net: (g: Group) => number | undefined;
+  /** Tras quitarlo de tus grupos. */
+  onRemoved: (g: Group) => Promise<void>;
+  /** Titular de lo que se está haciendo con un grupo; null, de vuelta en la lista. A medias no se sale sin querer. */
+  onEditing: (title: string | null) => void;
 }
 
 /**
- * Ordenar «Tus grupos»: por el asa con el dedo, o con las flechas (teclado y lector de pantalla). Mientras se arrastra
+ * Editar «Tus grupos»: el nombre, quitarlo de tu lista y el orden, por el asa con el dedo, o con las flechas (teclado y lector de pantalla). Mientras se arrastra
  * se mueven los dibujos, no la lista; al soltar se guarda el orden.
  */
-export function GroupSorter({ groups, canRename, onOrder, onRenamed, onEditing }: Props) {
+export function GroupSorter({ groups, canRename, onOrder, onRenamed, onRemoved, onEditing, userId, net }: Props) {
   const g = t.groups.order;
   const ids = groups.map((x) => x.id);
   const places = useSharedValue(ids);
   const held = useSharedValue<string | null>(null);
-  const [editing, setEditing] = useState<Group | null>(null);
+  const [editing, setEditing] = useState<{ group: Group; what: 'rename' | 'remove' } | null>(null);
   const joined = ids.join();
   useEffect(() => {
     places.set(joined.split(','));
   }, [joined, places]);
 
-  const edit = (group: Group | null) => {
-    setEditing(group);
-    onEditing(Boolean(group));
+  const edit = (next: typeof editing) => {
+    setEditing(next);
+    onEditing(next ? (next.what === 'rename' ? g.renameTitle : t.groups.remove.title) : null);
   };
   const put = (id: string, to: number) => {
     const next = moveTo(ids, id, to);
@@ -58,10 +64,23 @@ export function GroupSorter({ groups, canRename, onOrder, onRenamed, onEditing }
     );
   };
 
+  if (editing?.what === 'remove')
+    return (
+      <RemoveGroup
+        group={editing.group}
+        userId={userId}
+        net={net(editing.group)}
+        onCancel={() => edit(null)}
+        onRemoved={async () => {
+          await onRemoved(editing.group);
+          edit(null);
+        }}
+      />
+    );
   if (editing)
     return (
       <Rename
-        group={editing}
+        group={editing.group}
         onCancel={() => edit(null)}
         onSaved={async () => {
           await onRenamed();
@@ -81,7 +100,8 @@ export function GroupSorter({ groups, canRename, onOrder, onRenamed, onEditing }
           places={places}
           held={held}
           onPut={put}
-          onRename={canRename(group) ? () => edit(group) : undefined}
+          onRename={canRename(group) ? () => edit({ group, what: 'rename' }) : undefined}
+          onRemove={() => edit({ group, what: 'remove' })}
         />
       ))}
     </GestureHandlerRootView>
@@ -96,6 +116,7 @@ function Row({
   held,
   onPut,
   onRename,
+  onRemove,
 }: {
   group: Group;
   index: number;
@@ -104,6 +125,7 @@ function Row({
   held: SharedValue<string | null>;
   onPut: (id: string, to: number) => void;
   onRename?: () => void;
+  onRemove: () => void;
 }) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
@@ -165,7 +187,10 @@ function Row({
           {t.groups.kinds[group.kind]}
         </Text>
       </View>
-      {onRename ? <Tool glyph="pencil" label={g.rename(name)} onPress={onRename} /> : null}
+      <View>
+        {onRename ? <Tool glyph="pencil" label={g.rename(name)} onPress={onRename} /> : null}
+        <Tool glyph="trash" label={t.groups.remove.open(name)} onPress={onRemove} />
+      </View>
       <View>
         <Tool glyph="up" label={g.up(name)} disabled={index === 0} onPress={() => onPut(id, index - 1)} />
         <Tool glyph="down" label={g.down(name)} disabled={index === count - 1} onPress={() => onPut(id, index + 1)} />
@@ -241,9 +266,10 @@ function Tool({
   );
 }
 
-type GlyphName = 'grip' | 'pencil' | 'up' | 'down';
+type GlyphName = 'grip' | 'pencil' | 'trash' | 'up' | 'down';
 const PATHS: Record<Exclude<GlyphName, 'grip'>, string> = {
   pencil: 'M4.5 19.5l.9-4L16 4.9a1.8 1.8 0 0 1 2.5 0l.6.6a1.8 1.8 0 0 1 0 2.5L8.5 18.6zM14 7l3 3',
+  trash: 'M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7M10.2 10.8v5M13.8 10.8v5',
   up: 'M12 19V5M6 11l6-6 6 6',
   down: 'M12 5v14M6 13l6 6 6-6',
 };

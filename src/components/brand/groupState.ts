@@ -41,6 +41,6 @@ export function balanceMark(
 ): { apart: number; shift: number; bar?: string; low?: string } {
   if (net > 0)
     return { apart: 0, shift: (OFF * step.apart) / step.shift, bar: colors.balanceTop, low: colors.balanceLow };
-  if (net < 0) return { apart: OFF, shift: 0, bar: colors.balanceTop, low: colors.owe };
+  if (net < 0) return { apart: OFF, shift: 0, bar: colors.balanceLow, low: colors.owe };
   return { apart: 0, shift: 0 };
 }

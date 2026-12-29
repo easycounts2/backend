@@ -11,7 +11,7 @@
  *   Bruma  #DCE9FA  → superficies tranquilas
  *   Tinta  #111B2E  → texto
  *   Papel  #F6F9FD  → fondo
- * El saldo se dice en pastel, solo en las barras del símbolo (Sergio, 29/12): azules si te deben, con amarillo si debes.
+ * El saldo se dice en pastel, solo en las barras del símbolo (Sergio, 29/12): dos azules si te deben; el más oscuro y amarillo, si debes.
  * El rojo es solo para errores. Tipografía: Onest (Google Fonts), la misma del nombre en el logo.
  */
 import { Platform } from 'react-native';

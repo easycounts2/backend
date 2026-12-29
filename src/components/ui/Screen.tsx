@@ -22,8 +22,6 @@ interface Props extends PropsWithChildren {
   title?: string;
   /** La pantalla no repite el titular dentro: vive siempre en la barra. */
   pinned?: boolean;
-  /** Dentro de las pestañas: la barra de abajo ya deja sitio al borde del móvil. */
-  tabbed?: boolean;
 }
 
 /** A esta distancia el titular grande ya no se lee entero. */
@@ -39,7 +37,6 @@ export function Screen({
   dock,
   title,
   pinned = false,
-  tabbed = false,
 }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -74,7 +71,7 @@ export function Screen({
             {
               backgroundColor: colors.background,
               borderTopColor: colors.border,
-              paddingBottom: tabbed ? space.md : Math.max(insets.bottom, space.md),
+              paddingBottom: Math.max(insets.bottom, space.md),
             },
           ]}>
           <View style={styles.dockInner}>{dock}</View>
