@@ -380,5 +380,12 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 ## Tipos de grupo definitivos (29/12/2026)
 
 - **Familia, Pareja, Coparentalidad, Piso compartido y Viajes; en «Más opciones», Amigos, Eventos y Otro** (Sergio). El mismo orden en la entrada, en «Nuevo grupo» y en los ajustes del grupo.
-- «Eventos» es un tipo nuevo (`evento`), con la plantilla de los viajes: no va por meses (Claude). Migración `20261229191000_tipo_evento`. Un valor de un enum no se quita: para revertir, se saca de `MORE_KINDS`.
+- «Eventos» es un tipo nuevo (`evento`), con la plantilla de los viajes: no va por meses (Claude). Migración `20261229193715_tipo_evento`. Un valor de un enum no se quita: para revertir, se saca de `MORE_KINDS`.
 - En las métricas, un evento cuenta como `other`: el catálogo de la base de datos no lo distingue (Claude).
+
+## Menú definitivo y app por fases (29/12/2026)
+
+- **Grupos, Calendario, «+», Actividad y Yo** (Sergio, 29/12, a propuesta de Claude). Sustituye a «Mi dinero» y «Perfil» como pestañas; «Mi dinero» pasa a Yo hasta que lleguen las finanzas personales.
+- «+» solo añade: abre el gasto, y ahí abajo irá «Movimientos» (Sergio). `/movimientos` deja de marcar Actividad.
+- El calendario de todos los grupos lee lo mismo que «Mi dinero» y comparte su copia sin conexión (Claude).
+- **La vista móvil usa la base real** (Sergio, 29/12, en tarjeta; se le ofreció una de prueba). Las migraciones que solo añaden se aplican según salen; la web real no cambia hasta fusionar en `main`.

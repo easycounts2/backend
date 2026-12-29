@@ -9,6 +9,7 @@ export function tabFor(path: string): TabIconName {
     [
       'perfil',
       'dinero',
+      'finanzas',
       'ajustes',
       'ayuda',
       'seguridad',
