@@ -31,15 +31,16 @@ const OFF = 0.7;
 
 /**
  * El símbolo de un grupo en la lista: solo dice cómo estás tú, por el signo de tu saldo.
- *   Te deben → la barra de arriba, corrida y en verde. Debes → la de abajo, corrida y en crema.
+ *   Te deben → la barra de arriba, corrida, en dos azules pastel. Debes → la de abajo, corrida y en amarillo pastel.
  *   A cero, o sin saber el saldo → el logo, tal cual.
  * Las dos se corren la misma distancia: el color nunca va solo.
  */
 export function balanceMark(
   net: number,
-  colors: { bar: string; owed: string; owe: string },
+  colors: { balanceTop: string; balanceLow: string; owe: string },
 ): { apart: number; shift: number; bar?: string; low?: string } {
-  if (net > 0) return { apart: 0, shift: (OFF * step.apart) / step.shift, bar: colors.owed, low: colors.bar };
-  if (net < 0) return { apart: OFF, shift: 0, low: colors.owe };
+  if (net > 0)
+    return { apart: 0, shift: (OFF * step.apart) / step.shift, bar: colors.balanceTop, low: colors.balanceLow };
+  if (net < 0) return { apart: OFF, shift: 0, bar: colors.balanceTop, low: colors.owe };
   return { apart: 0, shift: 0 };
 }

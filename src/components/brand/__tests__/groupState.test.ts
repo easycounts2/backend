@@ -30,19 +30,18 @@ describe('groupMarkState', () => {
 });
 
 describe('balanceMark: el símbolo de la lista dice cómo estás tú', () => {
-  const colors = { bar: 'azul', owed: 'verde', owe: 'crema' };
+  const colors = { balanceTop: 'cielo', balanceLow: 'azul', owe: 'amarillo' };
   it('a cero: el logo, sin colores ni barras corridas', () => {
     expect(balanceMark(0, colors)).toEqual({ apart: 0, shift: 0 });
   });
-  it('te deben: solo la de arriba, corrida y en verde', () => {
+  it('te deben: solo la de arriba, corrida, y las dos en azul', () => {
     const m = balanceMark(1, colors);
-    expect(m).toMatchObject({ apart: 0, bar: 'verde', low: 'azul' });
+    expect(m).toMatchObject({ apart: 0, bar: 'cielo', low: 'azul' });
     expect(m.shift).toBeGreaterThan(0);
   });
-  it('debes: solo la de abajo, corrida y en crema', () => {
+  it('debes: solo la de abajo, corrida y en amarillo', () => {
     const m = balanceMark(-1, colors);
-    expect(m).toMatchObject({ shift: 0, low: 'crema' });
-    expect(m.bar).toBeUndefined();
+    expect(m).toMatchObject({ shift: 0, bar: 'cielo', low: 'amarillo' });
     expect(m.apart).toBeGreaterThan(0);
   });
 });

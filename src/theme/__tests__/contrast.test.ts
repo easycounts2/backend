@@ -51,9 +51,9 @@ describe('la gama es azul', () => {
       max === r ? ((g - b) / (max - min)) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
     return (h * 60 + 360) % 360;
   };
-  it.each(['light', 'dark'] as const)('%s: solo los errores y el saldo salen del azul', (scheme) => {
+  it.each(['light', 'dark'] as const)('%s: solo los errores y el amarillo de «debes» salen del azul', (scheme) => {
     for (const [name, value] of Object.entries(palettes[scheme])) {
-      if (name.startsWith('danger') || name === 'overlay' || name === 'owed' || name === 'owe') continue;
+      if (name.startsWith('danger') || name === 'overlay' || name === 'owe') continue;
       const h = hue(value);
       if (h !== null) expect({ name, blue: h > 200 && h < 230 }).toEqual({ name, blue: true });
     }
