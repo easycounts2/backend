@@ -16,5 +16,5 @@ export function BarFill({ ratio, color, height = 8 }: { ratio: number; color: st
     v.set(ok ? withTiming(target, { duration: motion.slow, easing: Easing.out(Easing.cubic) }) : target);
   }, [ok, target, v]);
   const style = useAnimatedStyle(() => ({ width: `${v.value * 100}%` }));
-  return <Animated.View style={[{ height, backgroundColor: color }, style]} />;
+  return <Animated.View style={[{ height, borderRadius: height / 2, backgroundColor: color }, style]} />;
 }
