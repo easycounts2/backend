@@ -1,5 +1,5 @@
 /**
- * Capturas de la portada por tipo de grupo, los gastos, el calendario y «Mi dinero», con el reloj en el 18/12.
+ * Capturas de la portada por tipo de grupo, los gastos, el calendario y las finanzas de «Yo», con el reloj en el 18/12.
  * Uso: node scripts/plato/portada.cjs <carpeta> [nombre,nombre…] · TAMANOS=movil,320,tableta,escritorio TEMA=dark
  */
 const { chromium } = require('playwright');
@@ -29,7 +29,16 @@ const SHOTS = [
   ['entrada', '/primer-grupo'],
   ['calendario-todos', '/calendario'],
   ['yo', '/perfil'],
-  ['dinero', '/dinero'],
+  ['finanzas', '/finanzas'],
+  ['finanzas-abierto', '/finanzas', (p) => p.getByRole('button', { name: /^Gastado/ }).click()],
+  ['finanzas-fijos', '/finanzas?ver=fijos'],
+  ['finanzas-limites', '/finanzas?ver=limites'],
+  ['finanzas-metas', '/finanzas?ver=metas'],
+  ['finanzas-ano', '/finanzas?ver=ano'],
+  ['finanzas-apunte', '/finanzas/apunte'],
+  ['finanzas-fijo', '/finanzas/apunte?fijo=f3&dia=2026-12-05'],
+  ['finanzas-vacio', '/finanzas', null, 'vacio'],
+  ['yo-vacio', '/perfil', null, 'vacio'],
   ['grupos', '/'],
   ['actividad', '/actividad'],
   ['formulario', '/grupos/casa/gasto/nuevo'],
@@ -49,7 +58,7 @@ async function main() {
   const jobs = SHOTS.filter(([n]) => !only || only.split(',').includes(n)).flatMap((s) => sizes.map((z) => [s, z]));
   const worker = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const [[name, path, act], size] = job;
+      const [[name, path, act, scene = 'portada'], size] = job;
       const ctx = await browser.newContext({
         viewport: SIZES[size],
         locale: process.env.IDIOMA ?? 'es-ES',
@@ -64,7 +73,7 @@ async function main() {
         },
         [JSON.stringify(session), bank],
       );
-      await ctx.addCookies([{ name: 'plato', value: `p-${size}-${name}.portada`, url: URL_ }]);
+      await ctx.addCookies([{ name: 'plato', value: `p-${size}-${name}.${scene}`, url: URL_ }]);
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date('2026-12-18T11:00:00+01:00'));
       page.on('pageerror', (e) => console.log(`${name}: ${e.message}`));
