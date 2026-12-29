@@ -4,6 +4,7 @@
  * Con el interruptor apagado, todo es gratis para todos.
  */
 import { BANK_READY } from '@/features/bank/available';
+import type { ExpenseStatus } from '@/features/expenses/types';
 
 export interface BillingConfig {
   enabled: boolean;
@@ -24,7 +25,7 @@ export interface Entitlement {
 }
 
 /** Funciones Premium (lo demás es gratis para siempre). */
-export const PREMIUM_FEATURES = ['bank', 'receipts', 'advancedApproval', 'reports', 'stats', 'shareSummary'] as const;
+export const PREMIUM_FEATURES = ['bank', 'receipts', 'advancedApproval', 'reports', 'stats'] as const;
 export type PremiumFeature = (typeof PREMIUM_FEATURES)[number];
 
 /** Lo que el pase da hoy. El banco no se anuncia hasta que haya un proveedor conectado: hoy solo hay lista de espera. */
@@ -51,6 +52,27 @@ export function daysLeft(ent: Entitlement | null, now = new Date()): number {
   if (!ent) return 0;
   const ms = new Date(ent.premium_until).getTime() - now.getTime();
   return ms > 0 ? Math.ceil(ms / 86_400_000) : 0;
+}
+
+/** Con la prueba en marcha, el pase se enseña solo cuando le quedan estos días o menos. */
+const TRIAL_NOTICE_DAYS = 7;
+
+/**
+ * ¿Se enseña el pase dentro del grupo? Solo cuando la app ya ha servido: alguien ha aceptado un gasto. Nunca a quien
+ * paga, y entre dos casas nunca en mitad de un desacuerdo: parecería que hay que pagar para resolverlo.
+ */
+export function offersPass(
+  config: BillingConfig,
+  ent: Entitlement | null,
+  group: { kind: string; expenses: readonly { status: ExpenseStatus }[] },
+  now = new Date(),
+): boolean {
+  if (!config.enabled || !group.expenses.some((e) => e.status === 'accepted')) return false;
+  const quarrel = group.expenses.some((e) => e.status === 'disputed' || e.status === 'rejected');
+  if (group.kind === 'coparentalidad' && quarrel) return false;
+  const left = daysLeft(ent, now);
+  if (left === 0) return true;
+  return (ent?.source === 'trial' || ent?.source === 'beta') && left <= TRIAL_NOTICE_DAYS;
 }
 
 /** Ahorro del plan anual frente a 12 meses, en porcentaje entero (39,99 vs 59,88 → 33). */

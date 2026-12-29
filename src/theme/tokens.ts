@@ -11,6 +11,7 @@
  *   Bruma  #DCE9FA  → superficies tranquilas
  *   Tinta  #111B2E  → texto
  *   Papel  #F6F9FD  → fondo
+ * Verde y crema solo dicen el saldo, en una barra del símbolo (Sergio, 29/12): te deben o debes.
  * El rojo es solo para errores. Tipografía: Onest (Google Fonts), la misma del nombre en el logo.
  */
 import { Platform } from 'react-native';
@@ -49,7 +50,9 @@ type PaletteKey =
   | 'bar'
   | 'onBar'
   | 'barSoft'
-  | 'onBarSoft';
+  | 'onBarSoft'
+  | 'owed'
+  | 'owe';
 
 const light: Record<PaletteKey, string> = {
   background: brand.papel,
@@ -75,6 +78,8 @@ const light: Record<PaletteKey, string> = {
   onBar: '#FFFFFF',
   barSoft: brand.cielo,
   onBarSoft: brand.tinta,
+  owed: '#2D9D78',
+  owe: '#F0CE7A',
 };
 
 export type Palette = Record<PaletteKey, string>;
@@ -103,6 +108,8 @@ const dark: Palette = {
   onBar: brand.tinta,
   barSoft: '#24508C',
   onBarSoft: '#FFFFFF',
+  owed: '#7ED0AE',
+  owe: '#F5DFA3',
 };
 
 export const palettes = { light, dark } as const;

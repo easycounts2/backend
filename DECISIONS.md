@@ -307,6 +307,12 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Avisos nuevos:** saldo pendiente, como mucho uno por persona y semana y nunca en coparentalidad ni con «sin mensajes»; y resumen del mes, uno al mes. Se silencian por separado.
 - **No se han hecho:** el widget, los accesos directos nativos ni recibir un tique desde la galería, que necesitan código nativo y un móvil; ni el aviso de un movimiento del banco, porque no hay banco conectado y los movimientos no salen del dispositivo.
 
+## Reglas de producto (28/12/2026, Sergio)
+
+- **`docs/REGLAS_PRODUCTO.md` se aplica siempre.** Las cambia Sergio.
+- **El resumen para compartir pasa a ser gratis.** Sustituye esa parte de la monetización del 22/12: es como otra persona conoce la app.
+- **El banco, cuando llegue, solo con pase o prueba y con tope semanal de consultas.** Cada consulta cuesta dinero.
+
 ## Ordenar «Tus grupos» (28/12/2026; los detalles son de Claude)
 
 - **El orden es de cada persona y vive en su dispositivo,** sin migración y sin enviarlo a nadie. Si Sergio lo quiere igual en todos sus dispositivos, hará falta guardarlo en Supabase. Para revertirlo, quitar `src/features/groups/order.ts` y `GroupSorter.tsx`.
@@ -319,3 +325,9 @@ Tomadas por Claude sin preguntar; se revierten con `docs/MARCHA_ATRAS.md`.
 - **Sergio pide que «Movimientos» vuelva, con datos sintéticos.** Sustituye a la decisión de ocultarla del mismo día. Lo demás del PR 67 sigue: ni el pase ni las preguntas del principio prometen banco. Para ocultarla otra vez, `MOVEMENTS_SAMPLE = false` en `src/features/bank/available.ts`.
 - **Un movimiento inventado no puede llegar a un grupo real** (Claude). Antes sí podía: creaba un gasto falso que otras personas tenían que aceptar. Ahora la demostración usa «Piso de ejemplo» y «Viaje de ejemplo», y `share.ts` rechaza mezclar lo inventado con lo real.
 - **La pestaña abre ya con los datos puestos** (Claude), marcados como demo en cada pantalla. Se quitan con un botón y no vuelven solos.
+
+## «Tus grupos» sin total y con el saldo en el logo (29/12/2026, Sergio)
+
+- **Fuera el importe total de la cabecera:** los grupos van directamente debajo del título.
+- **El logo de cada grupo cambia con tu saldo:** a cero, el de siempre; te deben, barra de arriba corrida y en verde; debes, barra de abajo en crema. Matiza «azules, no verdes» (27/12) solo para esas dos barras.
+- De Claude: los tonos del crema; correr también la barra crema, porque alineadas significa «al día» y el color no puede ir solo; y que lo pendiente de aceptar ya no mueva el logo de la lista, solo lo diga el texto. Para revertirlo, `balanceMark` en `src/components/brand/groupState.ts`.

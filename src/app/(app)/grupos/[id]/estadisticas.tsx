@@ -35,15 +35,18 @@ import { radius, space, useTheme } from '@/theme';
 import { useDiscreet, useMoney } from '@/lib/discreet';
 import { BarFace, LivingMark, shareFraction, useMarkSize } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
-import { PremiumGate } from '@/features/billing/PremiumGate';
+import { useGroupBilling } from '@/features/billing/hooks';
 
 function nextMonth(month: string): string {
   const [y, m] = month.split('-').map(Number);
   return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
 }
 
-/** Estadísticas del grupo: solo gastos aceptados, como los saldos. */
-function GroupStats() {
+/**
+ * Estadísticas del grupo: solo gastos aceptados, como los saldos. Sin pase (`full` falso) queda lo que es gratis:
+ * el resumen del mes y el del año, para compartir.
+ */
+function GroupStats({ full }: { full: boolean }) {
   const money = useMoney();
   const { id, mes } = useLocalSearchParams<{ id: string; mes?: string }>();
   const { colors } = useTheme();
@@ -124,37 +127,41 @@ function GroupStats() {
 
       <Notice message={ledger.error} />
 
-      <View>
-        <Text variant="label" tone="muted">
-          {s.total}
-        </Text>
-        <AnimatedAmount cents={stats.totalCents} currency={currency} variant="hero" figure />
-        <Text tone="muted">
-          {[s.countLine(stats.count), stats.pendingCount > 0 ? s.pending(stats.pendingCount) : null]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
-      </View>
+      {full ? (
+        <>
+          <View>
+            <Text variant="label" tone="muted">
+              {s.total}
+            </Text>
+            <AnimatedAmount cents={stats.totalCents} currency={currency} variant="hero" figure />
+            <Text tone="muted">
+              {[s.countLine(stats.count), stats.pendingCount > 0 ? s.pending(stats.pendingCount) : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          </View>
 
-      {/* En qué se va más, con su proporción exacta frente al resto del mes. */}
-      {main ? (
-        <View style={styles.circle}>
-          <LivingMark
-            size={size}
-            fraction={hidden ? 0.5 : shareFraction(rest, stats.totalCents)}
-            open={0}
-            top={{
-              label: `${s.rest}: ${money(rest, currency)}`,
-              children: <BarFace label={s.rest} cents={rest} currency={currency as CurrencyCode} />,
-            }}
-            bottom={{
-              label: `${s.main}: ${categoryLabel(main.category)}, ${money(main.cents, currency)}`,
-              children: (
-                <BarFace label={s.main} word={categoryLabel(main.category)} line={money(main.cents, currency)} />
-              ),
-            }}
-          />
-        </View>
+          {/* En qué se va más, con su proporción exacta frente al resto del mes. */}
+          {main ? (
+            <View style={styles.circle}>
+              <LivingMark
+                size={size}
+                fraction={hidden ? 0.5 : shareFraction(rest, stats.totalCents)}
+                open={0}
+                top={{
+                  label: `${s.rest}: ${money(rest, currency)}`,
+                  children: <BarFace label={s.rest} cents={rest} currency={currency as CurrencyCode} />,
+                }}
+                bottom={{
+                  label: `${s.main}: ${categoryLabel(main.category)}, ${money(main.cents, currency)}`,
+                  children: (
+                    <BarFace label={s.main} word={categoryLabel(main.category)} line={money(main.cents, currency)} />
+                  ),
+                }}
+              />
+            </View>
+          ) : null}
+        </>
       ) : null}
 
       {stats.count === 0 ? (
@@ -163,7 +170,7 @@ function GroupStats() {
           body={s.empty}
           action={other ? { label: s.goTo(monthLabel(other)), onPress: () => setMonth(other) } : undefined}
         />
-      ) : (
+      ) : full ? (
         <>
           <Section label={s.byCategory} inset>
             <View style={styles.gap}>
@@ -198,28 +205,30 @@ function GroupStats() {
             </View>
           </Section>
         </>
-      )}
+      ) : null}
 
-      <Section label={s.trend} inset>
-        <View style={styles.gap}>
-          {trend.map((m) => (
-            <View key={m.month} style={styles.row}>
-              <Text variant="caption" style={styles.trendLabel}>
-                {monthLabel(m.month)}
-              </Text>
-              <View
-                style={[styles.track, styles.flex, { backgroundColor: colors.surfaceMuted }]}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants">
-                <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.accent : colors.barSoft} />
+      {full ? (
+        <Section label={s.trend} inset>
+          <View style={styles.gap}>
+            {trend.map((m) => (
+              <View key={m.month} style={styles.row}>
+                <Text variant="caption" style={styles.trendLabel}>
+                  {monthLabel(m.month)}
+                </Text>
+                <View
+                  style={[styles.track, styles.flex, { backgroundColor: colors.surfaceMuted }]}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants">
+                  <BarFill ratio={m.cents / maxTrend} color={m.month === month ? colors.accent : colors.barSoft} />
+                </View>
+                <Text variant="caption" style={styles.trendAmount}>
+                  {money(m.cents, currency)}
+                </Text>
               </View>
-              <Text variant="caption" style={styles.trendAmount}>
-                {money(m.cents, currency)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      </Section>
+            ))}
+          </View>
+        </Section>
+      ) : null}
 
       {/* En coparentalidad no hay resumen festivo: solo las cifras. */}
       {group.kind !== 'coparentalidad' && ledger.data.expenses.length > 0 ? (
@@ -249,6 +258,17 @@ function GroupStats() {
           </View>
         </Section>
       ) : null}
+
+      {full ? null : (
+        <Section label={t.premium.features.stats} inset>
+          <Text tone="muted">{t.premium.gateBody}</Text>
+          <Button
+            label={t.premium.seePass}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/grupos/[id]/premium', params: { id: group.id } })}
+          />
+        </Section>
+      )}
     </Screen>
   );
 }
@@ -270,11 +290,7 @@ const styles = StyleSheet.create({
   trendAmount: { width: 84, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });
 
-export default function GatedGroupStats() {
+export default function GroupStatsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return (
-    <PremiumGate groupId={id} feature="stats">
-      <GroupStats />
-    </PremiumGate>
-  );
+  return <GroupStats full={useGroupBilling(id).premium} />;
 }
