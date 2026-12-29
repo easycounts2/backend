@@ -658,3 +658,10 @@ En el gasto, dentro de «Recibo», una fila por cada recibo que subiste tú: el 
 ## 19. Ordenar «Tus grupos» (28/12/2026)
 
 La fila deja el símbolo y se queda en el nombre: al ordenar no se leen saldos. La que llevas en la mano pasa a la superficie blanca (elevada en oscuro) y va pegada al dedo; las demás le hacen sitio con `flightSpring`. Con movimiento reducido saltan a su puesto. Dos flechas de tamaño táctil completo hacen lo mismo con teclado y lector de pantalla, que oye el puesto nuevo. Fila de alto fijo, letra ampliable hasta 1,4.
+
+## 20. Finanzas personales (29/12/2026)
+
+- El símbolo cuenta el mes: arriba «Entra», abajo «Sale», con largo proporcional. El titular dice lo que queda y cada cifra de debajo se abre y enseña de qué está hecha. Es el único foco de la pantalla.
+- Una sola acción principal por vista. En Límites se toca la fila, sin botones repetidos; en Metas, «Apartar» manda y «Quitar» vive dentro de «Editar».
+- Pasarse de un límite: azul noche y palabras, nunca rojo. En modo discreto las barras tampoco enseñan la proporción.
+- Autoevaluación de Claude con capturas, no de personas usuarias: Este mes 9,2 · Fijos 9 · Límites 9 · Metas 9 · Año 9 · Apuntar 9 · entrada en Yo 9. Límite conocido: a 320 px la pestaña «Año» queda cortada (se desplaza de lado).

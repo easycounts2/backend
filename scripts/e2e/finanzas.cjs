@@ -76,14 +76,14 @@ const iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate(
   await button(p, 'Apuntar lo que entra').click();
   await button(p, 'Guardar').click();
   check(await sees(p, 'Escribe un importe mayor que cero'), 'sin importe no guarda y dice por qué');
-  await field(p, 'Importe').fill('2000');
+  await field(p, 'Importe').fill('20000');
   await field(p, 'Concepto').fill('Nómina');
   await field(p, 'Primera vez').fill(es(first));
   await look(p, 'apunte');
   await button(p, 'Guardar').click();
   await p.waitForURL(/\/finanzas(\?.*)?$/);
   check(await sees(p, /^Te quedan /), 'ahora sí dice lo que queda');
-  check(rows('my_fixed', 'kind, amount_cents, every') === 'ingreso|200000|mes', 'un solo fijo en la base');
+  check(rows('my_fixed', 'kind, amount_cents, every') === 'ingreso|2000000|mes', 'un solo fijo en la base');
 
   console.log('\n== Un gasto suelto, con doble toque');
   await button(p, 'Apuntar algo mío').click();
