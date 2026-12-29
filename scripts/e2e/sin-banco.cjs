@@ -1,7 +1,7 @@
 // Sin proveedor de banco, la app no lo promete y «Movimientos» va con datos de ejemplo que no llegan a ningún grupo
 // (src/features/bank/available.ts). Usa la cuenta de Ana que deja flow.cjs.
 const { execSync } = require('child_process');
-const { chromium, devices, BASE, audit, shot, text } = require('./lib.cjs');
+const { chromium, devices, BASE, menu, audit, shot, text } = require('./lib.cjs');
 const q = (sql) => execSync(`PGPASSWORD=postgres psql -h localhost -U postgres rest -Atc "${sql}"`).toString().trim();
 const fails = [];
 const check = (ok, what) => {
@@ -26,10 +26,10 @@ const check = (ok, what) => {
     await p.getByLabel('Email').first().fill('ana@prueba.es');
     await p.getByLabel('Contraseña').first().fill('Contrasena-segura-1');
     await p.getByRole('button', { name: 'Iniciar sesión' }).last().click();
-    const tabs = p.getByRole('tab');
+    const tabs = menu(p);
     await tabs.first().waitFor();
     const names = (await tabs.allInnerTexts()).map((x) => x.trim().split('\n').pop());
-    check(names.join() === 'Grupos,Actividad,Yo', `${name}: tres pestañas (${names.join(', ')})`);
+    check(names.join() === 'Grupos,Mi dinero,Actividad,Perfil', `${name}: cuatro pestañas (${names.join(', ')})`);
     await p.waitForTimeout(1500);
     await shot(p, `sin-banco-${name}-inicio`);
     const issues = await audit(p);
@@ -47,7 +47,7 @@ const check = (ok, what) => {
       const v = await audit(p);
       check(!v.length, `${name}: ${donde}, accesibilidad AA sin incidencias ${JSON.stringify(v)}`);
     };
-    await tabs.nth(1).click();
+    await tabs.nth(2).click();
     const puerta = p.getByRole('button', { name: 'Movimientos. Con datos de ejemplo' });
     await puerta.waitFor();
     await limpia('puerta');

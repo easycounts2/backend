@@ -86,6 +86,8 @@ async function look(p, name) {
 
   console.log('\n== Buscar');
   await p.goto(`${BASE}/grupos/${g}`);
+  await visible(p.getByText('Ver todos')).last().click();
+  await p.waitForURL(/\/gastos/);
   await visible(p.getByText('Buscar gastos')).last().click();
   await p.waitForURL(/buscar/);
   const found = async () => {
@@ -109,8 +111,8 @@ async function look(p, name) {
   check(await sees(p, /^7 gastos/), 'recargar la dirección de buscar funciona');
 
   console.log('\n== Aceptar varios');
-  await p.goto(`${BASE}/grupos/${g}`);
-  await visible(p.getByText('Aceptar varios (3)')).last().click();
+  await p.goto(`${BASE}/grupos/${g}/gastos`);
+  await visible(p.getByText('Elegir cuáles (3)')).last().click();
   await p.waitForURL(/revisar/);
   check(await sees(p, 'Te toca revisar 3 gastos'), 'dice cuántos quedan');
   const boxes = () => visible(p.getByRole('checkbox'));

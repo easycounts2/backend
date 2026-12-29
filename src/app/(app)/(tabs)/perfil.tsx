@@ -11,7 +11,7 @@ import { isBackendConfigured } from '@/lib/env';
 import { useProfile } from '@/lib/profile';
 import { space } from '@/theme';
 
-/** Pestaña «Yo»: quién eres y el modo discreto. Lo que se configura está en Ajustes, tras el engranaje. */
+/** Pestaña «Perfil»: quién eres y el modo discreto. Lo que se configura está en Ajustes, tras el engranaje. */
 export default function MeTab() {
   const { session } = useAuth();
   const { profile } = useProfile();

@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 export function upFrom(routeName: string, params: Record<string, unknown> | undefined): string {
   const id = typeof params?.id === 'string' ? params.id : undefined;
   if (id && routeName.startsWith('grupos/[id]/') && routeName !== 'grupos/[id]/index') return `/grupos/${id}`;
-  // «Crear cuenta» se ofrece en «Yo»; lo demás de la cuenta cuelga de Ajustes.
+  // «Crear cuenta» se ofrece en «Perfil»; lo demás de la cuenta cuelga de Ajustes.
   if (routeName === 'ajustes' || routeName === 'perfil/crear-cuenta') return '/perfil';
   if (routeName.startsWith('perfil/')) return '/ajustes';
   if (routeName === 'movimientos/index') return '/actividad';

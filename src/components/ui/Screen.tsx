@@ -71,7 +71,8 @@ export function Screen({
             {
               backgroundColor: colors.background,
               borderTopColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, space.md),
+              // «+» asoma por encima del menú: la acción de la pantalla le deja sitio.
+              paddingBottom: Math.max(insets.bottom, space.xl),
             },
           ]}>
           <View style={styles.dockInner}>{dock}</View>

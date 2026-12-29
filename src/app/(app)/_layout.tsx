@@ -74,6 +74,8 @@ function AppNavigator() {
           <Stack.Screen name="movimientos/reglas" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/unirse" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/index" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/gastos" options={{ headerShown: true }} />
+          <Stack.Screen name="grupos/[id]/calendario" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/invitar" options={{ headerShown: true, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="grupos/[id]/ajustes" options={{ headerShown: true }} />
           <Stack.Screen name="grupos/[id]/importar" options={{ headerShown: true }} />

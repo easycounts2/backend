@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { balanceMark, type Pose, RowMark, takeOff } from '@/components/brand';
+import { balanceMark, Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { GuestBanner } from '@/components/GuestBanner';
@@ -19,7 +19,6 @@ import { useDiscreet, useMoney } from '@/lib/discreet';
 import { filmBridge, filmStore, isNewAccount } from '@/features/film';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
-import { useMotionAllowed } from '@/lib/motion';
 import { useAuth } from '@/lib/auth';
 import { fonts, space, useTheme } from '@/theme';
 import { OfflineNotice } from '@/components/OfflineNotice';
@@ -42,8 +41,6 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
   const { hidden } = useDiscreet();
   const { colors } = useTheme();
   const n = activeMembers(group).length;
-  const ok = useMotionAllowed();
-  const pose = useRef<(() => Pose | null) | null>(null);
   const about = [t.groups.kinds[group.kind], t.groups.members(n)].join(' · ');
   const now = state ? stateLine(state, (id) => group.members.find((m) => m.id === id)?.display_name ?? '?') : null;
   const net = state && state.net !== 0 ? money(Math.abs(state.net), group.currency as CurrencyCode) : null;
@@ -52,18 +49,9 @@ function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[group.name, now?.line, net && `${side}: ${net}`, about].filter(Boolean).join('. ')}
-      onPress={() => {
-        // El símbolo de la fila crece hasta ser el del grupo.
-        if (ok && !hidden && state) takeOff(pose.current?.() ?? null, `group:${group.id}`);
-        router.push({ pathname: '/grupos/[id]', params: { id: group.id } });
-      }}
+      onPress={() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } })}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
-      <RowMark
-        id={`row:${group.id}`}
-        poseRef={pose}
-        size={76}
-        {...balanceMark(hidden ? 0 : (state?.net ?? 0), colors)}
-      />
+      <Mark size={76} {...balanceMark(hidden ? 0 : (state?.net ?? 0), colors)} />
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
           {group.name}

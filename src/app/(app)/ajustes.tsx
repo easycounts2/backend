@@ -22,7 +22,7 @@ import { useProfile } from '@/lib/profile';
 import { usePush } from '@/lib/push';
 import { space, type ThemePreference, useTheme } from '@/theme';
 
-/** Todo lo que se configura: cuenta, aspecto, seguridad, privacidad y ayuda. Se abre desde el engranaje de «Yo». */
+/** Todo lo que se configura: cuenta, aspecto, seguridad, privacidad y ayuda. Se abre desde el engranaje de «Perfil». */
 export default function Settings() {
   const { session, signOut, signOutEverywhere } = useAuth();
   const [askSignOut, setAskSignOut] = useState<string | null>(null);

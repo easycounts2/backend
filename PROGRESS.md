@@ -2,7 +2,7 @@
 
 Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en [QA.md](QA.md), historial hasta el 22/12 en `git show 967dbed:PROGRESS.md`.
 
-**Actualizado:** 28/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
+**Actualizado:** 29/12/2026 · **Fase:** preparar enero. Funcionalidades cerradas salvo la ruta crítica.
 
 ## Estado
 
@@ -29,6 +29,7 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 - PR 66, hábito: añadir desde el inicio, concepto opcional, salidas en las pantallas vacías, reparto de la última vez, «Vuestro año», dos avisos y grupos vivos. Base (`20261228130000_avisos_y_grupos_vivos`) y web el 28/12 con el OK de Sergio. Falta probarlo con sesión iniciada en producción y en un móvil real. Los dos avisos no llegan a nadie hasta desplegar la `bandeja` (`docs/OPERACION.md` §3), que necesita el `EXPO_ACCESS_TOKEN` de Sergio.
 - PR 80 (29/12), publicado: «Tus grupos» sin total y con el saldo en el logo. PR 81, publicado: sus colores, en pastel. PR 83, publicado: «Editar» con papelera, solo para ti, y menú fijo en toda la app. Rama `grupos-limpio`: «Tus grupos» solo con los grupos; los archivados, en Perfil. Rama `ajustes-y-yo`: Perfil se llama «Yo» y sus apartados pasan a «Ajustes». Rama `icono-actividad`: dos flechas en el icono de Actividad. Sin migraciones. Falta un móvil real.
 - PR 88 (29/12), publicado: candado abierto con los importes a la vista y cerrado con ellos ocultos. Sin migraciones.
+- Rama `menu-y-plantillas` (29/12), **sin publicar**: menú con Mi dinero y «+», portada de grupo con pestañas y tarjetas según el tipo, lista de gastos con su estado, calendario de recibos y metas. Migración `20261229190000_metas` sin aplicar: va **antes** de fusionar. Falta un móvil real.
 - **Antes de datos reales de familias:** copias de producción, prueba de penetración y evaluación de impacto.
 - Vercel sigue en el plan gratuito (Sergio, 27/12): rama `vercel-gratuito`, sin publicar. Vale para probar, no para abrir como negocio (`docs/VERCEL.md`).
 - Primera compilación de Android (`preview`, 0.1.0) terminada el 27/12: [APK en Expo](https://expo.dev/accounts/easycountss-team/projects/easycounts/builds/1406196f-36ec-4262-ac64-2a0eca3e5e72). **Sin instalar ni probar en ningún móvil.** Es anterior a la marca nueva (PR 64): lleva el logo viejo.
