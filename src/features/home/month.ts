@@ -1,5 +1,6 @@
 /** Lo que enseña la portada de un grupo y su calendario. Solo lee y suma: no apunta ni decide nada. */
 import { recurringDate, recurringSplit } from '@/features/expenses/recurring';
+import { type CategoryId, isCategory } from '@/features/expenses/categories';
 import { needsMyDecision } from '@/features/expenses/rules';
 import type { Expense, RecurringExpense } from '@/features/expenses/types';
 import { monthOf } from '@/features/planning/rules';
@@ -143,3 +144,34 @@ export function byChild(expenses: readonly Expense[]): Map<string | null, number
 
 /** Lo reunido sobre lo que hace falta, hacia abajo: el 100 % solo sale si es verdad. */
 export const goalPercent = (saved: number, target: number) => Math.min(100, Math.floor((saved * 100) / target));
+
+export interface Day {
+  date: string;
+  /** Lo aceptado de ese día: lo pendiente se ve, pero no suma. */
+  cents: number;
+  expenses: Expense[];
+}
+
+/** Los gastos por día, lo último primero. Los rechazados no salen. */
+export function byDay(expenses: readonly Expense[]): Day[] {
+  const out: Day[] = [];
+  for (const e of [...expenses].sort(newestFirst)) {
+    if (e.status === 'rejected') continue;
+    let day = out.at(-1);
+    if (day?.date !== e.spent_at) out.push((day = { date: e.spent_at, cents: 0, expenses: [] }));
+    day.expenses.push(e);
+    if (e.status === 'accepted') day.cents += e.amount_cents;
+  }
+  return out;
+}
+
+/** Lo aceptado por categoría, de más a menos. Suma justo el total: lo que no lleva categoría va a «otros». */
+export function byCategory(expenses: readonly Expense[]): { category: CategoryId; cents: number }[] {
+  const sums = new Map<CategoryId, number>();
+  for (const e of expenses) {
+    if (e.status !== 'accepted') continue;
+    const key = isCategory(e.category) ? e.category : 'otros';
+    sums.set(key, (sums.get(key) ?? 0) + e.amount_cents);
+  }
+  return [...sums].map(([category, cents]) => ({ category, cents })).sort((a, b) => b.cents - a.cents);
+}

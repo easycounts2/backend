@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BrandIcon } from '@/components/BrandIcon';
 import { LoadState } from '@/components/LoadState';
@@ -36,8 +36,9 @@ export default function GroupExpenses() {
   const userId = session?.user.id ?? null;
   const { data: group, loading, error, reload, offlineSince } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const show = useMoney();
+  const big = useWindowDimensions().width < 360 ? 'title' : 'display';
   const today = isoDate();
   const current = monthOf(today);
   const [month, setMonth] = useState(() => (/^\d{4}-\d{2}-01$/.test(mes ?? '') && mes! < current ? mes! : current));
@@ -117,7 +118,7 @@ export default function GroupExpenses() {
           <>
             <OfflineNotice since={ledger.offlineSince ?? offlineSince} />
             <View style={styles.words}>
-              <Text variant="title" accessibilityRole="header">
+              <Text variant={big} accessibilityRole="header">
                 {title}
               </Text>
               <Text tone="muted">{template.acceptAll ? l.intro : l.introCalm}</Text>
@@ -213,7 +214,11 @@ export default function GroupExpenses() {
               onPress={() => router.push({ pathname: '/grupos/[id]/saldos', params: { id: group.id } })}
               style={({ pressed }) => [
                 styles.balance,
-                { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.6 : 1 },
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: scheme === 'light' ? colors.surface : colors.border,
+                  opacity: pressed ? 0.6 : 1,
+                },
               ]}>
               <Text variant="bodyStrong" style={styles.flex}>
                 {balanceLabel}
