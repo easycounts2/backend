@@ -193,7 +193,7 @@ export function Cards({
                 opacity: pressed ? 0.7 : 1,
               },
             ]}>
-            <View style={styles.top}>
+            <View style={[styles.top, narrow ? styles.tight : null]}>
               <View style={styles.icon}>
                 <BrandIcon name={ICON[key]} color={hot ? fg : colors.bar} size={20} />
               </View>
@@ -242,6 +242,7 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   narrow: { padding: space.md },
+  tight: { gap: space.xs },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   // En 320 px el texto cede; el icono, no.
   icon: { flexShrink: 0 },
