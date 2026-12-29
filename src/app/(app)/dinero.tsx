@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -61,7 +61,8 @@ export default function MyMoney() {
 
   if (!view)
     return (
-      <Screen>
+      <Screen title={m.title}>
+        <Stack.Screen options={{ title: m.title }} />
         {title}
         <Notice message={error} />
         {error ? (
@@ -76,7 +77,8 @@ export default function MyMoney() {
     );
   if (!main)
     return (
-      <Screen>
+      <Screen title={m.title}>
+        <Stack.Screen options={{ title: m.title }} />
         {title}
         <EmptyState
           title={m.emptyTitle}
@@ -87,7 +89,8 @@ export default function MyMoney() {
     );
 
   return (
-    <Screen wide>
+    <Screen wide title={m.title}>
+      <Stack.Screen options={{ title: m.title }} />
       <Columns
         lead={
           <>

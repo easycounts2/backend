@@ -3,11 +3,12 @@ import type { TabIconName } from '@/components/TabIcon';
 /** Qué pestaña del menú se marca en cada dirección: la que la persona tocó para llegar. */
 export function tabFor(path: string): TabIconName {
   const [, first] = path.split('/');
-  if (first === 'dinero') return 'money';
-  if (['actividad', 'movimientos'].includes(first)) return 'activity';
+  if (first === 'calendario') return 'calendar';
+  if (first === 'actividad') return 'activity';
   if (
     [
       'perfil',
+      'dinero',
       'ajustes',
       'ayuda',
       'seguridad',

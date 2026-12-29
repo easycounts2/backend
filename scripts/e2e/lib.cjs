@@ -47,6 +47,7 @@ const SCREENS = [
 ];
 const TABS = [
   ['inicio', '/'],
+  ['calendario', '/calendario'],
   ['dinero', '/dinero'],
   ['actividad', '/actividad'],
   ['movimientos', '/movimientos'],
