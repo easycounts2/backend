@@ -168,7 +168,7 @@ export default function GroupDetail() {
               onPress={discreet.toggle}
               hitSlop={8}
               style={styles.veil}>
-              <BrandIcon name={discreet.hidden ? 'privado' : 'ver'} color={colors.text} />
+              <BrandIcon name={discreet.hidden ? 'privado' : 'abierto'} color={colors.text} />
             </Pressable>
           ),
         }}
