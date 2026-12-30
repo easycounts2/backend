@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { BarFace, LivingMark, ringSize, useMarkSize } from '@/components/brand';
 import { GroupKindIcon } from '@/components/GroupKindIcon';
-import { Button, ChipChecks, Columns, Notice, Screen, Text, TextField } from '@/components/ui';
+import { Button, ChipChecks, Columns, Headline, Notice, Screen, Text, TextField } from '@/components/ui';
 import { Film, type FilmOutcome, filmStore, greetingName } from '@/features/film';
 import { createGroup, groupErrorMessage } from '@/features/groups/api';
 import { firstOptions, GROUP_KINDS, kindOptions } from '@/features/groups/kinds';
@@ -220,7 +220,7 @@ export default function FirstGroup() {
           </View>
           <Columns lead={circle}>
             <View key={step} style={styles.form} accessibilityLiveRegion="polite">
-              <Text variant="display" accessibilityRole="header" numberOfLines={3}>
+              <Headline numberOfLines={3}>
                 {step === 'who'
                   ? f.title
                   : step === 'name'
@@ -229,8 +229,8 @@ export default function FirstGroup() {
                       : f.nameTitle
                     : many
                       ? f.doneMany(kinds.length)
-                      : f.doneTitle(nameOf(kinds[0]).trim() || t.groups.new.suggested[kinds[0]])}
-              </Text>
+                      : f.doneTitle(nameOf(kinds[0]).replace(/\*/g, '').trim() || t.groups.new.suggested[kinds[0]])}
+              </Headline>
               {/* Arriba: debajo de los campos lo tapaba el botón fijo. */}
               <Notice message={error} />
               {step === 'who' ? (

@@ -103,10 +103,7 @@ async function register(p, name, email) {
     await ana.goto(ana.groupUrl);
     await ana.waitForTimeout(3500);
     await shot(ana, 'grupo-debe-45');
-    check(
-      /Si cerraseis hoy, le pasarías 45,00.€ a Bruno/.test(await text(ana)),
-      'tras aceptar, Ana debe 45,00 € a Bruno',
-    );
+    check(/Te toca pasarle a Bruno \| 45,00.€/.test(await text(ana)), 'tras aceptar, Ana debe 45,00 € a Bruno');
     await ana.goto(ana.groupUrl + '/liquidar');
     await ana.waitForTimeout(3000);
     await ana.locator('input[aria-label="Importe"]').last().fill('26,75');

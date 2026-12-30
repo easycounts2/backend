@@ -445,3 +445,56 @@ Sergio pidió la revisión; estas elecciones son de Claude y se deshacen cambian
 - **Menú: Grupos · Calendario · «+» · Actividad · Yo** (Sergio, 30/12): corrige el «Inicio · Grupos · + · Saldos · Tú» de su propio encargo. Lo previsto para Inicio va en Grupos y los saldos, dentro del grupo: esto último es lectura de Claude.
 - **El céntimo que sobra se decide con el resto en enteros** (`src/domain/split.ts`, Claude). Con decimales, en un empate la app se lo daba a una persona y la base a otra: 0,02 € al 70/10/20 salía 1-0-1 y no 2-0-0. El total siempre cuadraba. Los gastos ya guardados no cambian. Vuelta atrás: revertir ese archivo; `empates.test.ts` se pone en rojo.
 - **Los hilos 1 a 9 comparten la rama `camino-al-10`** y se publican cuando Sergio lo diga. El hilo 0 lleva PR propio porque arregla un fallo y no toca ninguna pantalla (Claude).
+
+## Camino al 10, hilo 1: estructura (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude salvo donde se dice. Se deshace revirtiendo el commit: sin migraciones.
+
+- **Tres rutas, puntuadas por claridad y simplicidad:** (a) cuatro pestañas por tipo, como estaba, 5; (b) una sola página larga sin pestañas, 7: entierra el acuerdo; (c) pestañas iguales en todos los grupos y un «Más» ordenado, 9. **Elegida la (c)**, con los nombres que propuso Sergio: Gastos, Recibos y Acuerdo.
+- **Sustituye a las pestañas distintas por tipo del 29/12.** Había 15 nombres de pestaña repartidos en 8 tipos: lo aprendido en uno no servía en otro. Cada tipo conserva su titular, sus tarjetas y sus partes.
+- **No se quita ninguna función; se quitan sitios repetidos.** Los paneles «Saldos», «Informe» y «Presupuesto» eran un resumen con un botón hacia la pantalla de verdad: ahora se va directo. Exportar sale de Saldos y tiene pantalla propia. Las direcciones antiguas (`?ver=…`, `/calendario` del grupo) redirigen.
+- **Un solo calendario**, el del menú. La lista de recibos con su mes, su titular y quién paga pasa entera a la pestaña Recibos, que ahora también mira 12 meses hacia delante.
+- **«En qué se va» se queda aparte de «Estadísticas»** aunque se parezcan: la primera es gratis y la segunda pide el pase. Donde está la primera, la segunda se abre desde dentro.
+- **Yo pierde el símbolo grande** y gana un interruptor. Sergio señaló el logo de relleno el 30/12; sustituye a lo del 29/12.
+
+## Camino al 10, hilo 2: Grupos y grupo (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude salvo donde se dice. Se deshace revirtiendo el commit: sin migraciones ni cambios en cómo se calcula el dinero.
+
+- **El titular del grupo pasa a ser tu saldo,** no lo gastado, que baja a la lista. Lo pide Sergio (30/12).
+- **«Tus grupos» vuelve a llevar total.** Sergio la quiso limpia y sin total el 29/12; el 30/12 pide saldo neto, total, tu saldo y último gasto. Manda lo más reciente.
+- **«Saldar» es la única palabra para liquidar** en botones; en coparentalidad, «Registrar pago», más neutro.
+- **«Te deben» y «Alex te debe» sí; «debes» no.** Las frases las escribió Sergio; cuando pagas tú sigue siendo «Te toca».
+- **«4 de 6 han pagado» cuenta a quien no tiene nada pendiente.** Solo sale con tres o más personas y nunca en coparentalidad: con dos señalaría a una.
+- **La acción de la tarjeta es «Revisar» si hay algo por aceptar** y «Saldar» si no: pagar antes de decidir deja la cuenta a medias.
+- **Las cuatro tarjetas de la portada pasan a filas** y las vacías desaparecen. Repaso, informe y saldos siguen en «Más».
+- **La portada ya no cambia de mes:** la lista va por meses y «Ver todos» lleva al resto.
+- **Los pagos salen en la lista** junto a los gastos: sin ellos, la suma de lo que te afecta no daría tu saldo.
+- **Si se pierde la respuesta al decidir, el error solo se calla cuando lo guardado es justo lo que decidiste** (`decisionLanded`). Si el plazo lo aceptó por ti mientras rechazabas, el aviso se queda.
+
+## Camino al 10, hilo 3: nuevo gasto y repartos (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude. Se deshace revirtiendo el commit: sin migraciones ni cambios en cómo se redondea.
+
+- **Dos pliegues y nada más:** «Ajustar reparto» y «Fecha, repetir y más». Lo segundo recoge fecha, divisa, nota, repetición, extraordinario y aprobación previa. En escritorio y al editar, el reparto sale abierto: hay sitio y suele ser lo que se cambia.
+- **Al fijar la parte de una persona, las que no has tocado se recolocan** en su proporción de partida. Si las has tocado todas, cede la más antigua. Así el total cuadra siempre sin pedir restas.
+- **El desglose de ítems se guarda en la nota,** en una línea que empieza por «Desglose:». La base no guarda ítems, y una columna nueva pide migración: hilo 5. Al editar, el gasto se abre como importes fijos, y si cambias el reparto el desglose se quita para que no mienta. En los grupos sin mensajes no se escribe.
+- **Los céntimos sueltos de varios ítems se turnan,** en vez de caer siempre en la misma persona.
+- **Deshacer dura 8 s y solo sale en gastos nuevos.** Deshacer una edición no devolvería las aceptaciones. Si el gasto ya llegó al grupo, se borra como cualquier otro y queda en el historial: alguien pudo verlo.
+- **Sin conexión se guarda el gasto, pero no la foto ni el hijo al que afecta,** y se dice al guardar.
+- **La categoría propuesta va con borde discontinuo:** es una propuesta, se cambia con un toque.
+- **El error sale junto a «Guardar»,** no dentro de un pliegue cerrado.
+- **Descartar o deshacer algo que se está enviando espera al resultado** (`removeQueued`). Si ya llegó, se dice; no se da por deshecho.
+
+## Camino al 10, hilo 4: sistema de diseño (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude. Se deshace revirtiendo el commit: sin migraciones.
+
+- **Los botones pasan de noche a azul vivo.** Lo pide el encargo («azul vivo como único acento funcional»). Noche queda para el anillo y el panel héroe.
+- **La portada con foto solo vive en este dispositivo,** y lo dice. Compartirla pide un sitio donde guardarla, permisos y moderación, o sea una migración: candidata para el hilo 5. Se borra al cerrar sesión y se redibuja sin los datos de ubicación.
+- **El estado del grupo deja de ser una píldora** en la tarjeta (el hilo 2 la puso por encargo): junto a «Saldar» parecía otro botón, y la prueba de este hilo es que nadie dude de qué se toca. La flecha de «Saldar ↗» se queda: la escribió Sergio.
+- **Cada tarjeta lleva la «C» con sus cuentas reales.** Sustituye al logo con una barra corrida del 29/12, pero conserva sus colores, amarillo incluido, y su sentido.
+- **El «+» se apaga cuando la pantalla ya tiene su botón.** Sigue funcionando.
+- **Fuera los símbolos que no medían nada:** cabeceras de Informe, Reglas, Estadísticas, Movimientos, Premium, Acuerdo sin propuesta y Borrar cuenta. Donde se cuenta algo con palabras quedan dos líneas finas.
+- **Nuevo grupo pliega divisa, permisos y código.** Lo que está plegado se dice en una línea.
+- **Dependencias nuevas:** `@expo-google-fonts/newsreader` (una letra, solo en la entrada) y `expo-image-manipulator`, que es módulo nativo: la próxima versión de Android e iOS hay que compilarla entera.

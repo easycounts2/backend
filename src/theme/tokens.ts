@@ -5,8 +5,8 @@
  * El color lo decidió Sergio el 27/12: la gama va hacia los azules, no hacia los verdes.
  *
  * Un solo tono, de la noche al papel. Sin degradados y sin un segundo color de acento.
- *   Noche  #113A78  → el anillo, las acciones, lo firme
- *   Azul   #0D6AD7  → las barras: lo que ya cuenta
+ *   Noche  #113A78  → el anillo y el lienzo de los momentos protagonistas
+ *   Azul   #0D6AD7  → lo que se toca y las barras: lo que ya cuenta
  *   Cielo  #97C9FD  → las barras sobre fondo oscuro, y lo que aún espera
  *   Bruma  #DCE9FA  → superficies tranquilas
  *   Tinta  #111B2E  → texto
@@ -53,7 +53,15 @@ type PaletteKey =
   | 'onBarSoft'
   | 'balanceTop'
   | 'balanceLow'
-  | 'owe';
+  | 'owe'
+  | 'hero'
+  | 'onHero'
+  | 'onHeroMuted'
+  | 'heroBar'
+  | 'onHeroBar'
+  | 'heroRing'
+  | 'heroVeil'
+  | 'tint';
 
 const light: Record<PaletteKey, string> = {
   background: brand.papel,
@@ -62,7 +70,8 @@ const light: Record<PaletteKey, string> = {
   text: brand.tinta,
   textMuted: '#55647A',
   border: '#DAE3EE',
-  primary: brand.noche,
+  // Lo que se toca: azul vivo, el único acento. La noche queda para el anillo y los momentos protagonistas.
+  primary: brand.azul,
   onPrimary: '#FFFFFF',
   primarySoft: brand.bruma,
   accent: brand.azul,
@@ -82,6 +91,17 @@ const light: Record<PaletteKey, string> = {
   balanceTop: brand.cielo,
   balanceLow: '#4A97EE',
   owe: '#FFE08A',
+  // El momento protagonista de una pantalla: noche, con las barras en cielo. Igual en claro y en oscuro.
+  hero: brand.noche,
+  onHero: '#FFFFFF',
+  onHeroMuted: '#C9DCF7',
+  heroBar: brand.cielo,
+  onHeroBar: brand.tinta,
+  heroRing: '#3E6DB8',
+  // Sobre una foto de portada: hasta con una foto blanca, el texto blanco cumple AA.
+  heroVeil: 'rgba(17,58,120,0.78)',
+  // Tarjeta de un grupo donde te toca hacer algo; las demás van en bruma.
+  tint: '#CDE2FC',
 };
 
 export type Palette = Record<PaletteKey, string>;
@@ -113,6 +133,14 @@ const dark: Palette = {
   balanceTop: brand.cielo,
   balanceLow: '#4A97EE',
   owe: '#FBE3A0',
+  hero: brand.noche,
+  onHero: '#FFFFFF',
+  onHeroMuted: '#C9DCF7',
+  heroBar: brand.cielo,
+  onHeroBar: brand.tinta,
+  heroRing: '#3E6DB8',
+  heroVeil: 'rgba(17,58,120,0.78)',
+  tint: '#1F3D6B',
 };
 
 export const palettes = { light, dark } as const;
@@ -211,6 +239,8 @@ export const fonts = {
   medium: 'Onest_500Medium',
   semibold: 'Onest_600SemiBold',
   bold: 'Onest_700Bold',
+  /** Solo una palabra, y solo en la entrada (`Headline`). */
+  serif: 'Newsreader_500Medium_Italic',
 } as const;
 
 /**

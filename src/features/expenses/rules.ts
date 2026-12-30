@@ -25,6 +25,11 @@ export function needsMyDecision(expense: Expense, meId: string | null | undefine
   return !!meId && expense.approvals.some((a) => a.member_id === meId && a.decision === null);
 }
 
+/** ¿Quedó guardada mi decisión tal cual? Lo que decidió el plazo por mí, o lo contrario, no cuenta. */
+export function decisionLanded(now: Expense, meId: string | null | undefined, sent: 'accepted' | 'rejected'): boolean {
+  return !!meId && now.approvals.some((a) => a.member_id === meId && a.decision === sent && !a.by_silence);
+}
+
 export function waitingFor(expense: Expense, members: readonly Member[]): string[] {
   const names = new Map(members.map((m) => [m.id, m.display_name]));
   return expense.approvals

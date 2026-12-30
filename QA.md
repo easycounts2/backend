@@ -151,3 +151,89 @@ Datos inventados, en local. Rama `revision-final`.
 | Supabase real, solo lectura                                                                  | 49 migraciones aplicadas, las mismas que en el repo. Ninguna función desplegada (`bandeja`, cobro). Protección de contraseñas filtradas, apagada |
 
 **Sin probar:** móvil real (teclado sobre «Movimientos», 60 fps, Safari), lector de pantalla, y el tipo de cambio de Frankfurter, que este entorno no alcanza.
+
+## Camino al 10, hilo 1: estructura (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-1-estructura/`.
+
+| Qué | Resultado |
+| --- | --- |
+| Nombres de pestaña distintos entre los 8 tipos de grupo | De 15 a 3: Gastos, Recibos, Acuerdo |
+| Zonas tocables en la primera pantalla del grupo (390 × 844) | De 18-20 a 13-15, ninguna de menos de 44 px de alto |
+| Invitar | De 1.425 px más abajo a dos toques sin desplazarse |
+| Sitios que cuentan los recibos por fechas | De 3 a 2: la lista en Recibos y el calendario del menú |
+| Recorrido completo de dos personas | En verde en el CI del PR 96 (`03bb971`), con `sin-conexion.cjs` incluido; en local se pasó por partes |
+| `calendario.cjs` | Verde |
+| Carga y error en «Más», partes y exportar; oscuro, 320 px y escritorio | Mirado en captura: todas explican el fallo y dejan reintentar o volver |
+
+**Fallos que encontró el recorrido, corregidos:** al proponer «contar sin preguntar» en Ajustes ya no se decía a quién se esperaba (ahora sale bajo el interruptor y en Acuerdo); Saldos al día se quedaba sin nada que tocar (lleva a exportar). `routes.test.ts` avisó de que las tres pantallas nuevas daban 404 al recargar: tienen su regla en `vercel.json`.
+
+**Puntuación** (Claude, sobre capturas): simplicidad 8,5 · intuición 8 · diseño 7,5 · originalidad 7 · confianza 8. No llega a 9: el titular del grupo sigue siendo lo gastado y no el saldo (hilo 2) y falta el lenguaje visual (hilo 4).
+
+**Sin probar:** que una persona ajena entienda la estructura sin tutorial, que es el criterio de este hilo; móvil real y lector de pantalla.
+
+## Camino al 10, hilo 2: Grupos y grupo (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-2-grupos/`.
+
+| Qué | Resultado |
+| --- | --- |
+| Saldo del grupo | De una línea gris o la cuarta tarjeta a titular de 56 px, entero en 390 × 844 y en 320 × 640 |
+| Saldar e Invitar | Los dos en la primera pantalla, también a 320 px; antes, otra pestaña y «Más» |
+| Medidor, impacto por gasto y meses | `standing.test.ts`: la diferencia de las barras y la suma de «Me afectan» dan el saldo del servidor |
+| «En total» de «Tus grupos» | `plantillas.cjs` lo compara al céntimo con la suma hecha en la base |
+| Recorrido de dos personas, los 24 guiones | Ningún fallo de la app, en dos tandas: una se cortó por tiempo en `finanzas.cjs`, que se repitió entera y pasó. Tras el último retoque de la tarjeta se repitieron `flow`, `uso-diario`, `ordenar`, `plantillas`, `finanzas`, `sin-conexion` y `seguridad`: 262 comprobaciones bien |
+| Vacío, cargando, error, sin conexión e importes ocultos | Mirados en captura. Con la red cortada, la copia sale tras unos 8 s de espera, como en el resto de la app |
+| axe AA: claro y oscuro × 390, 320 y 1280 × 6 vistas | Sin incidencias, sin zonas de menos de 44 px y sin desborde |
+
+**Fallos encontrados y corregidos:** tras perder la respuesta al aceptar salía «Sin conexión» aunque se hubiera guardado (`red-mala.cjs`). El primer arreglo habría callado también un rechazo que no llegó si el plazo aceptaba por ti: ahora solo se calla si lo guardado es lo que decidiste (`rules.test.ts`, en rojo antes). En oscuro, el medidor se confundía con el fondo.
+
+**Puntuación** (Claude, sobre capturas; nadie ajeno): claridad 9,2 · jerarquía 9,2 · firma de marca 9 · intuición 9 · diseño 9 · originalidad 8,5 · simplicidad 8,5 · confianza 9 · movimiento sin puntuar. No llegan a 9 la originalidad (las tarjetas de «Tus grupos» son correctas, sin momento propio) ni la simplicidad (la portada sigue siendo larga): pasan al hilo 4.
+
+**Sin probar:** los 3 segundos con una persona ajena, móvil real, lector de pantalla y 60 fps.
+
+## Camino al 10, hilo 3: nuevo gasto y repartos (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-3-nuevo-gasto/`.
+
+| Qué | Resultado |
+| --- | --- |
+| Gasto habitual | Dos toques y el importe: de «+» a guardado, 1,9 s en el recorrido automático, que escribe a 4 cifras por segundo. **No es una medida con una persona** |
+| Fijar la parte de una persona | `hand.test.ts`: las demás se recolocan en su proporción y la suma es siempre el total |
+| Cosas con precio, para varias personas | `items.test.ts` y `repartos.cjs`: 16,51 € entre tres, sumados al céntimo en la base |
+| Deshacer | `repartos.cjs`: el gasto desaparece y queda en el historial. Con un gasto que se repite, solo la prueba con el servidor simulado (`outboxStore.test.ts`): primero se para la repetición |
+| Sin conexión | `outboxStore.test.ts` (nueva) y `sin-conexion.cjs` |
+| Recorrido de dos personas | Los 14 guiones del área, sin fallos. El recorrido entero lo pasa el CI del PR 96 |
+| axe AA en la hoja, el reparto y las cosas | Sin incidencias |
+| Vacío, escrito, error, guardado, sin conexión, editar; claro y oscuro; 390, 375, 320 y 1280 | Mirados en captura |
+
+**Fallos encontrados y corregidos:**
+
+- Un gasto guardado sin conexión justo mientras se enviaba otro **se perdía**: el envío pisaba la cola. Venía de antes (`outboxStore.test.ts`, en rojo antes).
+- Deshacer un gasto mientras se enviaba habría dicho «deshecho» con el gasto ya en el grupo.
+- El céntimo suelto de varias cosas caía siempre en la misma persona.
+- El asa del reparto se abría debajo de la barra de guardar.
+
+**Puntuación** (Claude, sobre capturas; nadie ajeno): claridad 9,2 · jerarquía 9,1 · firma de marca 9 · intuición 9 · diseño 9 · originalidad 9 · simplicidad 9 · confianza 9,2 · movimiento sin puntuar. Lo más flojo: a 320 px, con el importe escrito, «Para quién» queda a medias bajo la barra.
+
+**Sin probar:** los 10 segundos con una persona, cámara y teclado nativos, lector de pantalla, 60 fps y una persona ajena. Las plantillas de reparto guardadas no están hechas (hilo 5).
+
+## Camino al 10, hilo 4: sistema de diseño (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-4-diseno/`. La foto de portada de las capturas es de muestra.
+
+| Qué                       | Resultado                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contraste AA              | axe en 90 revisiones (45 pantallas, claro y oscuro): 0 incidencias. `contrast.test.ts`, también con texto sobre la foto más clara y la más oscura posibles |
+| Zonas táctiles            | 18 pantallas a 390 px: ninguna por debajo de 44 px                                                                                                         |
+| Extremos                  | 320 px, nombres largos, seis cifras, importes ocultos: nada desborda                                                                                       |
+| 320 px                    | «Para quién» se ve entero (venía del hilo 3); el próximo recibo ya no parte palabras                                                                       |
+| Fluidez                   | Entrar en un grupo en Chromium con el procesador ×4 más lento: 91 fotogramas, mediana y p95 de 16,7 ms, ninguno largo. **No es un móvil**                  |
+| Movimiento reducido       | Las barras del grupo salen ya en su medida                                                                                                                 |
+| Recorrido de dos personas | Los 25 guiones enteros en local, 743 comprobaciones, sin fallos. Después solo cambiaron el tamaño del símbolo en un gasto con recibo y los símbolos quitados en Acuerdo sin propuesta y Premium; eso lo cubre el CI del PR 96                                                                                                                                                    |
+
+**Fallos encontrados y corregidos:** los avisos informativos en azul sobre bruma daban 4,19:1; las comprobaciones `gesto` y `viaje` de `revision.cjs` seguían buscando el símbolo que el hilo 2 quitó del grupo.
+
+**Puntuación** (Claude, sobre capturas; nadie ajeno), de la peor a la mejor pantalla principal: jerarquía 9–9,4 · claridad 9–9,3 · identidad 9–9,5 · contención 9–9,2 · movimiento 9 en web, sin puntuar en móvil. Lo más flojo: Gastos, donde «Por aceptar» sigue en píldora dentro de una fila que sí se toca, y Yo, muy vacía.
+
+**Sin probar:** que una persona ajena señale lo tocable (es la prueba obligatoria del encargo y no la puede hacer Claude), móvil real, 60 fps reales, lector de pantalla, letra del sistema al 200 % y elegir la foto en Android e iOS.

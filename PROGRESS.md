@@ -8,22 +8,22 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 Diez hilos en serie, porque casi todos tocan los mismos archivos. Cada uno audita, construye, prueba, captura, se critica y cierra con su commit y un informe de 10 líneas. Ninguna categoría por debajo de 9.
 
-**En qué rama:** el hilo 0 es `linea-base-10`, con PR propio contra `main`. Los hilos 1 a 9 van en `camino-al-10`, que sale de `linea-base-10` (o de `main` si ya está fusionado), con un PR en borrador para todos. Nada se publica sin el OK de Sergio.
+**En qué rama:** el hilo 0 fue `linea-base-10`, ya en `main` (PR 95). Los hilos 1 a 9 van en `camino-al-10`, que sale de `main`, con un PR en borrador para todos. Nada se publica sin el OK de Sergio.
 
 **Menú (Sergio, 30/12, corrige su propio encargo):** Grupos · Calendario · «+» · Actividad · Yo. Es el publicado. No hay pestañas Inicio ni Saldos: lo previsto para Inicio (saldo neto, por aceptar, próximo recibo) va en Grupos, y los saldos, dentro de cada grupo (lectura de Claude, Sergio puede cambiarla).
 
-| Hilo | Qué | Termina cuando | Estado |
-| --- | --- | --- | --- |
-| 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | **Cerrado el 30/12** a falta de publicar: PR 95 y `QA.md` |
-| 1 | Arquitectura y simplicidad, con el menú actual | Alguien nuevo entiende la estructura sin tutorial | **Siguiente** |
-| 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | — |
-| 3 | Nuevo gasto y repartos | Gasto habitual en menos de 10 s y reparto exacto | — |
-| 4 | Sistema de diseño | Ninguna pantalla por debajo de 9 | — |
-| 5 | Paridad con Tricount y reclamaciones | Tabla verificada función a función | — |
-| 6 | Entrada, invitación y crecimiento sano | Invitado dentro y con un gasto añadido, sin cuenta ni ayuda | — |
-| 7 | Confianza, coparentalidad y prueba | Pruebas negativas de permisos en verde y exportación completa | — |
-| 8 | Monetización sin trampas | Nadie paga por algo que no ha visto funcionar | — |
-| 9 | QA, accesibilidad y cierre | Todos los criterios medidos, con una persona ajena | — |
+| Hilo | Qué                                                                                     | Termina cuando                                                | Estado                                                                                                                                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Guardarraíles y línea base                                                              | Línea base capturada y pruebas de protección en verde         | **Cerrado y publicado el 30/12** (PR 95, `dc21622`)                                                                                                                                                                                     |
+| 1    | Arquitectura y simplicidad, con el menú actual                                          | Alguien nuevo entiende la estructura sin tutorial             | **Construido el 30/12**, sin publicar. Pestañas iguales, un «Más» y un calendario: `DISENO.md` 0.2 y `QA.md`. Falta la prueba con una persona ajena                                                                                     |
+| 2    | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia                 | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta medir los 3 s con una persona ajena y un móvil real                                                                                             |
+| 3    | Nuevo gasto y repartos                                                                  | Gasto habitual en menos de 10 s y reparto exacto              | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta cronometrar los 10 s con una persona y un móvil real                                                                                            |
+| 4    | Sistema de diseño                                                                       | Ninguna pantalla por debajo de 9                              | **Construido el 30/12**, sin publicar. `DISENO.md` 0.1 y 0.2, `DECISIONS.md` y `QA.md`. Falta que una persona ajena señale lo tocable y verlo en un móvil real. La foto pide compilar de nuevo Android e iOS (`expo-image-manipulator`) |
+| 5    | Paridad con Tricount y reclamaciones                                                    | Tabla verificada función a función                            | **Siguiente.** Candidata: compartir la portada con el grupo (migración)                                                                                                                                                                 |
+| 6    | Entrada, invitación y crecimiento sano                                                  | Invitado dentro y con un gasto añadido, sin cuenta ni ayuda   | —                                                                                                                                                                                                                                       |
+| 7    | Confianza, coparentalidad y prueba                                                      | Pruebas negativas de permisos en verde y exportación completa | —                                                                                                                                                                                                                                       |
+| 8    | Monetización sin trampas                                                                | Nadie paga por algo que no ha visto funcionar                 | —                                                                                                                                                                                                                                       |
+| 9    | QA, accesibilidad y cierre                                                              | Todos los criterios medidos, con una persona ajena            | —                                                                                                                                                                                                                                       |
 
 ### Línea base (30/12, código publicado `6a5fa17`, datos inventados)
 
@@ -50,15 +50,15 @@ Capturas en la carpeta del proyecto, `capturas/linea-base-10/`: 60 pantallas de 
 
 **Defectos y huecos, con el hilo que los recoge:**
 
-- «Tus grupos» no enseña total, último gasto ni cuántas personas han pagado (2). Sergio pidió el 29/12 esa lista limpia y sin total; manda el encargo del 30/12, que pide los tres datos.
-- El calendario del grupo, el del menú y «Recibos» cuentan lo mismo en tres sitios (1).
-- Guardar un gasto no ofrece «Deshacer»; liquidar, sí (3).
-- No hay «seleccionar o quitar a todos», ni reparto por ítems sin foto de tique, ni plantillas de reparto guardadas (3 y 5).
+- ~~«Tus grupos» no enseña total, último gasto ni cuántas personas han pagado~~ (2, hecho). Sergio pidió el 29/12 esa lista limpia y sin total; manda el encargo del 30/12, que pide los tres datos.
+- ~~El calendario del grupo, el del menú y «Recibos» cuentan lo mismo en tres sitios~~ (1, hecho).
+- ~~Guardar un gasto no ofrece «Deshacer»~~ (3, hecho).
+- ~~No hay «seleccionar o quitar a todos» ni reparto por ítems sin foto de tique~~ (3, hecho). Faltan las plantillas de reparto guardadas y guardar los ítems como datos, que pide migración (5).
 - Recibos fijos solo cada semana, mes o año: faltan quincenal y cada 4 semanas. Pide migración (5).
 - 8 divisas, no más de 100 (5).
 - No se puede elegir no simplificar los pagos (7).
 - Quien entra sin cuenta acepta, pero no puede apuntar gastos (6).
-- Si se pierde la respuesta al aceptar, el gasto queda aceptado y bien enseñado, pero debajo sale «Sin conexión» en rojo, medio tapado por el «+» (2).
+- ~~Si se pierde la respuesta al aceptar, el gasto queda aceptado pero debajo sale «Sin conexión» en rojo~~ (2, hecho).
 - `bandeja` sin desplegar: los recordatorios no llegan (fuera del código).
 
 **Puntuación de partida** (Claude, sobre las capturas; no la ha puesto nadie ajeno): diseño 6,5 · originalidad 7 · simplicidad 5 · intuición 5 · confianza 7,5. Sergio estimaba 5,5 · 6 · 4,5 · 4 · 5. La confianza sube por lo que hay detrás, que en pantalla se nota poco.
@@ -168,4 +168,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Camino al 10: hilo 1, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.
+Camino al 10: hilo 5, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.

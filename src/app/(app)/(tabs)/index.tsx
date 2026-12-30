@@ -1,82 +1,32 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { balanceMark, Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import { GuestBanner } from '@/components/GuestBanner';
-import { Button, MotionItem, Notice, Rule, Screen, SkeletonList, Text, useToast } from '@/components/ui';
-import type { CurrencyCode } from '@/domain';
+import { Button, Columns, MotionItem, Notice, Screen, SkeletonList, Text, useToast } from '@/components/ui';
+import { GroupCard } from '@/features/groups/GroupCard';
 import { GroupSorter } from '@/features/groups/GroupSorter';
+import { kindOptions } from '@/features/groups/kinds';
 import { useGroups } from '@/features/groups/hooks';
 import { pendingInvite } from '@/features/groups/invites';
 import { arrange, groupOrder } from '@/features/groups/order';
-import { activeMembers, isAdminRole, myMember } from '@/features/groups/rules';
-import type { Group } from '@/features/groups/types';
+import { Overview } from '@/features/groups/Overview';
+import { isAdminRole, myMember } from '@/features/groups/rules';
 import { type GroupState, useGroupStates } from '@/features/ledger/useGroupStates';
-import { useDiscreet, useMoney } from '@/lib/discreet';
 import { filmBridge, filmStore, isNewAccount } from '@/features/film';
 import { onboardingStore } from '@/features/onboarding/store';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { fonts, space, useTheme } from '@/theme';
+import { space } from '@/theme';
 import { OfflineNotice } from '@/components/OfflineNotice';
 
-/** Lo que se lee de un grupo sin entrar: una frase y, si hay, tu saldo. */
-function stateLine(state: GroupState, name: (id: string) => string = String): { line: string; mine: boolean } {
-  const c = t.circle;
-  const { step } = state;
-  if (step.kind === 'decide') return { line: `${c.decide}: ${step.expense.description}`, mine: true };
-  if (step.kind === 'settle')
-    return { line: step.iPay ? `${c.iPay} ${name(step.to)}` : `${c.paysMe} ${name(step.from)}`, mine: step.iPay };
-  if (step.kind === 'waiting') return { line: `${c.waiting}: ${step.expense.description}`, mine: false };
-  if (step.kind === 'others') return { line: `${c.others}. ${c.othersTitle}`, mine: false };
-  if (step.kind === 'empty') return { line: c.emptyTitle, mine: false };
-  return { line: c.squareTitle, mine: false };
-}
+/** ¿Me toca hacer algo aquí? Esos grupos van primero. */
+const myTurn = (s: GroupState | undefined) =>
+  s?.step.kind === 'decide' || (s?.step.kind === 'settle' && s.step.iPay) || false;
 
-function GroupRow({ group, state }: { group: Group; state?: GroupState }) {
-  const money = useMoney();
-  const { hidden } = useDiscreet();
-  const { colors } = useTheme();
-  const n = activeMembers(group).length;
-  const about = [t.groups.kinds[group.kind], t.groups.members(n)].join(' · ');
-  const now = state ? stateLine(state, (id) => group.members.find((m) => m.id === id)?.display_name ?? '?') : null;
-  const net = state && state.net !== 0 ? money(Math.abs(state.net), group.currency as CurrencyCode) : null;
-  const side = state && state.net !== 0 ? (state.net > 0 ? t.design.inFavor : t.design.toPay) : null;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[group.name, now?.line, net && `${side}: ${net}`, about].filter(Boolean).join('. ')}
-      onPress={() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } })}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
-      <Mark size={76} {...balanceMark(hidden ? 0 : (state?.net ?? 0), colors)} />
-      <View style={styles.text}>
-        <Text style={styles.name} numberOfLines={1}>
-          {group.name}
-        </Text>
-        <Text variant={now?.mine ? 'bodyStrong' : 'body'} tone={now?.mine ? 'default' : 'muted'} numberOfLines={2}>
-          {now?.line ?? about}
-        </Text>
-        {net ? (
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            <Text variant="caption" style={styles.net}>
-              {net}
-            </Text>
-            {` ${side!.toLocaleLowerCase()}`}
-          </Text>
-        ) : now ? (
-          <Text variant="caption" tone="muted">
-            {about}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
-/** Pestaña Grupos: solo tus grupos activos. Los archivados están en Ajustes; apuntar un gasto, dentro del grupo. */
+/** Pestaña Grupos: cómo estás entre todos, lo que te espera y tus grupos activos. Los archivados están en Ajustes; apuntar un gasto, dentro del grupo. */
 export default function Groups() {
   const { data: groups, loading, error, reload, offlineSince } = useGroups();
 
@@ -146,9 +96,9 @@ export default function Groups() {
     };
   }, [empty, userId, first]);
   const active = groups.filter((g) => !g.archived_at);
-  const states = useGroupStates(groups, session?.user.id);
+  const { states, ready } = useGroupStates(groups, session?.user.id);
   // Su orden, si lo ha elegido; si no, primero donde le toca hacer algo.
-  const sorted = arrange(active, order ?? null, (g) => Boolean(states[g.id] && stateLine(states[g.id]).mine));
+  const sorted = arrange(active, order ?? null, (g) => myTurn(states[g.id]));
 
   const saveOrder = (ids: string[] | null) => {
     if (!me) return;
@@ -193,66 +143,96 @@ export default function Groups() {
       </Screen>
     );
 
-  return (
-    <Screen>
+  const notices = (
+    <>
       <OfflineNotice since={offlineSince} />
-      <View style={styles.head}>
-        <Text variant="display" accessibilityRole="header" style={styles.title}>
-          {t.groups.title}
-        </Text>
-        {active.length ? (
-          <Button
-            label={t.groups.order.open}
-            variant="ghost"
-            style={styles.sort}
-            onPress={() => {
-              setEditing(null);
-              setSorting(true);
-            }}
-          />
-        ) : null}
-      </View>
-
       <GuestBanner />
       <OutboxBanner />
       <Notice message={error} />
       {error ? <Button label={t.common.retry} variant="ghost" onPress={() => void reload()} /> : null}
+    </>
+  );
+  const join = <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />;
 
-      {loading && !groups.length ? (
-        <SkeletonList rows={3} />
-      ) : !active.length && !error ? (
-        <EmptyState
-          title={t.groups.emptyTitle}
-          body={t.groups.emptyBody}
-          action={{ label: t.groups.create, onPress: () => router.push('/grupos/nuevo') }}
-        />
-      ) : (
-        <View>
+  if (!active.length)
+    return (
+      <Screen>
+        <Text variant="display" accessibilityRole="header">
+          {t.groups.title}
+        </Text>
+        {notices}
+        {loading ? (
+          <SkeletonList rows={3} />
+        ) : error ? null : (
+          <EmptyState
+            title={t.groups.emptyTitle}
+            body={t.groups.emptyBody}
+            action={{ label: t.groups.create, onPress: () => router.push('/grupos/nuevo') }}
+          />
+        )}
+        {join}
+      </Screen>
+    );
+
+  return (
+    <Screen wide>
+      <Columns
+        lead={
+          <>
+            {notices}
+            <Overview groups={active} states={states} ready={ready} />
+          </>
+        }>
+        <View style={styles.list}>
+          <View style={styles.head}>
+            <Text variant="heading" accessibilityRole="header" style={styles.title}>
+              {t.groups.title}
+            </Text>
+            <Button
+              label={t.groups.order.open}
+              variant="ghost"
+              style={styles.sort}
+              onPress={() => {
+                setEditing(null);
+                setSorting(true);
+              }}
+            />
+          </View>
           {sorted.map((g) => (
             <MotionItem key={g.id}>
-              <Rule />
-              <GroupRow group={g} state={states[g.id]} />
+              <GroupCard group={g} state={states[g.id]} userId={me} />
             </MotionItem>
           ))}
-          <Rule />
         </View>
-      )}
-
-      {active.length ? (
-        <Button label={t.groups.create} variant="secondary" onPress={() => router.push('/grupos/nuevo')} />
-      ) : null}
-      <Button label={t.groups.joinWithLink} variant="ghost" onPress={() => router.push('/grupos/unirse')} />
+        {/* Del tipo al grupo hecho, dos toques: el nombre va propuesto y se puede cambiar. */}
+        <View style={styles.list}>
+          <Text variant="heading" accessibilityRole="header">
+            {t.groups.createAs}
+          </Text>
+          <View style={styles.kinds}>
+            {kindOptions.map((k) => (
+              <Button
+                key={k.value}
+                label={k.label}
+                variant="secondary"
+                style={styles.kind}
+                onPress={() => router.push({ pathname: '/grupos/nuevo', params: { kind: k.value } })}
+              />
+            ))}
+          </View>
+          {join}
+        </View>
+      </Columns>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 120, paddingVertical: space.lg },
+  list: { gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
   title: { flexShrink: 1 },
   // Sin relleno a los lados: queda a ras de la rejilla y cabe junto al título en 320 px.
   sort: { paddingHorizontal: 0 },
-  text: { flex: 1, gap: 2 },
-  name: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
-  net: { fontFamily: fonts.semibold, fontVariant: ['tabular-nums'] },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  kind: { paddingHorizontal: space.lg },
 });

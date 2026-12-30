@@ -40,7 +40,7 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <FormHead title={t.auth.signIn.title} left={((validateEmail(email) ? 1 : 0) + (password ? 0 : 1)) / 2} />
+      <FormHead mark title={t.auth.signIn.title} left={((validateEmail(email) ? 1 : 0) + (password ? 0 : 1)) / 2} />
       <SocialSignIn onError={setError} />
       <View style={styles.form}>
         <TextField

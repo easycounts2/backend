@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DemoBanner } from '@/components/DemoBanner';
 import { BrandIcon } from '@/components/BrandIcon';
-import { BarFace, LivingMark, Mark, useMarkSize } from '@/components/brand';
-import { MovementsMark } from '@/components/MovementsDoor';
+import { DuoMark } from '@/components/brand';
+
 import { Button, Card, ListRow, Notice, Rule, Screen, Section, ScreenSkeleton, Text, useToast } from '@/components/ui';
 import {
   connectionStatus,
@@ -34,7 +34,6 @@ export default function Movements() {
   const bank = useBank();
   const money = useMoney();
   const { colors } = useTheme();
-  const size = Math.min(useMarkSize(420), 320);
   const { data: groups, nameOf: groupName } = useShareGroups(bank);
   const [showHidden, setShowHidden] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
@@ -69,23 +68,14 @@ export default function Movements() {
           <Text variant="display" accessibilityRole="header" style={styles.flex}>
             {m.intro.title}
           </Text>
-          <MovementsMark />
         </View>
         <Notice tone="info" message={notice} />
         {/* Arriba, lo tuyo. Abajo, solo el contorno: lo que ve el grupo mientras no compartas nada. */}
-        <View style={styles.circle}>
-          <LivingMark
-            size={size}
-            open={0.4}
-            veiled
-            unveil={{ label: m.intro.groupSees, onPress: () => router.push('/movimientos/conectar') }}
-            top={{
-              label: `${m.intro.onlyYou}. ${m.title}`,
-              children: <BarFace label={m.intro.onlyYou} word={m.title} />,
-            }}
-            bottom={{ label: '', children: null }}
-          />
-        </View>
+        <DuoMark
+          outline={m.intro.groupSees}
+          top={{ label: m.intro.onlyYou, word: m.title }}
+          bottom={{ label: m.intro.groupSees }}
+        />
         <Text>{m.intro.body}</Text>
         <Button label={m.intro.tryDemo} onPress={() => router.push('/movimientos/conectar')} />
         <View>
@@ -138,7 +128,6 @@ export default function Movements() {
         <Text variant="display" accessibilityRole="header" style={styles.flex}>
           {m.title}
         </Text>
-        <MovementsMark />
       </View>
       {demo ? <DemoBanner /> : null}
       <Notice tone="info" message={notice} />
@@ -208,7 +197,6 @@ export default function Movements() {
                       disabled={!shareable}
                       onPress={share}
                       style={({ pressed }) => [styles.main, { opacity: pressed ? 0.6 : 1 }]}>
-                      <ShareMark shared={!!shared} />
                       <View style={styles.flex}>
                         <Text variant="bodyStrong" numberOfLines={1}>
                           {concept}
@@ -331,19 +319,8 @@ export default function Movements() {
   );
 }
 
-/** Una barra = solo tuyo. Las dos = el grupo también lo ve. */
-function ShareMark({ shared }: { shared: boolean }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.mark}>
-      <Mark size={32} low={shared ? colors.bar : colors.border} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  circle: { marginHorizontal: -space.sm, alignItems: 'center' },
   point: { paddingVertical: space.md },
   hint: { paddingVertical: space.md },
   gap: { gap: space.md },
@@ -356,9 +333,8 @@ const styles = StyleSheet.create({
     minHeight: 72,
     paddingVertical: space.sm,
   },
-  mark: { width: 40 },
   icon: { width: touchTarget, height: touchTarget, alignItems: 'flex-end', justifyContent: 'center' },
-  suggest: { flexDirection: 'row', gap: space.sm, paddingBottom: space.md, paddingLeft: 52 },
+  suggest: { flexDirection: 'row', gap: space.sm, paddingBottom: space.md },
   confirm: { gap: space.md, paddingVertical: space.lg },
   buttons: { flexDirection: 'row', gap: space.md },
   flex: { flex: 1 },

@@ -754,6 +754,12 @@ createServer(async (req, res) => {
     if (req.method === 'PUT') Object.assign(db.user.user_metadata, body.data);
     return json(db.user);
   }
+  // Con TIQUE=<foto.jpg>, los tiques se ven; sin ella, la foto falla y queda la fila (también hay que mirarlo).
+  if (process.env.TIQUE && p.startsWith('/storage/v1/object/sign/')) {
+    if (req.method === 'POST') return json({ signedURL: `${p.replace('/storage/v1', '')}?token=plato` });
+    res.writeHead(200, { 'content-type': 'image/jpeg' });
+    return createReadStream(process.env.TIQUE).pipe(res);
+  }
   if (p.startsWith('/auth/v1/') || p.startsWith('/storage/')) return json({});
   let file = normalize(join(root, p));
   if (!file.startsWith(normalize(root))) return json({}, 403);

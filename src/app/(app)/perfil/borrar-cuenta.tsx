@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
+import { DuoMark } from '@/components/brand';
 import { Button, ListRow, Notice, Screen, Text } from '@/components/ui';
 import { eraseMyReceipts, myReceipts } from '@/features/expenses/api';
 import { t } from '@/i18n';
@@ -17,7 +16,6 @@ import { useFocusLoad } from '@/lib/useFocusLoad';
  */
 export default function DeleteAccount() {
   const { deleteAccount } = useProfile();
-  const size = Math.min(useMarkSize(460), 320);
   const d = t.deleteAccount;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,20 +64,11 @@ export default function DeleteAccount() {
         {d.title}
       </Text>
       {/* Lo que se va y lo que se queda, separados del todo: es lo único que hay que entender aquí. */}
-      <View style={styles.circle}>
-        <LivingMark
-          size={size}
-          open={1}
-          top={{
-            label: `${d.goes}: ${d.goesWhat}`,
-            children: <BarFace label={d.goes} word={d.goesWhat} />,
-          }}
-          bottom={{
-            label: `${d.stays}: ${d.staysWhat}`,
-            children: <BarFace label={d.stays} word={d.staysWhat} line={d.staysHow} />,
-          }}
-        />
-      </View>
+      <DuoMark
+        open={1}
+        top={{ label: d.goes, word: d.goesWhat }}
+        bottom={{ label: d.stays, word: d.staysWhat, line: d.staysHow }}
+      />
       <Text>{d.body}</Text>
       {receipts ? (
         <ListRow
@@ -96,5 +85,3 @@ export default function DeleteAccount() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ circle: { alignItems: 'center' } });

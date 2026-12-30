@@ -5,6 +5,7 @@ import {
   Onest_700Bold,
   useFonts,
 } from '@expo-google-fonts/onest';
+import { Newsreader_500Medium_Italic } from '@expo-google-fonts/newsreader/500Medium_Italic';
 import { loadAsync } from 'expo-font';
 import { type ErrorBoundaryProps, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -121,9 +122,9 @@ function Toasts({ children }: PropsWithChildren) {
 
 export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts({ Onest_400Regular, Onest_500Medium, Onest_600SemiBold });
-  // Solo la usa el saludo de la película: no se espera por ella para enseñar la app.
+  // Solo las usan la película y los titulares de la entrada: no se espera por ellas para enseñar la app.
   useEffect(() => {
-    if (fontsLoaded) loadAsync({ Onest_700Bold }).catch(() => undefined);
+    if (fontsLoaded) loadAsync({ Onest_700Bold, Newsreader_500Medium_Italic }).catch(() => undefined);
   }, [fontsLoaded]);
   // Si la letra no llega, la app se abre con la del sistema: peor letra, pero se puede usar.
   if (!fontsLoaded && !fontsError) return null;

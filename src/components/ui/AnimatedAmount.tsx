@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { StyleProp, TextStyle } from 'react-native';
 
 import { CurrencyCode, formatCents } from '@/domain';
 import { countAt, shouldAnimateCount } from '@/lib/countUp';
@@ -19,6 +20,7 @@ export function AnimatedAmount({
   signed = false,
   variant = 'amount',
   figure = false,
+  style,
 }: {
   cents: number;
   currency?: CurrencyCode;
@@ -26,6 +28,8 @@ export function AnimatedAmount({
   variant?: TypeVariant;
   /** Cifra protagonista: sin el hueco que las tabulares dejan junto al 1. */
   figure?: boolean;
+  /** Tamaño y color propios, si la cifra va sobre un campo de color. */
+  style?: StyleProp<TextStyle>;
 }) {
   const { colors } = useTheme();
   const ok = useMotionAllowed();
@@ -60,14 +64,14 @@ export function AnimatedAmount({
   const finalLabel = `${prefix}${formatCents(cents, currency)}`;
   if (hidden)
     return (
-      <Text variant={variant} tone="muted" accessibilityLabel={t.design.hiddenAmount}>
+      <Text variant={variant} tone="muted" style={style} accessibilityLabel={t.design.hiddenAmount}>
         {VEILED}
       </Text>
     );
   return (
     <Text
       variant={variant}
-      style={{ color, fontVariant: [figure ? 'proportional-nums' : 'tabular-nums'] }}
+      style={[{ color, fontVariant: [figure ? 'proportional-nums' : 'tabular-nums'] }, style]}
       accessibilityLabel={finalLabel}>
       {prefix}
       {formatCents(shown, currency)}

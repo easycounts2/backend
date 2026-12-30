@@ -111,9 +111,7 @@ function Chip({
         },
       ]}>
       {icon}
-      <Text variant="bodyStrong" tone={selected ? 'primary' : 'default'}>
-        {label}
-      </Text>
+      <Text variant="bodyStrong">{label}</Text>
     </Pressable>
   );
 }

@@ -235,6 +235,11 @@ function GroupRules() {
           </View>
         ))}
         {admin && !form ? <Button label={r.add} variant="secondary" onPress={() => setForm(newForm)} /> : null}
+        {rules.length > 1 ? (
+          <Text variant="caption" tone="muted">
+            {r.precedence}
+          </Text>
+        ) : null}
       </Section>
 
       {admin && !form ? (

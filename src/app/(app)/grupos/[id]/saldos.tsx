@@ -20,10 +20,8 @@ import {
 } from '@/components/ui';
 import type { CurrencyCode } from '@/domain';
 import { confirmSettlement, expenseErrorMessage, voidSettlement } from '@/features/expenses/api';
-import { buildCsv, buildReportHtml, exportFileName } from '@/features/expenses/export';
 import { useLedger } from '@/features/expenses/hooks';
-import { shareCsv, sharePdf } from '@/features/expenses/share';
-import { explainBalance, formatDateEs, isoDate, netOf, suggestedTransfers } from '@/features/expenses/rules';
+import { explainBalance, formatDateEs, netOf, suggestedTransfers } from '@/features/expenses/rules';
 import { useGroup } from '@/features/groups/hooks';
 import { canWrite, isAdminRole, myMember } from '@/features/groups/rules';
 import { BalanceBars } from '@/features/ledger/BalanceBars';
@@ -118,22 +116,6 @@ export default function Balances() {
         {total !== netOf(data.balances, me!.id) ? <Notice tone="info" message={b.explainPartial} /> : null}
       </View>
     );
-  }
-
-  async function doExport(kind: 'csv' | 'pdf') {
-    setBusy(true);
-    setNotice(null);
-    try {
-      const started = Date.now();
-      const today = isoDate();
-      if (kind === 'csv') await shareCsv(exportFileName(group!.name, 'csv', today), buildCsv(group!, data));
-      else await sharePdf(buildReportHtml(group!, data, formatDateEs(today)));
-      track('export_done', { format: kind, duration: Date.now() - started });
-    } catch (e) {
-      setNotice({ message: expenseErrorMessage(e), tone: 'danger' });
-    } finally {
-      setBusy(false);
-    }
   }
 
   async function doConfirm(sid: string) {
@@ -338,22 +320,15 @@ export default function Balances() {
           ))}
         </Section>
 
-        <Section label={t.expenses.export.title}>
-          <ListRow icon="informe" label={t.expenses.export.pdf} disabled={busy} onPress={() => void doExport('pdf')} />
+        {/* Quien venía aquí a exportar lo sigue encontrando, y al día la pantalla no acaba en un callejón. */}
+        <View>
+          <ListRow
+            icon="informe"
+            label={t.home.more.export}
+            onPress={() => router.push({ pathname: '/grupos/[id]/exportar', params: { id: group.id } })}
+          />
           <Rule />
-          <ListRow icon="informe" label={t.expenses.export.csv} disabled={busy} onPress={() => void doExport('csv')} />
-          <Rule />
-          {writer ? (
-            <ListRow
-              icon="reparto"
-              label={t.expenses.importCsv.title}
-              onPress={() => router.push({ pathname: '/grupos/[id]/importar', params: { id: group.id } })}
-            />
-          ) : null}
-          <Text variant="caption" tone="muted" style={styles.foot}>
-            {t.expenses.export.hint}
-          </Text>
-        </Section>
+        </View>
       </Columns>
     </Screen>
   );

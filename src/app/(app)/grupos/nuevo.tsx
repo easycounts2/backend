@@ -7,9 +7,9 @@ import { BANK_READY } from '@/features/bank/available';
 import { createGroup, groupErrorMessage, redeemReferral } from '@/features/groups/api';
 import { normalizeReferralCode } from '@/features/billing/plans';
 import { KindPicker } from '@/features/groups/KindPicker';
-import { CURRENCIES } from '@/features/groups/kinds';
+import { CURRENCIES, GROUP_KINDS } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
-import { templateTabs } from '@/features/home/words';
+import { templateBrings } from '@/features/home/words';
 import { readPreset } from '@/features/onboarding/plan';
 import { filmStore } from '@/features/film';
 import { t } from '@/i18n';
@@ -25,10 +25,11 @@ export default function NewGroup() {
   const params = useLocalSearchParams();
   const [preset] = useState(() => readPreset(params));
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<GroupKind>(preset?.kind ?? 'piso');
+  const [kind, setKind] = useState<GroupKind>(preset?.kind ?? GROUP_KINDS.find((k) => k === params.kind) ?? 'piso');
   const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [approval, setApproval] = useState<boolean | null>(null);
   const [code, setCode] = useState('');
+  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requiresApproval = approval ?? kind === 'coparentalidad';
@@ -68,7 +69,7 @@ export default function NewGroup() {
       <KindPicker value={kind} onChange={setKind} />
       <View accessibilityLiveRegion="polite" style={styles.kind}>
         <Text tone="muted">{t.groups.kindHints[kind]}</Text>
-        <Text variant="caption">{t.home.brings(templateTabs(kind))}</Text>
+        <Text variant="caption">{t.home.brings(templateBrings(kind))}</Text>
       </View>
       <TextField
         label={t.groups.new.name}
@@ -79,31 +80,48 @@ export default function NewGroup() {
         maxLength={60}
         returnKeyType="done"
       />
-      <ChipGroup
-        label={t.groups.new.currency}
-        options={currencies.map((c) => ({ value: c, label: c }))}
-        value={currency}
-        onChange={setCurrency}
-      />
-      <ListRow
-        label={t.groups.new.approval}
-        hint={t.groups.new.approvalHint}
-        value={requiresApproval}
-        onValueChange={setApproval}
-      />
       {preset?.split === 'percent' ? <Notice tone="info" message={t.onboarding.percentLater} /> : null}
-      <TextField
-        label={t.premium.codeLabel}
-        value={code}
-        onChangeText={setCode}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={12}
-      />
       <Notice message={error} />
       <Button label={t.groups.new.submit} loading={busy} onPress={submit} />
+      {/* Con lo propuesto basta: esto se abre solo si hace falta cambiarlo. */}
+      <View>
+        <ListRow
+          label={t.groups.new.fold}
+          hint={
+            more
+              ? undefined
+              : [currency, requiresApproval ? t.groups.new.approvalOn : t.groups.new.approvalOff].join(' · ')
+          }
+          expanded={more}
+          onPress={() => setMore(!more)}
+        />
+        {more ? (
+          <View style={styles.more}>
+            <ChipGroup
+              label={t.groups.new.currency}
+              options={currencies.map((c) => ({ value: c, label: c }))}
+              value={currency}
+              onChange={setCurrency}
+            />
+            <ListRow
+              label={t.groups.new.approval}
+              hint={t.groups.new.approvalHint}
+              value={requiresApproval}
+              onValueChange={setApproval}
+            />
+            <TextField
+              label={t.premium.codeLabel}
+              value={code}
+              onChangeText={setCode}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={12}
+            />
+          </View>
+        ) : null}
+      </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ kind: { gap: space.xs } });
+const styles = StyleSheet.create({ kind: { gap: space.xs }, more: { gap: space.lg, paddingTop: space.sm } });

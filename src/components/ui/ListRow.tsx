@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BrandSwitch } from './BrandSwitch';
+import { Chevron } from './Chevron';
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon';
 import { space, touchTarget, useTheme } from '@/theme';
 
@@ -41,9 +42,7 @@ export function ListRow({ label, hint, icon, onPress, value, onValueChange, expa
       {isSwitch ? (
         <BrandSwitch value={value} onValueChange={onValueChange} disabled={disabled} label={label} />
       ) : onPress ? (
-        <Text tone="muted" importantForAccessibility="no">
-          {expanded === undefined ? '›' : expanded ? '−' : '+'}
-        </Text>
+        <Chevron way={expanded === undefined ? 'right' : expanded ? 'up' : 'down'} />
       ) : null}
     </>
   );

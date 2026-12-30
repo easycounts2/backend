@@ -16,11 +16,14 @@ export function FormHead({
   title,
   body,
   left = 0,
+  mark = false,
   circleRef,
 }: {
   title: string;
   body?: string;
   left?: number;
+  /** Solo en la entrada: dentro de la app, el símbolo de adorno sobra. */
+  mark?: boolean;
   /** Para saber desde dónde sale el símbolo cuando pasa a la pantalla siguiente. */
   circleRef?: Ref<HostInstance>;
 }) {
@@ -30,9 +33,11 @@ export function FormHead({
         <Text variant="display" accessibilityRole="header" style={styles.flex}>
           {title}
         </Text>
-        <View ref={circleRef} collapsable={false}>
-          <Mark size={HEAD_MARK} apart={left} />
-        </View>
+        {mark ? (
+          <View ref={circleRef} collapsable={false}>
+            <Mark size={HEAD_MARK} apart={left} />
+          </View>
+        ) : null}
       </View>
       {body ? <Text tone="muted">{body}</Text> : null}
     </View>

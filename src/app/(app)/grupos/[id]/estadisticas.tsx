@@ -30,11 +30,9 @@ import { shareCardText } from '@/features/stats/shareCard';
 import { shareCardImage } from '@/features/stats/shareImage';
 import { shareOrCopy } from '@/features/stats/shareText';
 
-import type { CurrencyCode } from '@/domain';
 import { percentText, t } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
-import { useDiscreet, useMoney } from '@/lib/discreet';
-import { BarFace, LivingMark, shareFraction, useMarkSize } from '@/components/brand';
+import { useMoney } from '@/lib/discreet';
 import { EmptyState } from '@/components/EmptyState';
 import { useGroupBilling } from '@/features/billing/hooks';
 
@@ -51,8 +49,6 @@ function GroupStats({ full }: { full: boolean }) {
   const money = useMoney();
   const { id, mes } = useLocalSearchParams<{ id: string; mes?: string }>();
   const { colors } = useTheme();
-  const { hidden } = useDiscreet();
-  const size = Math.min(useMarkSize(440), 320);
   // Tarjeta y botones comparten ancho: en el móvil, el de la columna.
   const cardSize = Math.min(useWindowDimensions().width - 2 * space.xl, 360);
   const [sharing, setSharing] = useState(false);
@@ -101,8 +97,6 @@ function GroupStats({ full }: { full: boolean }) {
   }
 
   const other = stats.count === 0 ? lastMonthWithExpenses(ledger.data.expenses, month) : null;
-  const main = stats.byCategory[0];
-  const rest = main ? stats.totalCents - main.cents : 0;
 
   return (
     <Screen title={s.title}>
@@ -128,27 +122,6 @@ function GroupStats({ full }: { full: boolean }) {
                 .join(' · ')}
             </Text>
           </View>
-
-          {/* En qué se va más, con su proporción exacta frente al resto del mes. */}
-          {main ? (
-            <View style={styles.circle}>
-              <LivingMark
-                size={size}
-                fraction={hidden ? 0.5 : shareFraction(rest, stats.totalCents)}
-                open={0}
-                top={{
-                  label: `${s.rest}: ${money(rest, currency)}`,
-                  children: <BarFace label={s.rest} cents={rest} currency={currency as CurrencyCode} />,
-                }}
-                bottom={{
-                  label: `${s.main}: ${categoryLabel(main.category)}, ${money(main.cents, currency)}`,
-                  children: (
-                    <BarFace label={s.main} word={categoryLabel(main.category)} line={money(main.cents, currency)} />
-                  ),
-                }}
-              />
-            </View>
-          ) : null}
         </>
       ) : null}
 
@@ -265,7 +238,6 @@ const styles = StyleSheet.create({
   share: { alignSelf: 'center', gap: space.lg },
   edge: { borderWidth: 1, overflow: 'hidden' },
   actions: { gap: space.sm },
-  circle: { alignItems: 'center' },
   gap: { gap: space.md },
   gapSm: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },

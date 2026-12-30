@@ -38,6 +38,7 @@ export default function GroupSettings() {
     autoAccept?: boolean;
   }>({});
   const [percents, setPercents] = useState<Record<string, string>>({});
+  const [money, setMoney] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
@@ -148,44 +149,8 @@ export default function GroupSettings() {
 
   return (
     <Screen title={t.groups.settings.title} dock={admin && dirty ? save : null}>
-      {/* Abierto mientras haya cambios sin guardar. */}
-      <FormHead title={t.groups.settings.title} left={dirty ? 0.6 : 0} />
+      <FormHead title={t.groups.settings.title} />
       <Notice message={notice?.message} tone={notice?.tone} />
-
-      <Section inset>
-        <ListRow
-          label={t.expenses.rules.open}
-          hint={t.expenses.rules.openHint}
-          onPress={() => router.push({ pathname: '/grupos/[id]/reglas', params: { id: group.id } })}
-        />
-        {agreement?.items.length ? (
-          <ListRow
-            label={t.expenses.agreement.title}
-            hint={waiting.length ? t.expenses.agreement.missing(waiting.join(', ')) : t.expenses.agreement.running}
-            onPress={() => router.push({ pathname: '/grupos/[id]/acuerdo', params: { id: group.id } })}
-          />
-        ) : null}
-        <ListRow
-          label={t.planning.open}
-          hint={t.planning.openHint}
-          onPress={() => router.push({ pathname: '/grupos/[id]/presupuesto', params: { id: group.id } })}
-        />
-        <ListRow
-          label={t.stats.open}
-          hint={t.stats.openHint}
-          onPress={() => router.push({ pathname: '/grupos/[id]/estadisticas', params: { id: group.id } })}
-        />
-        <ListRow
-          label={t.legalReport.open}
-          hint={t.legalReport.openHint}
-          onPress={() => router.push({ pathname: '/grupos/[id]/informe', params: { id: group.id } })}
-        />
-        <ListRow
-          label={t.premium.title}
-          hint={t.premium.perGroup}
-          onPress={() => router.push({ pathname: '/grupos/[id]/premium', params: { id: group.id } })}
-        />
-      </Section>
 
       {admin ? (
         <Section inset>
@@ -196,15 +161,19 @@ export default function GroupSettings() {
             maxLength={60}
           />
           <KindPicker value={kind} onChange={(v) => setDraft((d) => ({ ...d, kind: v }))} />
-          <ChipGroup
+          <ListRow
             label={t.groups.new.currency}
-            options={currencies.map((c) => ({ value: c, label: c }))}
-            value={currency}
-            onChange={(v) => setDraft((d) => ({ ...d, currency: v }))}
+            hint={money ? t.groups.settings.currencyLocked : currency}
+            expanded={money}
+            onPress={() => setMoney(!money)}
           />
-          <Text variant="caption" tone="muted">
-            {t.groups.settings.currencyLocked}
-          </Text>
+          {money ? (
+            <ChipGroup
+              options={currencies.map((c) => ({ value: c, label: c }))}
+              value={currency}
+              onChange={(v) => setDraft((d) => ({ ...d, currency: v }))}
+            />
+          ) : null}
           <ListRow
             label={t.groups.new.approval}
             hint={t.groups.new.approvalHint}
@@ -217,6 +186,8 @@ export default function GroupSettings() {
             value={autoAccept}
             onValueChange={(v) => setDraft((d) => ({ ...d, autoAccept: v }))}
           />
+          {/* Lo que se acaba de proponer aún no manda: se dice aquí mismo a quién se espera. */}
+          {waiting.length ? <Text>{t.expenses.agreement.missing(waiting.join(', '))}</Text> : null}
         </Section>
       ) : null}
 

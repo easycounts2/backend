@@ -2,8 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
 import { SettingsButton } from '@/components/SettingsButton';
-import { BarFace, LivingMark, useMarkSize } from '@/components/brand';
-import { Screen, Text } from '@/components/ui';
+import { ListRow, Rule, Screen, Text } from '@/components/ui';
 import { MoneyDoor } from '@/features/personal/MoneyDoor';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -17,7 +16,6 @@ export default function MeTab() {
   const { session } = useAuth();
   const { profile } = useProfile();
   const discreet = useDiscreet();
-  const size = Math.min(useMarkSize(480), 300);
   const name = profile?.display_name ?? session?.user.email ?? t.profile.you;
 
   return (
@@ -37,28 +35,16 @@ export default function MeTab() {
 
       <MoneyDoor />
 
-      {/* La privacidad no es un interruptor perdido en una lista: es media pantalla que desaparece. */}
-      <View style={styles.circle}>
-        <LivingMark
-          size={size}
-          open={0.3}
-          veiled={discreet.hidden}
-          unveil={{ label: t.design.discreetOn, onPress: discreet.toggle }}
-          top={{
-            label: discreet.hidden ? t.design.veiled : t.design.visible,
-            children: (
-              <BarFace label={t.design.amounts} word={discreet.hidden ? t.design.veiledWord : t.design.visibleWord} />
-            ),
-          }}
-          bottom={{
-            label: t.design.discreetOff,
-            onPress: discreet.toggle,
-            children: <BarFace label={t.design.discreet} word={t.design.discreetOff} />,
-          }}
+      <View>
+        <Rule />
+        <ListRow
+          icon={discreet.hidden ? 'privado' : 'abierto'}
+          label={t.design.discreetOff}
+          hint={t.design.discreetHint}
+          value={discreet.hidden}
+          onValueChange={discreet.toggle}
         />
-        <Text variant="caption" tone="muted" style={styles.center}>
-          {t.design.discreetHint}
-        </Text>
+        <Rule />
       </View>
     </Screen>
   );
@@ -67,6 +53,4 @@ export default function MeTab() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   headerText: { flex: 1, gap: 2 },
-  circle: { alignItems: 'center', gap: space.lg },
-  center: { textAlign: 'center' },
 });

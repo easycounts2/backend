@@ -1,39 +1,26 @@
 import type { GroupKind } from '@/features/groups/types';
 
-export type TabKey =
-  | 'now'
-  | 'agreement'
-  | 'review'
-  | 'goals'
-  | 'children'
-  | 'report'
-  | 'balances'
-  | 'budget'
-  | 'receipts'
-  | 'days'
-  | 'spend';
-export type CardKey =
-  | 'decide'
-  | 'receipt'
-  | 'review'
-  | 'goal'
-  | 'permissions'
-  | 'report'
-  | 'balances'
-  | 'budget'
-  | 'share'
-  | 'day'
-  | 'last'
-  | 'spend';
+/** Las pestañas son las mismas en todos los grupos: se aprenden una vez. «Recibos», solo donde los hay. */
+export type TabKey = 'now' | 'receipts' | 'agreement';
+/** Lo propio de cada tipo: tiene su pantalla y se llega desde «Más» o desde su tarjeta. */
+export type PanelKey = 'review' | 'goals' | 'children' | 'days' | 'spend';
+/** Lo propio de cada tipo que cabe bajo el saldo, además de lo que espera tu decisión. */
+export type SignalKey = 'receipt' | 'goal' | 'permissions' | 'budget' | 'day' | 'spend';
 
 export interface Template {
   /** Se cuenta mes a mes, o todo seguido (un viaje no va por meses). */
   period: 'month' | 'all';
-  tabs: readonly [TabKey, TabKey, TabKey, TabKey];
-  cards: readonly [CardKey, CardKey, CardKey, CardKey];
+  tabs: readonly TabKey[];
+  /** Lo que este tipo lleva en «Más», además de lo que llevan todos. */
+  more: readonly PanelKey[];
+  /** Dos como mucho, y solo si dicen algo: lo vacío no ocupa sitio. */
+  signals: readonly SignalKey[];
   /** Aceptar de un toque todo lo que se ve. Entre dos casas, no: se revisa uno a uno. */
   acceptAll: boolean;
 }
+
+const MONTHLY = ['now', 'receipts', 'agreement'] as const;
+const OPEN = ['now', 'agreement'] as const;
 
 /**
  * La misma portada para todos los grupos, con lo que cambia según para qué es. Cada tipo contesta primero a su
@@ -43,57 +30,65 @@ export const TEMPLATES: Record<GroupKind, Template> = {
   // Juntos: el mes, el repaso y las metas.
   pareja: {
     period: 'month',
-    tabs: ['now', 'agreement', 'review', 'goals'],
-    cards: ['decide', 'receipt', 'review', 'goal'],
+    tabs: MONTHLY,
+    more: ['review', 'goals'],
+    signals: ['receipt', 'goal'],
     acceptAll: true,
   },
   // Dos casas: cada hijo, los permisos y todo por escrito. Sin metas ni repaso.
   coparentalidad: {
     period: 'month',
-    tabs: ['now', 'children', 'report', 'agreement'],
-    cards: ['decide', 'permissions', 'receipt', 'report'],
+    tabs: MONTHLY,
+    more: ['children'],
+    signals: ['permissions', 'receipt'],
     acceptAll: false,
   },
-  // Lo que cansa del piso son los recibos: van en su pestaña.
+  // Lo que cansa del piso son los recibos: el próximo va justo bajo el saldo.
   piso: {
     period: 'month',
-    tabs: ['now', 'receipts', 'balances', 'agreement'],
-    cards: ['decide', 'receipt', 'share', 'balances'],
+    tabs: MONTHLY,
+    more: [],
+    signals: ['receipt'],
     acceptAll: true,
   },
   // Cuánto queréis gastar y para qué ahorráis.
   familia: {
     period: 'month',
-    tabs: ['now', 'budget', 'goals', 'agreement'],
-    cards: ['decide', 'budget', 'receipt', 'goal'],
+    tabs: MONTHLY,
+    more: ['goals'],
+    signals: ['budget', 'receipt'],
     acceptAll: true,
   },
   // No va por meses: va día a día.
   viaje: {
     period: 'all',
-    tabs: ['now', 'days', 'balances', 'goals'],
-    cards: ['decide', 'day', 'share', 'balances'],
+    tabs: OPEN,
+    more: ['days', 'goals'],
+    signals: ['day', 'goal'],
     acceptAll: true,
   },
-  // Por quedadas, y lo último a mano.
+  // Por quedadas.
   amigos: {
     period: 'all',
-    tabs: ['now', 'days', 'balances', 'agreement'],
-    cards: ['decide', 'last', 'share', 'balances'],
+    tabs: OPEN,
+    more: ['days'],
+    signals: ['day'],
     acceptAll: true,
   },
   // Una sola fecha: importa en qué se va el dinero.
   evento: {
     period: 'all',
-    tabs: ['now', 'spend', 'balances', 'goals'],
-    cards: ['decide', 'spend', 'share', 'balances'],
+    tabs: OPEN,
+    more: ['spend', 'goals'],
+    signals: ['spend', 'goal'],
     acceptAll: true,
   },
-  // Sin suponer nada: saldo, partes y categorías.
+  // Sin suponer nada: el próximo recibo y en qué se va.
   otro: {
     period: 'month',
-    tabs: ['now', 'balances', 'spend', 'agreement'],
-    cards: ['decide', 'balances', 'share', 'receipt'],
+    tabs: MONTHLY,
+    more: ['spend'],
+    signals: ['receipt', 'spend'],
     acceptAll: true,
   },
 };

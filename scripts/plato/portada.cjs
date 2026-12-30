@@ -9,26 +9,37 @@ const [, , out = '/tmp/portada', only] = process.argv;
 const tab = (name) => (p) => p.getByRole('tab', { name, exact: true }).first().click();
 const SHOTS = [
   ['pareja', '/grupos/casa'],
+  ['piso-mios', '/grupos/piso', (p) => p.getByRole('radio', { name: 'Me afectan' }).click()],
+  ['piso-porque', '/grupos/piso', (p) => p.getByRole('button', { name: 'Por qué', exact: true }).click()],
+  ['en-paz', '/grupos/piso', null, 'aldia'],
+  ['grupos-en-paz', '/', null, 'aldia'],
+  ['grupos-vacio', '/', null, 'vacio'],
   ['pareja-acuerdo', '/grupos/casa', tab('Acuerdo')],
-  ['pareja-repaso', '/grupos/casa', tab('Repaso')],
-  ['pareja-metas', '/grupos/casa', tab('Metas')],
+  ['pareja-recibos', '/grupos/casa', tab('Recibos')],
+  ['pareja-mas', '/grupos/casa/mas'],
+  ['pareja-repaso', '/grupos/casa/parte/review'],
+  ['pareja-metas', '/grupos/casa/parte/goals'],
   ['gastos', '/grupos/casa/gastos'],
-  ['calendario', '/grupos/casa/calendario'],
   ['copa', '/grupos/leo'],
-  ['copa-hijos', '/grupos/leo', tab('Hijos')],
-  ['copa-informe', '/grupos/leo', tab('Informe')],
+  ['copa-hijos', '/grupos/leo/parte/children'],
+  ['copa-mas', '/grupos/leo/mas'],
+  ['copa-recibos', '/grupos/leo', tab('Recibos')],
+  ['copa-acuerdo', '/grupos/leo', tab('Acuerdo')],
   ['copa-gastos', '/grupos/leo/gastos'],
   ['piso', '/grupos/piso'],
   ['piso-recibos', '/grupos/piso', tab('Recibos')],
-  ['piso-saldos', '/grupos/piso', tab('Saldos')],
+  ['piso-mas', '/grupos/piso/mas'],
+  ['piso-saldos', '/grupos/piso/saldos'],
+  ['piso-exportar', '/grupos/piso/exportar'],
+  ['piso-ajustes', '/grupos/piso/ajustes'],
   ['familia', '/grupos/familia'],
-  ['familia-presupuesto', '/grupos/familia', tab('Presupuesto')],
   ['viaje', '/grupos/viaje'],
-  ['viaje-dias', '/grupos/viaje', tab('Día a día')],
+  ['viaje-dias', '/grupos/viaje/parte/days'],
+  ['viaje-mas', '/grupos/viaje/mas'],
   ['amigos', '/grupos/amigos'],
-  ['amigos-quedadas', '/grupos/amigos', tab('Quedadas')],
+  ['amigos-quedadas', '/grupos/amigos/parte/days'],
   ['evento', '/grupos/evento'],
-  ['evento-gasto', '/grupos/evento', tab('En qué se va')],
+  ['evento-gasto', '/grupos/evento/parte/spend'],
   ['otro', '/grupos/otro'],
   ['estreno', '/grupos/estreno'],
   ['nuevo', '/grupos/nuevo'],
@@ -49,9 +60,16 @@ const SHOTS = [
   ['actividad', '/actividad'],
   ['formulario', '/grupos/casa/gasto/nuevo'],
 ];
+/** FOTO=<foto.jpg>: portada de «viaje», como si se hubiera elegido en este dispositivo. */
+const cover = process.env.FOTO
+  ? {
+      [`easycounts.cache.${session.user.id}.portada.viaje`]: `data:image/jpeg;base64,${fs.readFileSync(process.env.FOTO, 'base64')}`,
+    }
+  : {};
 const SIZES = {
   movil: { width: 390, height: 844 },
   bajo: { width: 390, height: 664 },
+  largo: { width: 390, height: 2400 },
   320: { width: 320, height: 640 },
   tableta: { width: 820, height: 1100 },
   escritorio: { width: 1280, height: 800 },
@@ -77,7 +95,7 @@ async function main() {
           for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
           localStorage.setItem('sb-localhost-auth-token', s);
         },
-        [JSON.stringify(session), bank],
+        [JSON.stringify(session), { ...bank, ...cover }],
       );
       await ctx.addCookies([{ name: 'plato', value: `p-${size}-${name}.${scene}`, url: URL_ }]);
       const page = await ctx.newPage();

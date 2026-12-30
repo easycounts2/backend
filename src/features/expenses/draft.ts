@@ -16,7 +16,18 @@ import {
 } from '@/domain';
 import { t } from '@/i18n';
 
+import type { Hand } from './hand';
+import { itemizedSplit } from './receipt';
 import type { ExpensePart, SplitKind } from './types';
+
+/** Una cosa del gasto, con lo que cuesta y para quién es. */
+export interface SplitItem {
+  key: string;
+  name: string;
+  amount: string;
+  /** null = para todas las personas del gasto. */
+  who: string[] | null;
+}
 
 export interface ExpenseDraft {
   description: string;
@@ -30,6 +41,10 @@ export interface ExpenseDraft {
   participants: string[];
   /** Textos por persona según el modo: "33,33" (%), "12,50" (€) o "2" (partes). */
   values: Record<string, string>;
+  /** Reparto por cosas: manda sobre `kind` y `values`, y se guarda como importes exactos. */
+  items?: SplitItem[] | null;
+  /** Qué partes se han escrito a mano: las demás se recalculan solas (`hand.ts`). */
+  hand?: Hand;
 }
 
 export interface DraftResult {
@@ -106,6 +121,8 @@ export function computeDraft(draft: ExpenseDraft, currency = 'EUR'): DraftResult
   const ids = draft.participants;
   if (ids.length === 0) return fail(total, m.participants);
 
+  if (draft.items) return fromItems(draft, draft.items, total, payers, currency);
+
   let mode: SplitMode;
   let remaining: number | null = null;
   switch (draft.kind) {
@@ -115,7 +132,8 @@ export function computeDraft(draft: ExpenseDraft, currency = 'EUR'): DraftResult
     case 'percent': {
       const bp: Record<string, number> = {};
       for (const id of ids) {
-        const v = parsePercent(draft.values[id] ?? '');
+        const raw = draft.values[id] ?? '';
+        const v = raw.trim() === '' ? 0 : parsePercent(raw);
         if (v === null) return fail(total, m.percentInvalid);
         bp[id] = v;
       }
@@ -177,7 +195,7 @@ export function computeDraft(draft: ExpenseDraft, currency = 'EUR'): DraftResult
 
   const weight = (id: string): number | null => {
     if (draft.kind === 'equal') return 1;
-    if (draft.kind === 'percent') return parsePercent(draft.values[id] ?? '');
+    if (draft.kind === 'percent') return parsePercent(draft.values[id] ?? '') ?? 0;
     if (draft.kind === 'shares') return parseShares(draft.values[id] ?? '');
     return null;
   };
@@ -189,6 +207,33 @@ export function computeDraft(draft: ExpenseDraft, currency = 'EUR'): DraftResult
     error: null,
     payers,
     shares: ids.map((id) => ({ member_id: id, amount_cents: split[id] ?? 0, weight: weight(id) })),
+  };
+}
+
+/** Lo que suman las cosas escritas; las que aún no tienen precio no cuentan. */
+export const itemsTotal = (items: readonly SplitItem[]): Cents =>
+  items.reduce((sum, x) => sum + Math.max(parseAmount(x.amount) ?? 0, 0), 0);
+
+function fromItems(
+  draft: ExpenseDraft,
+  items: readonly SplitItem[],
+  total: Cents,
+  payers: ExpensePart[],
+  currency: string,
+): DraftResult {
+  const m = t.expenses.form.errors;
+  if (items.some((x) => x.amount.trim() !== '' && (parseAmount(x.amount) ?? -1) < 0))
+    return fail(total, m.exactInvalid);
+  const priced = items.map((x) => ({ description: x.name, amountCents: parseAmount(x.amount) ?? 0 }));
+  const split = itemizedSplit(total, priced, Object.fromEntries(items.map((x, i) => [i, x.who])), draft.participants);
+  if (!split) return fail(total, m.itemsExtra(formatCents(itemsTotal(items) - total, currency)));
+  return {
+    total,
+    split,
+    remaining: 0,
+    error: null,
+    payers,
+    shares: draft.participants.map((id) => ({ member_id: id, amount_cents: split[id], weight: null })),
   };
 }
 

@@ -63,7 +63,7 @@ export function say(e: CalEvent): Said {
       return {
         title: c().review,
         detail: at(null),
-        href: { pathname: '/grupos/[id]', params: { id: e.groupId, ver: 'review' } },
+        href: { pathname: '/grupos/[id]/parte/[parte]', params: { id: e.groupId, parte: 'review' } },
       };
     case 'personal':
       return {

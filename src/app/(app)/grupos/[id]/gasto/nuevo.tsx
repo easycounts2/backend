@@ -1,11 +1,10 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { type ComponentRef, Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
 import { shareFraction, useMarkSize } from '@/components/brand';
-import { CategoryIcon } from '@/components/CategoryIcon';
 import { LoadState } from '@/components/LoadState';
 import { MovementsDoor } from '@/components/MovementsDoor';
 import {
@@ -22,6 +21,7 @@ import {
   Text,
   TextField,
   useToast,
+  useWide,
 } from '@/components/ui';
 import { SHOW_MOVEMENTS } from '@/features/bank/available';
 import { centsToInput, type CurrencyCode, formatCents, localizeDecimal, parseAmount } from '@/domain';
@@ -37,12 +37,18 @@ import {
 import { isRunning, rulesInForce } from '@/features/expenses/agreement';
 import { expectedMode } from '@/features/expenses/approvalRules';
 import { useAgreement } from '@/features/expenses/useAgreement';
-import { CATEGORY_IDS, categoryLabel } from '@/features/expenses/categories';
+import { categoryLabel } from '@/features/expenses/categories';
+import { CategoryChips } from '@/features/expenses/CategoryChips';
+import { NOTE_MAX, withBreakdown, withoutBreakdown } from '@/features/expenses/breakdown';
+import { freshSplit, typeAmount, typeShare } from '@/features/expenses/hand';
+import { ItemsEditor, newItem } from '@/features/expenses/ItemsEditor';
+import { PeoplePicker } from '@/features/expenses/PeoplePicker';
+import { SplitDoor } from '@/features/expenses/SplitDoor';
+import { splitMath } from '@/features/expenses/splitMath';
+import { type Saved, undoSaved } from '@/features/expenses/undo';
 import { RepeatChoice } from '@/features/expenses/RepeatChoice';
-import { ocrAvailable } from '@/features/expenses/ocr';
 import { isNetworkError } from '@/features/expenses/outbox';
-import { itemizedSplit, type LineAssignment } from '@/features/expenses/receipt';
-import { ReceiptLines, ReceiptReadButton, type ScannedReceipt } from '@/features/expenses/ReceiptScan';
+import { ReceiptButton, ReceiptPanel, type ScannedReceipt, useReceiptPhoto } from '@/features/expenses/ReceiptScan';
 import { suggestCategory } from '@/features/expenses/suggest';
 import { carry, type EntryFrom, lastGroup, openExpense, writableGroups } from '@/features/expenses/entry';
 import { type LastSplit, lastSplitFor, sameSplit } from '@/features/expenses/lastSplit';
@@ -53,7 +59,9 @@ import {
   defaultValues,
   type ExpenseDraft,
   formatBasisPoints,
+  itemsTotal,
   myBalanceEffect,
+  type SplitItem,
 } from '@/features/expenses/draft';
 import { fetchEcbRate, parseRate, toGroupCents } from '@/features/expenses/fx';
 import { formatDateEs, isoDate, parseDateEs } from '@/features/expenses/rules';
@@ -65,18 +73,18 @@ import { groupPresets, presetFor } from '@/features/planning/rules';
 import type { Child, SplitPreset } from '@/features/planning/types';
 import { activeMembers, canWrite, myMember, sortMembers } from '@/features/groups/rules';
 import { dragSplit, evenShare } from '@/features/expenses/dragSplit';
-import { ExpenseMark } from '@/features/ledger/ExpenseMark';
 import { SplitDial } from '@/features/ledger/SplitDial';
 import { useNoMessages } from '@/features/safety/api';
 import { percentText, t } from '@/i18n';
-import { useDiscreet } from '@/lib/discreet';
+import { useDiscreet, useMoney } from '@/lib/discreet';
+import { refreshVisible } from '@/lib/refresh';
 import { useLeaveGuard } from '@/lib/useLeaveGuard';
 import { analytics, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
+import { fonts, space } from '@/theme';
 import { goBackOr } from '@/lib/upFrom';
 
-const KINDS: SplitKind[] = ['equal', 'percent', 'exact', 'shares'];
+const WAYS: (SplitKind | 'items')[] = ['equal', 'percent', 'shares', 'exact', 'items'];
 
 /** Al cambiar de grupo cambian las personas y el reparto: es otro formulario, con lo ya escrito. */
 export default function ExpenseFormScreen() {
@@ -88,7 +96,8 @@ function ExpenseForm() {
   const { id, expenseId, desde } = useLocalSearchParams<{ id: string; expenseId?: string; desde?: EntryFrom }>();
   const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
-  const { colors } = useTheme();
+  const wide = useWide();
+  const money = useMoney();
   const catSuggest = useCategorySuggest();
   const toast = useToast();
   const { hidden } = useDiscreet();
@@ -128,8 +137,11 @@ function ExpenseForm() {
   const [notice, setNotice] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [details, setDetails] = useState(false);
+  /** null = como toque: plegado en el móvil, a la vista en escritorio, donde hay sitio. */
+  const [adjusting, setAdjusting] = useState<boolean | null>(null);
   const [live, setLive] = useState<number | null>(null);
   const size = Math.min(useMarkSize(470), 288);
+  const short = useWindowDimensions().height < 700;
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
     currency: string;
@@ -139,12 +151,13 @@ function ExpenseForm() {
     source: 'ecb' | 'manual';
   } | null>(null);
   const [fxLoading, setFxLoading] = useState(false);
-  /** Recibo leído en el dispositivo: líneas, a quién va cada una y si se adjunta la foto al guardar. */
-  const [scan, setScan] = useState<ScannedReceipt | null>(null);
-  const [lineAssign, setLineAssign] = useState<LineAssignment>({});
-  const [attachScan, setAttachScan] = useState(true);
+  const photo = useReceiptPhoto(!editing);
+  const { scan } = photo;
+  /** Las partes guardadas al abrir: si cambian, el desglose que hubiera en la nota deja de valer. */
+  const [savedShares, setSavedShares] = useState<string | null>(null);
   /** Lo guardado al abrir para editar: sirve para saber si hay cambios. */
   const [opened, setOpened] = useState<string | null>(null);
+  const concept = useRef<ComponentRef<typeof TextInput>>(null);
   const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
 
   // Quien observa ni paga ni entra en el reparto: no se le pregunta, así que tampoco se le carga nada.
@@ -207,6 +220,7 @@ function ExpenseForm() {
         values,
       };
       setDraft(loaded);
+      setSavedShares(JSON.stringify(e.shares.map((x) => [x.member_id, x.amount_cents]).sort()));
       setOpened(
         JSON.stringify([
           loaded,
@@ -279,8 +293,8 @@ function ExpenseForm() {
   const draft = edited ?? initial;
   // El tipo de cambio no hace falta mirarlo: al cambiarlo cambia el importe.
   const now = JSON.stringify([draft, date, note.trim(), extraordinary, childId]);
-  const written = Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan || repeat);
-  const guard = useLeaveGuard(editing ? opened !== null && opened !== now : written);
+  const written = Boolean(draft?.amount || draft?.description.trim() || note.trim() || scan || repeat || draft?.items);
+  const guard = useLeaveGuard(editing ? (opened !== null && opened !== now) || Boolean(scan) : written);
   // En blanco aún no hay nada que guardar: abajo está la otra manera de apuntar, traerlo de tus movimientos.
   const door = SHOW_MOVEMENTS && !editing && !written && !tried && fx === null && !guard.ask;
 
@@ -317,13 +331,14 @@ function ExpenseForm() {
   // En coparentalidad la otra parte tiene que saber qué acepta; en lo demás, el concepto puede esperar.
   const needsConcept = group.kind === 'coparentalidad';
   const descriptionError = needsConcept && tried && !draft.description.trim() ? f.errors.description : null;
-  // Sugerencia solo si aún no hay categoría elegida y está activada en Ajustes.
-  const suggestion =
-    catSuggest.enabled && !draft.category ? suggestCategory(draft.description, catSuggest.memory) : null;
+  // La categoría que se propone por el concepto, si está activado en Ajustes.
+  const suggestion = catSuggest.enabled ? suggestCategory(draft.description, catSuggest.memory) : null;
   // Lo que se repite necesita una sola persona que pague y no puede ser extraordinario: se dice, no se quita solo.
   const repeatBlocked = extraordinary ? 'extraordinary' : draft.payerAmounts ? 'payers' : null;
   const usable = preapprovals.filter((p) => p.status === 'approved' || (p.status === 'used' && p.id === preapprovalId));
   const update = (patch: Partial<ExpenseDraft>) => setDraft({ ...draft, ...patch });
+  /** Un reparto ya hecho (el de la última vez, el pactado, el del dedo): sustituye a lo que hubiera escrito. */
+  const putSplit = (split: Partial<ExpenseDraft>) => update({ items: null, hand: undefined, ...split });
 
   // Otra divisa: el importe del grupo sale del original por el tipo (mismo redondeo que el servidor).
   const fxOrig = fx ? parseAmount(fx.amount) : null;
@@ -336,7 +351,7 @@ function ExpenseForm() {
     if (!next) return;
     const o = parseAmount(next.amount);
     const r = parseRate(next.rate);
-    update({ amount: centsText(o && o > 0 && r ? toGroupCents(o, r) : null) });
+    update(typeAmount(draft!, centsText(o && o > 0 && r ? toGroupCents(o, r) : null)));
   }
 
   async function quoteFx(currency: string, base: NonNullable<typeof fx>) {
@@ -354,7 +369,7 @@ function ExpenseForm() {
     const o = parseAmount(next.amount);
     setDraft((prev) => ({
       ...(prev ?? draft!),
-      amount: centsText(o && o > 0 && q ? toGroupCents(o, q.rate) : null),
+      ...typeAmount(prev ?? draft!, centsText(o && o > 0 && q ? toGroupCents(o, q.rate) : null)),
     }));
   }
 
@@ -386,50 +401,67 @@ function ExpenseForm() {
     });
   }
 
-  function onReceiptRead(next: ScannedReceipt | null, failed: boolean) {
-    setScan(next);
-    setLineAssign({});
-    setAttachScan(true);
-    if (!next || failed) return toast({ message: f.ocr.failed });
+  function onReceiptRead(next: ScannedReceipt, failed: boolean) {
+    if (failed) return toast({ message: f.ocr.failed });
     const { totalCents, merchant, date: readDate } = next.parsed;
-    const patch: Partial<ExpenseDraft> = {};
     const filled: string[] = [];
-    if (totalCents && fx === null) {
-      patch.amount = centsText(totalCents);
-      filled.push(f.ocr.parts.amount);
-    }
-    if (merchant && !draft!.description.trim()) {
-      patch.description = merchant;
-      filled.push(f.ocr.parts.description);
-    }
+    // La lectura tarda: se rellena sobre lo que haya ahora, no sobre lo que había al elegir la foto.
+    const amount = totalCents && fx === null;
+    const named = merchant && !draft!.description.trim();
+    if (amount) filled.push(f.ocr.parts.amount);
+    if (named) filled.push(f.ocr.parts.description);
     if (readDate && readDate <= isoDate()) {
       setDate(formatDateEs(readDate));
       filled.push(f.ocr.parts.date);
     }
-    update(patch);
-    toast({ message: totalCents ? f.ocr.filled(filled.join(', ')) : f.ocr.nothing, duration: 6000 });
-  }
-
-  function applyLines() {
-    if (!scan || !result.total) return toast({ message: f.errors.amount });
-    const split = itemizedSplit(result.total, scan.parsed.lines, lineAssign, draft!.participants);
-    if (!split) return toast({ message: f.ocr.overTotal });
-    update({
-      kind: 'exact',
-      values: Object.fromEntries(draft!.participants.map((mid) => [mid, centsText(split[mid])])),
+    setDraft((prev) => {
+      const d = prev ?? initial!;
+      return {
+        ...d,
+        ...(amount ? typeAmount(d, centsText(totalCents)) : {}),
+        ...(named && !d.description.trim() ? { description: merchant } : {}),
+      };
     });
-    toast({ message: f.ocr.applied });
+    toast({ message: filled.length ? f.ocr.filled(filled.join(', ')) : f.ocr.nothing, duration: 6000 });
   }
 
-  function setKind(kind: SplitKind) {
-    update({ kind, values: defaultValues(kind, draft!.participants, { total: result.total, agreed }) });
+  /** Lo que dice el tique pasa a ser la lista de cosas, que se puede corregir como si se hubiera escrito. */
+  function splitLines() {
+    const lines = scan?.parsed.lines ?? [];
+    setItems(
+      lines
+        .filter((x) => x.amountCents > 0)
+        .map((x) => newItem({ name: x.description, amount: centsToInput(x.amountCents) })),
+    );
+    setAdjusting(true);
   }
 
-  function toggle(memberId: string, on: boolean) {
-    const ordered = members.map((m) => m.id);
-    const participants = ordered.filter((mid) => (mid === memberId ? on : draft!.participants.includes(mid)));
-    update({ participants, values: defaultValues(draft!.kind, participants, { total: result.total, agreed }) });
+  /** El total sigue a las cosas mientras nadie haya escrito otro. */
+  function setItems(items: SplitItem[]) {
+    const before = itemsTotal(draft!.items ?? []);
+    const sum = itemsTotal(items);
+    const follows = fx === null && (!draft!.amount.trim() || (before > 0 && parseAmount(draft!.amount) === before));
+    update({ items, kind: 'exact', hand: undefined, ...(follows ? { amount: sum ? centsToInput(sum) : '' } : {}) });
   }
+
+  const defaults = () => ({ total: result.total, agreed });
+  const way = draft.items ? 'items' : draft.kind;
+  function setWay(next: SplitKind | 'items') {
+    if (next === way) return;
+    if (next === 'items') setItems([newItem()]);
+    else update(freshSplit(next, draft!.participants, defaults()));
+  }
+
+  /** Entran o salen personas. Las cosas ya apuntadas se quedan; un reparto escrito empieza de nuevo. */
+  function setPeople(next: string[]) {
+    const participants = members.map((m) => m.id).filter((mid) => next.includes(mid));
+    if (draft!.items) update({ participants });
+    else update(freshSplit(draft!.kind, participants, defaults()));
+  }
+  const toggle = (mid: string) =>
+    setPeople(
+      draft!.participants.includes(mid) ? draft!.participants.filter((x) => x !== mid) : [...draft!.participants, mid],
+    );
 
   const activeIds = new Set(members.map((m) => m.id));
   const presetLabel = (values: Record<string, number>) =>
@@ -445,12 +477,15 @@ function ExpenseForm() {
   function choose(category: string | null, child: string | null) {
     setChildId(child);
     const preset = presetUsable(presetFor(presets, category, child));
-    if (preset && !editing) {
+    // Lo que ya se ha repartido cosa a cosa no se pisa.
+    if (preset && !editing && !draft!.items) {
       const participants = members.map((m) => m.id).filter((mid) => (preset.values[mid] ?? 0) > 0);
       setDraft({
         ...draft!,
         category,
         kind: 'percent',
+        items: null,
+        hand: undefined,
         participants,
         values: Object.fromEntries(participants.map((mid) => [mid, formatBasisPoints(preset.values[mid])])),
       });
@@ -476,7 +511,7 @@ function ExpenseForm() {
   function applySuggested() {
     if (!suggested) return;
     const participants = members.map((m) => m.id).filter((mid) => (suggested.values[mid] ?? 0) > 0);
-    update({
+    putSplit({
       kind: 'percent',
       participants,
       values: Object.fromEntries(participants.map((mid) => [mid, formatBasisPoints(suggested.values[mid])])),
@@ -486,9 +521,32 @@ function ExpenseForm() {
 
   const suggestedMatches =
     suggested &&
+    !draft.items &&
     draft.kind === 'percent' &&
     draft.participants.length === Object.values(suggested.values).filter((v) => v > 0).length &&
     draft.participants.every((mid) => draft.values[mid] === formatBasisPoints(suggested.values[mid] ?? 0));
+
+  const nameOf = (mid: string) => members.find((m) => m.id === mid)?.display_name ?? '?';
+
+  /** Fuera ya del formulario: un toque para arrepentirse, mientras se ve el resultado. */
+  function offerUndo(saved: Saved, message: string) {
+    toast({
+      message,
+      duration: 8000,
+      action: {
+        label: t.common.undo,
+        onPress: () =>
+          undoSaved(saved)
+            .then(() => {
+              toast({ message: f.savedUndo.done });
+              refreshVisible();
+            })
+            .catch((e) =>
+              toast({ message: 'queued' in saved ? f.savedUndo.late : expenseErrorMessage(e), duration: 6000 }),
+            ),
+      },
+    });
+  }
 
   async function save() {
     setTried(true);
@@ -499,6 +557,10 @@ function ExpenseForm() {
     if (fx && (!fxOrig || !fxRate || fxGroupCents !== result.total)) return setNotice(f.fx.invalid);
     if (repeat && repeatBlocked) return setNotice(t.expenses.repeat.blocked[repeatBlocked]);
     setSaving(true);
+    const changed = savedShares !== JSON.stringify(result.shares.map((x) => [x.member_id, x.amount_cents]).sort());
+    const plain = draft!.items || (editing && changed) ? withoutBreakdown(note) : note.trim();
+    const told =
+      draft!.items && !quiet ? withBreakdown(plain, draft!.items, draft!.participants, nameOf, currency) : plain;
     const input = {
       groupId: group!.id,
       expenseId: expenseId ?? null,
@@ -509,7 +571,7 @@ function ExpenseForm() {
       split: draft!.kind,
       category: draft!.category,
       spentAt,
-      note: note.trim() || null,
+      note: told || null,
       isExtraordinary: extraordinary,
       preapprovalId: extraordinary ? preapprovalId : null,
       foreign:
@@ -533,7 +595,8 @@ function ExpenseForm() {
     try {
       const savedId = await saveExpense({ ...input, clientKey: attempt.current.key });
       void catSuggest.learn(input.description, input.category ?? null);
-      if (scan && attachScan && savedId) {
+      let photoLost = false;
+      if (scan && photo.attach && savedId) {
         // La foto solo sale del dispositivo si la persona la deja adjunta; si falla, el gasto ya está guardado.
         try {
           const body = await (await fetch(scan.uri)).arrayBuffer();
@@ -545,7 +608,7 @@ function ExpenseForm() {
             mime: scan.mime,
           });
         } catch {
-          toast({ message: f.ocr.attachFailed, duration: 6000 });
+          photoLost = true;
         }
       }
       if (childId !== savedChildId && !repeat) {
@@ -561,7 +624,12 @@ function ExpenseForm() {
             track('expense_created', { first, split: draft!.kind, payers, source: 'manual', from: origin, duration }),
           )
           .catch(() => undefined);
-      }
+        const waits = !auto && (group!.members ?? []).some((m) => m.id !== me?.id && !m.left_at && m.user_id);
+        offerUndo(
+          { id: savedId, repeats: Boolean(repeat) },
+          photoLost ? f.ocr.attachFailed : waits ? f.savedUndo.waits : f.savedUndo.counts,
+        );
+      } else if (photoLost) toast({ message: f.ocr.attachFailed, duration: 6000 });
       finish();
     } catch (e) {
       if (isNetworkError(e) && userId) {
@@ -571,7 +639,14 @@ function ExpenseForm() {
           // Sin conexión: se guarda en el móvil con la misma clave y se envía solo después.
           await queueExpense(userId, { ...input, clientKey: attempt.current.key });
           void catSuggest.learn(input.description, input.category ?? null);
-          toast({ message: t.expenses.outbox.queued, duration: 6000 });
+          // La cola lleva el gasto, no la foto ni el hijo: se dice, no se pierden en silencio.
+          const [noPhoto, noChild] = [Boolean(scan && photo.attach), Boolean(childId && !repeat)];
+          const s = f.savedUndo;
+          const lost = noPhoto && noChild ? s.both : noPhoto ? s.photo : noChild ? s.child : null;
+          offerUndo(
+            { queued: attempt.current.key },
+            [f.savedUndo.queued, lost ? s.lost(lost) : null].filter(Boolean).join(' '),
+          );
           finish();
         }
       } else setNotice(expenseErrorMessage(e));
@@ -583,9 +658,9 @@ function ExpenseForm() {
   // Con el dedo en la línea, todo lo que se lee va con él; se guarda al soltar.
   const at = (bp: number) =>
     result.split && me ? computeDraft({ ...draft, ...dragSplit(draft, result.split, me.id, bp) }, currency) : result;
-  const effect = myBalanceEffect(live === null ? result : at(live), me?.id);
-  const label = (mid: string) =>
-    mid === me?.id ? t.groups.you : (members.find((m) => m.id === mid)?.display_name ?? '?');
+  const shown = live === null ? result : at(live);
+  const effect = myBalanceEffect(shown, me?.id);
+  const label = (mid: string) => (mid === me?.id ? t.groups.you : nameOf(mid));
   const mode = result.total
     ? t.expenses.rules.preview(
         t.expenses.detail.modes[
@@ -596,15 +671,51 @@ function ExpenseForm() {
       )
     : null;
   // Lo que falta por corregir no puede quedar escondido.
-  const more = details || editing || Boolean(fx) || Boolean(group.requires_approval) || (tried && !spentAt);
+  const more = details || (tried && !spentAt);
+  const adjust = adjusting ?? (wide || editing);
   const others = draft.participants.filter((x) => x !== me?.id);
   // Se reparte con el dedo si hay con quién. Con los importes ocultos, el corte también lo está.
-  const dial = !hidden && others.length > 0 && Boolean(me && draft.participants.includes(me.id));
+  const dial =
+    adjust && !draft.items && !hidden && others.length > 0 && Boolean(me && draft.participants.includes(me.id));
   const agreedMine = hasAgreed ? (me?.default_basis_points ?? 0) : 0;
   const marks = [...new Set([evenShare(draft.participants.length), 5000, agreedMine])].filter(
     (x) => x > 0 && x < 10000,
   );
   const myShare = me ? (result.split?.[me.id] ?? 0) : 0;
+  const faces = members.map((m) => ({
+    id: m.id,
+    name: label(m.id),
+    initial: m.display_name.trim().charAt(0).toUpperCase() || '?',
+  }));
+  const everyone = draft.participants.length === members.length;
+  const math = splitMath(shown);
+  const cents = math?.extra.length ? f.math.cents(math.extra.map(label)) : null;
+  const total = result.total ? formatCents(result.total, currency) : '';
+  const formula =
+    !shown.split || !shown.total
+      ? null
+      : !math
+        ? f.math.fixed(total)
+        : math.each !== null
+          ? cents
+            ? f.math.even(total, math.people, formatCents(math.each, currency), cents)
+            : f.math.exact(total, math.people, formatCents(math.each, currency))
+          : (cents ?? f.math.weighted);
+  const dayBefore = new Date();
+  dayBefore.setDate(dayBefore.getDate() - 1);
+  const days = [
+    { value: formatDateEs(isoDate()), label: f.today },
+    { value: formatDateEs(isoDate(dayBefore)), label: f.yesterday },
+  ];
+  const folded = [
+    days.find((d) => d.value === date)?.label ?? date,
+    repeat ? t.expenses.repeat.every[repeat] : null,
+    fx?.currency,
+    extraordinary ? f.extraordinary : null,
+    note.trim() ? note.trim() : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Screen
@@ -617,8 +728,12 @@ function ExpenseForm() {
         ) : (
           (guard.ask ?? (
             <View style={styles.dock}>
-              {/* Lo que va a pasar con tu saldo, justo encima del botón que lo hace. */}
-              {effect !== null ? (
+              {/* Lo que va a pasar con tu saldo, o lo que falta para poder guardar: justo encima del botón que lo hace. */}
+              {result.total && result.error ? (
+                <Text variant="caption" tone="danger" style={styles.center} accessibilityLiveRegion="polite">
+                  {result.error}
+                </Text>
+              ) : effect !== null ? (
                 <Text variant="caption" style={styles.center} accessibilityLiveRegion="polite">
                   {effect > 0
                     ? f.effectOwed(formatCents(effect, currency))
@@ -640,7 +755,7 @@ function ExpenseForm() {
       <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew }} />
       <Columns
         lead={
-          <>
+          <View style={short ? styles.tight : styles.loose}>
             {pick && writable.length > 1 ? (
               <View>
                 <ListRow
@@ -670,9 +785,11 @@ function ExpenseForm() {
                 keyboardType="decimal-pad"
                 inputMode="decimal"
                 value={draft.amount}
-                onChangeText={(amount) => update({ amount })}
+                onChangeText={(amount) => update(typeAmount(draft, amount))}
+                returnKeyType="next"
+                onSubmitEditing={() => concept.current?.focus()}
                 error={tried && result.total === null ? f.errors.amount : null}
-                style={[styles.bare, styles.amount]}
+                style={[styles.bare, styles.amount, short ? styles.amountShort : null]}
                 // Con otra divisa el importe del grupo se calcula: no se escribe a mano.
                 editable={fx === null}
                 autoFocus={!editing}
@@ -683,273 +800,279 @@ function ExpenseForm() {
                 }
               />
               <TextField
+                ref={concept}
                 label={f.description}
+                returnKeyType="done"
+                onSubmitEditing={() => void save()}
+                accessory={<ReceiptButton photo={photo} onRead={onReceiptRead} />}
                 hideLabel
                 placeholder={needsConcept ? f.descriptionPlaceholder : f.descriptionOptional}
                 value={draft.description}
                 onChangeText={(description) => update({ description })}
                 maxLength={120}
                 error={descriptionError}
-                style={[styles.bare, styles.concept]}
+                style={[styles.bare, styles.concept, short ? styles.conceptShort : null]}
               />
             </View>
-            {/* Reparto vivo: el corte se mueve con cada cifra, con el área exacta de tu parte. */}
-            <View style={styles.circle}>
-              {dial && me ? (
-                <SplitDial
-                  size={size}
-                  mine={result.error ? 0 : myShare}
-                  total={result.error ? 0 : (result.total ?? 0)}
-                  restLabel={others.length === 1 ? label(others[0]) : t.circle.rest(others.length)}
-                  currency={currency as CurrencyCode}
-                  enabled={!result.error && Boolean(result.total)}
-                  marks={marks}
-                  preview={(bp) => at(bp).split?.[me.id] ?? 0}
-                  live={live}
-                  onLive={setLive}
-                  onSplit={(bp) => update(dragSplit(draft, result.split!, me.id, bp))}
-                />
-              ) : (
-                <ExpenseMark
-                  size={size}
-                  mine={result.error ? 0 : myShare}
-                  total={result.error ? 0 : (result.total ?? 0)}
-                  others={others.length}
-                  currency={currency as CurrencyCode}
-                  status="pending"
-                />
-              )}
-            </View>
-            {result.total && result.error ? (
-              <Text variant="bodyStrong" tone="danger" style={styles.center} accessibilityLiveRegion="polite">
-                {result.error}
-              </Text>
+            <ReceiptPanel photo={photo} onRead={onReceiptRead} onLines={editing ? undefined : splitLines} />
+            <CategoryChips
+              value={draft.category}
+              hint={
+                suggestion
+                  ? {
+                      category: suggestion.category,
+                      why:
+                        suggestion.reason === 'memory'
+                          ? f.suggest.memory(suggestion.word, categoryLabel(suggestion.category))
+                          : f.suggest.keyword(suggestion.word),
+                    }
+                  : null
+              }
+              onChange={(category) => choose(category, childId)}
+            />
+            {children.some((c) => !c.archived_at || c.id === childId) ? (
+              <ChipGroup
+                label={t.planning.children.label}
+                options={[
+                  { value: '', label: t.planning.children.nobody },
+                  ...children
+                    .filter((c) => !c.archived_at || c.id === childId)
+                    .map((c) => ({ value: c.id, label: c.name })),
+                ]}
+                value={childId ?? ''}
+                onChange={(v) => choose(draft.category, v || null)}
+              />
             ) : null}
-          </>
+
+            {members.length > 1 ? (
+              <View style={styles.who}>
+                {draft.payerAmounts ? (
+                  <Section label={f.paidBy}>
+                    {members.map((m) => (
+                      <View key={m.id} style={styles.row}>
+                        <Text style={styles.flex} numberOfLines={1}>
+                          {m.display_name}
+                        </Text>
+                        <TextField
+                          label={f.paidAmount(m.display_name)}
+                          hideLabel
+                          value={draft.payerAmounts?.[m.id] ?? ''}
+                          onChangeText={(v) => update({ payerAmounts: { ...draft.payerAmounts, [m.id]: v } })}
+                          keyboardType="decimal-pad"
+                          placeholder={centsToInput(0)}
+                          style={styles.valueInput}
+                        />
+                      </View>
+                    ))}
+                    <Button label={f.onePayer} variant="ghost" onPress={() => update({ payerAmounts: null })} />
+                  </Section>
+                ) : (
+                  <PeoplePicker
+                    one
+                    label={f.paidBySection}
+                    people={faces}
+                    chosen={draft.payerId ? [draft.payerId] : []}
+                    onPress={(payerId) => update({ payerId })}
+                    action={{
+                      label: f.severalPayers,
+                      onPress: () =>
+                        update({
+                          payerAmounts: Object.fromEntries(
+                            members.map((m) => [m.id, m.id === draft.payerId && draft.amount ? draft.amount : '']),
+                          ),
+                        }),
+                    }}
+                  />
+                )}
+                <PeoplePicker
+                  label={f.forWho}
+                  count={f.forCount(draft.participants.length, members.length)}
+                  people={faces}
+                  chosen={draft.participants}
+                  onPress={toggle}
+                  action={{
+                    label: everyone ? f.pickNone : f.pickAll,
+                    onPress: () => setPeople(everyone ? [] : members.map((m) => m.id)),
+                  }}
+                />
+              </View>
+            ) : null}
+          </View>
         }>
         {editing ? (
           <Notice tone="info" message={repeats ? `${f.editWarning} ${t.expenses.repeat.editNote}` : f.editWarning} />
         ) : null}
         <Notice message={notice} />
-        {suggestion ? (
-          <View style={styles.suggest}>
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">{f.suggest.question(categoryLabel(suggestion.category))}</Text>
-              <Text variant="caption" tone="muted">
-                {suggestion.reason === 'memory'
-                  ? f.suggest.memory(suggestion.word, categoryLabel(suggestion.category))
-                  : f.suggest.keyword(suggestion.word)}
-              </Text>
-            </View>
-            <Button label={f.suggest.use} variant="secondary" onPress={() => choose(suggestion.category, childId)} />
+        {last && !suggested && !draft.items && !sameSplit(last, draft) ? (
+          <View style={styles.row}>
+            <Text variant="caption" tone="muted" style={styles.flex}>
+              {f.lastTime(draft.description.trim(), lastLabel(last))}
+            </Text>
+            <Button label={f.suggest.use} variant="ghost" onPress={() => putSplit({ ...last })} />
+          </View>
+        ) : null}
+        {appliedPreset && suggestedMatches ? (
+          <Text variant="caption" tone="primary" accessibilityLiveRegion="polite">
+            {t.planning.presets.applied(appliedPreset)}
+          </Text>
+        ) : suggested && !suggestedMatches ? (
+          <View style={styles.row}>
+            <Text variant="caption" tone="muted" style={styles.flex}>
+              {t.planning.presets.apply(presetLabel(suggested.values))}
+            </Text>
+            <Button label={t.planning.presets.applyButton} variant="ghost" onPress={applySuggested} />
           </View>
         ) : null}
 
-        {draft.payerAmounts ? (
-          <Section label={f.paidBy}>
-            {members.map((m) => (
-              <View key={m.id} style={styles.row}>
-                <Text style={styles.flex} numberOfLines={1}>
-                  {m.display_name}
-                </Text>
-                <TextField
-                  label={f.paidAmount(m.display_name)}
-                  hideLabel
-                  value={draft.payerAmounts?.[m.id] ?? ''}
-                  onChangeText={(v) => update({ payerAmounts: { ...draft.payerAmounts, [m.id]: v } })}
-                  keyboardType="decimal-pad"
-                  placeholder={centsToInput(0)}
-                  style={styles.valueInput}
+        {members.length > 1 ? (
+          <View>
+            <SplitDoor
+              open={adjust}
+              onPress={() => setAdjusting(!adjust)}
+              how={result.total && result.error ? f.unfinished : f.summary[way]}
+              fraction={hidden || !result.split ? 0.5 : shareFraction(myShare, result.total ?? 0)}
+              mine={{ label: t.circle.part, amount: money(result.split ? myShare : 0, currency) }}
+              rest={{
+                label: others.length === 1 ? label(others[0]) : t.circle.rest(others.length),
+                amount: money(result.split ? (result.total ?? 0) - myShare : 0, currency),
+              }}
+              bars={!dial && !(result.total && result.error)}
+            />
+            {adjust ? (
+              <View style={styles.adjust}>
+                {dial && me ? (
+                  <View style={styles.circle}>
+                    <SplitDial
+                      size={size}
+                      mine={result.error ? 0 : myShare}
+                      total={result.error ? 0 : (result.total ?? 0)}
+                      restLabel={others.length === 1 ? label(others[0]) : t.circle.rest(others.length)}
+                      currency={currency as CurrencyCode}
+                      enabled={!result.error && Boolean(result.total)}
+                      marks={marks}
+                      preview={(bp) => at(bp).split?.[me.id] ?? 0}
+                      live={live}
+                      onLive={setLive}
+                      onSplit={(bp) => putSplit(dragSplit(draft, result.split!, me.id, bp))}
+                    />
+                  </View>
+                ) : null}
+                <ChipGroup
+                  options={WAYS.map((w) => ({ value: w, label: f.ways[w] }))}
+                  label={f.splitHow}
+                  value={way}
+                  onChange={setWay}
                 />
+                {draft.kind === 'percent' && !draft.items && hasAgreed && !suggested ? (
+                  <Text variant="caption" tone="muted">
+                    {f.agreed}
+                  </Text>
+                ) : null}
+                {(way === 'percent' || way === 'exact') && draft.participants.length > 1 ? (
+                  <Text variant="caption" tone="muted">
+                    {f.restMoves}
+                  </Text>
+                ) : null}
+                {draft.items ? (
+                  <ItemsEditor
+                    items={draft.items}
+                    people={faces.filter((p) => draft.participants.includes(p.id))}
+                    total={result.total}
+                    currency={currency}
+                    onChange={setItems}
+                    onUseSum={fx ? undefined : () => update({ amount: centsToInput(itemsTotal(draft.items ?? [])) })}
+                    noted={!quiet}
+                  />
+                ) : null}
+                <View>
+                  {members
+                    .filter((m) => draft.participants.includes(m.id))
+                    .map((m) => {
+                      const share = shown.split?.[m.id];
+                      return (
+                        <Fragment key={m.id}>
+                          <Rule />
+                          <View style={styles.person}>
+                            <Text style={styles.flex} numberOfLines={1}>
+                              {label(m.id)}
+                            </Text>
+                            {way !== 'equal' && way !== 'items' ? (
+                              <TextField
+                                label={f.perPersonLabel(m.display_name)}
+                                hideLabel
+                                value={draft.values[m.id] ?? ''}
+                                onChangeText={(v) => update(typeShare(draft, m.id, v))}
+                                keyboardType={draft.kind === 'shares' ? 'number-pad' : 'decimal-pad'}
+                                selectTextOnFocus
+                                style={styles.valueInput}
+                              />
+                            ) : null}
+                            <Text variant="amount" style={styles.result}>
+                              {share !== undefined ? formatCents(share, currency) : '—'}
+                            </Text>
+                          </View>
+                        </Fragment>
+                      );
+                    })}
+                  <Rule />
+                </View>
+                {formula ? (
+                  // La cuenta, a la vista: nadie tiene que fiarse de quién pone el céntimo.
+                  <Text variant="caption" tone="muted" style={styles.figures}>
+                    {formula}
+                  </Text>
+                ) : null}
               </View>
-            ))}
-            <Button label={f.onePayer} variant="ghost" onPress={() => update({ payerAmounts: null })} />
-          </Section>
-        ) : (
-          <>
-            <ChipGroup
-              label={f.paidBy}
-              options={members.map((m) => ({ value: m.id, label: label(m.id) }))}
-              value={draft.payerId ?? ''}
-              onChange={(payerId) => update({ payerId })}
-            />
-            {members.length > 1 ? (
-              <Button
-                label={f.severalPayers}
-                variant="ghost"
-                onPress={() =>
-                  update({
-                    payerAmounts: Object.fromEntries(
-                      members.map((m) => [m.id, m.id === draft.payerId && draft.amount ? draft.amount : '']),
-                    ),
-                  })
-                }
-              />
-            ) : null}
-          </>
-        )}
-
-        <Section label={f.split}>
-          <View style={styles.how}>
-            <ChipGroup
-              options={KINDS.map((k) => ({ value: k, label: t.expenses.splitKinds[k] }))}
-              label={f.splitHow}
-              value={draft.kind}
-              onChange={setKind}
-            />
-            {appliedPreset && suggestedMatches ? (
-              <Text variant="caption" tone="primary" accessibilityLiveRegion="polite">
-                {t.planning.presets.applied(appliedPreset)}
-              </Text>
-            ) : suggested && !suggestedMatches ? (
-              <View style={styles.row}>
-                <Text variant="caption" tone="muted" style={styles.flex}>
-                  {t.planning.presets.apply(presetLabel(suggested.values))}
-                </Text>
-                <Button label={t.planning.presets.applyButton} variant="ghost" onPress={applySuggested} />
-              </View>
-            ) : null}
-            {last && !suggested && !sameSplit(last, draft) ? (
-              <View style={styles.row}>
-                <Text variant="caption" tone="muted" style={styles.flex}>
-                  {f.lastTime(draft.description.trim(), lastLabel(last))}
-                </Text>
-                <Button label={f.suggest.use} variant="ghost" onPress={() => update(last)} />
-              </View>
-            ) : null}
-            {draft.kind === 'percent' && hasAgreed && !suggested ? (
-              <Text variant="caption" tone="muted">
-                {f.agreed}
-              </Text>
             ) : null}
           </View>
-          {members.map((m) => {
-            const on = draft.participants.includes(m.id);
-            const share = result.split?.[m.id];
-            return (
-              <Fragment key={m.id}>
-                <Rule />
-                <View style={styles.person}>
-                  <View style={styles.flex}>
-                    <Checkbox label={label(m.id)} checked={on} onChange={(v) => toggle(m.id, v)} />
-                  </View>
-                  {on && draft.kind !== 'equal' ? (
-                    <TextField
-                      label={f.perPersonLabel(m.display_name)}
-                      hideLabel
-                      value={draft.values[m.id] ?? ''}
-                      onChangeText={(v) => update({ values: { ...draft.values, [m.id]: v } })}
-                      keyboardType={draft.kind === 'shares' ? 'number-pad' : 'decimal-pad'}
-                      style={styles.valueInput}
+        ) : null}
+
+        <View>
+          <Rule />
+          <ListRow
+            icon="evento"
+            label={f.fold}
+            hint={more ? undefined : folded}
+            expanded={more}
+            onPress={() => setDetails(!more)}
+          />
+          {more ? (
+            <View style={styles.block}>
+              <View style={styles.gap}>
+                <ChipGroup label={f.date} options={days} value={date} onChange={setDate} />
+                <TextField
+                  label={f.date}
+                  hideLabel
+                  placeholder={f.datePlaceholder}
+                  value={date}
+                  onChangeText={setDate}
+                  keyboardType="numbers-and-punctuation"
+                  error={tried && !spentAt ? f.dateInvalid : null}
+                />
+              </View>
+              {editing ? null : (
+                <View>
+                  <ListRow
+                    icon="recurrente"
+                    label={t.expenses.repeat.toggle}
+                    hint={repeatBlocked ? t.expenses.repeat.blocked[repeatBlocked] : t.expenses.repeat.toggleHint}
+                    value={repeat !== null}
+                    // Encendido se puede apagar siempre, aunque ahora no valga.
+                    disabled={repeatBlocked !== null && repeat === null}
+                    onValueChange={(on) => setRepeat(on ? 'monthly' : null)}
+                  />
+                  {repeat && !repeatBlocked ? (
+                    <RepeatChoice
+                      frequency={repeat}
+                      onChange={setRepeat}
+                      spentAt={spentAt}
+                      fraction={result.total && !result.error ? shareFraction(myShare, result.total) : 0.5}
+                      autoAccept={auto}
+                      converted={fx && result.total ? formatCents(result.total, currency) : null}
                     />
                   ) : null}
-                  <Text variant="amount" tone={on ? 'default' : 'muted'} style={styles.result}>
-                    {on && share !== undefined ? formatCents(share, currency) : '—'}
-                  </Text>
                 </View>
-              </Fragment>
-            );
-          })}
-          <Rule />
-        </Section>
-
-        {editing ? null : (
-          <View style={styles.repeat}>
-            <ListRow
-              icon="recurrente"
-              label={t.expenses.repeat.toggle}
-              hint={repeatBlocked ? t.expenses.repeat.blocked[repeatBlocked] : t.expenses.repeat.toggleHint}
-              value={repeat !== null}
-              // Encendido se puede apagar siempre, aunque ahora no valga.
-              disabled={repeatBlocked !== null && repeat === null}
-              onValueChange={(on) => setRepeat(on ? 'monthly' : null)}
-            />
-            {repeat && !repeatBlocked ? (
-              <RepeatChoice
-                frequency={repeat}
-                onChange={setRepeat}
-                spentAt={spentAt}
-                fraction={result.total && !result.error ? shareFraction(myShare, result.total) : 0.5}
-                autoAccept={auto}
-                converted={fx && result.total ? formatCents(result.total, currency) : null}
-              />
-            ) : null}
-            <Rule />
-          </View>
-        )}
-
-        {!editing && ocrAvailable() ? <ReceiptReadButton onRead={onReceiptRead} /> : null}
-        {scan ? (
-          <ReceiptLines
-            scan={scan}
-            members={members
-              .filter((m) => draft.participants.includes(m.id))
-              .map((m) => ({ id: m.id, name: m.display_name }))}
-            assignment={lineAssign}
-            onAssign={(i, mid) => setLineAssign((prev) => ({ ...prev, [i]: mid }))}
-            onApply={applyLines}
-            attach={attachScan}
-            onAttach={setAttachScan}
-            currency={currency}
-          />
-        ) : null}
-
-        {more ? (
-          <Section label={f.more}>
-            <View style={styles.block}>
-              <Text variant="caption" tone="muted">
-                {f.category}
-              </Text>
-              <View style={styles.categories} accessibilityRole="radiogroup" accessibilityLabel={f.category}>
-                {CATEGORY_IDS.map((c) => {
-                  const selected = draft.category === c;
-                  return (
-                    <Pressable
-                      key={c}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected, selected }}
-                      aria-checked={selected}
-                      accessibilityLabel={t.expenses.categories[c]}
-                      onPress={() => choose(selected ? null : c, childId)}
-                      style={[
-                        styles.category,
-                        {
-                          borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected ? colors.primarySoft : colors.surface,
-                        },
-                      ]}>
-                      <CategoryIcon name={c} color={selected ? colors.primary : colors.text} />
-                      <Text variant="caption" tone={selected ? 'primary' : 'default'} style={styles.categoryName}>
-                        {t.expenses.categories[c]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {children.some((c) => !c.archived_at || c.id === childId) ? (
-                <ChipGroup
-                  label={t.planning.children.label}
-                  options={[
-                    { value: '', label: t.planning.children.nobody },
-                    ...children
-                      .filter((c) => !c.archived_at || c.id === childId)
-                      .map((c) => ({ value: c.id, label: c.name })),
-                  ]}
-                  value={childId ?? ''}
-                  onChange={(v) => choose(draft.category, v || null)}
-                />
-              ) : null}
-
-              <TextField
-                label={f.date}
-                placeholder={f.datePlaceholder}
-                value={date}
-                onChangeText={setDate}
-                keyboardType="numbers-and-punctuation"
-                error={tried && !spentAt ? f.dateInvalid : null}
-              />
-
+              )}
               <Checkbox
                 label={f.fx.toggle}
                 checked={fx !== null}
@@ -1029,15 +1152,14 @@ function ExpenseForm() {
                   placeholder={f.notePlaceholder}
                   value={note}
                   onChangeText={setNote}
-                  maxLength={500}
+                  maxLength={NOTE_MAX}
                   multiline
                 />
               )}
             </View>
-          </Section>
-        ) : (
-          <Button label={f.more} variant="ghost" onPress={() => setDetails(true)} />
-        )}
+          ) : null}
+          <Rule />
+        </View>
 
         <Text variant="caption" tone="muted">
           {[mode, auto ? f.autoNote : f.approvalNote].filter(Boolean).join(' ')}
@@ -1049,9 +1171,6 @@ function ExpenseForm() {
 
 const styles = StyleSheet.create({
   dock: { gap: space.sm },
-  // Pegado a la línea que cierra el reparto: es una fila más de lo que se está decidiendo.
-  repeat: { marginTop: -space.lg },
-  start: { alignSelf: 'flex-start', marginLeft: -space.xl },
   center: { textAlign: 'center' },
   circle: { alignItems: 'center' },
   // Importe y concepto no son campos de un formulario: son el titular del gasto que se está escribiendo.
@@ -1071,30 +1190,28 @@ const styles = StyleSheet.create({
     letterSpacing: -2.6,
     fontVariant: ['tabular-nums'],
   },
+  // En un móvil bajo, «Para quién» tiene que verse sin deslizar.
+  amountShort: { fontSize: 44, lineHeight: 50, minHeight: 52, paddingVertical: 0, letterSpacing: -1.8 },
+  conceptShort: { fontSize: 20, lineHeight: 26, minHeight: 48, paddingVertical: 0 },
+  tight: { gap: space.sm },
+  loose: { gap: space.xl },
   symbol: { fontFamily: fonts.semibold, fontSize: 36, lineHeight: 44 },
-  concept: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, minHeight: 44 },
-  categories: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  category: {
-    minHeight: touchTarget,
-    width: '31%',
-    // Tres por fila; dos en un móvil muy estrecho, para que ningún nombre salga cortado.
-    minWidth: 104,
-    flexGrow: 1,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.xs,
-    alignItems: 'center',
-    gap: space.xs,
+  concept: {
+    fontFamily: fonts.semibold,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.6,
+    minHeight: 56,
+    paddingRight: 56,
   },
-  categoryName: { textAlign: 'center' },
+  who: { gap: space.sm },
+  adjust: { gap: space.lg, paddingTop: space.xl },
+  figures: { fontVariant: ['tabular-nums'] },
   gap: { gap: space.md },
   block: { gap: space.lg, paddingVertical: space.lg },
-  how: { gap: space.md, paddingVertical: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
-  person: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64 },
   flex: { flex: 1 },
-  suggest: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   valueInput: { width: 88, textAlign: 'right' },
   result: { minWidth: 84, textAlign: 'right' },
 });

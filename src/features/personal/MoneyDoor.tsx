@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Chevron, Text } from '@/components/ui';
 import { isoDate } from '@/features/expenses/rules';
 import { monthOf } from '@/features/planning/rules';
 import { t } from '@/i18n';
@@ -44,12 +44,8 @@ export function MoneyDoor() {
       <Text variant="title">{head ?? p.doorTitle}</Text>
       {head ? null : <Text tone="muted">{p.doorHint}</Text>}
       <View style={styles.foot}>
-        <Text variant="bodyStrong" tone="primary">
-          {p.open}
-        </Text>
-        <Text variant="bodyStrong" tone="primary" aria-hidden>
-          ›
-        </Text>
+        <Text variant="bodyStrong">{p.open}</Text>
+        <Chevron color={colors.text} />
       </View>
     </Pressable>
   );
@@ -57,5 +53,5 @@ export function MoneyDoor() {
 
 const styles = StyleSheet.create({
   box: { borderRadius: radius.card, padding: space.xl, gap: space.sm },
-  foot: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: space.sm },
+  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.sm },
 });

@@ -147,7 +147,7 @@ async function look(p, name) {
 
   console.log('\n== Ana apunta a alguien sin cuenta');
   const a = await enter(ana);
-  await a.goto(`${BASE}/grupos/${g}`);
+  await a.goto(`${BASE}/grupos/${g}/mas`);
   await a.getByText('Añadir sin cuenta').filter({ visible: true }).last().click();
   await a.getByLabel('Añadir sin cuenta').last().fill('Marta');
   await button(a, 'Añadir').click();
@@ -166,6 +166,7 @@ async function look(p, name) {
   q(`select private.resolver_denuncia('${ref}', 'bloquear', 'Reincide en los insultos', 'Prueba')`);
   await a.goto(`${BASE}/grupos/${g}`);
   check(await seen(shown(a, 'Contenido retirado')), 've sus cuentas');
+  await a.goto(`${BASE}/grupos/${g}/mas`);
   await a.getByText('Añadir sin cuenta').filter({ visible: true }).last().click();
   await a.getByLabel('Añadir sin cuenta').last().fill('Otra');
   await button(a, 'Añadir').click();

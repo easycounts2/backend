@@ -2,31 +2,69 @@ import { type ComponentRef, type ReactNode, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { Text } from '@/components/ui';
+import { AnimatedAmount, Text } from '@/components/ui';
+import type { CurrencyCode } from '@/domain';
 import type { Expense } from '@/features/expenses/types';
 import { needsMyDecision } from '@/features/expenses/rules';
 import { t } from '@/i18n';
 import { useMoney } from '@/lib/discreet';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
-/** Quiénes, en dos círculos que se tocan: tú en azul, la otra persona en cielo. */
-export function Faces({ names }: { names: readonly string[] }) {
+import { fitFigure } from './fit';
+
+/** Cifra protagonista: entera en una línea y contando hasta su nuevo valor cuando cambia. */
+export function AnimatedFigure({
+  cents,
+  currency,
+  room,
+  color,
+  max,
+}: {
+  cents: number;
+  currency: string;
+  /** Ancho disponible, en puntos. */
+  room: number;
+  color?: string;
+  max?: number;
+}) {
+  const show = useMoney();
+  const size = fitFigure(show(cents, currency), room, max);
+  return (
+    <AnimatedAmount
+      cents={cents}
+      currency={currency as CurrencyCode}
+      variant="hero"
+      figure
+      style={[
+        { fontSize: size, lineHeight: Math.round(size * 1.1), letterSpacing: -size * 0.04 },
+        color ? { color } : null,
+      ]}
+    />
+  );
+}
+
+const FACE = 36;
+/** Quiénes, en círculos que se tocan: tú en azul, las demás personas en cielo. Si no caben, cuántas más. */
+export function Faces({ names, max = 3, size = FACE }: { names: readonly string[]; max?: number; size?: number }) {
   const { colors } = useTheme();
+  const fit = names.length > max ? max - 1 : max;
+  const circles = [...names.slice(0, fit), ...(names.length > max ? [t.groups.card.more(names.length - fit)] : [])];
   return (
     <View style={styles.faces} accessible accessibilityLabel={t.home.people(names.join(', '))}>
-      {names.slice(0, 3).map((name, i) => (
+      {circles.map((name, i) => (
         <View
           key={`${i}${name}`}
           style={[
             styles.face,
+            { width: size, height: size, borderRadius: size / 2 },
             { backgroundColor: i ? colors.barSoft : colors.bar, borderColor: colors.background },
             i ? styles.overlap : null,
           ]}>
           <Text
-            style={[styles.initial, { color: i ? colors.onBarSoft : colors.onBar }]}
+            style={[styles.initial, size < FACE ? styles.small : null, { color: i ? colors.onBarSoft : colors.onBar }]}
             maxFontSizeMultiplier={1}
             numberOfLines={1}>
-            {i === 0 ? name : [...name.trim()][0]?.toUpperCase()}
+            {i === 0 || i >= fit ? name : [...name.trim()][0]?.toUpperCase()}
           </Text>
         </View>
       ))}
@@ -55,7 +93,7 @@ export function TabStrip<K extends string>({
   return (
     <View style={[styles.strip, { borderBottomColor: colors.border }]}>
       <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-        <View accessibilityRole="tablist" style={styles.tabRow}>
+        <View accessibilityRole="tablist" style={[styles.tabRow, tabs.length < 4 ? styles.few : null]}>
           {tabs.map(({ key, label }) => {
             const on = key === open;
             return (
@@ -254,7 +292,8 @@ export function ExpenseLine({
       title={e.description}
       detail={detail}
       amount={amount}
-      side={<Pill label={status} strong={mine} />}
+      // Aceptado es lo normal: solo se marca lo que aún no cuenta.
+      side={e.status === 'accepted' ? null : <Pill label={status} strong={mine} />}
       struck={e.status === 'rejected'}
       label={[e.description, amount, detail, status].join(', ')}
       onPress={onPress}
@@ -262,22 +301,21 @@ export function ExpenseLine({
   );
 }
 
-const FACE = 36;
 const styles = StyleSheet.create({
   faces: { flexDirection: 'row' },
   face: {
-    width: FACE,
-    height: FACE,
-    borderRadius: FACE / 2,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   overlap: { marginLeft: -6 },
   initial: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
+  small: { fontSize: 11, lineHeight: 14 },
   strip: { borderBottomWidth: 1 },
   tabs: { flexGrow: 1 },
   tabRow: { flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', gap: space.sm },
+  // Con dos o tres, juntas a la izquierda: repartidas parecen piezas sueltas.
+  few: { justifyContent: 'flex-start', gap: space.xxl },
   tab: { minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center', paddingTop: space.xs },
   tabName: { textAlign: 'center' },
   under: { height: 3, borderRadius: 2, marginTop: space.sm },

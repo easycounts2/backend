@@ -11,6 +11,7 @@ import { useAttention } from '@/features/ledger/attention';
 import { t } from '@/i18n';
 import { useAppLock } from '@/lib/appLock';
 import { useAuth } from '@/lib/auth';
+import { useDocked } from '@/lib/dock';
 import { peek } from '@/lib/offlineCache';
 import { addingExpense, groupIn, tabFor, withoutBar } from '@/lib/tabFor';
 import { fonts, radius, space, useTheme } from '@/theme';
@@ -92,6 +93,9 @@ function Menu({ side = false }: { side?: boolean }) {
   const { session, isGuest } = useAuth();
   const open = tabFor(path);
   const busy = addingExpense(path);
+  // Con una acción propia de la pantalla, «+» no compite: mismo sitio, en bruma.
+  const calm = useDocked();
+  const ink = calm ? colors.text : colors.onBar;
   // Sin cuenta no se apunta: en vez de un botón que no puede cumplir, no está.
   const add = isGuest ? null : (
     <Pressable
@@ -109,13 +113,13 @@ function Menu({ side = false }: { side?: boolean }) {
       }}
       style={({ pressed }) => [
         styles.plus,
-        { backgroundColor: colors.bar },
+        { backgroundColor: calm ? colors.primarySoft : colors.bar },
         side ? styles.plusSide : { marginTop: -RISE },
         busy ? styles.resting : null,
         pressed ? styles.pressed : null,
       ]}>
       <Svg width={26} height={26} viewBox="0 0 26 26">
-        <Path d="M13 4v18M4 13h18" stroke={colors.onBar} strokeWidth={2.6} strokeLinecap="round" />
+        <Path d="M13 4v18M4 13h18" stroke={ink} strokeWidth={2.6} strokeLinecap="round" />
       </Svg>
     </Pressable>
   );
@@ -163,7 +167,10 @@ function Menu({ side = false }: { side?: boolean }) {
                   pressed ? styles.pressed : null,
                 ]}>
                 <TabIcon name={name} color={color} on={on} dot={dot} />
-                <Text style={[styles.label, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                <Text
+                  style={[styles.label, { color: on ? colors.text : color }]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.3}>
                   {label}
                 </Text>
               </Pressable>

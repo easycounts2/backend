@@ -7,6 +7,7 @@ import { space } from '@/theme';
 import { BarFace } from './BarFace';
 import { LivingMark } from './LivingMark';
 import { useMarkSize } from './useMarkSize';
+import { WordBars } from './WordBars';
 
 interface Side {
   label: string;
@@ -25,11 +26,20 @@ interface Props {
   outline?: string;
 }
 
-/** Símbolo que solo cuenta algo: dos barras, sin gesto ni acción. */
+/** Símbolo que solo cuenta algo, sin gesto ni acción. Con importes, el anillo mide; con palabras, bastan las barras. */
 export function DuoMark({ top, bottom, currency = 'EUR', fraction = 0.5, open = 0, outline }: Props) {
   const money = useMoney();
   const { hidden } = useDiscreet();
   const size = Math.min(useMarkSize(440), 340);
+  if (top.word !== undefined && (outline || bottom.word !== undefined))
+    return (
+      <WordBars
+        open={open > 0.5}
+        outline={outline}
+        top={{ ...top, word: top.word }}
+        bottom={{ ...bottom, word: bottom.word ?? '' }}
+      />
+    );
   const half = (s: Side) => ({
     label: [s.label, s.word ?? money(s.cents ?? 0, currency), s.line].filter(Boolean).join(': '),
     children: <BarFace currency={currency as CurrencyCode} {...s} />,

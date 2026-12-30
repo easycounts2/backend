@@ -82,6 +82,13 @@ async function loseFirst(p, rpc) {
       .catch(() => false)),
     `la pantalla se pone al día y no vuelve a pedirle que acepte (${sentYes()} envío)`,
   );
+  check(
+    (await p
+      .getByText(/Sin conexión/)
+      .filter({ visible: true })
+      .count()) === 0,
+    'y no dice que ha fallado algo que sí se guardó',
+  );
   await p.goto(`${BASE}/grupos/${g}/gasto/${id}`);
   await p.waitForTimeout(2500);
   check(

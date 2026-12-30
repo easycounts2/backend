@@ -125,13 +125,14 @@ export function parseReceipt(text: string): ParsedReceipt {
   return { merchant, totalCents, date: findDate(text), lines };
 }
 
-/** Asignación de una línea: a una persona (id) o compartida entre todos los participantes (null). */
-export type LineAssignment = Record<number, string | null>;
+/** Para quién es cada línea: una persona, varias o todas las del gasto (null). */
+export type LineAssignment = Record<number, string | readonly string[] | null>;
 
 /**
- * Reparto por líneas del tique. Cada línea asignada va entera a su persona; las compartidas y
- * la diferencia con el total (descuentos, redondeos, propinas) se reparten a partes iguales
- * entre los participantes. La suma es siempre exactamente el total.
+ * Reparto por cosas. Cada línea va entera a su persona o a partes iguales entre las suyas; las de todos y
+ * la diferencia con el total (descuentos, redondeos, propinas) se reparten a partes iguales entre los
+ * participantes. La suma es siempre exactamente el total. El céntimo que sobra de una línea va a quien menos
+ * céntimos sueltos lleve, para que no caigan todos en la misma persona.
  */
 export function itemizedSplit(
   totalCents: Cents,
@@ -141,19 +142,30 @@ export function itemizedSplit(
 ): Record<string, Cents> | null {
   if (participants.length === 0 || totalCents <= 0) return null;
   const result: Record<string, Cents> = Object.fromEntries(participants.map((p) => [p, 0]));
+  const loose: Record<string, number> = Object.fromEntries(participants.map((p) => [p, 0]));
   let assigned = 0;
   lines.forEach((line, i) => {
-    const who = assignment[i] ?? null;
-    if (who !== null && who in result) {
-      result[who] += line.amountCents;
-      assigned += line.amountCents;
+    const to = assignment[i] ?? null;
+    if (to === null) return;
+    const who = participants.filter((p) => (typeof to === 'string' ? to === p : to.includes(p)));
+    if (!who.length || who.length === participants.length) return;
+    const members = [...who].sort((a, b) => loose[a] - loose[b]);
+    const parts = splitExpense(line.amountCents, { kind: 'equal', members });
+    const least = Math.min(...members.map((m) => parts[m]));
+    for (const m of members) {
+      result[m] += parts[m];
+      if (parts[m] > least) loose[m] += 1;
     }
+    assigned += line.amountCents;
   });
   const shared = totalCents - assigned;
-  if (shared < 0) return null; // las líneas asignadas superan el total: el tique se leyó mal
+  if (shared < 0) return null; // las líneas asignadas superan el total: el importe o una línea están mal
   if (shared > 0) {
-    const parts = splitExpense(shared, { kind: 'equal', members: participants });
+    const parts = splitExpense(shared, {
+      kind: 'equal',
+      members: [...participants].sort((a, b) => loose[a] - loose[b]),
+    });
     for (const p of participants) result[p] += parts[p];
   }
-  return result;
+  return Object.values(result).some((c) => c < 0) ? null : result;
 }

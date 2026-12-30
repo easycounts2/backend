@@ -1,5 +1,7 @@
 export * from './Amount';
 export * from './Button';
+export * from './Chevron';
+export * from './Headline';
 export * from './Card';
 export * from './Logo';
 export * from './Screen';

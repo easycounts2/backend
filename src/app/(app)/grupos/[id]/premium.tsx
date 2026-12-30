@@ -2,7 +2,6 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Mark } from '@/components/brand';
 import { Button, Card, Notice, Screen, Text } from '@/components/ui';
 import { formatCents } from '@/domain/money';
 import { useGroupBilling } from '@/features/billing/hooks';
@@ -61,7 +60,6 @@ export default function PremiumScreen() {
     <Screen title={p.title}>
       <Stack.Screen options={{ title: p.title }} />
       <View style={styles.hero}>
-        <Mark size={72} fraction={0.5} settle={billing.premium} />
         <Text variant="title" style={styles.center}>
           {p.headline}
         </Text>
