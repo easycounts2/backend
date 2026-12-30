@@ -439,3 +439,9 @@ Sergio pidió la revisión; estas elecciones son de Claude y se deshacen cambian
 - **Tú eres «Tú».** En saldos y paneles nadie lee su nombre en tercera persona: «Marcos te paga».
 - **Actividad no repite:** lo que te toca decidir sale arriba y ya no vuelve a salir en «Lo último apuntado».
 - **La política de privacidad nombra las finanzas personales y las metas.** Sube `CONSENT_VERSION`, no `OLDEST_VALID_VERSION`: nadie tiene que volver a aceptar. Sigue siendo provisional hasta que la vea un abogado.
+
+## Camino al 10, hilo 0 (30/12/2026)
+
+- **Menú: Grupos · Calendario · «+» · Actividad · Yo** (Sergio, 30/12): corrige el «Inicio · Grupos · + · Saldos · Tú» de su propio encargo. Lo previsto para Inicio va en Grupos y los saldos, dentro del grupo: esto último es lectura de Claude.
+- **El céntimo que sobra se decide con el resto en enteros** (`src/domain/split.ts`, Claude). Con decimales, en un empate la app se lo daba a una persona y la base a otra: 0,02 € al 70/10/20 salía 1-0-1 y no 2-0-0. El total siempre cuadraba. Los gastos ya guardados no cambian. Vuelta atrás: revertir ese archivo; `empates.test.ts` se pone en rojo.
+- **Los hilos 1 a 9 comparten la rama `camino-al-10`** y se publican cuando Sergio lo diga. El hilo 0 lleva PR propio porque arregla un fallo y no toca ninguna pantalla (Claude).
