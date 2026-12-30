@@ -14,7 +14,7 @@ Diez hilos en serie, porque casi todos tocan los mismos archivos. Cada uno audit
 
 | Hilo | Qué | Termina cuando | Estado |
 | --- | --- | --- | --- |
-| 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | @@ESTADO@@ |
+| 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | **Cerrado el 30/12** a falta de publicar: PR 95 y `QA.md` |
 | 1 | Arquitectura y simplicidad, con el menú actual | Alguien nuevo entiende la estructura sin tutorial | **Siguiente** |
 | 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | — |
 | 3 | Nuevo gasto y repartos | Gasto habitual en menos de 10 s y reparto exacto | — |
