@@ -54,7 +54,7 @@ export function PeoplePicker({ label, count, action, people, chosen, one = false
   return (
     <View>
       <View style={styles.head}>
-        <Text variant="label">{label}</Text>
+        <Text variant="bodyStrong">{label}</Text>
         {count ? (
           <Text variant="caption" tone="muted" style={styles.count}>
             {count}

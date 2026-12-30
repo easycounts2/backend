@@ -60,6 +60,12 @@ const SHOTS = [
   ['actividad', '/actividad'],
   ['formulario', '/grupos/casa/gasto/nuevo'],
 ];
+/** FOTO=<foto.jpg>: portada de «viaje», como si se hubiera elegido en este dispositivo. */
+const cover = process.env.FOTO
+  ? {
+      [`easycounts.cache.${session.user.id}.portada.viaje`]: `data:image/jpeg;base64,${fs.readFileSync(process.env.FOTO, 'base64')}`,
+    }
+  : {};
 const SIZES = {
   movil: { width: 390, height: 844 },
   bajo: { width: 390, height: 664 },
@@ -89,7 +95,7 @@ async function main() {
           for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
           localStorage.setItem('sb-localhost-auth-token', s);
         },
-        [JSON.stringify(session), bank],
+        [JSON.stringify(session), { ...bank, ...cover }],
       );
       await ctx.addCookies([{ name: 'plato', value: `p-${size}-${name}.${scene}`, url: URL_ }]);
       const page = await ctx.newPage();

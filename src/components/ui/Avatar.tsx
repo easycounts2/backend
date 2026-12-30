@@ -17,7 +17,7 @@ export function Avatar({ uri, name, size = 64 }: { uri?: string | null; name: st
   return (
     <View style={[styles.fallback, shape, { backgroundColor: colors.primarySoft }]} accessibilityLabel={name}>
       {initial ? (
-        <Text variant="title" tone="primary" style={{ fontSize: size * 0.42, lineHeight: size * 0.5 }}>
+        <Text variant="title" style={{ fontSize: size * 0.42, lineHeight: size * 0.5 }}>
           {initial}
         </Text>
       ) : (

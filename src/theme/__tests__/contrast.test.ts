@@ -36,6 +36,7 @@ const PAIRS = [
   ['onHeroMuted', 'hero'],
   ['onHeroBar', 'heroBar'],
   ['primary', 'surface'],
+  ['primary', 'background'],
   ['text', 'tint'],
   ['textMuted', 'tint'],
   ['textMuted', 'primarySoft'],
@@ -51,11 +52,18 @@ describe.each(['light', 'dark'] as const)('contraste en modo %s', (scheme) => {
 describe.each(['light', 'dark'] as const)('las barras del saldo se distinguen en modo %s', (scheme) => {
   // 3:1, lo que pide AA a un gráfico. En oscuro, la de arriba llegó a confundirse con su hueco (30/12).
   it.each([
-    ['heroBar', 'heroTrack'],
     ['heroBar', 'hero'],
     ['balanceLow', 'hero'],
   ] as const)('%s sobre %s', (fg, bg) => {
     expect(contrast(palettes[scheme][fg], palettes[scheme][bg])).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe.each(['light', 'dark'] as const)('portada con foto en modo %s', (scheme) => {
+  it.each(['#FFFFFF', '#808080', '#000000'])('el texto se lee aunque la foto sea %s', (photo) => {
+    const p = palettes[scheme];
+    expect(contrast(p.onHero, over(p.heroVeil, photo))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.balanceLow, over(p.heroVeil, photo))).toBeGreaterThanOrEqual(1.5);
   });
 });
 
@@ -71,7 +79,7 @@ describe('la gama es azul', () => {
   };
   it.each(['light', 'dark'] as const)('%s: solo los errores y el amarillo de «debes» salen del azul', (scheme) => {
     for (const [name, value] of Object.entries(palettes[scheme])) {
-      if (name.startsWith('danger') || name === 'overlay' || name === 'owe') continue;
+      if (name.startsWith('danger') || name === 'overlay' || name === 'heroVeil' || name === 'owe') continue;
       const h = hue(value);
       if (h !== null) expect({ name, blue: h > 200 && h < 230 }).toEqual({ name, blue: true });
     }
@@ -100,6 +108,6 @@ describe.each(['light', 'dark'] as const)('cristal de la puerta en modo %s', (sc
   const p = palettes[scheme];
   const g = glass[scheme];
   it('el texto cumple AA sobre el fondo vacío', () => {
-    expect(contrast(p.primary, over(g.pane, p.background))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.text, over(g.pane, p.background))).toBeGreaterThanOrEqual(4.5);
   });
 });

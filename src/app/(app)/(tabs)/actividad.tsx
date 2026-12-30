@@ -3,7 +3,6 @@ import { Fragment, useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Mark } from '@/components/brand';
 import { EmptyState } from '@/components/EmptyState';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { Button, ListRow, MotionItem, Notice, Rule, Section, SkeletonList, Text } from '@/components/ui';
@@ -113,8 +112,6 @@ export default function Activity() {
           <Text variant="display" accessibilityRole="header" style={styles.flex}>
             {toDecide.length ? a.toDecide(toDecide.length) : a.title}
           </Text>
-          {/* Abierto mientras algo te espera; entero cuando no. */}
-          <Mark size={76} apart={toDecide.length ? 0.8 : 0} />
         </View>
         <Notice message={error} />
         {error ? <Button label={t.common.retry} variant="secondary" onPress={() => void load()} /> : null}

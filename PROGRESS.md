@@ -12,18 +12,18 @@ Diez hilos en serie, porque casi todos tocan los mismos archivos. Cada uno audit
 
 **Menú (Sergio, 30/12, corrige su propio encargo):** Grupos · Calendario · «+» · Actividad · Yo. Es el publicado. No hay pestañas Inicio ni Saldos: lo previsto para Inicio (saldo neto, por aceptar, próximo recibo) va en Grupos, y los saldos, dentro de cada grupo (lectura de Claude, Sergio puede cambiarla).
 
-| Hilo | Qué | Termina cuando | Estado |
-| --- | --- | --- | --- |
-| 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | **Cerrado y publicado el 30/12** (PR 95, `dc21622`) |
-| 1 | Arquitectura y simplicidad, con el menú actual | Alguien nuevo entiende la estructura sin tutorial | **Construido el 30/12**, sin publicar. Pestañas iguales, un «Más» y un calendario: `DISENO.md` 0.2 y `QA.md`. Falta la prueba con una persona ajena |
-| 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta medir los 3 s con una persona ajena y un móvil real |
-| 3 | Nuevo gasto y repartos | Gasto habitual en menos de 10 s y reparto exacto | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta cronometrar los 10 s con una persona y un móvil real |
-| 4 | Sistema de diseño | Ninguna pantalla por debajo de 9 | **Siguiente** |
-| 5 | Paridad con Tricount y reclamaciones | Tabla verificada función a función | — |
-| 6 | Entrada, invitación y crecimiento sano | Invitado dentro y con un gasto añadido, sin cuenta ni ayuda | — |
-| 7 | Confianza, coparentalidad y prueba | Pruebas negativas de permisos en verde y exportación completa | — |
-| 8 | Monetización sin trampas | Nadie paga por algo que no ha visto funcionar | — |
-| 9 | QA, accesibilidad y cierre | Todos los criterios medidos, con una persona ajena | — |
+| Hilo | Qué                                                                                     | Termina cuando                                                | Estado                                                                                                                                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Guardarraíles y línea base                                                              | Línea base capturada y pruebas de protección en verde         | **Cerrado y publicado el 30/12** (PR 95, `dc21622`)                                                                                                                                                                                     |
+| 1    | Arquitectura y simplicidad, con el menú actual                                          | Alguien nuevo entiende la estructura sin tutorial             | **Construido el 30/12**, sin publicar. Pestañas iguales, un «Más» y un calendario: `DISENO.md` 0.2 y `QA.md`. Falta la prueba con una persona ajena                                                                                     |
+| 2    | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia                 | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta medir los 3 s con una persona ajena y un móvil real                                                                                             |
+| 3    | Nuevo gasto y repartos                                                                  | Gasto habitual en menos de 10 s y reparto exacto              | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta cronometrar los 10 s con una persona y un móvil real                                                                                            |
+| 4    | Sistema de diseño                                                                       | Ninguna pantalla por debajo de 9                              | **Construido el 30/12**, sin publicar. `DISENO.md` 0.1 y 0.2, `DECISIONS.md` y `QA.md`. Falta que una persona ajena señale lo tocable y verlo en un móvil real. La foto pide compilar de nuevo Android e iOS (`expo-image-manipulator`) |
+| 5    | Paridad con Tricount y reclamaciones                                                    | Tabla verificada función a función                            | **Siguiente.** Candidata: compartir la portada con el grupo (migración)                                                                                                                                                                 |
+| 6    | Entrada, invitación y crecimiento sano                                                  | Invitado dentro y con un gasto añadido, sin cuenta ni ayuda   | —                                                                                                                                                                                                                                       |
+| 7    | Confianza, coparentalidad y prueba                                                      | Pruebas negativas de permisos en verde y exportación completa | —                                                                                                                                                                                                                                       |
+| 8    | Monetización sin trampas                                                                | Nadie paga por algo que no ha visto funcionar                 | —                                                                                                                                                                                                                                       |
+| 9    | QA, accesibilidad y cierre                                                              | Todos los criterios medidos, con una persona ajena            | —                                                                                                                                                                                                                                       |
 
 ### Línea base (30/12, código publicado `6a5fa17`, datos inventados)
 
@@ -168,4 +168,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Camino al 10: hilo 4, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.
+Camino al 10: hilo 5, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.

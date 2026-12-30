@@ -86,7 +86,7 @@ export default function SignUp() {
 
   return (
     <Screen>
-      <FormHead title={t.auth.signUp.title} left={missing / 4} circleRef={head} />
+      <FormHead mark title={t.auth.signUp.title} left={missing / 4} circleRef={head} />
       <SocialSignIn onError={setError} />
       <View style={styles.form}>
         <TextField

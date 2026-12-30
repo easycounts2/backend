@@ -8,7 +8,6 @@ import { t } from '@/i18n';
 import { useMotionAllowed } from '@/lib/motion';
 import { flightSpring, glass, useTheme } from '@/theme';
 
-import { Mark } from './brand';
 import { Button } from './ui';
 
 /** Lo justo para ver levantarse el botón antes de cambiar de pantalla. */
@@ -53,16 +52,10 @@ export function MovementsDoor({ group }: { group?: string }) {
         <Button
           label={m.title}
           accessibilityLabel={`${m.title}. ${BANK_READY ? m.door.bank : m.door.sample}`}
-          tint={{ bg: g.pane, fg: colors.primary, border: g.edge }}
+          tint={{ bg: g.pane, fg: colors.text, border: g.edge }}
           onPress={enter}
         />
       </Animated.View>
     </View>
   );
-}
-
-/** El símbolo de «Movimientos»: al entrar, sus barras llegan y se alinean. La de abajo, apagada: solo lo ves tú. */
-export function MovementsMark() {
-  const { colors } = useTheme();
-  return <Mark size={76} low={colors.border} settle />;
 }

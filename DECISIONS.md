@@ -485,3 +485,16 @@ Encargo de Sergio; las elecciones son de Claude. Se deshace revirtiendo el commi
 - **La categoría propuesta va con borde discontinuo:** es una propuesta, se cambia con un toque.
 - **El error sale junto a «Guardar»,** no dentro de un pliegue cerrado.
 - **Descartar o deshacer algo que se está enviando espera al resultado** (`removeQueued`). Si ya llegó, se dice; no se da por deshecho.
+
+## Camino al 10, hilo 4: sistema de diseño (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude. Se deshace revirtiendo el commit: sin migraciones.
+
+- **Los botones pasan de noche a azul vivo.** Lo pide el encargo («azul vivo como único acento funcional»). Noche queda para el anillo y el panel héroe.
+- **La portada con foto solo vive en este dispositivo,** y lo dice. Compartirla pide un sitio donde guardarla, permisos y moderación, o sea una migración: candidata para el hilo 5. Se borra al cerrar sesión y se redibuja sin los datos de ubicación.
+- **El estado del grupo deja de ser una píldora** en la tarjeta (el hilo 2 la puso por encargo): junto a «Saldar» parecía otro botón, y la prueba de este hilo es que nadie dude de qué se toca. La flecha de «Saldar ↗» se queda: la escribió Sergio.
+- **Cada tarjeta lleva la «C» con sus cuentas reales.** Sustituye al logo con una barra corrida del 29/12, pero conserva sus colores, amarillo incluido, y su sentido.
+- **El «+» se apaga cuando la pantalla ya tiene su botón.** Sigue funcionando.
+- **Fuera los símbolos que no medían nada:** cabeceras de Informe, Reglas, Estadísticas, Movimientos, Premium, Acuerdo sin propuesta y Borrar cuenta. Donde se cuenta algo con palabras quedan dos líneas finas.
+- **Nuevo grupo pliega divisa, permisos y código.** Lo que está plegado se dice en una línea.
+- **Dependencias nuevas:** `@expo-google-fonts/newsreader` (una letra, solo en la entrada) y `expo-image-manipulator`, que es módulo nativo: la próxima versión de Android e iOS hay que compilarla entera.

@@ -42,6 +42,7 @@ import { categoryLabel } from '@/features/expenses/categories';
 import { useExpense, useMyReceipts } from '@/features/expenses/hooks';
 import { canManageExpense, decisionLanded, formatDateEs, isoDate, needsMyDecision } from '@/features/expenses/rules';
 import type { Expense } from '@/features/expenses/types';
+import { ReceiptPreview } from '@/features/expenses/ReceiptPreview';
 import { RepeatSection } from '@/features/expenses/RepeatSection';
 import { useRepeat } from '@/features/expenses/useRepeat';
 import { CalmWritingHelp } from '@/features/expenses/CalmWritingHelp';
@@ -68,11 +69,13 @@ export default function ExpenseDetail() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId: string }>();
   const { session, isGuest } = useAuth();
   const userId = session?.user.id ?? null;
-  const size = useMarkSize(500);
+  const full = useMarkSize(500);
   const wide = useWide();
   const { data: group, loading: groupLoading, error: groupError, reload: reloadGroup } = useGroup(id);
   const { on: quiet } = useNoMessages(id);
   const { data: expense, loading, error, reload } = useExpense(expenseId);
+  // Con recibo, el símbolo cede sitio: la foto se ve antes de decidir, sin bajar.
+  const size = expense?.receipt_path ? Math.min(full, 268) : full;
   const channel = useReportChannel();
   const { rule: repeats, reload: reloadRule } = useRepeat(expense);
   const [mode, setMode] = useState<'idle' | 'reject' | 'delete' | 'ask' | 'answer' | 'dispute'>('idle');
@@ -398,6 +401,9 @@ export default function ExpenseDetail() {
                   ) : null}
                 </View>
                 {wide ? decision : null}
+                {expense.receipt_path ? (
+                  <ReceiptPreview path={expense.receipt_path} onOpen={() => void openReceipt(expense.receipt_path!)} />
+                ) : null}
                 {deciding && myApproval?.decision !== 'info' ? (
                   <Button label={d.askInfo} variant="ghost" onPress={() => setMode('ask')} />
                 ) : null}
@@ -476,12 +482,8 @@ export default function ExpenseDetail() {
 
         <Section label={r.title}>
           {expense.note ? <Text style={styles.message}>{expense.note}</Text> : null}
-          {expense.receipt_path ? (
-            <>
-              <ListRow icon="ticket" label={r.view} onPress={() => openReceipt(expense.receipt_path!)} />
-              <Rule />
-            </>
-          ) : !writer ? (
+          {/* El tique va arriba, junto a la decisión: aquí, lo que se puede hacer con él. */}
+          {!expense.receipt_path && !writer ? (
             <Text tone="muted" style={styles.message}>
               {r.none}
             </Text>

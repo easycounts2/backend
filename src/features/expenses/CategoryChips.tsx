@@ -47,9 +47,7 @@ export function CategoryChips({ value, hint, onChange }: Props) {
           },
         ]}>
         <CategoryIcon name={c} size={20} color={on || asks ? colors.primary : colors.textMuted} />
-        <Text variant="bodyStrong" tone={on || asks ? 'primary' : 'default'}>
-          {asks ? `¿${categoryLabel(c)}?` : categoryLabel(c)}
-        </Text>
+        <Text variant="bodyStrong">{asks ? `¿${categoryLabel(c)}?` : categoryLabel(c)}</Text>
       </Pressable>
     );
   });

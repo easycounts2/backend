@@ -29,6 +29,7 @@ export default function NewGroup() {
   const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [approval, setApproval] = useState<boolean | null>(null);
   const [code, setCode] = useState('');
+  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requiresApproval = approval ?? kind === 'coparentalidad';
@@ -79,31 +80,48 @@ export default function NewGroup() {
         maxLength={60}
         returnKeyType="done"
       />
-      <ChipGroup
-        label={t.groups.new.currency}
-        options={currencies.map((c) => ({ value: c, label: c }))}
-        value={currency}
-        onChange={setCurrency}
-      />
-      <ListRow
-        label={t.groups.new.approval}
-        hint={t.groups.new.approvalHint}
-        value={requiresApproval}
-        onValueChange={setApproval}
-      />
       {preset?.split === 'percent' ? <Notice tone="info" message={t.onboarding.percentLater} /> : null}
-      <TextField
-        label={t.premium.codeLabel}
-        value={code}
-        onChangeText={setCode}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={12}
-      />
       <Notice message={error} />
       <Button label={t.groups.new.submit} loading={busy} onPress={submit} />
+      {/* Con lo propuesto basta: esto se abre solo si hace falta cambiarlo. */}
+      <View>
+        <ListRow
+          label={t.groups.new.fold}
+          hint={
+            more
+              ? undefined
+              : [currency, requiresApproval ? t.groups.new.approvalOn : t.groups.new.approvalOff].join(' · ')
+          }
+          expanded={more}
+          onPress={() => setMore(!more)}
+        />
+        {more ? (
+          <View style={styles.more}>
+            <ChipGroup
+              label={t.groups.new.currency}
+              options={currencies.map((c) => ({ value: c, label: c }))}
+              value={currency}
+              onChange={setCurrency}
+            />
+            <ListRow
+              label={t.groups.new.approval}
+              hint={t.groups.new.approvalHint}
+              value={requiresApproval}
+              onValueChange={setApproval}
+            />
+            <TextField
+              label={t.premium.codeLabel}
+              value={code}
+              onChangeText={setCode}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={12}
+            />
+          </View>
+        ) : null}
+      </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ kind: { gap: space.xs } });
+const styles = StyleSheet.create({ kind: { gap: space.xs }, more: { gap: space.lg, paddingTop: space.sm } });

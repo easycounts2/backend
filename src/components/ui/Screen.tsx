@@ -14,6 +14,7 @@ import { type NativeScrollEvent, type NativeSyntheticEvent, Platform, StyleSheet
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useDock } from '@/lib/dock';
 import { useMotionAllowed } from '@/lib/motion';
 import { motion, space, useTheme } from '@/theme';
 
@@ -57,6 +58,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const [past, setPast] = useState(false);
   const appear = useAppear();
+  useDock(Boolean(dock));
   const ok = useMotionAllowed();
   const scroller = useRef<Animated.ScrollView>(null);
   const frame = useRef<ComponentRef<typeof View>>(null);

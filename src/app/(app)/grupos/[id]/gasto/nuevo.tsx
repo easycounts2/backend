@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, type TextInput, View } from 'react-native';
+import { StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
 
 import { GuestBanner } from '@/components/GuestBanner';
 import { shareFraction, useMarkSize } from '@/components/brand';
@@ -141,6 +141,7 @@ function ExpenseForm() {
   const [adjusting, setAdjusting] = useState<boolean | null>(null);
   const [live, setLive] = useState<number | null>(null);
   const size = Math.min(useMarkSize(470), 288);
+  const short = useWindowDimensions().height < 700;
   /** Pagado en otra divisa: importe y tipo como texto, fecha y origen del tipo. null = divisa del grupo. */
   const [fx, setFx] = useState<{
     currency: string;
@@ -754,7 +755,7 @@ function ExpenseForm() {
       <Stack.Screen options={{ title: editing ? f.titleEdit : f.titleNew }} />
       <Columns
         lead={
-          <>
+          <View style={short ? styles.tight : styles.loose}>
             {pick && writable.length > 1 ? (
               <View>
                 <ListRow
@@ -788,7 +789,7 @@ function ExpenseForm() {
                 returnKeyType="next"
                 onSubmitEditing={() => concept.current?.focus()}
                 error={tried && result.total === null ? f.errors.amount : null}
-                style={[styles.bare, styles.amount]}
+                style={[styles.bare, styles.amount, short ? styles.amountShort : null]}
                 // Con otra divisa el importe del grupo se calcula: no se escribe a mano.
                 editable={fx === null}
                 autoFocus={!editing}
@@ -810,7 +811,7 @@ function ExpenseForm() {
                 onChangeText={(description) => update({ description })}
                 maxLength={120}
                 error={descriptionError}
-                style={[styles.bare, styles.concept]}
+                style={[styles.bare, styles.concept, short ? styles.conceptShort : null]}
               />
             </View>
             <ReceiptPanel photo={photo} onRead={onReceiptRead} onLines={editing ? undefined : splitLines} />
@@ -896,7 +897,7 @@ function ExpenseForm() {
                 />
               </View>
             ) : null}
-          </>
+          </View>
         }>
         {editing ? (
           <Notice tone="info" message={repeats ? `${f.editWarning} ${t.expenses.repeat.editNote}` : f.editWarning} />
@@ -1189,6 +1190,11 @@ const styles = StyleSheet.create({
     letterSpacing: -2.6,
     fontVariant: ['tabular-nums'],
   },
+  // En un móvil bajo, «Para quién» tiene que verse sin deslizar.
+  amountShort: { fontSize: 44, lineHeight: 50, minHeight: 52, paddingVertical: 0, letterSpacing: -1.8 },
+  conceptShort: { fontSize: 20, lineHeight: 26, minHeight: 48, paddingVertical: 0 },
+  tight: { gap: space.sm },
+  loose: { gap: space.xl },
   symbol: { fontFamily: fonts.semibold, fontSize: 36, lineHeight: 44 },
   concept: {
     fontFamily: fonts.semibold,

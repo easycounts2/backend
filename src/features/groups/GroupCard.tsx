@@ -1,8 +1,8 @@
+import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { balanceMark, Mark } from '@/components/brand';
 import { Text, useWide } from '@/components/ui';
 import { isoDate } from '@/features/expenses/rules';
 import { AnimatedFigure, Faces } from '@/features/home/parts';
@@ -12,6 +12,8 @@ import { t } from '@/i18n';
 import { useDiscreet, useMoney } from '@/lib/discreet';
 import { fonts, radius, space, touchTarget, useTheme } from '@/theme';
 
+import { CardMark } from './CardMark';
+import { useCover } from './cover';
 import { activeMembers, canWrite, myMember } from './rules';
 import type { Group } from './types';
 
@@ -43,9 +45,12 @@ export function cardStatus(group: Pick<Group, 'kind'>, state: GroupState | undef
   return [now, count].filter((x) => x !== null);
 }
 
+const EVEN = { put: 0, due: 0 };
+
 /** Un grupo en la lista: cómo estás, en grande, y lo que toca. Con el fondo más vivo, si te toca a ti. */
 export function GroupCard({ group, state, userId }: { group: Group; state?: GroupState; userId?: string }) {
   const show = useMoney();
+  const { uri: cover } = useCover(group.id);
   const { hidden } = useDiscreet();
   const { colors } = useTheme();
   const wide = useWide();
@@ -81,21 +86,11 @@ export function GroupCard({ group, state, userId }: { group: Group; state?: Grou
     ? [c.total(whole(money(state.total))), c.last(state.last.what, dayWords(state.last.date, isoDate()).toLowerCase())]
     : [];
   const urgent = step?.kind === 'decide' || (step?.kind === 'settle' && step.iPay);
-  // Sin saldo que enseñar, el estado acompaña a la acción en vez de dejar un hueco.
-  const aside = net === 0 && Boolean(action);
-  const pills = status.length ? (
-    <View style={styles.pills}>
-      {status.map((x) => (
-        <View key={x} style={[styles.pill, { borderColor: colors.textMuted }]}>
-          <Text style={styles.pillText} maxFontSizeMultiplier={1.5}>
-            {x}
-          </Text>
-        </View>
-      ))}
-    </View>
-  ) : null;
-  // Lo que ocupa la píldora de al lado, con su aire.
-  const room = (wide ? 520 : Math.min(screen, 560) - 2 * space.xl) - 2 * space.lg - (action ? 132 : 0);
+  // Con los importes ocultos, el largo de las barras también hablaría: las dos iguales.
+  const lengths = hidden || !state ? EVEN : (state.meter ?? EVEN);
+  const d = screen < 360 ? 60 : 76;
+  const mark = d * 1.25;
+  const room = (wide ? 520 : Math.min(screen, 560) - 2 * space.xl) - 2 * space.lg - mark - space.md;
   return (
     <View style={[styles.card, { backgroundColor: urgent ? colors.tint : colors.primarySoft }]}>
       <Pressable
@@ -106,50 +101,53 @@ export function GroupCard({ group, state, userId }: { group: Group; state?: Grou
         onPress={() => router.push({ pathname: '/grupos/[id]', params: { id: group.id } })}
         style={({ pressed }) => [
           StyleSheet.absoluteFill,
-          styles.cover,
+          styles.press,
           pressed ? { backgroundColor: colors.overlay } : null,
         ]}
       />
-      <View style={styles.through} aria-hidden importantForAccessibility="no-hide-descendants">
-        <View style={styles.row}>
-          <Mark size={44} {...balanceMark(hidden ? 0 : net, colors)} />
-          <View style={styles.flex}>
-            <Text style={styles.name} numberOfLines={2}>
-              {group.name}
-            </Text>
-            <Text variant="caption" tone="muted" numberOfLines={2}>
-              {about}
-            </Text>
-          </View>
-          {me ? <Faces names={[t.groups.you, ...others.map((m) => m.display_name)]} size={28} /> : null}
-        </View>
-      </View>
-      {state && net !== 0 ? (
-        <View style={styles.middle}>
-          <View style={[styles.flex, styles.through]} aria-hidden importantForAccessibility="no-hide-descendants">
-            <Text variant="bodyStrong" numberOfLines={1}>
-              {side}
-            </Text>
-            <AnimatedFigure cents={Math.abs(net)} currency={group.currency} room={room} max={34} />
-          </View>
-          {action ? <Go {...action} name={group.name} /> : null}
-        </View>
-      ) : action ? (
-        <View style={styles.middle}>
-          <View style={[styles.flex, styles.through]} aria-hidden importantForAccessibility="no-hide-descendants">
-            {pills}
-          </View>
-          <Go {...action} name={group.name} />
+      {cover ? (
+        <View style={styles.through} aria-hidden importantForAccessibility="no-hide-descendants">
+          <Image source={{ uri: cover }} style={styles.cover} contentFit="cover" transition={150} />
         </View>
       ) : null}
-      {(status.length && !aside) || facts.length ? (
-        <View style={[styles.through, styles.foot]} aria-hidden importantForAccessibility="no-hide-descendants">
-          {aside ? null : pills}
-          {facts.length ? (
-            <Text variant="caption" tone="muted" numberOfLines={2}>
-              {facts.join(' · ')}
+      <View style={[styles.through, styles.row]} aria-hidden importantForAccessibility="no-hide-descendants">
+        <CardMark d={d} width={mark} {...lengths} />
+        <View style={styles.flex}>
+          <View style={styles.head}>
+            <Text style={[styles.name, styles.flex]} numberOfLines={2}>
+              {group.name}
             </Text>
+            {me ? <Faces names={[t.groups.you, ...others.map((m) => m.display_name)]} size={28} /> : null}
+          </View>
+          <Text variant="caption" tone="muted" numberOfLines={2}>
+            {about}
+          </Text>
+          {state && net !== 0 ? (
+            <View style={styles.sum}>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {side}
+              </Text>
+              <AnimatedFigure cents={Math.abs(net)} currency={group.currency} room={room} max={34} />
+            </View>
           ) : null}
+        </View>
+      </View>
+      {status.length || facts.length || action ? (
+        <View style={styles.foot}>
+          <View style={[styles.flex, styles.through]} aria-hidden importantForAccessibility="no-hide-descendants">
+            {/* En qué punto está, como texto: con forma de píldora parecía que se podía tocar. */}
+            {status.map((x) => (
+              <Text key={x} style={styles.state} numberOfLines={1}>
+                {x}
+              </Text>
+            ))}
+            {facts.map((x) => (
+              <Text key={x} variant="caption" tone="muted" numberOfLines={1}>
+                {x}
+              </Text>
+            ))}
+          </View>
+          {action ? <Go {...action} name={group.name} /> : null}
         </View>
       ) : null}
     </View>
@@ -182,19 +180,19 @@ function Go({ label, href, name }: { label: string; href: Href; name: string }) 
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.panel, padding: space.lg, gap: space.md },
-  cover: { borderRadius: radius.panel },
+  card: { borderRadius: radius.panel, padding: space.lg, gap: space.md, overflow: 'hidden' },
+  press: { borderRadius: radius.panel },
   // El toque pasa a la tarjeta, que es una sola zona.
   through: { pointerEvents: 'none' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  middle: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md, pointerEvents: 'box-none' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  sum: { marginTop: space.sm },
   flex: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.4 },
-  foot: { gap: space.sm },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  // El estado, solo contorno: lo relleno es lo que se toca.
-  pill: { borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 2 },
-  pillText: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
+  foot: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md, pointerEvents: 'box-none' },
+  state: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
+  // La foto ocupa el ancho de la tarjeta, sin velo: aquí es la protagonista.
+  cover: { height: 132, marginTop: -space.lg, marginHorizontal: -space.lg },
   go: {
     flexDirection: 'row',
     alignItems: 'center',

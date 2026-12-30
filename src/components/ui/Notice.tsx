@@ -13,7 +13,7 @@ export function Notice({ message, tone = 'danger' }: { message?: string | null; 
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
       style={[styles.box, { backgroundColor: tone === 'danger' ? colors.dangerSoft : colors.primarySoft }]}>
-      <Text tone={tone === 'danger' ? 'danger' : 'primary'}>{message}</Text>
+      <Text tone={tone === 'danger' ? 'danger' : 'default'}>{message}</Text>
     </View>
   );
 }

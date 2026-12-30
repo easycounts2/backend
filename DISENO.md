@@ -14,19 +14,19 @@ iguales dentro, el «=». El color lo pidió Sergio el 27/12: azules, no verdes.
 
 ### 0.1 Color y letra
 
-| Nombre | Valor | Dónde |
-| --- | --- | --- |
-| Noche | `#113A78` | Anillo, acciones, icono, película |
-| Azul | `#0D6AD7` | Barras: lo que ya cuenta |
-| Cielo | `#97C9FD` | Lo que espera. En oscuro, las barras y las acciones |
-| Bruma | `#DCE9FA` | Superficies tranquilas |
-| Tinta | `#111B2E` | Texto |
-| Papel | `#F6F9FD` | Fondo |
-| Saldo, arriba (`balanceTop`) | `#97C9FD` (cielo) | Barra de arriba del símbolo en «Tus grupos», si te deben |
-| Saldo, abajo (`balanceLow`) | `#4A97EE` | Barra de abajo si te deben; barra de arriba si debes |
-| Debes (`owe`) | `#FFE08A`; en oscuro `#FBE3A0` | Barra de abajo, si debes |
+| Nombre                       | Valor                          | Dónde                                                                           |
+| ---------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
+| Noche                        | `#113A78`                      | Anillo, icono, película y el panel héroe de cada grupo. No es color de botón    |
+| Azul                         | `#0D6AD7`                      | El único acento: botones, enlaces, lo elegido, y las barras de lo que ya cuenta |
+| Cielo                        | `#97C9FD`                      | Lo que espera. En oscuro, las barras y las acciones                             |
+| Bruma                        | `#DCE9FA`                      | Superficies tranquilas                                                          |
+| Tinta                        | `#111B2E`                      | Texto                                                                           |
+| Papel                        | `#F6F9FD`                      | Fondo                                                                           |
+| Saldo, arriba (`balanceTop`) | `#97C9FD` (cielo)              | Barra de abajo de la tarjeta en «Tus grupos», si te deben                       |
+| Saldo, abajo (`balanceLow`)  | `#4A97EE`                      | Barra de arriba de la tarjeta, si te deben o si debes                           |
+| Debes (`owe`)                | `#FFE08A`; en oscuro `#FBE3A0` | Barra de abajo, si debes                                                        |
 
-Un solo tono, sin degradados ni segundo acento, salvo el amarillo pastel de «debes» (Sergio, 29/12), que nunca van solos: la barra también se corre y la fila lo dice con palabras. Rojo solo para errores. Letra: Onest, la misma del nombre en el logo, que va
+Un solo tono, sin degradados ni segundo acento, salvo el amarillo pastel de «debes» (Sergio, 29/12), que nunca van solos: la barra también es la larga y la fila lo dice con palabras. Rojo solo para errores. **Serif itálica** (Newsreader, `Headline`): una sola palabra del titular, solo en la entrada (bienvenida y primer grupo). Nunca en cifras, listas ni pantallas de uso. Letra: Onest, la misma del nombre en el logo, que va
 trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro y oscuro y que la gama siga siendo azul.
 
 ### 0.2 El símbolo es la interfaz
@@ -43,7 +43,7 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 | La de abajo guardada, con su contorno | Modo discreto. Los largos se igualan para no delatar importes |
 | Gris | Ya no cuenta |
 
-- En «Tus grupos» el símbolo solo dice tu saldo (`balanceMark`): a cero, el logo; te deben, la de arriba corrida y las dos en azul pastel; debes, la de abajo corrida y en amarillo pastel, junto al azul de `balanceLow`.
+- En «Tus grupos» cada tarjeta lleva su propia «C» (`CardMark`), con el largo real de lo que has puesto y lo que te toca: no hay dos iguales. A cero, el «=» del logo; te deben, la larga es la de arriba, en dos azules pastel; debes, la larga es la de abajo, en amarillo pastel.
 - Icono de Actividad: una campana (diseño de Sergio del 29/12, que sustituye a las dos flechas). Con aviso, un punto azul.
 - **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Mi dinero, «+», Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
 - **«+»**: círculo azul que asoma 14 px sobre la línea del menú; en escritorio, arriba del lateral. Dentro de un grupo apunta ahí; fuera, en el último usado, a la vista y cambiable. Sin cuenta no está. Apuntando ya un gasto, descansa.
@@ -52,8 +52,8 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
   2. **Lo demás, tras «Más»** (`grupos/[id]/mas`), píldora arriba a la derecha: personas e invitar; cerrar cuentas (saldos, pago, repaso, exportar, informe); mirar con calma (hijos, día a día, en qué se va o estadísticas, presupuesto, metas), y el grupo (importar, pase, ajustes). Filas de una línea; la segunda solo si trae un dato vivo.
   3. **Ajustes del grupo:** solo lo que se configura. No lleva a otras pantallas del grupo.
 - **Portada** (pestaña Gastos; hilo 2, 30/12), de arriba abajo:
-  1. **Panel noche** (`Hero`), el único foco: frase («Alex te debe», «Te toca pasarle a Bruno», «Quedáis en paz»), cifra de hasta 56 px que se ajusta al hueco, cuánto es de cada persona si son varias, y el medidor. Sin datos leídos no se afirma nada: sale el hueco.
-  2. **Medidor:** las dos barras de la «C». Arriba «Has puesto» (gastos y pagos), abajo «Te toca». Su diferencia es siempre tu saldo (`meterOf`); al saldar miden lo mismo y toman el mismo azul: «=». Se deslizan solo con `transform`. Con importes ocultos se igualan para no delatar nada.
+  1. **Panel noche** (`Hero`), el único foco: frase («Alex te debe», «Te toca pasarle a Bruno», «Quedáis en paz»), cifra de hasta 56 px que se ajusta al hueco y el medidor. Si hay foto de portada, va detrás con un velo azul (`heroVeil`) que mantiene el contraste AA. Sin datos leídos no se afirma nada: sale el hueco.
+  2. **Medidor** (`HeroMark`): el anillo de la «C» con las dos barras saliendo por su boca hasta el borde del panel. Tocarlas abre «Por qué». Arriba «Has puesto» (gastos y pagos), abajo «Te toca». Su diferencia es siempre tu saldo (`meterOf`); al saldar miden lo mismo y toman el mismo azul: «=». Se deslizan solo con `transform`. Con importes ocultos se igualan para no delatar nada.
   3. **Saldar e Invitar**, siempre en el panel. En coparentalidad, «Registrar pago». Con varias personas, Saldar lleva a elegir a quién. Invitar solo lo ve quien puede invitar.
   4. **«Por qué»** abre ahí mismo una barra por persona, quién paga a quién y «Ver gasto a gasto».
   5. **Filas** (`Signals`): lo que espera tu decisión, en bruma, y como mucho dos propias del tipo. Una fila sin nada que decir no sale.
@@ -63,7 +63,11 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
   - Al abrir un pliegue, sube al principio de la pantalla (`useBringUp`): lo abierto nunca queda bajo la barra.
   - La cuenta del reparto se escribe entera, con el céntimo que sobra y a quién le toca.
 - **Tus grupos** (`Overview`, `GroupCard`): «En total, te deben» con su cifra, por aceptar y próximo recibo; después, una tarjeta en azul pastel por grupo con tipo y personas, saldo en frase, total, último gasto, caras y una sola acción. La acción es «Revisar» si algo espera tu decisión y «Saldar» si no. Las divisas nunca se suman entre sí. Debajo, crear grupo eligiendo el tipo: dos toques y el nombre.
-- **Tokens del panel:** `hero`, `onHero`, `onHeroMuted`, `heroBar`, `onHeroBar`, `heroTrack` y `tint`, con su contraste en `contrast.test.ts`.
+- **Lo tocable y lo que no** (hilo 4, 30/12). Se toca: píldora con relleno azul o borde fino, texto azul, texto subrayado y fila con flecha. No se toca: texto en tinta o gris y barras sin nada escrito (`WordBars`: dos columnas finas para lo que se cuenta con palabras). Un estado nunca va en píldora junto a un botón.
+- **Una acción por pantalla:** si la pantalla tiene su botón fijo abajo, el «+» descansa en bruma (`useDock`). En «Más» las filas no llevan icono: se repetían y no distinguían nada.
+- **Fotografía:** portada del grupo (`useCover`, solo en este dispositivo) en la tarjeta y tras el panel, y foto del recibo a la vista en el gasto (`ReceiptPreview`). Con importes ocultos o si es PDF, queda la fila «Ver tique».
+- **Movimiento:** una animación por pantalla, las barras. En el grupo crecen hasta su medida; en la lista solo se mueven si cambia tu cuenta. Con movimiento reducido salen ya en su sitio.
+- **Tokens del panel:** `hero`, `onHero`, `onHeroMuted`, `heroBar`, `onHeroBar`, `heroRing`, `heroVeil` (sobre la foto) y `tint`, con su contraste en `contrast.test.ts`.
 - **Lo propio de cada tipo** está en sus filas y en «Más» (`template.ts`, que es la lista vigente); cada parte tiene su pantalla, `grupos/[id]/parte/[parte]`.
 
 - **Yo:** nombre, tu dinero y «Ocultar importes» como interruptor. Sin símbolo: ahí las barras no medían nada.

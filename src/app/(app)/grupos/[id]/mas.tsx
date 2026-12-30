@@ -2,7 +2,6 @@ import { type Href, router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { BrandIconName } from '@/components/BrandIcon';
 import { LoadState } from '@/components/LoadState';
 import { Avatar, Button, Columns, ListRow, Notice, Rule, Screen, Section, Text, TextField } from '@/components/ui';
 import { useGroupBilling } from '@/features/billing/hooks';
@@ -10,6 +9,7 @@ import { daysLeft, offersPass } from '@/features/billing/plans';
 import { useLedger } from '@/features/expenses/hooks';
 import { netOf } from '@/features/expenses/rules';
 import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
+import { useCover } from '@/features/groups/cover';
 import { useGroup } from '@/features/groups/hooks';
 import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
@@ -35,20 +35,11 @@ type Place =
   | 'premium'
   | 'ajustes';
 interface Row {
-  icon: BrandIconName;
   label: string;
   hint?: string;
   href: Href;
   on?: boolean;
 }
-
-const PART_ICON: Record<PanelKey, BrandIconName> = {
-  review: 'acuerdo',
-  goals: 'meta',
-  children: 'hijos',
-  days: 'evento',
-  spend: 'ticket',
-};
 
 const memberHint = (m: Member, me: Member | null) =>
   [m.id === me?.id ? t.groups.you : null, roleLabel(m.role), m.user_id ? null : t.groups.noAccount]
@@ -65,6 +56,7 @@ export default function GroupMore() {
   const { data: group, loading, error, reload } = useGroup(id);
   const ledger = useLedger(id, { glance: true });
   const billing = useGroupBilling(id);
+  const cover = useCover(id);
   const channel = useReportChannel();
   const money = useMoney();
   const [adding, setAdding] = useState(false);
@@ -89,7 +81,6 @@ export default function GroupMore() {
 
   const to = (place: Place): Href => ({ pathname: `/grupos/[id]/${place}`, params: { id: group.id } });
   const part = (k: PanelKey): Row => ({
-    icon: PART_ICON[k],
     label: k === 'review' ? m.review : partLabel(group.kind, k),
     href: { pathname: '/grupos/[id]/parte/[parte]', params: { id: group.id, parte: k } },
     on: more.includes(k) && !(isGuest && k === 'goals'),
@@ -99,17 +90,16 @@ export default function GroupMore() {
       m.close,
       [
         {
-          icon: 'reparto',
           label: m.balances,
           hint: net
             ? `${net > 0 ? t.home.cards.inFavor : t.home.cards.toPay}: ${money(Math.abs(net), group.currency)}`
             : undefined,
           href: to('saldos'),
         },
-        { icon: 'acuerdo', label: m.pay, href: to('liquidar'), on: writer },
+        { label: m.pay, href: to('liquidar'), on: writer },
         part('review'),
-        { icon: 'informe', label: m.export, href: to('exportar') },
-        { icon: 'informe', label: t.legalReport.open, href: to('informe') },
+        { label: m.export, href: to('exportar') },
+        { label: t.legalReport.open, href: to('informe') },
       ],
     ],
     [
@@ -119,8 +109,8 @@ export default function GroupMore() {
         part('days'),
         part('spend'),
         // Donde hay «En qué se va», las estadísticas están dentro: no se ofrece lo mismo dos veces.
-        { icon: 'ticket', label: t.stats.open, href: to('estadisticas'), on: !more.includes('spend') },
-        { icon: 'ticket', label: m.budget, href: to('presupuesto') },
+        { label: t.stats.open, href: to('estadisticas'), on: !more.includes('spend') },
+        { label: m.budget, href: to('presupuesto') },
         part('goals'),
       ],
     ],
@@ -128,19 +118,17 @@ export default function GroupMore() {
       m.group,
       [
         {
-          icon: 'recurrente',
           label: t.expenses.recurring.title,
           href: to('recurrentes'),
           on: !tabs.includes('receipts'),
         },
-        { icon: 'reparto', label: t.expenses.importCsv.title, href: to('importar'), on: writer },
+        { label: t.expenses.importCsv.title, href: to('importar'), on: writer },
         {
-          icon: 'ticket',
           label: t.premium.title,
           hint: offer ? (trial > 0 ? t.premium.offerTrial(trial) : t.premium.offer) : undefined,
           href: to('premium'),
         },
-        { icon: 'grupo', label: t.groups.detail.settings, href: to('ajustes'), on: Boolean(me) },
+        { label: t.groups.detail.settings, href: to('ajustes'), on: Boolean(me) },
       ],
     ],
   ];
@@ -229,16 +217,35 @@ export default function GroupMore() {
             </Section>
           </>
         }>
-        {sections.map(([label, rows]) => (
+        {sections.map(([label, rows], i) => (
           <Section key={label} label={label}>
             {rows
               .filter((x) => x.on !== false)
               .map((x) => (
                 <Fragment key={x.label}>
-                  <ListRow icon={x.icon} label={x.label} hint={x.hint} onPress={() => router.push(x.href)} />
+                  <ListRow label={x.label} hint={x.hint} onPress={() => router.push(x.href)} />
                   <Rule />
                 </Fragment>
               ))}
+            {i === sections.length - 1 ? (
+              <>
+                <ListRow
+                  label={cover.uri ? m.coverChange : m.cover}
+                  hint={m.coverHint}
+                  onPress={() => {
+                    setNotice(null);
+                    cover.choose().catch(() => setNotice(m.coverFailed));
+                  }}
+                />
+                <Rule />
+                {cover.uri ? (
+                  <>
+                    <ListRow label={m.coverRemove} onPress={() => void cover.remove()} />
+                    <Rule />
+                  </>
+                ) : null}
+              </>
+            ) : null}
           </Section>
         ))}
       </Columns>

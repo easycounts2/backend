@@ -13,15 +13,15 @@ export const es = {
     ],
     steps: [
       {
-        title: 'Las cuentas claras, sin tener que pedirlas',
+        title: 'Las cuentas *claras*, sin tener que pedirlas',
         body: 'Apunta un gasto y cada uno ve su parte al momento, exacta al céntimo.',
       },
       {
-        title: 'Nada cuenta sin tu visto bueno',
+        title: 'Nada cuenta sin tu *visto bueno*',
         body: 'Cada gasto compartido espera a que lo aceptes. Si no estás de acuerdo, lo rechazas explicando por qué. easycounts no mueve dinero.',
       },
       {
-        title: 'Tus datos, bajo llave',
+        title: 'Tus datos, bajo *llave*',
         body: 'Servidores en la UE, cifrado y la app bloqueada con Face ID o huella. Tú decides qué compartes y con quién.',
       },
     ],
@@ -198,7 +198,7 @@ export const es = {
   },
   firstGroup: {
     hello: (name: string) => (name ? `Hola, ${name}` : 'Hola'),
-    title: '¿Para qué vas a usar easycounts?',
+    title: '¿Para *qué* vas a usar easycounts?',
     pick: 'Puedes elegir más de uno.',
     more: 'Más opciones',
     you: 'Tú',
@@ -372,6 +372,9 @@ export const es = {
       kind: 'Tipo',
       currency: 'Divisa',
       approval: 'Aprobar antes los gastos extraordinarios',
+      fold: 'Divisa, permisos y código',
+      approvalOn: 'Pidiendo permiso para lo extraordinario',
+      approvalOff: 'Sin permisos previos',
       approvalHint: 'Antes de apuntar un gasto extraordinario hay que pedir permiso a la otra parte.',
       submit: 'Crear grupo',
       nameRequired: 'Ponle un nombre al grupo.',
@@ -844,8 +847,9 @@ export const es = {
         allThere: 'Ya tenéis todas las reglas de esta plantilla.',
       },
       title: 'Reglas de aprobación',
-      intro:
-        'Decidid juntos qué cuenta sin preguntar y qué pide permiso. Manda la regla de la categoría y, dentro de ella, la de importe más bajo que cubre el gasto.',
+      intro: 'Decidid juntos qué cuenta sin preguntar y qué pide permiso.',
+      precedence:
+        'Si dos reglas valen, manda la de la categoría y, dentro de ella, la de importe más bajo que cubre el gasto.',
       adminOnly: 'Solo quien administra el grupo puede cambiar las reglas. Todos las veis.',
       none: 'Sin reglas: todos los gastos piden permiso a las demás personas implicadas.',
       noneAuto: 'Sin reglas: los gastos cuentan al apuntarlos, porque lo habéis aceptado todos.',
@@ -1553,7 +1557,7 @@ export const es = {
     openHint: 'Informe verificable y acceso temporal de solo lectura',
     screenTitle: 'Informe y mediador',
     intro:
-      'Un resumen ordenado de lo que habéis apuntado, con aceptaciones, rechazos y cambios (también lo borrado). Sirve para revisarlo juntos o con quien os ayude, y lleva una huella para comprobar que no se ha tocado. No es asesoramiento legal.',
+      'Todo lo apuntado, aceptado, rechazado, cambiado o borrado, en orden y con una huella que delata cualquier retoque. No es asesoramiento legal.',
     period: (from: string, to: string) => `Periodo: del ${from} al ${to}`,
     generated: (d: string) => `Generado el ${d} con easycounts`,
     mediatorView: (label: string, until: string) => `Vista de solo lectura para ${label}, válida hasta el ${until}.`,
@@ -2413,8 +2417,12 @@ export const es = {
     standing: {
       toMe: (name: string) => `${name} te debe`,
       toMeMany: 'Te deben',
+      toMeTwo: (a: string, b: string) => `${a} ${/^h?i(?![aeu])/i.test(b) ? 'e' : 'y'} ${b} te deben`,
+      toMeSome: (n: number) => `${n} personas te deben`,
       fromMe: (name: string) => `Te toca pasarle a ${name}`,
       fromMeMany: 'Te toca poner',
+      fromMeTwo: (a: string, b: string) => `Te toca pasar a ${a} ${/^h?i(?![aeu])/i.test(b) ? 'e' : 'y'} ${b}`,
+      fromMeSome: (n: number) => `Te toca pasar a ${n} personas`,
       /** Entre dos casas se dice el saldo, sin hablar de quién le pasa a quién. */
       calmToMe: 'Saldo a tu favor',
       calmFromMe: (name: string) => `Saldo a favor de ${name}`,
@@ -2653,6 +2661,11 @@ export const es = {
       review: 'Repaso del mes',
       export: 'Exportar gastos y pagos',
       budget: 'Presupuesto y cierres',
+      cover: 'Poner foto de portada',
+      coverChange: 'Cambiar la foto de portada',
+      coverHint: 'Solo la ves tú, en este dispositivo. Se borra al cerrar sesión.',
+      coverRemove: 'Quitar la foto de portada',
+      coverFailed: 'No se pudo guardar esa foto. Prueba con otra.',
     },
     money: { partial: 'Falta algún grupo que no hemos podido leer. Las cifras están incompletas.' },
   },

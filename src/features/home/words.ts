@@ -74,6 +74,9 @@ export function standing(
   const net = netOf(balances, me?.id);
   if (net !== 0) {
     const mine = myTransfers(balances, me?.id);
+    const people = mine.map((x) => nameOf(net > 0 ? x.from : x.to));
+    const many = (none: string, two: (a: string, b: string) => string, some: (n: number) => string) =>
+      people.length === 2 ? two(people[0], people[1]) : people.length > 2 ? some(people.length) : none;
     const other = mine.length === 1 ? nameOf(net > 0 ? mine[0].from : mine[0].to) : null;
     const say =
       net > 0
@@ -81,12 +84,14 @@ export function standing(
           ? s.calmToMe
           : other
             ? s.toMe(other)
-            : s.toMeMany
+            : many(s.toMeMany, s.toMeTwo, s.toMeSome)
         : other
           ? calm
             ? s.calmFromMe(other)
             : s.fromMe(other)
-          : s.fromMeMany;
+          : calm
+            ? s.fromMeMany
+            : many(s.fromMeMany, s.fromMeTwo, s.fromMeSome);
     return { say, cents: Math.abs(net), hint: null };
   }
   const left = suggestedTransfers(balances).length;

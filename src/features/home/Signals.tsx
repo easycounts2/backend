@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon';
@@ -133,7 +133,15 @@ export function groupSignals(facts: Facts, guest: boolean, open: Record<SignalKe
 /** Pocas filas en una sola pieza: qué, cuánto y a dónde lleva. Sin nada que decir, no está. */
 export function Signals({ rows }: { rows: readonly Signal[] }) {
   const { colors, scheme } = useTheme();
+  // En un móvil estrecho o con la letra grande, el detalle baja: al lado partía el título por la mitad.
+  const { width, fontScale } = useWindowDimensions();
+  const tight = width < 360 || fontScale > 1.3;
   if (!rows.length) return null;
+  const said = (detail: string, hot?: boolean) => (
+    <Text variant="caption" tone={hot ? 'default' : 'muted'} style={tight ? null : styles.right}>
+      {detail}
+    </Text>
+  );
   return (
     <View
       style={[
@@ -164,10 +172,9 @@ export function Signals({ rows }: { rows: readonly Signal[] }) {
               <Text variant="bodyStrong" numberOfLines={2}>
                 {title}
               </Text>
+              {tight ? said(detail, hot) : null}
             </View>
-            <Text variant="caption" tone={hot ? 'default' : 'muted'} style={styles.detail}>
-              {detail}
-            </Text>
+            {tight ? null : <View style={styles.detail}>{said(detail, hot)}</View>}
             <Chevron color={hot ? colors.text : colors.textMuted} />
           </Pressable>
         </View>
@@ -196,5 +203,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   what: { flex: 1, minWidth: 0 },
-  detail: { flexShrink: 1, maxWidth: '46%', textAlign: 'right' },
+  detail: { flexShrink: 1, maxWidth: '46%' },
+  right: { textAlign: 'right' },
 });

@@ -1,7 +1,7 @@
 /**
  * Revisión de la web con el plató, sin tocar el proyecto real:
- *   gesto     → alinear las barras abre el gasto y no llama a `decidir_gasto`.
- *   viaje     → el símbolo vuela de la lista al grupo, al gasto, al siguiente y de vuelta, y se posa.
+ *   gesto     → alinear las barras pasa al paso siguiente y no escribe nada en el servidor.
+ *   viaje     → el símbolo vuela de un gasto aceptado al siguiente, y se posa.
  *   reparto   → mover el asa reparte y las dos partes suman el gasto al céntimo.
  *   extremos  → pantallas pequeñas, nombres largos, importes grandes, modo discreto y movimiento reducido.
  *   axe       → WCAG 2.1 A/AA y desborde a 320 px en todas las capturas, en claro y oscuro.
@@ -49,16 +49,15 @@ const parallel = (jobs, n, fn) =>
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 async function gesto(browser) {
-  const { page } = await open(browser, 'gesto', 'pendiente', { viewport: { width: 390, height: 844 } });
+  const { page } = await open(browser, 'gesto', 'pendiente', { viewport: { width: 390, height: 844 }, anon: true });
   const calls = [];
   page.on('request', (r) => r.url().includes('/rpc/') && calls.push(r.url().split('/rpc/')[1]));
-  await page.goto(`${URL_}/grupos/piso`);
+  await page.goto(`${URL_}/bienvenida`);
   await page.waitForTimeout(2000);
-  const bar = await page
-    .getByRole('button', { name: /decidir/ })
-    .first()
-    .boundingBox();
-  const [x, y] = [bar.x + bar.width / 2, bar.y + bar.height / 3];
+  const title = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 90));
+  const first = await title();
+  const bar = await page.getByText('LOS OTROS 2').or(page.getByText('Los otros 2')).first().boundingBox();
+  const [x, y] = [bar.x + 60, bar.y - 24];
   await page.mouse.move(x, y);
   await page.mouse.down();
   for (let dx = 0; dx <= 120; dx += 6) {
@@ -67,12 +66,11 @@ async function gesto(browser) {
   }
   await page.mouse.up();
   await page.waitForTimeout(1500);
-  if (!page.url().endsWith('/gasto/mercado')) fail('El gesto no abre el gasto:', page.url());
-  if (calls.includes('decidir_gasto')) fail('El gesto ha decidido el gasto');
-  console.log('gesto:', page.url(), [...new Set(calls)].join(', '));
+  const second = await title();
+  if (first === second) fail('Alinear las barras no pasa a la siguiente');
+  if (calls.length) fail('El gesto ha escrito algo:', calls.join(', '));
+  console.log('gesto:', first, '→', second);
 }
-
-/** El símbolo viaja de la fila al grupo, al gasto y vuelve, y siempre acaba en su sitio. */
 async function viaje(browser) {
   const { page } = await open(browser, 'viaje', 'cadena', { viewport: { width: 390, height: 844 } });
   page.on('pageerror', (e) => fail('Error de página:', e.message));
@@ -90,16 +88,12 @@ async function viaje(browser) {
     if (await flying()) fail(`El viaje de ${name} no termina`);
     if (new URL(page.url()).pathname !== end) fail(`${name} lleva a ${page.url()}`);
   };
-  await page.goto(URL_);
+  await page.goto(`${URL_}/grupos/piso/gasto/mercado`);
   await page.waitForTimeout(2000);
-  await leg(/Piso/, '/grupos/piso');
-  await leg(/decidir/, '/grupos/piso/gasto/mercado');
   await press('Aceptar');
   await page.waitForTimeout(1000);
   await leg(/Siguiente/, '/grupos/piso/gasto/cena');
-  await leg('Atrás', '/grupos/piso');
-  await leg('Atrás', '/');
-  console.log('viaje: 5 tramos');
+  console.log('viaje: de un gasto al siguiente');
 }
 
 /** El asa entre las dos barras reparte: con el dedo, con el teclado y de vuelta a partes iguales. */

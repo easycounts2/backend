@@ -5,7 +5,7 @@ import { space, useTheme } from '@/theme';
 
 import { Text } from './Text';
 
-/** Apartado sin caja: etiqueta, línea fina y contenido. Lo que ordena es la línea, no una tarjeta. */
+/** Apartado sin caja: un título y su contenido. Lo que separa es el aire; la línea fina, solo entre filas. */
 export function Section({
   label,
   action,
@@ -19,12 +19,11 @@ export function Section({
   inset?: boolean;
   children: ReactNode;
 }) {
-  const { colors } = useTheme();
   return (
     <View>
       {label ? (
-        <View style={[styles.head, { borderBottomColor: colors.text }]}>
-          <Text variant="label" accessibilityRole="header" style={styles.flex}>
+        <View style={styles.head}>
+          <Text variant="heading" accessibilityRole="header" style={styles.flex}>
             {label}
           </Text>
           {action}
@@ -44,8 +43,8 @@ export function Rule() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', paddingBottom: space.sm, borderBottomWidth: 1 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm, paddingBottom: space.xs },
   flex: { flex: 1 },
-  inset: { gap: space.md, paddingTop: space.lg },
+  inset: { gap: space.md, paddingTop: space.md },
   rule: { height: 1 },
 });

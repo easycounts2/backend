@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BarFace, LivingMark } from '@/components/brand';
-import { Button, Screen, Text, Wordmark } from '@/components/ui';
+import { Button, Headline, Screen, Text, Wordmark } from '@/components/ui';
 import { lang, t } from '@/i18n';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -81,9 +81,9 @@ export default function Welcome() {
       </View>
 
       <View style={[styles.hero, small && styles.tight]} accessibilityLiveRegion="polite">
-        <Text variant={small ? 'title' : 'display'} accessibilityRole="header" style={small ? null : styles.title}>
+        <Headline variant={small ? 'title' : 'display'} style={small ? null : styles.title}>
           {current.title}
-        </Text>
+        </Headline>
         <LivingMark
           key={step}
           size={size}

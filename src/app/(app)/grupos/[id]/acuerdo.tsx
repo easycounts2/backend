@@ -117,7 +117,8 @@ export default function GroupAgreement() {
         {a.title}
       </Text>
       <View style={styles.circle} accessibilityLiveRegion="polite">
-        <Mark size={120} apart={some && people.length ? missing.size / people.length : 0} />
+        {/* Solo si hay algo que aceptar entre todos: sin propuesta, el símbolo no mediría nada. */}
+        {some && people.length ? <Mark size={120} apart={missing.size / people.length} /> : null}
         <Text variant="title" style={styles.center}>
           {status}
         </Text>

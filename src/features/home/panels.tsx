@@ -220,7 +220,7 @@ function Step({ n }: { n: number }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.step, { backgroundColor: colors.primarySoft }]}>
-      <Text variant="amount" tone="primary" maxFontSizeMultiplier={1.2}>
+      <Text variant="amount" maxFontSizeMultiplier={1.2}>
         {n}
       </Text>
     </View>

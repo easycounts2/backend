@@ -25,22 +25,3 @@ export function groupMarkState(
     pending: pendingList.length,
   };
 }
-
-/** Cuánto se corre la barra en la lista: se nota sin acercarse al texto de al lado. */
-const OFF = 0.7;
-
-/**
- * El símbolo de un grupo en la lista: solo dice cómo estás tú, por el signo de tu saldo.
- *   Te deben → la barra de arriba, corrida, en dos azules pastel. Debes → la de abajo, corrida y en amarillo pastel.
- *   A cero, o sin saber el saldo → el logo, tal cual.
- * Las dos se corren la misma distancia: el color nunca va solo.
- */
-export function balanceMark(
-  net: number,
-  colors: { balanceTop: string; balanceLow: string; owe: string },
-): { apart: number; shift: number; bar?: string; low?: string } {
-  if (net > 0)
-    return { apart: 0, shift: (OFF * step.apart) / step.shift, bar: colors.balanceTop, low: colors.balanceLow };
-  if (net < 0) return { apart: OFF, shift: 0, bar: colors.balanceLow, low: colors.owe };
-  return { apart: 0, shift: 0 };
-}

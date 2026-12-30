@@ -15,15 +15,15 @@ export const en: Messages = {
     ],
     steps: [
       {
-        title: 'Clear accounts, without having to ask',
+        title: '*Clear* accounts, without having to ask',
         body: 'Share costs for your flat, your partner, a trip or co-parenting. Everyone sees their part and who owes whom.',
       },
       {
-        title: 'Nothing counts without your OK',
+        title: 'Nothing counts without your *OK*',
         body: 'Every shared expense waits for you to accept it. If you disagree, reject it and say why. easycounts never moves money.',
       },
       {
-        title: 'Your data, under lock and key',
+        title: 'Your data, under lock and *key*',
         body: 'Servers in the EU, encryption, and the app locked with Face ID or fingerprint. You decide what you share and with whom.',
       },
     ],
@@ -196,7 +196,7 @@ export const en: Messages = {
   },
   firstGroup: {
     hello: (name: string) => (name ? `Hi, ${name}` : 'Hi'),
-    title: 'What will you use easycounts for?',
+    title: '*What* will you use easycounts for?',
     pick: 'You can choose more than one.',
     more: 'More options',
     you: 'You',
@@ -367,6 +367,9 @@ export const en: Messages = {
       kind: 'Type',
       currency: 'Currency',
       approval: 'Approve extraordinary expenses first',
+      fold: 'Currency, permissions and code',
+      approvalOn: 'Asking first for extraordinary expenses',
+      approvalOff: 'No permission needed first',
       approvalHint: 'Before recording an extraordinary expense, you have to ask the other side for permission.',
       submit: 'Create group',
       nameRequired: 'Give the group a name.',
@@ -842,8 +845,9 @@ export const en: Messages = {
         allThere: 'You already have every rule in this template.',
       },
       title: 'Approval rules',
-      intro:
-        "Decide together which expenses count without asking and which need permission. The category's rule wins; within it, the lowest amount that covers the expense.",
+      intro: 'Decide together which expenses count without asking and which need permission.',
+      precedence:
+        "If two rules apply, the category's rule wins and, within it, the lowest amount that covers the expense.",
       adminOnly: 'Only group admins can change the rules. Everyone can see them.',
       none: 'No rules: every expense asks the other people involved for permission.',
       noneAuto: 'No rules: expenses count when added, because you all accepted it.',
@@ -1547,7 +1551,7 @@ export const en: Messages = {
     openHint: 'Verifiable report and temporary read-only access',
     screenTitle: 'Report and mediator',
     intro:
-      'An organised summary of what you have recorded, with acceptances, rejections and changes (including deleted items). Use it to go over things together or with whoever is helping you. It carries a fingerprint to check it was not changed. This is not legal advice.',
+      'Everything recorded, accepted, rejected, changed or deleted, in order and with a fingerprint that reveals any tampering. This is not legal advice.',
     period: (from: string, to: string) => `Period: ${from} to ${to}`,
     generated: (d: string) => `Generated on ${d} with easycounts`,
     mediatorView: (label: string, until: string) => `Read-only view for ${label}, valid until ${until}.`,
@@ -2407,8 +2411,12 @@ export const en: Messages = {
     standing: {
       toMe: (name: string) => `${name} owes you`,
       toMeMany: "You're owed",
+      toMeTwo: (a: string, b: string) => `${a} and ${b} owe you`,
+      toMeSome: (n: number) => `${n} people owe you`,
       fromMe: (name: string) => `You owe ${name}`,
       fromMeMany: 'You owe',
+      fromMeTwo: (a: string, b: string) => `You owe ${a} and ${b}`,
+      fromMeSome: (n: number) => `You owe ${n} people`,
       calmToMe: 'Balance in your favour',
       calmFromMe: (name: string) => `Balance in ${name}'s favour`,
       even: "You're all square",
@@ -2644,6 +2652,11 @@ export const en: Messages = {
       review: 'Monthly review',
       export: 'Export expenses and payments',
       budget: 'Budget and closings',
+      cover: 'Add a cover photo',
+      coverChange: 'Change the cover photo',
+      coverHint: 'Only you see it, on this device. Signing out deletes it.',
+      coverRemove: 'Remove the cover photo',
+      coverFailed: "That photo couldn't be saved. Try another one.",
     },
     money: { partial: "We couldn't read one of your groups. These figures are incomplete." },
   },

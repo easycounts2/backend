@@ -292,7 +292,8 @@ export function ExpenseLine({
       title={e.description}
       detail={detail}
       amount={amount}
-      side={<Pill label={status} strong={mine} />}
+      // Aceptado es lo normal: solo se marca lo que aún no cuenta.
+      side={e.status === 'accepted' ? null : <Pill label={status} strong={mine} />}
       struck={e.status === 'rejected'}
       label={[e.description, amount, detail, status].join(', ')}
       onPress={onPress}

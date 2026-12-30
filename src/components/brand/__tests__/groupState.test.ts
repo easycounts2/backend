@@ -1,4 +1,4 @@
-import { balanceMark, groupMarkState } from '../groupState';
+import { groupMarkState } from '../groupState';
 
 describe('groupMarkState', () => {
   it('sin gastos: el logo quieto', () => {
@@ -26,22 +26,5 @@ describe('groupMarkState', () => {
     );
     expect(s.apart).toBeCloseTo(0.5, 6);
     expect(s.pending).toBe(1);
-  });
-});
-
-describe('balanceMark: el símbolo de la lista dice cómo estás tú', () => {
-  const colors = { balanceTop: 'cielo', balanceLow: 'azul', owe: 'amarillo' };
-  it('a cero: el logo, sin colores ni barras corridas', () => {
-    expect(balanceMark(0, colors)).toEqual({ apart: 0, shift: 0 });
-  });
-  it('te deben: solo la de arriba, corrida, y las dos en azul', () => {
-    const m = balanceMark(1, colors);
-    expect(m).toMatchObject({ apart: 0, bar: 'cielo', low: 'azul' });
-    expect(m.shift).toBeGreaterThan(0);
-  });
-  it('debes: solo la de abajo, corrida y en amarillo', () => {
-    const m = balanceMark(-1, colors);
-    expect(m).toMatchObject({ shift: 0, bar: 'azul', low: 'amarillo' });
-    expect(m.apart).toBeGreaterThan(0);
   });
 });

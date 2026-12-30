@@ -59,8 +59,13 @@ describe('las palabras de la portada', () => {
     const owing = [row('a', -100), row('b', 100)];
     expect(say('pareja', owed)).toEqual({ say: 'Bruno te debe', cents: 18580, hint: null });
     expect(say('pareja', owing)).toEqual({ say: 'Te toca pasarle a Bruno', cents: 100, hint: null });
-    expect(say('piso', [row('a', 300), row('b', -100), row('c', -200)])).toMatchObject({ say: 'Te deben', cents: 300 });
-    expect(say('piso', [row('a', -300), row('b', 100), row('c', 200)])).toMatchObject({ say: 'Te toca poner' });
+    expect(say('piso', [row('a', 300), row('b', -100), row('c', -200)])).toMatchObject({
+      say: 'Carla y Bruno te deben',
+      cents: 300,
+    });
+    expect(say('piso', [row('a', -300), row('b', 100), row('c', 200)])).toMatchObject({
+      say: 'Te toca pasar a Carla y Bruno',
+    });
     expect(say('coparentalidad', owed).say).toBe('Saldo a tu favor');
     expect(say('coparentalidad', owing).say).toBe('Saldo a favor de Bruno');
   });

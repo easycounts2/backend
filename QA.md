@@ -217,3 +217,23 @@ Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proy
 **Puntuación** (Claude, sobre capturas; nadie ajeno): claridad 9,2 · jerarquía 9,1 · firma de marca 9 · intuición 9 · diseño 9 · originalidad 9 · simplicidad 9 · confianza 9,2 · movimiento sin puntuar. Lo más flojo: a 320 px, con el importe escrito, «Para quién» queda a medias bajo la barra.
 
 **Sin probar:** los 10 segundos con una persona, cámara y teclado nativos, lector de pantalla, 60 fps y una persona ajena. Las plantillas de reparto guardadas no están hechas (hilo 5).
+
+## Camino al 10, hilo 4: sistema de diseño (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-4-diseno/`. La foto de portada de las capturas es de muestra.
+
+| Qué                       | Resultado                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contraste AA              | axe en 90 revisiones (45 pantallas, claro y oscuro): 0 incidencias. `contrast.test.ts`, también con texto sobre la foto más clara y la más oscura posibles |
+| Zonas táctiles            | 18 pantallas a 390 px: ninguna por debajo de 44 px                                                                                                         |
+| Extremos                  | 320 px, nombres largos, seis cifras, importes ocultos: nada desborda                                                                                       |
+| 320 px                    | «Para quién» se ve entero (venía del hilo 3); el próximo recibo ya no parte palabras                                                                       |
+| Fluidez                   | Entrar en un grupo en Chromium con el procesador ×4 más lento: 91 fotogramas, mediana y p95 de 16,7 ms, ninguno largo. **No es un móvil**                  |
+| Movimiento reducido       | Las barras del grupo salen ya en su medida                                                                                                                 |
+| Recorrido de dos personas | Los 25 guiones enteros en local, 743 comprobaciones, sin fallos. Después solo cambiaron el tamaño del símbolo en un gasto con recibo y los símbolos quitados en Acuerdo sin propuesta y Premium; eso lo cubre el CI del PR 96                                                                                                                                                    |
+
+**Fallos encontrados y corregidos:** los avisos informativos en azul sobre bruma daban 4,19:1; las comprobaciones `gesto` y `viaje` de `revision.cjs` seguían buscando el símbolo que el hilo 2 quitó del grupo.
+
+**Puntuación** (Claude, sobre capturas; nadie ajeno), de la peor a la mejor pantalla principal: jerarquía 9–9,4 · claridad 9–9,3 · identidad 9–9,5 · contención 9–9,2 · movimiento 9 en web, sin puntuar en móvil. Lo más flojo: Gastos, donde «Por aceptar» sigue en píldora dentro de una fila que sí se toca, y Yo, muy vacía.
+
+**Sin probar:** que una persona ajena señale lo tocable (es la prueba obligatoria del encargo y no la puede hacer Claude), móvil real, 60 fps reales, lector de pantalla, letra del sistema al 200 % y elegir la foto en Android e iOS.

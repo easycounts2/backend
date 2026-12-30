@@ -26,6 +26,7 @@ import { useAgreement } from '@/features/expenses/useAgreement';
 import type { CurrencyCode, Transfer } from '@/domain';
 import { isoDate, suggestedTransfers } from '@/features/expenses/rules';
 import { BalanceBars } from '@/features/ledger/BalanceBars';
+import { useCover } from '@/features/groups/cover';
 import { useGroup } from '@/features/groups/hooks';
 import { Hero, HeroSkeleton } from '@/features/home/Hero';
 import { inPeriod, monthReceipts, shiftMonth, totals } from '@/features/home/month';
@@ -68,6 +69,7 @@ export default function GroupDetail() {
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
   const extras = useExtras(group, isGuest);
+  const cover = useCover(id);
   const [why, setWhy] = useState(false);
   /** Modo personal: solo lo que mueve mi saldo. */
   const [mine, setMine] = useState(false);
@@ -224,7 +226,7 @@ export default function GroupDetail() {
           <>
             <OfflineNotice since={ledger.offlineSince ?? offlineSince} />
             <View style={styles.eyebrow}>
-              <Text variant="label" tone="muted" style={styles.flex} numberOfLines={2}>
+              <Text variant="title" accessibilityRole="header" style={styles.flex} numberOfLines={2}>
                 {pair}
               </Text>
               {me ? <Faces names={[t.groups.you, ...others.map((m) => m.display_name)]} /> : null}
@@ -267,7 +269,7 @@ export default function GroupDetail() {
                     standing={state}
                     row={ledger.data.balances.find((b) => b.member_id === me?.id)}
                     currency={group.currency}
-                    lines={own.map((x) => ({ who: nameOf(x.from === me?.id ? x.to : x.from), cents: x.amount }))}
+                    cover={cover.uri}
                     settle={
                       writer && own.length
                         ? {

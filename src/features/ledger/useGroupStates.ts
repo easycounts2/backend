@@ -12,10 +12,12 @@ import { useFocusLoad } from '@/lib/useFocusLoad';
 
 import { setAttention } from './attention';
 import { nextStep, type NextStep } from './nextStep';
-import { allSquare, paidUp, waitingForMe } from './standing';
+import { allSquare, meterOf, paidUp, waitingForMe } from './standing';
 
 export interface GroupState {
   net: number;
+  /** Lo que has puesto y lo que te toca. Falta en las copias guardadas por versiones anteriores. */
+  meter?: { put: number; due: number } | null;
   step: NextStep;
   /** Con quién, si tu saldo se cierra con una sola persona. */
   other: string | null;
@@ -47,6 +49,7 @@ async function read(g: Group, userId: string | undefined): Promise<GroupState> {
   const next = comingReceipts(rules, new Set(activeMembers(g).map((m) => m.id)), me, until)[0];
   return {
     net: netOf(balances, me),
+    meter: meterOf(balances.find((b) => b.member_id === me)),
     step: nextStep(expenses, balances, me),
     other: mine.length === 1 ? (mine[0].from === me ? mine[0].to : mine[0].from) : null,
     total: totals(expenses, me).total,

@@ -38,6 +38,7 @@ export default function GroupSettings() {
     autoAccept?: boolean;
   }>({});
   const [percents, setPercents] = useState<Record<string, string>>({});
+  const [money, setMoney] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ message: string; tone: 'danger' | 'info' } | null>(null);
@@ -148,8 +149,7 @@ export default function GroupSettings() {
 
   return (
     <Screen title={t.groups.settings.title} dock={admin && dirty ? save : null}>
-      {/* Abierto mientras haya cambios sin guardar. */}
-      <FormHead title={t.groups.settings.title} left={dirty ? 0.6 : 0} />
+      <FormHead title={t.groups.settings.title} />
       <Notice message={notice?.message} tone={notice?.tone} />
 
       {admin ? (
@@ -161,15 +161,19 @@ export default function GroupSettings() {
             maxLength={60}
           />
           <KindPicker value={kind} onChange={(v) => setDraft((d) => ({ ...d, kind: v }))} />
-          <ChipGroup
+          <ListRow
             label={t.groups.new.currency}
-            options={currencies.map((c) => ({ value: c, label: c }))}
-            value={currency}
-            onChange={(v) => setDraft((d) => ({ ...d, currency: v }))}
+            hint={money ? t.groups.settings.currencyLocked : currency}
+            expanded={money}
+            onPress={() => setMoney(!money)}
           />
-          <Text variant="caption" tone="muted">
-            {t.groups.settings.currencyLocked}
-          </Text>
+          {money ? (
+            <ChipGroup
+              options={currencies.map((c) => ({ value: c, label: c }))}
+              value={currency}
+              onChange={(v) => setDraft((d) => ({ ...d, currency: v }))}
+            />
+          ) : null}
           <ListRow
             label={t.groups.new.approval}
             hint={t.groups.new.approvalHint}

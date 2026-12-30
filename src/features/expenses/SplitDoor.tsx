@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { barLengths, Fill } from '@/components/brand';
-import { Text, useBringUp } from '@/components/ui';
+import { Chevron, Text, useBringUp } from '@/components/ui';
 import { t } from '@/i18n';
 import { useMotionAllowed } from '@/lib/motion';
 import { flightSpring, radius, space, touchTarget, useTheme } from '@/theme';
@@ -54,15 +54,11 @@ export function SplitDoor({ open, onPress, how, fraction, mine, rest, bars }: Pr
       }}
       style={({ pressed }) => [styles.door, { backgroundColor: colors.primarySoft, opacity: pressed ? 0.8 : 1 }]}>
       <View style={styles.head}>
-        <Text variant="bodyStrong" tone="primary">
-          {f.adjust}
-        </Text>
+        <Text variant="bodyStrong">{f.adjust}</Text>
         <Text variant="caption" style={styles.how} numberOfLines={2}>
           {how}
         </Text>
-        <Text variant="heading" tone="primary" aria-hidden importantForAccessibility="no">
-          {open ? '−' : '+'}
-        </Text>
+        <Chevron way={open ? 'up' : 'down'} color={colors.text} />
       </View>
       {bars ? (
         <View aria-hidden importantForAccessibility="no-hide-descendants" style={styles.body}>
