@@ -31,6 +31,11 @@ const sees = (p, t, timeout = 12000) =>
 const tabNames = async (p) =>
   (await visible(p.getByRole('tab')).allInnerTexts()).slice(0, -4).join(',').replace(/\n/g, '');
 
+const openMore = async (p) => {
+  await button(p, 'Más del grupo').click();
+  await p.waitForURL(/\/mas$/);
+};
+
 async function open(b, email, device = devices['iPhone 13']) {
   const ctx = await b.newContext({ ...device, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   ctx.setDefaultTimeout(12000);
@@ -100,7 +105,7 @@ async function look(p, name) {
   console.log('\n== Pareja');
   await p.goto(`${BASE}/grupos/${casa}`);
   check(await sees(p, 'Este mes aún no cuenta ningún gasto'), 'lo que espera respuesta no suma en el titular');
-  check((await tabNames(p)) === 'Este mes,Acuerdo,Repaso,Metas', `pestañas de pareja: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'Gastos,Recibos,Acuerdo', `pestañas de pareja: ${await tabNames(p)}`);
   check(await sees(p, '2 gastos'), 'la tarjeta dice cuántos esperan');
   check(await sees(p, /Tú y Bruno/i), 'pone a quiénes');
   await look(p, 'pareja');
@@ -129,15 +134,23 @@ async function look(p, name) {
   check((await p.getByText(/ingún gasto pendiente|Estáis al día/).count()) === 0, 'debiendo dinero no dice «al día»');
 
   console.log('\n== Recibos');
-  await p.goto(`${BASE}/grupos/${casa}/calendario`);
+  await visible(p.getByRole('tab', { name: 'Recibos', exact: true })).click();
   const nextMonth = q('select extract(month from current_date + 1) <> extract(month from current_date)') === 't';
   if (nextMonth) await button(p, 'Mes siguiente').click();
   check(await sees(p, 'Internet'), 'el recibo fijo sale en su mes');
   check(await sees(p, /tu parte, 19,50/), 'con tu parte');
-  await look(p, 'calendario');
+  check(await sees(p, /1 recibo/), 'y el titular dice cuántos quedan');
+  await look(p, 'recibos');
+  await button(p, 'Ver en el calendario').click();
+  await p.waitForURL(new RegExp(`/calendario\\?.*grupos=${casa}`));
+  check(true, 'hay un solo calendario: abre el del menú, ya filtrado por este grupo');
+  await p.goto(`${BASE}/grupos/${casa}/calendario`);
+  await p.waitForURL(new RegExp(`/calendario\\?.*grupos=${casa}`));
+  check(true, 'la dirección antigua del calendario del grupo lleva al mismo sitio');
 
   console.log('\n== Metas');
   await p.goto(`${BASE}/grupos/${casa}?ver=goals`);
+  await p.waitForURL(new RegExp(`${casa}/parte/goals`));
   await button(p, 'Nueva meta').click();
   await field(p, 'Para qué').fill('Lisboa');
   await field(p, 'Cuánto hace falta').fill('900');
@@ -160,21 +173,31 @@ async function look(p, name) {
   check(status(casa) === 'accepted,accepted', 'apartar no es un gasto ni toca el saldo');
 
   console.log('\n== Repaso y acuerdo');
-  for (const [name, text] of [
-    ['Repaso', 'Recibos que faltan'],
-    ['Acuerdo', 'Cuando se acepta'],
-  ]) {
-    await visible(p.getByRole('tab', { name, exact: true })).click();
-    check(await sees(p, text), `${name} abre su contenido`);
-    await look(p, name.toLowerCase());
-  }
+  await p.goto(`${BASE}/grupos/${casa}`);
+  await visible(p.getByRole('tab', { name: 'Acuerdo', exact: true })).click();
+  check(await sees(p, 'Cuando se acepta'), 'Acuerdo abre su contenido');
+  await look(p, 'acuerdo');
+  await openMore(p);
+  for (const x of ['Invitar', 'Saldos y pagos', 'Registrar un pago', 'Exportar gastos y pagos', 'Ajustes del grupo'])
+    check(await button(p, x).isVisible(), `«Más» lleva a «${x}»`);
+  await look(p, 'mas');
+  await button(p, 'Repaso del mes').click();
+  check(await sees(p, 'Recibos que faltan'), 'Repaso abre su contenido');
+  await look(p, 'repaso');
+  await button(p, /Recibos que faltan/).click();
+  await p.waitForURL(new RegExp(`${casa}\\?ver=receipts`));
+  check(true, 'y sus recibos llevan a la pestaña del grupo');
 
   console.log('\n== Coparentalidad');
   await p.goto(`${BASE}/grupos/${hijos}`);
   check(await sees(p, '1 gasto'), 'también avisa de lo que espera');
-  check((await tabNames(p)) === 'Este mes,Hijos,Informe,Acuerdo', `pestañas de coparentalidad: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'Gastos,Recibos,Acuerdo', `pestañas de coparentalidad: ${await tabNames(p)}`);
   check((await p.getByText(/Repaso|Meta|cerraseis/).count()) === 0, 'sin metas, repaso ni «si cerraseis hoy»');
   await look(p, 'coparentalidad');
+  await openMore(p);
+  check((await p.getByText(/Repaso|Metas/).count()) === 0, 'tampoco en «Más»');
+  await button(p, 'Hijos').click();
+  check(await sees(p, 'Lo de cada hijo'), 'los hijos están en «Más»');
   await p.goto(`${BASE}/grupos/${hijos}/gastos`);
   await button(p, 'Revisar 1 gasto').click();
   await p.waitForURL(/revisar/);
@@ -183,7 +206,7 @@ async function look(p, name) {
   console.log('\n== Viaje');
   await p.goto(`${BASE}/grupos/${viaje}`);
   check(await sees(p, 'Aún no cuenta ningún gasto'), 'un viaje no va por meses');
-  check((await tabNames(p)) === 'El viaje,Día a día,Saldos,Metas', `pestañas de viaje: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'Gastos,Acuerdo', `pestañas de viaje: ${await tabNames(p)}`);
   await p.goto(`${BASE}/grupos/${viaje}/gastos`);
   check(await sees(p, 'Hotel'), 'y enseña el gasto de hace dos meses');
   // Importes impares a propósito: cada día y cada categoría tienen que sumar justo el titular.
@@ -198,24 +221,28 @@ async function look(p, name) {
   await p.goto(`${BASE}/grupos/${viaje}`);
   check(await sees(p, /El viaje va por 243,34/), 'el titular suma lo aceptado, sin lo pendiente');
   check(await sees(p, '10,01 €'), 'la tarjeta de hoy dice lo de hoy');
-  await visible(p.getByRole('tab', { name: 'Día a día', exact: true })).click();
+  await openMore(p);
+  await button(p, 'Día a día').click();
   for (const x of ['Hoy', 'Ayer', 'Sin aceptar']) check(await sees(p, x), `día a día: sale «${x}»`);
   check(await sees(p, '33,33 €'), 'cada día lleva su suma');
   await look(p, 'viaje-dias');
 
   console.log('\n== Piso, familia, amigos y otro');
   for (const [g, name, want, open_, text] of [
-    [piso, 'piso', 'Este mes,Recibos,Saldos,Acuerdo', 'Recibos', /Añade el alquiler, la luz o internet una vez/],
-    [familia, 'familia', 'Este mes,Presupuesto,Metas,Acuerdo', 'Presupuesto', 'Todavía no hay presupuesto.'],
-    [amigos, 'amigos', 'Gastos,Quedadas,Saldos,Acuerdo', 'Quedadas', /saldrá aquí en su día/],
-    [otro, 'otro', 'Este mes,Saldos,En qué se va,Acuerdo', 'En qué se va', 'Todavía no cuenta ningún gasto.'],
+    [piso, 'piso', 'Gastos,Recibos,Acuerdo', null, /Añade el alquiler, la luz o internet una vez/],
+    [familia, 'familia', 'Gastos,Recibos,Acuerdo', 'Metas', 'Aún no hay ninguna meta.'],
+    [amigos, 'amigos', 'Gastos,Acuerdo', 'Quedadas', /saldrá aquí en su día/],
+    [otro, 'otro', 'Gastos,Recibos,Acuerdo', 'En qué se va', 'Todavía no cuenta ningún gasto.'],
   ]) {
     await p.goto(`${BASE}/grupos/${g}`);
     check(await sees(p, 'Para empezar'), `${name}: vacío, propone primeros gastos`);
     check((await tabNames(p)) === want, `pestañas de ${name}: ${await tabNames(p)}`);
     await look(p, name);
-    await visible(p.getByRole('tab', { name: open_, exact: true })).click();
-    check(await sees(p, text), `${name}: ${open_} explica qué falta`);
+    if (open_) {
+      await openMore(p);
+      await button(p, open_).click();
+    } else await visible(p.getByRole('tab', { name: 'Recibos', exact: true })).click();
+    check(await sees(p, text), `${name}: ${open_ ?? 'Recibos'} explica qué falta`);
     await look(p, `${name}-vacio`);
   }
   await p.goto(`${BASE}/grupos/${piso}`);
@@ -231,7 +258,7 @@ async function look(p, name) {
   console.log('\n== Evento');
   await p.goto(`${BASE}/grupos/${evento}`);
   check(await sees(p, 'Aún no cuenta ningún gasto'), 'un evento tampoco va por meses');
-  check((await tabNames(p)) === 'El evento,En qué se va,Saldos,Metas', `pestañas de evento: ${await tabNames(p)}`);
+  check((await tabNames(p)) === 'Gastos,Acuerdo', `pestañas de evento: ${await tabNames(p)}`);
   await look(p, 'evento');
   add(evento, 'Regalo', 5001);
   add(evento, 'Flores', 2502);

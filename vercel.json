@@ -14,6 +14,18 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/grupos/:id/mas",
+      "destination": "/grupos/[id]/mas"
+    },
+    {
+      "source": "/grupos/:id/exportar",
+      "destination": "/grupos/[id]/exportar"
+    },
+    {
+      "source": "/grupos/:id/parte/:parte",
+      "destination": "/grupos/[id]/parte/[parte]"
+    },
+    {
       "source": "/grupos/:id/calendario",
       "destination": "/grupos/[id]/calendario"
     },

@@ -445,3 +445,14 @@ Sergio pidió la revisión; estas elecciones son de Claude y se deshacen cambian
 - **Menú: Grupos · Calendario · «+» · Actividad · Yo** (Sergio, 30/12): corrige el «Inicio · Grupos · + · Saldos · Tú» de su propio encargo. Lo previsto para Inicio va en Grupos y los saldos, dentro del grupo: esto último es lectura de Claude.
 - **El céntimo que sobra se decide con el resto en enteros** (`src/domain/split.ts`, Claude). Con decimales, en un empate la app se lo daba a una persona y la base a otra: 0,02 € al 70/10/20 salía 1-0-1 y no 2-0-0. El total siempre cuadraba. Los gastos ya guardados no cambian. Vuelta atrás: revertir ese archivo; `empates.test.ts` se pone en rojo.
 - **Los hilos 1 a 9 comparten la rama `camino-al-10`** y se publican cuando Sergio lo diga. El hilo 0 lleva PR propio porque arregla un fallo y no toca ninguna pantalla (Claude).
+
+## Camino al 10, hilo 1: estructura (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude salvo donde se dice. Se deshace revirtiendo el commit: sin migraciones.
+
+- **Tres rutas, puntuadas por claridad y simplicidad:** (a) cuatro pestañas por tipo, como estaba, 5; (b) una sola página larga sin pestañas, 7: entierra el acuerdo; (c) pestañas iguales en todos los grupos y un «Más» ordenado, 9. **Elegida la (c)**, con los nombres que propuso Sergio: Gastos, Recibos y Acuerdo.
+- **Sustituye a las pestañas distintas por tipo del 29/12.** Había 15 nombres de pestaña repartidos en 8 tipos: lo aprendido en uno no servía en otro. Cada tipo conserva su titular, sus tarjetas y sus partes.
+- **No se quita ninguna función; se quitan sitios repetidos.** Los paneles «Saldos», «Informe» y «Presupuesto» eran un resumen con un botón hacia la pantalla de verdad: ahora se va directo. Exportar sale de Saldos y tiene pantalla propia. Las direcciones antiguas (`?ver=…`, `/calendario` del grupo) redirigen.
+- **Un solo calendario**, el del menú. La lista de recibos con su mes, su titular y quién paga pasa entera a la pestaña Recibos, que ahora también mira 12 meses hacia delante.
+- **«En qué se va» se queda aparte de «Estadísticas»** aunque se parezcan: la primera es gratis y la segunda pide el pase. Donde está la primera, la segunda se abre desde dentro.
+- **Yo pierde el símbolo grande** y gana un interruptor. Sergio señaló el logo de relleno el 30/12; sustituye a lo del 29/12.

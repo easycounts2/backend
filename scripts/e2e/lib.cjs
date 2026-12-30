@@ -28,8 +28,9 @@ async function text(page) {
 const SCREENS = [
   ['grupo', ''],
   ['gastos', '/gastos'],
-  ['calendario', '/calendario'],
+  ['mas', '/mas'],
   ['saldos', '/saldos'],
+  ['exportar', '/exportar'],
   ['estadisticas', '/estadisticas'],
   ['anual', '/anual'],
   ['ajustes', '/ajustes'],

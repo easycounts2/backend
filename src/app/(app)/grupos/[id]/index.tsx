@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { type Href, Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -6,7 +6,6 @@ import { BrandIcon } from '@/components/BrandIcon';
 import { LoadState } from '@/components/LoadState';
 import { OutboxBanner } from '@/features/expenses/OutboxBanner';
 import {
-  Avatar,
   Button,
   Columns,
   ListRow,
@@ -18,7 +17,6 @@ import {
   Skeleton,
   SkeletonList,
   Text,
-  TextField,
   useWide,
 } from '@/components/ui';
 import { useDiscreet, useMoney } from '@/lib/discreet';
@@ -27,25 +25,19 @@ import { useLedger } from '@/features/expenses/hooks';
 import { waitsForMe } from '@/features/expenses/agreement';
 import { useAgreement } from '@/features/expenses/useAgreement';
 import { isoDate } from '@/features/expenses/rules';
-import { addMemberWithoutAccount, groupErrorMessage } from '@/features/groups/api';
 import { useGroup } from '@/features/groups/hooks';
 import { Cards } from '@/features/home/Cards';
-import { inPeriod, newestFirst, shiftMonth, totals } from '@/features/home/month';
+import { inPeriod, monthReceipts, newestFirst, shiftMonth, totals } from '@/features/home/month';
 import { Panel, panelHead } from '@/features/home/panels';
 import { ExpenseLine, Faces, MonthNav, TabStrip } from '@/features/home/parts';
-import { type CardKey, type TabKey, templateOf } from '@/features/home/template';
+import { type CardKey, type PanelKey, type TabKey, templateOf } from '@/features/home/template';
 import { useExtras } from '@/features/home/useExtras';
-import { closing, dayWords, headline, monthHead, monthName, tabLabel } from '@/features/home/words';
+import { closing, dayWords, headline, monthHead, monthName, partLabel, receiptsHead } from '@/features/home/words';
 import { JoinRequests } from '@/features/groups/JoinRequests';
-import { roleLabel } from '@/features/groups/kinds';
 import { activeMembers, canWrite, isAdminRole, myMember, sortMembers } from '@/features/groups/rules';
-import type { Member } from '@/features/groups/types';
-import { useReportChannel } from '@/features/reports/api';
 import { t } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { space, touchTarget, useTheme } from '@/theme';
-import { useGroupBilling } from '@/features/billing/hooks';
-import { daysLeft, offersPass } from '@/features/billing/plans';
+import { radius, space, touchTarget, useTheme } from '@/theme';
 import { stoppedBy } from '@/features/expenses/recurring';
 import { monthOf } from '@/features/planning/rules';
 import { OfflineNotice } from '@/components/OfflineNotice';
@@ -53,16 +45,12 @@ import { OfflineNotice } from '@/components/OfflineNotice';
 /** Los últimos gastos que caben de un vistazo; el resto, en su pantalla. */
 const LATEST = 3;
 const LATEST_WIDE = 6;
-
-function memberHint(m: Member, me: Member | null) {
-  return [m.id === me?.id ? t.groups.you : null, roleLabel(m.role), m.user_id ? null : t.groups.noAccount]
-    .filter(Boolean)
-    .join(' · ');
-}
+/** Hasta dónde se miran los recibos: más allá, uno fijo es una suposición. */
+const AHEAD = 12;
 
 /**
  * Portada de un grupo: el periodo en una frase, cuatro tarjetas y lo último. La forma es la misma para todos;
- * qué pestañas y qué tarjetas lleva cada tipo está en `features/home/template.ts`.
+ * las tarjetas de cada tipo están en `features/home/template.ts`. Todo lo demás del grupo, en «Más».
  */
 export default function GroupDetail() {
   const { id, ver } = useLocalSearchParams<{ id: string; ver?: string }>();
@@ -77,16 +65,10 @@ export default function GroupDetail() {
   const wide = useWide();
   // En una pantalla de 320 px el titular grande se come la portada.
   const big = useWindowDimensions().width < 360 ? 'title' : 'display';
-  const channel = useReportChannel();
   const today = isoDate();
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
-  const [guest, setGuest] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const extras = useExtras(group, isGuest);
-  const billing = useGroupBilling(id);
 
   if (loading && !group) {
     return (
@@ -114,12 +96,27 @@ export default function GroupDetail() {
   const alone = others.every((m) => !m.user_id) ? others : [];
   const nameOf = (memberId: string) => group.members.find((m) => m.id === memberId)?.display_name ?? '?';
   const template = templateOf(group.kind);
-  // Las metas las apunta cada persona con su cuenta: sin cuenta no hay nada que enseñar ahí.
-  const tabs = template.tabs.filter((k) => !(isGuest && k === 'goals'));
+  const { tabs } = template;
+  // Direcciones de antes, cuando esto eran pestañas: siguen llevando a su sitio.
+  const moved: Record<string, Href> = {
+    balances: { pathname: '/grupos/[id]/saldos', params: { id: group.id } },
+    report: { pathname: '/grupos/[id]/informe', params: { id: group.id } },
+    budget: { pathname: '/grupos/[id]/presupuesto', params: { id: group.id } },
+  };
+  if (ver && ver in moved) return <Redirect href={moved[ver]} />;
+  const part = template.more.find((k) => k === ver);
+  if (part)
+    return <Redirect href={{ pathname: '/grupos/[id]/parte/[parte]', params: { id: group.id, parte: part } }} />;
   const tab: TabKey = tabs.find((k) => k === ver) ?? 'now';
-  const openTab = (k: TabKey) => router.setParams({ ver: k === 'now' ? undefined : k });
+  const openTab = (k: TabKey) => {
+    // En «Recibos» se puede mirar hacia delante; en «Gastos», no hay nada que ver ahí.
+    setMonth(current);
+    router.setParams({ ver: k === 'now' ? undefined : k });
+  };
+  const openPart = (parte: PanelKey) => () =>
+    router.push({ pathname: '/grupos/[id]/parte/[parte]', params: { id: group.id, parte } });
   const byMonth = template.period === 'month';
-  const past = byMonth && month !== current;
+  const past = byMonth && tab === 'now' && month !== current;
   const show = (cents: number) => money(cents, group.currency);
   const period = inPeriod(ledger.data.expenses, byMonth ? month : null).sort(newestFirst);
   const sum = totals(period, me?.id);
@@ -128,43 +125,8 @@ export default function GroupDetail() {
   const ready = !ledger.loading || ledger.data.expenses.length > 0;
   const undecided = ledger.data.expenses.some((e) => e.status === 'pending' || e.status === 'disputed');
   const stopped = (extras.data.rules ?? []).filter((r) => stoppedBy(r, group.members)).length;
-  const pendingPre = ledger.data.preapprovals.filter((p) => p.status === 'pending').length;
-  async function add() {
-    if (!newName.trim()) return;
-    setAdding(true);
-    setNotice(null);
-    try {
-      const memberId = await addMemberWithoutAccount(group!.id, newName.trim());
-      setNewName('');
-      await Promise.all([reload(), ledger.reload()]);
-      // Su ficha explica que hay que decírselo, y trae el mensaje escrito.
-      if (channel?.open)
-        router.push({ pathname: '/grupos/[id]/miembro/[memberId]', params: { id: group!.id, memberId } });
-    } catch (e) {
-      setNotice(groupErrorMessage(e));
-    } finally {
-      setAdding(false);
-    }
-  }
-
-  /** Quien solo mira también puede denunciar a alguien. */
-  const openable = writer || Boolean(channel?.open);
-  const trialLeft = daysLeft(billing.entitlement);
-  const offer =
-    writer && offersPass(billing.config, billing.entitlement, { kind: group.kind, expenses: ledger.data.expenses });
   const go =
-    (
-      to:
-        | 'saldos'
-        | 'liquidar'
-        | 'preaprobaciones'
-        | 'recurrentes'
-        | 'ajustes'
-        | 'invitar'
-        | 'calendario'
-        | 'acuerdo'
-        | 'premium',
-    ) =>
+    (to: 'saldos' | 'preaprobaciones' | 'recurrentes' | 'invitar' | 'acuerdo' | 'informe' | 'presupuesto' | 'mas') =>
     () =>
       router.push({ pathname: `/grupos/[id]/${to}`, params: { id: group.id } });
 
@@ -172,17 +134,17 @@ export default function GroupDetail() {
     router.push({ pathname: '/grupos/[id]/gastos', params: { id: group.id, ...(past ? { mes: month } : {}) } });
   const cards: Record<CardKey, () => void> = {
     decide: toExpenses,
-    receipt: tabs.includes('receipts') ? () => openTab('receipts') : go('calendario'),
-    review: () => openTab('review'),
-    goal: () => openTab('goals'),
+    receipt: tabs.includes('receipts') ? () => openTab('receipts') : go('recurrentes'),
+    review: openPart('review'),
+    goal: openPart('goals'),
     permissions: go('preaprobaciones'),
-    report: () => openTab('report'),
-    balances: () => openTab('balances'),
-    budget: () => openTab('budget'),
+    report: go('informe'),
+    balances: go('saldos'),
+    budget: go('presupuesto'),
     share: go('saldos'),
-    day: () => openTab('days'),
-    last: () => openTab('days'),
-    spend: () => openTab('spend'),
+    day: openPart('days'),
+    last: openPart('days'),
+    spend: openPart('spend'),
   };
   const reloadAll = async () => {
     await Promise.all([ledger.reload(), extras.reload()]);
@@ -191,7 +153,23 @@ export default function GroupDetail() {
   const pair =
     group.kind === 'pareja' && others.length === 1 && me ? t.home.youAnd(others[0].display_name) : group.name;
   const state = closing(group.kind, ledger.data.balances, me?.id, nameOf, show, undecided);
-  const head = tab === 'now' ? null : panelHead(tab, current, others.length === 1, group.kind);
+  const live = new Set(members.map((m) => m.id));
+  const head =
+    tab === 'agreement'
+      ? panelHead(tab, current, others.length === 1, group.kind)
+      : tab === 'receipts' && ready && extras.data.rules
+        ? receiptsHead(
+            monthReceipts(extras.data.rules, ledger.data.expenses, live, me?.id, month).coming,
+            {
+              me: me?.id,
+              month,
+              current,
+              only: others.length === 1 ? others[0].display_name : null,
+              any: extras.data.rules.length > 0,
+            },
+            show,
+          )
+        : null;
 
   return (
     <Screen wide title={group.name}>
@@ -199,16 +177,28 @@ export default function GroupDetail() {
         options={{
           title: group.name,
           headerRight: () => (
-            <Pressable
-              accessibilityRole="switch"
-              accessibilityState={{ checked: discreet.hidden }}
-              aria-checked={discreet.hidden}
-              accessibilityLabel={t.design.discreet}
-              onPress={discreet.toggle}
-              hitSlop={8}
-              style={styles.veil}>
-              <BrandIcon name={discreet.hidden ? 'privado' : 'abierto'} color={colors.text} />
-            </Pressable>
+            <View style={styles.tools}>
+              <Pressable
+                accessibilityRole="switch"
+                accessibilityState={{ checked: discreet.hidden }}
+                aria-checked={discreet.hidden}
+                accessibilityLabel={t.design.discreet}
+                onPress={discreet.toggle}
+                hitSlop={8}
+                style={styles.veil}>
+                <BrandIcon name={discreet.hidden ? 'privado' : 'abierto'} color={colors.text} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.home.more.title}
+                onPress={go('mas')}
+                style={({ pressed }) => [
+                  styles.more,
+                  { borderColor: colors.border, backgroundColor: colors.surface, opacity: pressed ? 0.6 : 1 },
+                ]}>
+                <Text variant="bodyStrong">{t.home.more.open}</Text>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -223,21 +213,34 @@ export default function GroupDetail() {
               {me ? <Faces names={[t.groups.you, ...others.map((m) => m.display_name)]} /> : null}
             </View>
             <TabStrip
-              tabs={tabs.map((key) => ({ key, label: tabLabel(group.kind, key) }))}
+              tabs={tabs.map((key) => ({ key, label: partLabel(group.kind, key) }))}
               open={tab}
               onOpen={openTab}
             />
 
             {archived ? <Notice tone="info" message={t.groups.detail.archivedNotice} /> : null}
             {me?.role === 'observer' ? <Notice tone="info" message={t.groups.detail.readOnly} /> : null}
-            <Notice message={notice ?? error} />
+            <Notice message={error} />
 
-            {head ? (
+            {tab !== 'now' ? (
               <View style={styles.words}>
-                <Text variant={big} accessibilityRole="header">
-                  {head.head}
-                </Text>
-                <Text tone="muted">{head.intro}</Text>
+                {tab === 'receipts' ? (
+                  <MonthNav
+                    label={monthHead(month, today)}
+                    onPrev={() => setMonth(shiftMonth(month, -1))}
+                    onNext={month < shiftMonth(current, AHEAD) ? () => setMonth(shiftMonth(month, 1)) : undefined}
+                  />
+                ) : null}
+                {head ? (
+                  <>
+                    <Text variant={big} accessibilityRole="header">
+                      {head.head}
+                    </Text>
+                    {head.intro ? <Text tone="muted">{head.intro}</Text> : null}
+                  </>
+                ) : extras.loading || !ready ? (
+                  <Skeleton width="85%" height={74} round={12} />
+                ) : null}
               </View>
             ) : (
               <>
@@ -297,7 +300,7 @@ export default function GroupDetail() {
         }>
         {tab === 'now' ? null : (
           <Panel
-            tab={tab}
+            part={tab}
             group={group}
             ledger={ledger.data}
             extras={extras.data}
@@ -306,7 +309,7 @@ export default function GroupDetail() {
             members={members}
             me={me}
             writer={writer}
-            month={current}
+            month={month}
             today={today}
             reload={reloadAll}
           />
@@ -387,106 +390,6 @@ export default function GroupDetail() {
                 })
               )}
             </Section>
-
-            <Section label={`${t.groups.detail.members} · ${members.length}`}>
-              <View style={styles.people}>
-                {members.map((m) => (
-                  <Pressable
-                    key={m.id}
-                    accessibilityRole={openable ? 'button' : undefined}
-                    accessibilityLabel={`${m.display_name}. ${memberHint(m, me)}`}
-                    disabled={!openable}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/grupos/[id]/miembro/[memberId]',
-                        params: { id: group.id, memberId: m.id },
-                      })
-                    }
-                    style={({ pressed }) => [styles.person, { opacity: pressed ? 0.6 : 1 }]}>
-                    <Avatar name={m.display_name} size={52} />
-                    <Text variant="caption" numberOfLines={1}>
-                      {m.id === me?.id ? t.groups.you : m.display_name}
-                    </Text>
-                    {m.user_id ? null : (
-                      <Text variant="caption" tone="muted" numberOfLines={1}>
-                        {t.groups.noAccount}
-                      </Text>
-                    )}
-                  </Pressable>
-                ))}
-              </View>
-            </Section>
-
-            <Section label={t.groups.detail.more}>
-              {[
-                { icon: 'reparto' as const, label: t.expenses.balances.seeDetail, to: 'saldos' as const, on: true },
-                { icon: 'acuerdo' as const, label: t.expenses.balances.settle, to: 'liquidar' as const, on: writer },
-                {
-                  icon: 'aprobar' as const,
-                  label: t.expenses.preapprovals.title,
-                  to: 'preaprobaciones' as const,
-                  on: group.requires_approval,
-                  hint: pendingPre > 0 ? `${t.expenses.preapprovals.status.pending} · ${pendingPre}` : undefined,
-                },
-                {
-                  icon: 'recurrente' as const,
-                  label: t.expenses.recurring.title,
-                  to: 'recurrentes' as const,
-                  on: true,
-                },
-                {
-                  icon: 'grupo' as const,
-                  label: t.groups.detail.invite,
-                  to: 'invitar' as const,
-                  on: admin && members.length > 1,
-                },
-                { icon: 'informe' as const, label: t.groups.detail.settings, to: 'ajustes' as const, on: Boolean(me) },
-              ]
-                .filter((x) => x.on)
-                .map((x) => (
-                  <Fragment key={x.to}>
-                    <ListRow icon={x.icon} label={x.label} hint={x.hint} onPress={go(x.to)} />
-                    <Rule />
-                  </Fragment>
-                ))}
-              {/* El pase, al final y solo cuando la app ya ha servido para algo. */}
-              {offer ? (
-                <>
-                  <ListRow
-                    icon="ticket"
-                    label={t.premium.title}
-                    hint={trialLeft > 0 ? t.premium.offerTrial(trialLeft) : t.premium.offer}
-                    onPress={go('premium')}
-                  />
-                  <Rule />
-                </>
-              ) : null}
-              {writer && !guest ? (
-                <ListRow icon="hijos" label={t.groups.detail.addWithoutAccount} onPress={() => setGuest(true)} />
-              ) : null}
-              {writer && guest ? (
-                <View style={styles.add}>
-                  <TextField
-                    label={t.groups.detail.addWithoutAccount}
-                    hint={t.groups.detail.addWithoutAccountHint}
-                    placeholder={t.groups.detail.addPlaceholder}
-                    value={newName}
-                    onChangeText={setNewName}
-                    maxLength={60}
-                    autoFocus
-                    onSubmitEditing={add}
-                    returnKeyType="done"
-                  />
-                  <Button
-                    label={t.groups.detail.add}
-                    variant="secondary"
-                    loading={adding}
-                    disabled={!newName.trim()}
-                    onPress={add}
-                  />
-                </View>
-              ) : null}
-            </Section>
           </>
         ) : null}
       </Columns>
@@ -498,7 +401,16 @@ const styles = StyleSheet.create({
   veil: {
     width: touchTarget,
     height: touchTarget,
-    marginRight: space.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tools: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginRight: space.lg },
+  more: {
+    minWidth: touchTarget,
+    minHeight: touchTarget,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -510,7 +422,4 @@ const styles = StyleSheet.create({
   link: { textDecorationLine: 'underline' },
   alone: { textAlign: 'center' },
   empty: { paddingVertical: space.lg },
-  people: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, paddingVertical: space.lg },
-  person: { width: 64, alignItems: 'center', gap: space.xs },
-  add: { gap: space.md, paddingVertical: space.md },
 });

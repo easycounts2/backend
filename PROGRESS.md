@@ -8,15 +8,15 @@ Solo el estado de hoy. Decisiones en [DECISIONS.md](DECISIONS.md), evidencia en 
 
 Diez hilos en serie, porque casi todos tocan los mismos archivos. Cada uno audita, construye, prueba, captura, se critica y cierra con su commit y un informe de 10 líneas. Ninguna categoría por debajo de 9.
 
-**En qué rama:** el hilo 0 es `linea-base-10`, con PR propio contra `main`. Los hilos 1 a 9 van en `camino-al-10`, que sale de `linea-base-10` (o de `main` si ya está fusionado), con un PR en borrador para todos. Nada se publica sin el OK de Sergio.
+**En qué rama:** el hilo 0 fue `linea-base-10`, ya en `main` (PR 95). Los hilos 1 a 9 van en `camino-al-10`, que sale de `main`, con un PR en borrador para todos. Nada se publica sin el OK de Sergio.
 
 **Menú (Sergio, 30/12, corrige su propio encargo):** Grupos · Calendario · «+» · Actividad · Yo. Es el publicado. No hay pestañas Inicio ni Saldos: lo previsto para Inicio (saldo neto, por aceptar, próximo recibo) va en Grupos, y los saldos, dentro de cada grupo (lectura de Claude, Sergio puede cambiarla).
 
 | Hilo | Qué | Termina cuando | Estado |
 | --- | --- | --- | --- |
-| 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | **Cerrado el 30/12** a falta de publicar: PR 95 y `QA.md` |
-| 1 | Arquitectura y simplicidad, con el menú actual | Alguien nuevo entiende la estructura sin tutorial | **Siguiente** |
-| 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | — |
+| 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | **Cerrado y publicado el 30/12** (PR 95, `dc21622`) |
+| 1 | Arquitectura y simplicidad, con el menú actual | Alguien nuevo entiende la estructura sin tutorial | **Construido el 30/12**, sin publicar. Pestañas iguales, un «Más» y un calendario: `DISENO.md` 0.2 y `QA.md`. Falta la prueba con una persona ajena |
+| 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | **Siguiente** |
 | 3 | Nuevo gasto y repartos | Gasto habitual en menos de 10 s y reparto exacto | — |
 | 4 | Sistema de diseño | Ninguna pantalla por debajo de 9 | — |
 | 5 | Paridad con Tricount y reclamaciones | Tabla verificada función a función | — |
@@ -51,7 +51,7 @@ Capturas en la carpeta del proyecto, `capturas/linea-base-10/`: 60 pantallas de 
 **Defectos y huecos, con el hilo que los recoge:**
 
 - «Tus grupos» no enseña total, último gasto ni cuántas personas han pagado (2). Sergio pidió el 29/12 esa lista limpia y sin total; manda el encargo del 30/12, que pide los tres datos.
-- El calendario del grupo, el del menú y «Recibos» cuentan lo mismo en tres sitios (1).
+- ~~El calendario del grupo, el del menú y «Recibos» cuentan lo mismo en tres sitios~~ (1, hecho).
 - Guardar un gasto no ofrece «Deshacer»; liquidar, sí (3).
 - No hay «seleccionar o quitar a todos», ni reparto por ítems sin foto de tique, ni plantillas de reparto guardadas (3 y 5).
 - Recibos fijos solo cada semana, mes o año: faltan quincenal y cada 4 semanas. Pide migración (5).
@@ -168,4 +168,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Camino al 10: hilo 1, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.
+Camino al 10: hilo 2, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.

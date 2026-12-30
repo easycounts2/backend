@@ -138,12 +138,15 @@ const TESTS = [
   },
   async (b) => {
     const p = await open(b, '/grupos/casa/calendario');
-    await button(p, /^Ver el martes 22 de diciembre/).click();
-    await p.waitForURL(/\/calendario\?.*dia=2026-12-22.*grupos=casa/);
-    await button(p, /1 filtro/)
+    await p.waitForURL(/\/calendario\?.*grupos=casa/);
+    await button(p, /martes 22 de diciembre/).click();
+    await button(p, /2 filtros/)
       .last()
       .waitFor();
-    check(await p.getByText('Internet').last().isVisible(), 'el calendario de un grupo abre ese día, solo con lo suyo');
+    check(
+      await p.getByText('Internet').last().isVisible(),
+      'el calendario de un grupo es el del menú, solo con lo suyo',
+    );
   },
   async (b) => {
     const p = await open(b, '/calendario?vista=semana&dia=2026-12-30');

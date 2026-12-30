@@ -47,16 +47,25 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
 - Icono de Actividad: una campana (diseño de Sergio del 29/12, que sustituye a las dos flechas). Con aviso, un punto azul.
 - **Menú fijo** (`AppBar`, Sergio 29/12): Grupos, Mi dinero, «+», Actividad y Perfil, siempre a la vista, también dentro de un grupo, un gasto o la ayuda. Abajo en móvil y tableta; a la izquierda desde 1024 px. La acción de cada pantalla (`dock`) va justo encima. Lo que antes subía como hoja sube igual, pero sin taparlo. Solo falta en la entrada (película y primer grupo), al aceptar condiciones, con la app bloqueada y en el informe de solo lectura.
 - **«+»**: círculo azul que asoma 14 px sobre la línea del menú; en escritorio, arriba del lateral. Dentro de un grupo apunta ahí; fuera, en el último usado, a la vista y cambiable. Sin cuenta no está. Apuntando ya un gasto, descansa.
-- **Portada de grupo** (`src/features/home`): la misma forma para todos los tipos. Quiénes y fecha, cuatro pestañas, mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. Qué lleva cada tipo, en `template.ts`:
-- **Plantillas** (`template.ts`): cada tipo tiene pestañas y tarjetas propias. «Tu parte» lleva dos barras de 6 px, la tuya arriba y la de los demás abajo, con longitud proporcional. Titular `display`; `title` a menos de 360 px. En claro, las tarjetas no llevan borde.
+- **Un grupo, tres capas** (hilo 1, 30/12). Cada cosa vive en un solo sitio:
+  1. **Lo diario, en pestañas iguales en todos los grupos:** Gastos · Recibos · Acuerdo. Viaje, amigos y evento no llevan Recibos. Juntas a la izquierda.
+  2. **Lo demás, tras «Más»** (`grupos/[id]/mas`), píldora arriba a la derecha: personas e invitar; cerrar cuentas (saldos, pago, repaso, exportar, informe); mirar con calma (hijos, día a día, en qué se va o estadísticas, presupuesto, metas), y el grupo (importar, pase, ajustes). Filas de una línea; la segunda solo si trae un dato vivo.
+  3. **Ajustes del grupo:** solo lo que se configura. No lleva a otras pantallas del grupo.
+- **Portada** (pestaña Gastos): mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. «Tu parte» lleva dos barras de 6 px, la tuya arriba y la de los demás abajo, con longitud proporcional. Titular `display`; `title` a menos de 360 px. En claro, las tarjetas no llevan borde.
+- **Lo propio de cada tipo** está en sus tarjetas y en «Más» (`template.ts`); cada parte tiene su pantalla, `grupos/[id]/parte/[parte]`:
 
-| Tipo | Pestañas | Tarjetas |
+| Tipo | Tarjetas | En «Más» |
 | --- | --- | --- |
-| Pareja | Este mes, Acuerdo, Repaso, Metas | Por aceptar, recibo, repaso, meta |
-| Coparentalidad | Este mes, Acuerdo, Hijos, Informe | Por aceptar (en bruma, sin alzar la voz), recibo, permisos, informe |
-| Piso y otro | Este mes, Acuerdo, Saldos, Repaso | Por aceptar, recibo, saldo, repaso |
-| Familia | Este mes, Acuerdo, Presupuesto, Metas | Por aceptar, recibo, presupuesto, meta |
-| Viaje y amigos (sin meses) | El viaje / Gastos, Saldos, Metas, Acuerdo | Por aceptar, tu parte, saldo, meta |
+| Pareja | Por aceptar, recibo, repaso, meta | Repaso, metas |
+| Coparentalidad | Por aceptar (en bruma, sin alzar la voz), permisos, recibo, informe | Hijos |
+| Piso | Por aceptar, recibo, tu parte, saldo | — |
+| Familia | Por aceptar, presupuesto, recibo, meta | Metas |
+| Viaje | Por aceptar, hoy, tu parte, saldo | Día a día, metas |
+| Amigos | Por aceptar, la última, tu parte, saldo | Quedadas |
+| Evento | Por aceptar, más gasto en, tu parte, saldo | En qué se va, metas |
+| Otro | Por aceptar, saldo, tu parte, recibo | En qué se va |
+
+- **Yo:** nombre, tu dinero y «Ocultar importes» como interruptor. Sin símbolo: ahí las barras no medían nada.
 
 - **Editar «Tus grupos»**: a la derecha de cada fila, dos columnas iguales de dos botones: lápiz sobre papelera y subir sobre bajar. En modo discreto, siempre el logo.
 - `Mark` lleva las proporciones del logo (listas, iconos). `LivingMark`, las mismas piezas con barras altas para escribir dentro.
@@ -81,7 +90,7 @@ Una pestaña con todo lo que tiene fecha en tus grupos: gastos, recibos fijos, p
 | Titular | El periodo y «Lo tuyo». Por llegar y otra divisa, aparte: nunca se suman |
 
 - **Semana**, lista por días. **Mes**, cuadrícula y debajo el día elegido. **Año**, doce filas con la misma escala. Tocar baja un nivel: año, mes, día, gasto.
-- Todo va en la dirección (`calendarHref`): `/calendario?vista=mes&dia=2026-12-18&grupos=…&tipos=…`. Sin importes ni conceptos. La fecha de un gasto (`DateLink`) y los días del calendario de cada grupo llevan ahí.
+- Todo va en la dirección (`calendarHref`): `/calendario?vista=mes&dia=2026-12-18&grupos=…&tipos=…`. Sin importes ni conceptos. La fecha de un gasto (`DateLink`) y «Ver en el calendario», en los Recibos de un grupo, llevan ahí. **No hay otro calendario:** `/grupos/[id]/calendario` redirige a este, filtrado.
 - Los filtros se abren en su sitio y el botón dice cuántas cosas quedan. Un día vacío ofrece lo siguiente.
 - Deslizar de lado pasa de periodo siguiendo el dedo; con movimiento reducido, solo un fundido. Con importes ocultos, las barras se igualan.
 - Rutas valoradas (Claude): puntos de color por grupo, 6 (arcoíris, y no dice cuánto); mapa de calor, 7 (juzga el gasto y es de cualquiera); agenda sin cuadrícula, 7,5 (clara, pero sin forma de mes; se queda como «Semana»); **las barras del logo en cada día, 9**.

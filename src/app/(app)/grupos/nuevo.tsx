@@ -9,7 +9,7 @@ import { normalizeReferralCode } from '@/features/billing/plans';
 import { KindPicker } from '@/features/groups/KindPicker';
 import { CURRENCIES } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
-import { templateTabs } from '@/features/home/words';
+import { templateBrings } from '@/features/home/words';
 import { readPreset } from '@/features/onboarding/plan';
 import { filmStore } from '@/features/film';
 import { t } from '@/i18n';
@@ -68,7 +68,7 @@ export default function NewGroup() {
       <KindPicker value={kind} onChange={setKind} />
       <View accessibilityLiveRegion="polite" style={styles.kind}>
         <Text tone="muted">{t.groups.kindHints[kind]}</Text>
-        <Text variant="caption">{t.home.brings(templateTabs(kind))}</Text>
+        <Text variant="caption">{t.home.brings(templateBrings(kind))}</Text>
       </View>
       <TextField
         label={t.groups.new.name}

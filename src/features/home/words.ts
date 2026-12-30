@@ -4,8 +4,8 @@ import type { BalanceRow } from '@/features/expenses/types';
 import type { GroupKind } from '@/features/groups/types';
 import { t } from '@/i18n';
 
-import { daysBetween } from './month';
-import { type TabKey, templateOf } from './template';
+import { daysBetween, type Receipt } from './month';
+import { type PanelKey, type TabKey, templateOf } from './template';
 
 const capital = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}`;
 /** El mes dentro de una frase: «noviembre». */
@@ -73,11 +73,33 @@ export function closing(
   return other ? c.fromMe(other, v) : c.fromMeMany(v);
 }
 
-/** Cómo se llama cada pestaña en este tipo de grupo. */
-export function tabLabel(kind: GroupKind, k: TabKey): string {
-  const h = t.home;
-  if (k === 'days' && kind === 'amigos') return h.outings.tab;
-  if (k !== 'now') return h.tabs[k];
-  return templateOf(kind).period === 'month' ? h.tabs.now : (h.nowOf[kind] ?? h.nowAll);
+/** Cómo se llama en este tipo de grupo: los días de unos amigos son quedadas. */
+export const partLabel = (kind: GroupKind, k: TabKey | PanelKey): string =>
+  k === 'days' && kind === 'amigos' ? t.home.outings.tab : t.home.tabs[k];
+
+/** «Quedan 2 recibos este mes» y cuánto le toca a cada cual. */
+export function receiptsHead(
+  coming: readonly Receipt[],
+  p: { me: string | null | undefined; month: string; current: string; only: string | null; any: boolean },
+  show: (cents: number) => string,
+): { head: string; intro: string | null } {
+  const c = t.home.receipts;
+  const here = p.month === p.current;
+  if (!coming.length) return { head: here ? c.noneLeft : c.noneIn(monthName(p.month)), intro: p.any ? null : c.empty };
+  const sum = (xs: readonly Receipt[]) => xs.reduce((a, x) => a + x.cents, 0);
+  const total = sum(coming);
+  const mine = sum(coming.filter((x) => x.payer === p.me));
+  const intro =
+    mine === total
+      ? c.sumMine(show(total))
+      : mine === 0
+        ? p.only
+          ? c.sumTheirs(show(total), p.only)
+          : c.sum(show(total))
+        : c.sumBoth(show(total), show(mine), show(total - mine), p.only ?? c.rest);
+  return { head: here ? c.left(coming.length) : c.leftIn(coming.length, monthName(p.month)), intro };
 }
-export const templateTabs = (kind: GroupKind) => templateOf(kind).tabs.map((k) => tabLabel(kind, k));
+
+/** Lo que trae cada tipo, para elegir al crear el grupo. */
+export const templateBrings = (kind: GroupKind) =>
+  [...templateOf(kind).tabs.slice(1), ...templateOf(kind).more].map((k) => partLabel(kind, k));

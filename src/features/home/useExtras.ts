@@ -21,13 +21,13 @@ export interface Extras {
 
 /** Cada cosa por su lado: si una falla, las demás siguen. Solo se pide lo que el tipo de grupo enseña. */
 async function load(group: Pick<Group, 'id' | 'kind'>, guest: boolean): Promise<Extras> {
-  const { tabs } = templateOf(group.kind);
+  const { cards, more } = templateOf(group.kind);
   const none = Promise.resolve(null);
   const all = await Promise.allSettled([
     listRecurring(group.id),
-    tabs.includes('budget') ? listBudgets(group.id) : none,
-    tabs.includes('children') ? listChildren(group.id) : none,
-    tabs.includes('goals') && !guest ? listGoals(group.id) : none,
+    cards.includes('budget') ? listBudgets(group.id) : none,
+    more.includes('children') ? listChildren(group.id) : none,
+    more.includes('goals') && !guest ? listGoals(group.id) : none,
   ]);
   // Sin red manda la última copia entera, no una a medias.
   for (const r of all) if (r.status === 'rejected' && isNetworkError(r.reason)) throw r.reason;

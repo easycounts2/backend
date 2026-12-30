@@ -99,7 +99,7 @@ const sees = (p, text) =>
   await button(ana, 'Ver más').click();
   await ana.waitForTimeout(500);
   check((await ana.getByText(/^Gasto \d+$/).count()) === 120, '«Ver más» añade 60, no los 640 de golpe');
-  await ana.goto(`${BASE}/grupos/${g}/saldos`);
+  await ana.goto(`${BASE}/grupos/${g}/exportar`);
   const rows = (await download(ana, 'Exportar CSV (Excel)'))
     .toString()
     .split('\r\n')

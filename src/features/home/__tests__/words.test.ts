@@ -4,7 +4,8 @@ import { formatCents } from '@/domain';
 
 import { moneyView, type Slice } from '../money';
 import { templateOf } from '../template';
-import { closing, dayWords, headline, whole } from '../words';
+import type { Receipt } from '../month';
+import { closing, dayWords, headline, receiptsHead, whole } from '../words';
 
 const show = (c: number) => formatCents(c).replace(/\s/g, ' ');
 const row = (member_id: string, net_cents: number): BalanceRow => ({
@@ -54,10 +55,29 @@ describe('las palabras de la portada', () => {
   });
 });
 
+describe('el titular de los recibos', () => {
+  const r = (payer: string, cents: number) => ({ payer, cents }) as Receipt;
+  const p = { me: 'a', month: '2026-12-01', current: '2026-12-01', only: 'Bruno', any: true };
+  it('las dos partes suman justo el total', () =>
+    expect(receiptsHead([r('a', 3901), r('b', 2800)], p, show)).toEqual({
+      head: 'Quedan 2 recibos este mes',
+      intro: 'Son 67,01 €: 39,01 € te tocan a ti y 28,00 € a Bruno.',
+    }));
+  it('sin ninguno, dice cómo empezar solo si nunca hubo', () => {
+    expect(receiptsHead([], p, show)).toEqual({ head: 'No quedan recibos este mes', intro: null });
+    expect(receiptsHead([], { ...p, any: false }, show).intro).toMatch(/^Añade el alquiler/);
+  });
+  it('otro mes se dice por su nombre', () =>
+    expect(receiptsHead([r('b', 100)], { ...p, month: '2027-01-01' }, show)).toEqual({
+      head: '1 recibo en enero',
+      intro: 'Son 1,00 € y le tocan a Bruno.',
+    }));
+});
+
 describe('lo que cambia según el tipo de grupo', () => {
   it('coparentalidad no lleva metas ni repaso, y no se acepta de golpe', () => {
-    const { tabs, cards, acceptAll } = templateOf('coparentalidad');
-    expect([...tabs, ...cards].filter((x) => ['goals', 'goal', 'review'].includes(x))).toEqual([]);
+    const { more, cards, acceptAll } = templateOf('coparentalidad');
+    expect([...more, ...cards].filter((x) => ['goals', 'goal', 'review'].includes(x))).toEqual([]);
     expect(acceptAll).toBe(false);
   });
   it('un tipo que no conoce usa la general', () => expect(templateOf('club' as GroupKind)).toBe(templateOf('otro')));

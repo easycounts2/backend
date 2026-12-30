@@ -151,3 +151,23 @@ Datos inventados, en local. Rama `revision-final`.
 | Supabase real, solo lectura                                                                  | 49 migraciones aplicadas, las mismas que en el repo. Ninguna función desplegada (`bandeja`, cobro). Protección de contraseñas filtradas, apagada |
 
 **Sin probar:** móvil real (teclado sobre «Movimientos», 60 fps, Safari), lector de pantalla, y el tipo de cambio de Frankfurter, que este entorno no alcanza.
+
+## Camino al 10, hilo 1: estructura (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-1-estructura/`.
+
+| Qué | Resultado |
+| --- | --- |
+| Nombres de pestaña distintos entre los 8 tipos de grupo | De 15 a 3: Gastos, Recibos, Acuerdo |
+| Zonas tocables en la primera pantalla del grupo (390 × 844) | De 18-20 a 13-15, ninguna de menos de 44 px de alto |
+| Invitar | De 1.425 px más abajo a dos toques sin desplazarse |
+| Sitios que cuentan los recibos por fechas | De 3 a 2: la lista en Recibos y el calendario del menú |
+| Recorrido de dos personas en local | Pasado por partes; `sin-conexion.cjs` no se pudo probar suelto (usa un grupo que crean otros guiones) y queda para el CI, que los pasa seguidos |
+| `calendario.cjs` | Verde |
+| Carga y error en «Más», partes y exportar; oscuro, 320 px y escritorio | Mirado en captura: todas explican el fallo y dejan reintentar o volver |
+
+**Fallos que encontró el recorrido, corregidos:** al proponer «contar sin preguntar» en Ajustes ya no se decía a quién se esperaba (ahora sale bajo el interruptor y en Acuerdo); Saldos al día se quedaba sin nada que tocar (lleva a exportar). `routes.test.ts` avisó de que las tres pantallas nuevas daban 404 al recargar: tienen su regla en `vercel.json`.
+
+**Puntuación** (Claude, sobre capturas): simplicidad 8,5 · intuición 8 · diseño 7,5 · originalidad 7 · confianza 8. No llega a 9: el titular del grupo sigue siendo lo gastado y no el saldo (hilo 2) y falta el lenguaje visual (hilo 4).
+
+**Sin probar:** que una persona ajena entienda la estructura sin tutorial, que es el criterio de este hilo; móvil real y lector de pantalla.

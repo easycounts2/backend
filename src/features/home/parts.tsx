@@ -55,7 +55,7 @@ export function TabStrip<K extends string>({
   return (
     <View style={[styles.strip, { borderBottomColor: colors.border }]}>
       <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-        <View accessibilityRole="tablist" style={styles.tabRow}>
+        <View accessibilityRole="tablist" style={[styles.tabRow, tabs.length < 4 ? styles.few : null]}>
           {tabs.map(({ key, label }) => {
             const on = key === open;
             return (
@@ -278,6 +278,8 @@ const styles = StyleSheet.create({
   strip: { borderBottomWidth: 1 },
   tabs: { flexGrow: 1 },
   tabRow: { flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', gap: space.sm },
+  // Con dos o tres, juntas a la izquierda: repartidas parecen piezas sueltas.
+  few: { justifyContent: 'flex-start', gap: space.xxl },
   tab: { minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center', paddingTop: space.xs },
   tabName: { textAlign: 'center' },
   under: { height: 3, borderRadius: 2, marginTop: space.sm },

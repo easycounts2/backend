@@ -318,6 +318,8 @@ const INNER = [
   ...[
     'ajustes',
     'estadisticas',
+    'exportar',
+    'mas',
     'gasto/mercado',
     'gasto/nuevo',
     'importar',

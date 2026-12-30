@@ -138,7 +138,7 @@ function groupEvents(
       todo: false,
       kinds: ['recibos'],
     });
-  if (templateOf(group.kind).tabs.includes('review') && me.role !== 'observer')
+  if (templateOf(group.kind).more.includes('review') && me.role !== 'observer')
     for (let m = monthOf(range.from); m <= range.to; m = shiftMonth(m, 1))
       if (lastDay(m) >= today)
         out.push({

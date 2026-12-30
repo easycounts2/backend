@@ -4,17 +4,15 @@ import { type ReactNode, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BarFill, Button, ListRow, Notice, Rule, Section, SkeletonList, Text, TextField } from '@/components/ui';
-import { centsToInput, type CurrencyCode, formatCents, parseAmount } from '@/domain';
-import type { RulesAgreement } from '@/features/expenses/agreement';
+import { centsToInput, parseAmount } from '@/domain';
+import { calendarHref } from '@/features/calendar/link';
+import { missingMembers, type RulesAgreement } from '@/features/expenses/agreement';
 import { awaitingMe } from '@/features/expenses/bulk';
 import { expenseErrorMessage } from '@/features/expenses/api';
 import { categoryLabel } from '@/features/expenses/categories';
 import { formatBasisPoints } from '@/features/expenses/draft';
 import type { Ledger } from '@/features/expenses/hooks';
-import { netOf, suggestedTransfers } from '@/features/expenses/rules';
 import type { Group, GroupKind, Member } from '@/features/groups/types';
-import { BalanceBars } from '@/features/ledger/BalanceBars';
-import { budgetProgress } from '@/features/planning/rules';
 import { percentText, t } from '@/i18n';
 import { type Attempt, attemptFor } from '@/lib/attempt';
 import { useDiscreet, useMoney } from '@/lib/discreet';
@@ -23,7 +21,7 @@ import { radius, space, useTheme } from '@/theme';
 import { archiveGoal, type Goal, putAside, saveGoal } from './goals';
 import { byCategory, byChild, byDay, goalPercent, inPeriod, monthReceipts, type Receipt } from './month';
 import { ExpenseLine, Line } from './parts';
-import { type TabKey, templateOf } from './template';
+import { type PanelKey, type TabKey, templateOf } from './template';
 import type { Extras } from './useExtras';
 import { dayWords, monthName, myTransfers, whole } from './words';
 
@@ -48,10 +46,8 @@ type Place =
   | 'acuerdo'
   | 'preaprobaciones'
   | 'presupuesto'
-  | 'calendario'
+  | 'estadisticas'
   | 'gastos'
-  | 'revisar'
-  | 'informe'
   | 'saldos'
   | 'liquidar'
   | 'recurrentes';
@@ -60,33 +56,30 @@ function useGo(id: string) {
   return (to: Place) => () => router.push({ pathname: `/grupos/[id]/${to}`, params: { id } });
 }
 
-/** Titular de cada pestaña: qué es y para qué sirve. */
+/** Titular de cada parte: qué es y para qué sirve. Los recibos llevan el suyo, con cifras (`receiptsHead`). */
 export function panelHead(
-  tab: Exclude<TabKey, 'now'>,
+  part: 'agreement' | PanelKey,
   month: string,
   two: boolean,
   kind: GroupKind,
 ): { head: string; intro: string } {
   const h = t.home;
-  if (tab === 'days' && kind === 'amigos') return h.outings;
-  if (tab === 'review')
+  if (part === 'days' && kind === 'amigos') return h.outings;
+  if (part === 'review')
     return { head: h.review.head(monthName(month)), intro: two ? h.review.intro : h.review.introMany };
-  return { head: h[tab].head, intro: h[tab].intro };
+  return { head: h[part].head, intro: h[part].intro };
 }
 
-export function Panel({ tab, ...p }: PanelProps & { tab: Exclude<TabKey, 'now'> }) {
+export function Panel({ part, ...p }: PanelProps & { part: Exclude<TabKey, 'now'> | PanelKey }) {
   const Body = {
     agreement: Agreement,
+    receipts: Receipts,
     review: Review,
     goals: Goals,
     children: Children,
-    report: Report,
-    balances: Balances,
-    budget: Budget,
-    receipts: Receipts,
     days: Days,
     spend: Spend,
-  }[tab];
+  }[part];
   return <Body {...p} />;
 }
 
@@ -101,17 +94,23 @@ function Fact({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-function Agreement({ group, members, me, agreement, writer }: PanelProps) {
+function Agreement({ group, ledger, members, me, agreement, writer }: PanelProps) {
   const go = useGo(group.id);
   const { colors } = useTheme();
   const a = t.home.agreement;
   const split = members.filter((m) => m.role !== 'observer');
   const set = split.some((m) => m.default_basis_points != null);
   const items = agreement?.items ?? [];
+  const asked = ledger.preapprovals.filter((p) => p.status === 'pending').length;
+  const waitingFor = missingMembers(agreement);
+  const names = members.filter((m) => waitingFor.includes(m.id));
   const counts = items.some((i) => i.missing.length === 0)
     ? [a.some, a.someHint]
     : items.length
-      ? [a.proposed, a.proposedHint]
+      ? [
+          a.proposed,
+          t.expenses.agreement.missing(names.map((m) => (m.id === me?.id ? t.groups.you : m.display_name)).join(', ')),
+        ]
       : [a.asked, a.askedHint];
   return (
     <>
@@ -146,13 +145,16 @@ function Agreement({ group, members, me, agreement, writer }: PanelProps) {
           <Rule />
           {group.requires_approval ? (
             <>
-              <ListRow icon="aprobar" label={t.expenses.preapprovals.title} onPress={go('preaprobaciones')} />
+              <ListRow
+                icon="aprobar"
+                label={t.expenses.preapprovals.title}
+                hint={asked ? `${t.expenses.preapprovals.status.pending} · ${asked}` : undefined}
+                onPress={go('preaprobaciones')}
+              />
               <Rule />
             </>
           ) : null}
           <ListRow icon="reparto" label={a.details} onPress={go('presupuesto')} />
-          <Rule />
-          <ListRow icon="recurrente" label={t.home.receipts.title} onPress={go('calendario')} />
         </View>
       </Section>
     </>
@@ -171,8 +173,9 @@ function Review({ group, ledger, extras, me, month, loading }: PanelProps) {
   const left = extras.rules ? monthReceipts(extras.rules, ledger.expenses, live, me?.id, month).coming : null;
   const mine = myTransfers(ledger.balances, me?.id)[0];
   const name = (id: string) => group.members.find((m) => m.id === id)?.display_name ?? '?';
-  const steps: [string, string, Place][] = [
-    [r.decide, wait.length ? r.left(wait.length, sum(wait.map((e) => e.amount_cents))) : r.decideNone, 'gastos'],
+  const toReceipts = () => router.dismissTo({ pathname: '/grupos/[id]', params: { id: group.id, ver: 'receipts' } });
+  const steps: [string, string, () => void][] = [
+    [r.decide, wait.length ? r.left(wait.length, sum(wait.map((e) => e.amount_cents))) : r.decideNone, go('gastos')],
     [
       r.receipts,
       !left
@@ -180,7 +183,7 @@ function Review({ group, ledger, extras, me, month, loading }: PanelProps) {
         : left.length
           ? r.receiptsLeft(left.length, sum(left.map((x) => x.cents)))
           : r.receiptsNone,
-      'calendario',
+      toReceipts,
     ],
     [
       r.settle,
@@ -191,9 +194,9 @@ function Review({ group, ledger, extras, me, month, loading }: PanelProps) {
           : mine.to === me?.id
             ? r.theyPass(name(mine.from), show(mine.amount))
             : r.youPass(name(mine.to), show(mine.amount)),
-      mine ? 'liquidar' : 'saldos',
+      go(mine ? 'liquidar' : 'saldos'),
     ],
-    [r.close, r.closeHint, 'presupuesto'],
+    [r.close, r.closeHint, go('presupuesto')],
   ];
   return (
     <Section label={r.steps}>
@@ -204,7 +207,7 @@ function Review({ group, ledger, extras, me, month, loading }: PanelProps) {
             title={title}
             detail={detail}
             label={`${i + 1}. ${title}. ${detail}`}
-            onPress={go(to)}
+            onPress={to}
           />
           <Rule />
         </View>
@@ -431,7 +434,7 @@ function Children({ group, ledger, extras, month, loading, reload }: PanelProps)
   return (
     <View style={styles.stack}>
       {extras.children.length ? (
-        <Section label={t.home.tabs.now} inset>
+        <Section label={c.month} inset>
           {rows.map((x) => {
             const cents = spent.get(x.id) ?? 0;
             return (
@@ -457,116 +460,6 @@ function Children({ group, ledger, extras, month, loading, reload }: PanelProps)
         <Text tone="muted">{c.none}</Text>
       )}
       <Button label={c.manage} variant="secondary" onPress={go('presupuesto')} />
-    </View>
-  );
-}
-
-function Report({ group }: PanelProps) {
-  const go = useGo(group.id);
-  const r = t.home.report;
-  return (
-    <View style={styles.stack}>
-      <Button label={r.make} onPress={go('informe')} />
-      <Text variant="caption" tone="muted">
-        {r.limits}
-      </Text>
-      <Section label={r.extras}>
-        <ListRow icon="aprobar" label={r.permissions} hint={r.permissionsHint} onPress={go('preaprobaciones')} />
-        <Rule />
-        <ListRow icon="informe" label={r.export} onPress={go('saldos')} />
-        <Rule />
-      </Section>
-    </View>
-  );
-}
-
-function Balances({ group, ledger, members, me, writer, loading, reload }: PanelProps) {
-  const go = useGo(group.id);
-  const money = useMoney();
-  const b = t.home.balances;
-  if (!ledger.balances.length)
-    return loading ? <SkeletonList rows={3} /> : <Failed message={t.home.cards.unknownHint} reload={reload} />;
-  const name = (id: string) =>
-    id === me?.id ? t.groups.you : (group.members.find((m) => m.id === id)?.display_name ?? '?');
-  const pays = suggestedTransfers(ledger.balances);
-  const people = group.members
-    .filter((m) => members.includes(m) || netOf(ledger.balances, m.id))
-    .map((m) => ({ id: m.id, name: name(m.id), net: netOf(ledger.balances, m.id) }));
-  return (
-    <View style={styles.stack}>
-      {pays.length ? (
-        <>
-          <BalanceBars people={people} currency={group.currency as CurrencyCode} />
-          <Section label={b.pays}>
-            {pays.map((x) => {
-              const amount = money(x.amount, group.currency);
-              const who = `${name(x.from)} → ${name(x.to)}`;
-              return (
-                <View key={`${x.from}${x.to}`}>
-                  <View style={[styles.spread, styles.pay]} accessible>
-                    <Text variant="bodyStrong" style={styles.flex}>
-                      {who}
-                    </Text>
-                    <Text variant="amount">{amount}</Text>
-                  </View>
-                  <Rule />
-                </View>
-              );
-            })}
-          </Section>
-        </>
-      ) : (
-        <Text>{b.square}</Text>
-      )}
-      {writer && pays.length ? <Button label={b.settle} onPress={go('liquidar')} /> : null}
-      <Button label={b.detail} variant="secondary" onPress={go('saldos')} />
-    </View>
-  );
-}
-
-function Budget({ group, ledger, extras, month, writer, loading, reload }: PanelProps) {
-  const go = useGo(group.id);
-  const { hidden } = useDiscreet();
-  const { colors } = useTheme();
-  const b = t.home.budget;
-  if (loading) return <SkeletonList rows={2} />;
-  if (!extras.budgets) return <Failed message={b.failed} reload={reload} />;
-  const show = (c: number) => (hidden ? '•••' : formatCents(c, group.currency as CurrencyCode));
-  return (
-    <View style={styles.stack}>
-      {extras.budgets.length ? (
-        <Section label={t.home.tabs.now} inset>
-          {budgetProgress(extras.budgets, ledger.expenses, month).map((r) => (
-            <View key={r.budget.id} style={styles.share} accessible>
-              <View style={styles.spread}>
-                <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
-                  {r.budget.category ? categoryLabel(r.budget.category) : b.total}
-                </Text>
-                <Text variant="amount">{hidden ? '' : percentText(Math.floor(r.ratio * 100))}</Text>
-              </View>
-              <View style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
-                <BarFill
-                  ratio={hidden ? 0 : r.ratio}
-                  color={r.level === 'over' ? colors.primary : colors.bar}
-                  height={10}
-                />
-              </View>
-              <Text variant="caption" tone="muted">
-                {t.home.cards.of(show(r.spentCents), show(r.budget.amount_cents))}
-              </Text>
-            </View>
-          ))}
-        </Section>
-      ) : (
-        <Text tone="muted">{b.none}</Text>
-      )}
-      {writer ? (
-        <Button
-          label={extras.budgets.length ? b.manage : b.set}
-          variant={extras.budgets.length ? 'secondary' : 'primary'}
-          onPress={go('presupuesto')}
-        />
-      ) : null}
     </View>
   );
 }
@@ -618,15 +511,27 @@ function Receipts({ group, ledger, extras, me, month, today, writer, loading, re
       </View>
     );
   };
+  const paid = done.reduce((a, x) => a + x.cents, 0);
   return (
     <View style={styles.stack}>
       {coming.length ? <Section label={r.coming}>{coming.map(row)}</Section> : null}
-      {done.length ? <Section label={r.done}>{done.map(row)}</Section> : null}
-      {coming.length || done.length ? null : <Text tone="muted">{extras.rules.length ? r.noneLeft : r.empty}</Text>}
+      {done.length ? (
+        <Section label={r.done} action={<Text variant="amount">{show(paid)}</Text>}>
+          {done.map(row)}
+        </Section>
+      ) : null}
       {writer ? (
         <Button label={r.add} variant={extras.rules.length ? 'secondary' : 'primary'} onPress={go('recurrentes')} />
       ) : null}
-      <Button label={r.title} variant="ghost" onPress={go('calendario')} />
+      {extras.rules.length ? (
+        <Button
+          label={r.title}
+          variant="ghost"
+          onPress={() =>
+            router.push(calendarHref(month > today ? month : today, 'mes', { groups: [group.id], kinds: ['recibos'] }))
+          }
+        />
+      ) : null}
     </View>
   );
 }
@@ -700,7 +605,7 @@ function Spend({ group, ledger, month, loading }: PanelProps) {
           </View>
         ))}
       </Section>
-      <Button label={t.home.seeAll} variant="secondary" onPress={go('gastos')} />
+      <Button label={t.home.spend.months} variant="secondary" onPress={go('estadisticas')} />
     </View>
   );
 }
@@ -713,7 +618,6 @@ const styles = StyleSheet.create({
   fact: { gap: space.xs },
   share: { gap: space.sm },
   spread: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  pay: { minHeight: 56 },
   track: { borderRadius: radius.pill, overflow: 'hidden' },
   step: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   box: { borderWidth: 1, borderRadius: radius.panel, padding: space.xl, gap: space.md },

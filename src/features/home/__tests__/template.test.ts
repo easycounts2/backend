@@ -5,6 +5,7 @@ import { t } from '@/i18n';
 
 import { byCategory, byDay, totals } from '../month';
 import { TEMPLATES } from '../template';
+import { partLabel } from '../words';
 
 const e = (id: string, spent_at: string, amount_cents: number, p: Partial<Expense> = {}) =>
   ({
@@ -20,14 +21,19 @@ const e = (id: string, spent_at: string, amount_cents: number, p: Partial<Expens
   }) as unknown as Expense;
 
 describe('cada tipo de grupo tiene su plantilla', () => {
-  it('no hay dos tipos con las mismas pestañas y tarjetas', () => {
-    const shapes = GROUP_KINDS.map((k) => JSON.stringify([TEMPLATES[k].tabs, TEMPLATES[k].cards]));
+  it.each(GROUP_KINDS)('%s: las pestañas de siempre, en el mismo orden y con el mismo nombre', (k) => {
+    const names = TEMPLATES[k].tabs.map((x) => partLabel(k, x));
+    expect(['Gastos,Recibos,Acuerdo', 'Gastos,Acuerdo']).toContain(names.join());
+    // Sin su pestaña, los recibos no pueden ser una tarjeta que prometa llevar a ella.
+    if (!TEMPLATES[k].tabs.includes('receipts')) expect(TEMPLATES[k].cards).not.toContain('receipt');
+  });
+  it('no hay dos tipos con las mismas tarjetas', () => {
+    const shapes = GROUP_KINDS.map((k) => JSON.stringify(TEMPLATES[k].cards));
     expect(new Set(shapes).size).toBe(GROUP_KINDS.length);
   });
   it.each(GROUP_KINDS)('%s: empieza por la portada, sin repetir nada', (k) => {
-    const { tabs, cards } = TEMPLATES[k];
-    expect(tabs[0]).toBe('now');
-    expect(new Set(tabs).size).toBe(4);
+    const { tabs, cards, more } = TEMPLATES[k];
+    expect(new Set([...tabs, ...more]).size).toBe(tabs.length + more.length);
     expect(new Set(cards).size).toBe(4);
     expect(cards[0]).toBe('decide');
   });
