@@ -162,7 +162,7 @@ Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proy
 | Zonas tocables en la primera pantalla del grupo (390 × 844) | De 18-20 a 13-15, ninguna de menos de 44 px de alto |
 | Invitar | De 1.425 px más abajo a dos toques sin desplazarse |
 | Sitios que cuentan los recibos por fechas | De 3 a 2: la lista en Recibos y el calendario del menú |
-| Recorrido de dos personas en local | Pasado por partes; `sin-conexion.cjs` no se pudo probar suelto (usa un grupo que crean otros guiones) y queda para el CI, que los pasa seguidos |
+| Recorrido completo de dos personas | En verde en el CI del PR 96 (`03bb971`), con `sin-conexion.cjs` incluido; en local se pasó por partes |
 | `calendario.cjs` | Verde |
 | Carga y error en «Más», partes y exportar; oscuro, 320 px y escritorio | Mirado en captura: todas explican el fallo y dejan reintentar o volver |
 
