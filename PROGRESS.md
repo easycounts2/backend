@@ -16,8 +16,8 @@ Diez hilos en serie, porque casi todos tocan los mismos archivos. Cada uno audit
 | --- | --- | --- | --- |
 | 0 | Guardarraíles y línea base | Línea base capturada y pruebas de protección en verde | **Cerrado y publicado el 30/12** (PR 95, `dc21622`) |
 | 1 | Arquitectura y simplicidad, con el menú actual | Alguien nuevo entiende la estructura sin tutorial | **Construido el 30/12**, sin publicar. Pestañas iguales, un «Más» y un calendario: `DISENO.md` 0.2 y `QA.md`. Falta la prueba con una persona ajena |
-| 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | **Siguiente** |
-| 3 | Nuevo gasto y repartos | Gasto habitual en menos de 10 s y reparto exacto | — |
+| 2 | Grupos y grupo: el saldo, de titular; Liquidar e Invitar a la vista; «lo que me afecta» | Saldo legible en 3 s y acción siguiente obvia | **Construido el 30/12**, sin publicar. `DISENO.md` 0.2, `DECISIONS.md` y `QA.md`. Falta medir los 3 s con una persona ajena y un móvil real |
+| 3 | Nuevo gasto y repartos | Gasto habitual en menos de 10 s y reparto exacto | **Siguiente** |
 | 4 | Sistema de diseño | Ninguna pantalla por debajo de 9 | — |
 | 5 | Paridad con Tricount y reclamaciones | Tabla verificada función a función | — |
 | 6 | Entrada, invitación y crecimiento sano | Invitado dentro y con un gasto añadido, sin cuenta ni ayuda | — |
@@ -50,7 +50,7 @@ Capturas en la carpeta del proyecto, `capturas/linea-base-10/`: 60 pantallas de 
 
 **Defectos y huecos, con el hilo que los recoge:**
 
-- «Tus grupos» no enseña total, último gasto ni cuántas personas han pagado (2). Sergio pidió el 29/12 esa lista limpia y sin total; manda el encargo del 30/12, que pide los tres datos.
+- ~~«Tus grupos» no enseña total, último gasto ni cuántas personas han pagado~~ (2, hecho). Sergio pidió el 29/12 esa lista limpia y sin total; manda el encargo del 30/12, que pide los tres datos.
 - ~~El calendario del grupo, el del menú y «Recibos» cuentan lo mismo en tres sitios~~ (1, hecho).
 - Guardar un gasto no ofrece «Deshacer»; liquidar, sí (3).
 - No hay «seleccionar o quitar a todos», ni reparto por ítems sin foto de tique, ni plantillas de reparto guardadas (3 y 5).
@@ -58,7 +58,7 @@ Capturas en la carpeta del proyecto, `capturas/linea-base-10/`: 60 pantallas de 
 - 8 divisas, no más de 100 (5).
 - No se puede elegir no simplificar los pagos (7).
 - Quien entra sin cuenta acepta, pero no puede apuntar gastos (6).
-- Si se pierde la respuesta al aceptar, el gasto queda aceptado y bien enseñado, pero debajo sale «Sin conexión» en rojo, medio tapado por el «+» (2).
+- ~~Si se pierde la respuesta al aceptar, el gasto queda aceptado pero debajo sale «Sin conexión» en rojo~~ (2, hecho).
 - `bandeja` sin desplegar: los recordatorios no llegan (fuera del código).
 
 **Puntuación de partida** (Claude, sobre las capturas; no la ha puesto nadie ajeno): diseño 6,5 · originalidad 7 · simplicidad 5 · intuición 5 · confianza 7,5. Sergio estimaba 5,5 · 6 · 4,5 · 4 · 5. La confianza sube por lo que hay detrás, que en pantalla se nota poco.
@@ -168,4 +168,4 @@ En cuanto haya APK: alta completa y película (con un defecto hacia el segundo 1
 
 ## Siguiente paso
 
-Camino al 10: hilo 2, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.
+Camino al 10: hilo 3, en la rama `camino-al-10`. En paralelo, de la ruta a enero, la fila 2: Sergio instala el APK en un móvil y pasa la lista de `docs/MOVIL.md`.

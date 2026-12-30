@@ -171,3 +171,23 @@ Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proy
 **Puntuación** (Claude, sobre capturas): simplicidad 8,5 · intuición 8 · diseño 7,5 · originalidad 7 · confianza 8. No llega a 9: el titular del grupo sigue siendo lo gastado y no el saldo (hilo 2) y falta el lenguaje visual (hilo 4).
 
 **Sin probar:** que una persona ajena entienda la estructura sin tutorial, que es el criterio de este hilo; móvil real y lector de pantalla.
+
+## Camino al 10, hilo 2: Grupos y grupo (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-2-grupos/`.
+
+| Qué | Resultado |
+| --- | --- |
+| Saldo del grupo | De una línea gris o la cuarta tarjeta a titular de 56 px, entero en 390 × 844 y en 320 × 640 |
+| Saldar e Invitar | Los dos en la primera pantalla, también a 320 px; antes, otra pestaña y «Más» |
+| Medidor, impacto por gasto y meses | `standing.test.ts`: la diferencia de las barras y la suma de «Me afectan» dan el saldo del servidor |
+| «En total» de «Tus grupos» | `plantillas.cjs` lo compara al céntimo con la suma hecha en la base |
+| Recorrido de dos personas, los 24 guiones | Ningún fallo de la app, en dos tandas: una se cortó por tiempo en `finanzas.cjs`, que se repitió entera y pasó. Tras el último retoque de la tarjeta se repitieron `flow`, `uso-diario`, `ordenar`, `plantillas`, `finanzas`, `sin-conexion` y `seguridad`: 262 comprobaciones bien |
+| Vacío, cargando, error, sin conexión e importes ocultos | Mirados en captura. Con la red cortada, la copia sale tras unos 8 s de espera, como en el resto de la app |
+| axe AA: claro y oscuro × 390, 320 y 1280 × 6 vistas | Sin incidencias, sin zonas de menos de 44 px y sin desborde |
+
+**Fallos encontrados y corregidos:** tras perder la respuesta al aceptar salía «Sin conexión» aunque se hubiera guardado (`red-mala.cjs`). El primer arreglo habría callado también un rechazo que no llegó si el plazo aceptaba por ti: ahora solo se calla si lo guardado es lo que decidiste (`rules.test.ts`, en rojo antes). En oscuro, el medidor se confundía con el fondo.
+
+**Puntuación** (Claude, sobre capturas; nadie ajeno): claridad 9,2 · jerarquía 9,2 · firma de marca 9 · intuición 9 · diseño 9 · originalidad 8,5 · simplicidad 8,5 · confianza 9 · movimiento sin puntuar. No llegan a 9 la originalidad (las tarjetas de «Tus grupos» son correctas, sin momento propio) ni la simplicidad (la portada sigue siendo larga): pasan al hilo 4.
+
+**Sin probar:** los 3 segundos con una persona ajena, móvil real, lector de pantalla y 60 fps.

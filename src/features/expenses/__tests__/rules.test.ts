@@ -1,5 +1,6 @@
 import {
   canManageExpense,
+  decisionLanded,
   formatDateEs,
   maxSettlement,
   needsMyDecision,
@@ -31,6 +32,26 @@ describe('saldos y pagos', () => {
       { from: 'c', to: 'a', amount: 2806 },
     ]);
     expect(suggestedTransfers([row('a', 0), row('b', 0)])).toEqual([]);
+  });
+});
+
+describe('la respuesta se pierde después de decidir', () => {
+  const after = (decision: string | null, by_silence = false, version = 1) =>
+    ({ version, approvals: [{ member_id: 'yo', decision, by_silence }] }) as unknown as Expense;
+
+  it('solo calla el error si lo guardado es justo lo que decidí', () => {
+    expect(decisionLanded(after('accepted'), 'yo', 'accepted')).toBe(true);
+    expect(decisionLanded(after('rejected'), 'yo', 'rejected')).toBe(true);
+  });
+
+  it('si no se guardó, o se guardó otra cosa, el error se queda', () => {
+    expect(decisionLanded(after(null), 'yo', 'accepted')).toBe(false);
+    // Quise rechazar, no llegó, y el plazo lo dio por aceptado: hay que decirlo.
+    expect(decisionLanded(after('accepted', true), 'yo', 'rejected')).toBe(false);
+    expect(decisionLanded(after('accepted', true), 'yo', 'accepted')).toBe(false);
+    // Editado por el camino, o ya no me incluye.
+    expect(decisionLanded({ ...after('accepted'), approvals: [] }, 'yo', 'accepted')).toBe(false);
+    expect(decisionLanded(after('accepted'), undefined, 'accepted')).toBe(false);
   });
 });
 

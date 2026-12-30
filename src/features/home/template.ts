@@ -4,19 +4,8 @@ import type { GroupKind } from '@/features/groups/types';
 export type TabKey = 'now' | 'receipts' | 'agreement';
 /** Lo propio de cada tipo: tiene su pantalla y se llega desde «Más» o desde su tarjeta. */
 export type PanelKey = 'review' | 'goals' | 'children' | 'days' | 'spend';
-export type CardKey =
-  | 'decide'
-  | 'receipt'
-  | 'review'
-  | 'goal'
-  | 'permissions'
-  | 'report'
-  | 'balances'
-  | 'budget'
-  | 'share'
-  | 'day'
-  | 'last'
-  | 'spend';
+/** Lo propio de cada tipo que cabe bajo el saldo, además de lo que espera tu decisión. */
+export type SignalKey = 'receipt' | 'goal' | 'permissions' | 'budget' | 'day' | 'spend';
 
 export interface Template {
   /** Se cuenta mes a mes, o todo seguido (un viaje no va por meses). */
@@ -24,7 +13,8 @@ export interface Template {
   tabs: readonly TabKey[];
   /** Lo que este tipo lleva en «Más», además de lo que llevan todos. */
   more: readonly PanelKey[];
-  cards: readonly [CardKey, CardKey, CardKey, CardKey];
+  /** Dos como mucho, y solo si dicen algo: lo vacío no ocupa sitio. */
+  signals: readonly SignalKey[];
   /** Aceptar de un toque todo lo que se ve. Entre dos casas, no: se revisa uno a uno. */
   acceptAll: boolean;
 }
@@ -42,7 +32,7 @@ export const TEMPLATES: Record<GroupKind, Template> = {
     period: 'month',
     tabs: MONTHLY,
     more: ['review', 'goals'],
-    cards: ['decide', 'receipt', 'review', 'goal'],
+    signals: ['receipt', 'goal'],
     acceptAll: true,
   },
   // Dos casas: cada hijo, los permisos y todo por escrito. Sin metas ni repaso.
@@ -50,15 +40,15 @@ export const TEMPLATES: Record<GroupKind, Template> = {
     period: 'month',
     tabs: MONTHLY,
     more: ['children'],
-    cards: ['decide', 'permissions', 'receipt', 'report'],
+    signals: ['permissions', 'receipt'],
     acceptAll: false,
   },
-  // Lo que cansa del piso son los recibos: van en la primera fila de tarjetas.
+  // Lo que cansa del piso son los recibos: el próximo va justo bajo el saldo.
   piso: {
     period: 'month',
     tabs: MONTHLY,
     more: [],
-    cards: ['decide', 'receipt', 'share', 'balances'],
+    signals: ['receipt'],
     acceptAll: true,
   },
   // Cuánto queréis gastar y para qué ahorráis.
@@ -66,7 +56,7 @@ export const TEMPLATES: Record<GroupKind, Template> = {
     period: 'month',
     tabs: MONTHLY,
     more: ['goals'],
-    cards: ['decide', 'budget', 'receipt', 'goal'],
+    signals: ['budget', 'receipt'],
     acceptAll: true,
   },
   // No va por meses: va día a día.
@@ -74,15 +64,15 @@ export const TEMPLATES: Record<GroupKind, Template> = {
     period: 'all',
     tabs: OPEN,
     more: ['days', 'goals'],
-    cards: ['decide', 'day', 'share', 'balances'],
+    signals: ['day', 'goal'],
     acceptAll: true,
   },
-  // Por quedadas, y lo último a mano.
+  // Por quedadas.
   amigos: {
     period: 'all',
     tabs: OPEN,
     more: ['days'],
-    cards: ['decide', 'last', 'share', 'balances'],
+    signals: ['day'],
     acceptAll: true,
   },
   // Una sola fecha: importa en qué se va el dinero.
@@ -90,15 +80,15 @@ export const TEMPLATES: Record<GroupKind, Template> = {
     period: 'all',
     tabs: OPEN,
     more: ['spend', 'goals'],
-    cards: ['decide', 'spend', 'share', 'balances'],
+    signals: ['spend', 'goal'],
     acceptAll: true,
   },
-  // Sin suponer nada: saldo, partes y categorías.
+  // Sin suponer nada: el próximo recibo y en qué se va.
   otro: {
     period: 'month',
     tabs: MONTHLY,
     more: ['spend'],
-    cards: ['decide', 'balances', 'share', 'receipt'],
+    signals: ['receipt', 'spend'],
     acceptAll: true,
   },
 };

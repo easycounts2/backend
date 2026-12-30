@@ -9,6 +9,11 @@ const [, , out = '/tmp/portada', only] = process.argv;
 const tab = (name) => (p) => p.getByRole('tab', { name, exact: true }).first().click();
 const SHOTS = [
   ['pareja', '/grupos/casa'],
+  ['piso-mios', '/grupos/piso', (p) => p.getByRole('radio', { name: 'Me afectan' }).click()],
+  ['piso-porque', '/grupos/piso', (p) => p.getByRole('button', { name: 'Por qué', exact: true }).click()],
+  ['en-paz', '/grupos/piso', null, 'aldia'],
+  ['grupos-en-paz', '/', null, 'aldia'],
+  ['grupos-vacio', '/', null, 'vacio'],
   ['pareja-acuerdo', '/grupos/casa', tab('Acuerdo')],
   ['pareja-recibos', '/grupos/casa', tab('Recibos')],
   ['pareja-mas', '/grupos/casa/mas'],
@@ -58,6 +63,7 @@ const SHOTS = [
 const SIZES = {
   movil: { width: 390, height: 844 },
   bajo: { width: 390, height: 664 },
+  largo: { width: 390, height: 2400 },
   320: { width: 320, height: 640 },
   tableta: { width: 820, height: 1100 },
   escritorio: { width: 1280, height: 800 },

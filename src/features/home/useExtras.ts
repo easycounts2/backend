@@ -21,11 +21,11 @@ export interface Extras {
 
 /** Cada cosa por su lado: si una falla, las demás siguen. Solo se pide lo que el tipo de grupo enseña. */
 async function load(group: Pick<Group, 'id' | 'kind'>, guest: boolean): Promise<Extras> {
-  const { cards, more } = templateOf(group.kind);
+  const { signals, more } = templateOf(group.kind);
   const none = Promise.resolve(null);
   const all = await Promise.allSettled([
     listRecurring(group.id),
-    cards.includes('budget') ? listBudgets(group.id) : none,
+    signals.includes('budget') ? listBudgets(group.id) : none,
     more.includes('children') ? listChildren(group.id) : none,
     more.includes('goals') && !guest ? listGoals(group.id) : none,
   ]);

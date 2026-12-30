@@ -7,7 +7,7 @@ import { BANK_READY } from '@/features/bank/available';
 import { createGroup, groupErrorMessage, redeemReferral } from '@/features/groups/api';
 import { normalizeReferralCode } from '@/features/billing/plans';
 import { KindPicker } from '@/features/groups/KindPicker';
-import { CURRENCIES } from '@/features/groups/kinds';
+import { CURRENCIES, GROUP_KINDS } from '@/features/groups/kinds';
 import type { GroupKind } from '@/features/groups/types';
 import { templateBrings } from '@/features/home/words';
 import { readPreset } from '@/features/onboarding/plan';
@@ -25,7 +25,7 @@ export default function NewGroup() {
   const params = useLocalSearchParams();
   const [preset] = useState(() => readPreset(params));
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<GroupKind>(preset?.kind ?? 'piso');
+  const [kind, setKind] = useState<GroupKind>(preset?.kind ?? GROUP_KINDS.find((k) => k === params.kind) ?? 'piso');
   const [currency, setCurrency] = useState<string>(profile?.default_currency ?? 'EUR');
   const [approval, setApproval] = useState<boolean | null>(null);
   const [code, setCode] = useState('');

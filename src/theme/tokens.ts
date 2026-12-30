@@ -53,7 +53,14 @@ type PaletteKey =
   | 'onBarSoft'
   | 'balanceTop'
   | 'balanceLow'
-  | 'owe';
+  | 'owe'
+  | 'hero'
+  | 'onHero'
+  | 'onHeroMuted'
+  | 'heroBar'
+  | 'onHeroBar'
+  | 'heroTrack'
+  | 'tint';
 
 const light: Record<PaletteKey, string> = {
   background: brand.papel,
@@ -82,6 +89,15 @@ const light: Record<PaletteKey, string> = {
   balanceTop: brand.cielo,
   balanceLow: '#4A97EE',
   owe: '#FFE08A',
+  // El momento protagonista de una pantalla: noche, con las barras en cielo. Igual en claro y en oscuro.
+  hero: brand.noche,
+  onHero: '#FFFFFF',
+  onHeroMuted: '#C9DCF7',
+  heroBar: brand.cielo,
+  onHeroBar: brand.tinta,
+  heroTrack: '#2C5595',
+  // Tarjeta de un grupo donde te toca hacer algo; las demás van en bruma.
+  tint: '#CDE2FC',
 };
 
 export type Palette = Record<PaletteKey, string>;
@@ -113,6 +129,13 @@ const dark: Palette = {
   balanceTop: brand.cielo,
   balanceLow: '#4A97EE',
   owe: '#FBE3A0',
+  hero: brand.noche,
+  onHero: '#FFFFFF',
+  onHeroMuted: '#C9DCF7',
+  heroBar: brand.cielo,
+  onHeroBar: brand.tinta,
+  heroTrack: '#2C5595',
+  tint: '#1F3D6B',
 };
 
 export const palettes = { light, dark } as const;

@@ -24,18 +24,18 @@ describe('cada tipo de grupo tiene su plantilla', () => {
   it.each(GROUP_KINDS)('%s: las pestañas de siempre, en el mismo orden y con el mismo nombre', (k) => {
     const names = TEMPLATES[k].tabs.map((x) => partLabel(k, x));
     expect(['Gastos,Recibos,Acuerdo', 'Gastos,Acuerdo']).toContain(names.join());
-    // Sin su pestaña, los recibos no pueden ser una tarjeta que prometa llevar a ella.
-    if (!TEMPLATES[k].tabs.includes('receipts')) expect(TEMPLATES[k].cards).not.toContain('receipt');
+    // Sin su pestaña, los recibos no pueden ser una fila que prometa llevar a ella.
+    if (!TEMPLATES[k].tabs.includes('receipts')) expect(TEMPLATES[k].signals).not.toContain('receipt');
   });
-  it('no hay dos tipos con las mismas tarjetas', () => {
-    const shapes = GROUP_KINDS.map((k) => JSON.stringify(TEMPLATES[k].cards));
+  it('no hay dos tipos con las mismas filas bajo el saldo', () => {
+    const shapes = GROUP_KINDS.map((k) => JSON.stringify(TEMPLATES[k].signals));
     expect(new Set(shapes).size).toBe(GROUP_KINDS.length);
   });
   it.each(GROUP_KINDS)('%s: empieza por la portada, sin repetir nada', (k) => {
-    const { tabs, cards, more } = TEMPLATES[k];
+    const { tabs, signals, more } = TEMPLATES[k];
     expect(new Set([...tabs, ...more]).size).toBe(tabs.length + more.length);
-    expect(new Set(cards).size).toBe(4);
-    expect(cards[0]).toBe('decide');
+    expect(new Set(signals).size).toBe(signals.length);
+    expect(signals.length).toBeLessThanOrEqual(2);
   });
   it.each(GROUP_KINDS)('%s: propone tres primeros gastos y la app reconoce su categoría', (k) => {
     const first = t.home.starters[k];

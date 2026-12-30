@@ -1,7 +1,8 @@
 /** Cómo se dicen las fechas, los titulares y el saldo en la portada de un grupo. */
 import { netOf, suggestedTransfers } from '@/features/expenses/rules';
-import type { BalanceRow } from '@/features/expenses/types';
+import type { BalanceRow, Expense } from '@/features/expenses/types';
 import type { GroupKind } from '@/features/groups/types';
+import { allSquare } from '@/features/ledger/standing';
 import { t } from '@/i18n';
 
 import { daysBetween, type Receipt } from './month';
@@ -36,41 +37,61 @@ export function headline(
   kind: GroupKind,
   sum: { total: number; count: number },
   show: (cents: number) => string,
-  past: string | null,
   all: boolean,
 ): string {
   const h = t.home;
-  if (!sum.count) return past ? h.headNonePast(monthName(past)) : all ? h.headNoneAll : h.headNone;
-  const v = whole(show(sum.total));
-  return past ? h.headPast(monthName(past), v) : (h.head[kind] ?? h.head.otro)(v);
+  if (!sum.count) return all ? h.headNoneAll : h.headNone;
+  return (h.head[kind] ?? h.head.otro)(whole(show(sum.total)));
 }
 
 /** Los pagos que me dejarían al día. */
 export const myTransfers = (balances: readonly BalanceRow[], me: string | null | undefined) =>
   suggestedTransfers(balances).filter((x) => x.from === me || x.to === me);
 
+export interface Standing {
+  say: string;
+  /** Va aparte y en grande. Null: no hay importe que decir. */
+  cents: number | null;
+  hint: string | null;
+}
+
 /**
- * Qué pasaría si se cerrara hoy. «Al día» solo si nadie debe nada y no queda nada por decidir. Entre dos casas
- * se dice el saldo, sin hablar de quién le pasa a quién.
+ * Tu saldo en una frase: quién debe a quién. «En paz» solo si nadie debe nada y no queda nada por decidir. Entre
+ * dos casas se dice el saldo, sin hablar de quién le pasa a quién.
  */
-export function closing(
+export function standing(
   kind: GroupKind,
   balances: readonly BalanceRow[],
-  me: string | null | undefined,
+  expenses: readonly Expense[],
+  me: { id: string; watching: boolean } | null,
   nameOf: (id: string) => string,
-  show: (cents: number) => string,
-  open: boolean,
-): string | null {
-  if (!me || !balances.length) return null;
-  const net = netOf(balances, me);
-  const { closing: c, calm } = t.home;
-  if (net === 0) return open || balances.some((b) => b.net_cents !== 0) ? c.evenSoFar : c.even;
-  const mine = myTransfers(balances, me);
-  const other = mine.length === 1 ? nameOf(net > 0 ? mine[0].from : mine[0].to) : null;
-  const v = show(Math.abs(net));
-  if (kind === 'coparentalidad') return net > 0 ? calm.toMe(v) : other ? calm.fromMe(other, v) : calm.fromMeMany(v);
-  if (net > 0) return other ? c.toMe(other, v) : c.toMeMany(v);
-  return other ? c.fromMe(other, v) : c.fromMeMany(v);
+): Standing {
+  const s = t.home.standing;
+  const calm = kind === 'coparentalidad';
+  const only = (say: string, hint: string | null = null): Standing => ({ say, cents: null, hint });
+  if (!expenses.some((e) => e.status !== 'rejected') && balances.every((b) => b.net_cents === 0))
+    return only(s.none, s.noneHint);
+  const net = netOf(balances, me?.id);
+  if (net !== 0) {
+    const mine = myTransfers(balances, me?.id);
+    const other = mine.length === 1 ? nameOf(net > 0 ? mine[0].from : mine[0].to) : null;
+    const say =
+      net > 0
+        ? calm
+          ? s.calmToMe
+          : other
+            ? s.toMe(other)
+            : s.toMeMany
+        : other
+          ? calm
+            ? s.calmFromMe(other)
+            : s.fromMe(other)
+          : s.fromMeMany;
+    return { say, cents: Math.abs(net), hint: null };
+  }
+  const left = suggestedTransfers(balances).length;
+  if (left) return me && !me.watching ? only(s.mineEven, s.left(left)) : only(s.watch(left), s.watchHint);
+  return allSquare(balances, expenses) ? only(calm ? s.calmEven : s.even, s.evenHint) : only(s.soFar, s.soFarHint);
 }
 
 /** Cómo se llama en este tipo de grupo: los días de unos amigos son quedadas. */

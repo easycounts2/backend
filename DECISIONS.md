@@ -456,3 +456,18 @@ Encargo de Sergio; las elecciones son de Claude salvo donde se dice. Se deshace 
 - **Un solo calendario**, el del menú. La lista de recibos con su mes, su titular y quién paga pasa entera a la pestaña Recibos, que ahora también mira 12 meses hacia delante.
 - **«En qué se va» se queda aparte de «Estadísticas»** aunque se parezcan: la primera es gratis y la segunda pide el pase. Donde está la primera, la segunda se abre desde dentro.
 - **Yo pierde el símbolo grande** y gana un interruptor. Sergio señaló el logo de relleno el 30/12; sustituye a lo del 29/12.
+
+## Camino al 10, hilo 2: Grupos y grupo (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude salvo donde se dice. Se deshace revirtiendo el commit: sin migraciones ni cambios en cómo se calcula el dinero.
+
+- **El titular del grupo pasa a ser tu saldo,** no lo gastado, que baja a la lista. Lo pide Sergio (30/12).
+- **«Tus grupos» vuelve a llevar total.** Sergio la quiso limpia y sin total el 29/12; el 30/12 pide saldo neto, total, tu saldo y último gasto. Manda lo más reciente.
+- **«Saldar» es la única palabra para liquidar** en botones; en coparentalidad, «Registrar pago», más neutro.
+- **«Te deben» y «Alex te debe» sí; «debes» no.** Las frases las escribió Sergio; cuando pagas tú sigue siendo «Te toca».
+- **«4 de 6 han pagado» cuenta a quien no tiene nada pendiente.** Solo sale con tres o más personas y nunca en coparentalidad: con dos señalaría a una.
+- **La acción de la tarjeta es «Revisar» si hay algo por aceptar** y «Saldar» si no: pagar antes de decidir deja la cuenta a medias.
+- **Las cuatro tarjetas de la portada pasan a filas** y las vacías desaparecen. Repaso, informe y saldos siguen en «Más».
+- **La portada ya no cambia de mes:** la lista va por meses y «Ver todos» lleva al resto.
+- **Los pagos salen en la lista** junto a los gastos: sin ellos, la suma de lo que te afecta no daría tu saldo.
+- **Si se pierde la respuesta al decidir, el error solo se calla cuando lo guardado es justo lo que decidiste** (`decisionLanded`). Si el plazo lo aceptó por ti mientras rechazabas, el aviso se queda.

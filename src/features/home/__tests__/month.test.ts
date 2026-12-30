@@ -128,8 +128,8 @@ describe('recibos', () => {
 });
 
 it('entre dos casas no hay metas, repaso ni aceptar en bloque', () => {
-  const { tabs, cards, acceptAll } = TEMPLATES.coparentalidad;
-  expect([...tabs, ...cards]).not.toEqual(expect.arrayContaining(['goals']));
-  expect([...tabs, ...cards].some((x) => ['goals', 'goal', 'review'].includes(x))).toBe(false);
+  const { tabs, signals, acceptAll } = TEMPLATES.coparentalidad;
+  expect([...tabs, ...signals]).not.toEqual(expect.arrayContaining(['goals']));
+  expect([...tabs, ...signals].some((x) => ['goals', 'goal', 'review'].includes(x))).toBe(false);
   expect(acceptAll).toBe(false);
 });

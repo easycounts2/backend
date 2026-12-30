@@ -51,19 +51,16 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
   1. **Lo diario, en pestañas iguales en todos los grupos:** Gastos · Recibos · Acuerdo. Viaje, amigos y evento no llevan Recibos. Juntas a la izquierda.
   2. **Lo demás, tras «Más»** (`grupos/[id]/mas`), píldora arriba a la derecha: personas e invitar; cerrar cuentas (saldos, pago, repaso, exportar, informe); mirar con calma (hijos, día a día, en qué se va o estadísticas, presupuesto, metas), y el grupo (importar, pase, ajustes). Filas de una línea; la segunda solo si trae un dato vivo.
   3. **Ajustes del grupo:** solo lo que se configura. No lleva a otras pantallas del grupo.
-- **Portada** (pestaña Gastos): mes, titular con lo aceptado, qué pasaría si se cerrara hoy, cuatro tarjetas y los últimos gastos. Una sola tarjeta con color: lo que espera tu decisión. «Tu parte» lleva dos barras de 6 px, la tuya arriba y la de los demás abajo, con longitud proporcional. Titular `display`; `title` a menos de 360 px. En claro, las tarjetas no llevan borde.
-- **Lo propio de cada tipo** está en sus tarjetas y en «Más» (`template.ts`); cada parte tiene su pantalla, `grupos/[id]/parte/[parte]`:
-
-| Tipo | Tarjetas | En «Más» |
-| --- | --- | --- |
-| Pareja | Por aceptar, recibo, repaso, meta | Repaso, metas |
-| Coparentalidad | Por aceptar (en bruma, sin alzar la voz), permisos, recibo, informe | Hijos |
-| Piso | Por aceptar, recibo, tu parte, saldo | — |
-| Familia | Por aceptar, presupuesto, recibo, meta | Metas |
-| Viaje | Por aceptar, hoy, tu parte, saldo | Día a día, metas |
-| Amigos | Por aceptar, la última, tu parte, saldo | Quedadas |
-| Evento | Por aceptar, más gasto en, tu parte, saldo | En qué se va, metas |
-| Otro | Por aceptar, saldo, tu parte, recibo | En qué se va |
+- **Portada** (pestaña Gastos; hilo 2, 30/12), de arriba abajo:
+  1. **Panel noche** (`Hero`), el único foco: frase («Alex te debe», «Te toca pasarle a Bruno», «Quedáis en paz»), cifra de hasta 56 px que se ajusta al hueco, cuánto es de cada persona si son varias, y el medidor. Sin datos leídos no se afirma nada: sale el hueco.
+  2. **Medidor:** las dos barras de la «C». Arriba «Has puesto» (gastos y pagos), abajo «Te toca». Su diferencia es siempre tu saldo (`meterOf`); al saldar miden lo mismo y toman el mismo azul: «=». Se deslizan solo con `transform`. Con importes ocultos se igualan para no delatar nada.
+  3. **Saldar e Invitar**, siempre en el panel. En coparentalidad, «Registrar pago». Con varias personas, Saldar lleva a elegir a quién. Invitar solo lo ve quien puede invitar.
+  4. **«Por qué»** abre ahí mismo una barra por persona, quién paga a quién y «Ver gasto a gasto».
+  5. **Filas** (`Signals`): lo que espera tu decisión, en bruma, y como mucho dos propias del tipo. Una fila sin nada que decir no sale.
+  6. **Gastos y pagos por meses** (`Statement`), con «Todos / Me afectan». Cada gasto dice qué le hace a tu saldo: «te suma», «te resta», «no te afecta». En «Me afectan», las sumas de los meses dan tu saldo.
+- **Tus grupos** (`Overview`, `GroupCard`): «En total, te deben» con su cifra, por aceptar y próximo recibo; después, una tarjeta en azul pastel por grupo con tipo y personas, saldo en frase, total, último gasto, caras y una sola acción. La acción es «Revisar» si algo espera tu decisión y «Saldar» si no. Las divisas nunca se suman entre sí. Debajo, crear grupo eligiendo el tipo: dos toques y el nombre.
+- **Tokens del panel:** `hero`, `onHero`, `onHeroMuted`, `heroBar`, `onHeroBar`, `heroTrack` y `tint`, con su contraste en `contrast.test.ts`.
+- **Lo propio de cada tipo** está en sus filas y en «Más» (`template.ts`, que es la lista vigente); cada parte tiene su pantalla, `grupos/[id]/parte/[parte]`.
 
 - **Yo:** nombre, tu dinero y «Ocultar importes» como interruptor. Sin símbolo: ahí las barras no medían nada.
 
@@ -109,6 +106,9 @@ reducido son las mismas escenas quietas, a ritmo de «Siguiente». La app pesa m
 | Cambiar solo colores y logo, y dejar el círculo partido dentro | Descartada: dos marcas en una app |
 | Importes dentro de las barras y el anillo como total | **Elegida**: el «=» dice «al día» sin explicarlo |
 | El anillo como gráfico de sectores | Descartada: rompe el logo, que siempre abre a la derecha |
+| Portada del grupo: la cifra sola, enorme, sobre papel | 7,5: se lee, pero no dice por qué ni es de nadie |
+| Portada del grupo: barras por persona como titular | 7: con dos personas repite la cifra y con seis no se lee en 3 s. Se queda en «Por qué» |
+| Portada del grupo: frase, cifra y las barras de la «C» como medidor | **Elegida, 9**: la marca mide algo y el «=» aparece solo al quedar en paz |
 
 ### 0.5 Imágenes
 

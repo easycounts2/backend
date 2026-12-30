@@ -32,12 +32,30 @@ const PAIRS = [
   ['onBar', 'bar'],
   ['onBarSoft', 'barSoft'],
   ['textMuted', 'surfaceMuted'],
+  ['onHero', 'hero'],
+  ['onHeroMuted', 'hero'],
+  ['onHeroBar', 'heroBar'],
+  ['primary', 'surface'],
+  ['text', 'tint'],
+  ['textMuted', 'tint'],
+  ['textMuted', 'primarySoft'],
 ] as const;
 
 describe.each(['light', 'dark'] as const)('contraste en modo %s', (scheme) => {
   it.each(PAIRS)('%s sobre %s cumple AA (4,5:1)', (fg, bg) => {
     const p = palettes[scheme];
     expect(contrast(p[fg], p[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each(['light', 'dark'] as const)('las barras del saldo se distinguen en modo %s', (scheme) => {
+  // 3:1, lo que pide AA a un gráfico. En oscuro, la de arriba llegó a confundirse con su hueco (30/12).
+  it.each([
+    ['heroBar', 'heroTrack'],
+    ['heroBar', 'hero'],
+    ['balanceLow', 'hero'],
+  ] as const)('%s sobre %s', (fg, bg) => {
+    expect(contrast(palettes[scheme][fg], palettes[scheme][bg])).toBeGreaterThanOrEqual(3);
   });
 });
 

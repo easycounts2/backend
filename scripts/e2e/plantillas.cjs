@@ -104,9 +104,12 @@ async function look(p, name) {
 
   console.log('\n== Pareja');
   await p.goto(`${BASE}/grupos/${casa}`);
-  check(await sees(p, 'Este mes aún no cuenta ningún gasto'), 'lo que espera respuesta no suma en el titular');
+  check(
+    (await sees(p, 'De momento, en paz')) && (await sees(p, 'Este mes aún no cuenta ningún gasto')),
+    'lo que espera respuesta no mueve el saldo ni suma en el mes',
+  );
   check((await tabNames(p)) === 'Gastos,Recibos,Acuerdo', `pestañas de pareja: ${await tabNames(p)}`);
-  check(await sees(p, '2 gastos'), 'la tarjeta dice cuántos esperan');
+  check(await sees(p, '2 gastos'), 'una fila dice cuántos esperan');
   check(await sees(p, /Tú y Bruno/i), 'pone a quiénes');
   await look(p, 'pareja');
 
@@ -129,9 +132,50 @@ async function look(p, name) {
   );
   check(status(casa) === 'accepted,accepted', 'aceptar los 2 acepta los dos en el servidor');
   await p.goto(`${BASE}/grupos/${casa}`);
-  check(await sees(p, /Lleváis 99,21.€ juntos este mes/), 'el titular suma lo aceptado, con sus céntimos');
-  check(await sees(p, /le pasarías 49,60.€ a Bruno/), 'y dice qué pasaría si se cerrara hoy');
-  check((await p.getByText(/ingún gasto pendiente|Estáis al día/).count()) === 0, 'debiendo dinero no dice «al día»');
+  check(await sees(p, /Lleváis 99,21.€ juntos este mes/), 'el mes suma lo aceptado, con sus céntimos');
+  check(
+    await p.getByRole('heading', { name: /^Te toca pasarle a Bruno 49,60.€$/ }).isVisible(),
+    'el titular dice quién debe a quién',
+  );
+  check((await p.getByText(/Quedáis en paz|Estáis al día/).count()) === 0, 'debiendo dinero no dice «en paz»');
+  check(await sees(p, /te resta/), 'cada gasto dice lo que le hace a tu saldo');
+  await p.getByRole('radio', { name: 'Me afectan', exact: true }).click();
+  check(await sees(p, /Todo esto suma −49,60.€: es tu saldo/), 'lo que me afecta suma justo mi saldo');
+  await look(p, 'me-afectan');
+  await button(p, 'Por qué').click();
+  check(await sees(p, 'Quién debe a quién'), '«Por qué» enseña las barras por persona y los pagos');
+  await look(p, 'por-que');
+  check(await button(p, 'Invitar').isVisible(), 'Invitar está en la portada');
+  await button(p, 'Saldar').click();
+  await p.waitForURL(new RegExp(`${casa}/liquidar`));
+  check((await field(p, 'Importe').inputValue()) === '49,60', '«Saldar» abre el pago con el importe exacto');
+  check(q(`select count(*) from settlements where group_id = '${casa}'`) === '0', 'y no apunta nada por abrirlo');
+  await p.goto(`${BASE}/`);
+  // El total de verdad, sumado en la base: lo que diga la pantalla tiene que ser eso, al céntimo.
+  const all = Number(
+    q(`set request.jwt.claim.sub = '${anaId}';
+       select coalesce(sum(s.net_cents), 0) from group_members m join groups g on g.id = m.group_id and g.archived_at is null,
+         lateral public.saldos_grupo(m.group_id) s
+       where m.user_id = '${anaId}' and m.left_at is null and s.member_id = m.id`)
+      .split('\n')
+      .pop(),
+  );
+  const euros = (Math.abs(all) / 100)
+    .toFixed(2)
+    .replace('.', ',')
+    .replace(/\B(?=(\d{3})+,)/g, '.');
+  const say = `${all > 0 ? 'En total, te deben' : 'En total, te toca poner'} ${euros} €`;
+  await p.waitForTimeout(1500);
+  const heads = (await p.getByRole('heading').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')))).map(
+    (x) => (x ?? '').replace(/\s/g, ' '),
+  );
+  check(all !== 0 && heads.includes(say), `«Tus grupos» dice cómo estás entre todos: ${say}`);
+  check(
+    await button(p, 'Saldar: ' + q(`select name from groups where id = '${casa}'`)).isVisible(),
+    'y cada tarjeta, lo que toca',
+  );
+  await look(p, 'tus-grupos');
+  await p.goto(`${BASE}/grupos/${casa}`);
 
   console.log('\n== Recibos');
   await visible(p.getByRole('tab', { name: 'Recibos', exact: true })).click();
@@ -219,8 +263,8 @@ async function look(p, name) {
   yes(viaje);
   add(viaje, 'Sin aceptar', 7777);
   await p.goto(`${BASE}/grupos/${viaje}`);
-  check(await sees(p, /El viaje va por 243,34/), 'el titular suma lo aceptado, sin lo pendiente');
-  check(await sees(p, '10,01 €'), 'la tarjeta de hoy dice lo de hoy');
+  check(await sees(p, /El viaje va por 243,34/), 'el viaje suma lo aceptado, sin lo pendiente');
+  check(await sees(p, '10,01 €'), 'la fila de hoy dice lo de hoy');
   await openMore(p);
   await button(p, 'Día a día').click();
   for (const x of ['Hoy', 'Ayer', 'Sin aceptar']) check(await sees(p, x), `día a día: sale «${x}»`);
@@ -257,7 +301,7 @@ async function look(p, name) {
 
   console.log('\n== Evento');
   await p.goto(`${BASE}/grupos/${evento}`);
-  check(await sees(p, 'Aún no cuenta ningún gasto'), 'un evento tampoco va por meses');
+  check(await sees(p, 'Aún no hay cuentas'), 'un evento vacío no dice que estéis en paz');
   check((await tabNames(p)) === 'Gastos,Acuerdo', `pestañas de evento: ${await tabNames(p)}`);
   await look(p, 'evento');
   add(evento, 'Regalo', 5001);

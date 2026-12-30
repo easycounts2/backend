@@ -5,7 +5,8 @@ import { formatCents } from '@/domain';
 import { moneyView, type Slice } from '../money';
 import { templateOf } from '../template';
 import type { Receipt } from '../month';
-import { closing, dayWords, headline, receiptsHead, whole } from '../words';
+import { fitFigure } from '../fit';
+import { dayWords, headline, receiptsHead, standing, whole } from '../words';
 
 const show = (c: number) => formatCents(c).replace(/\s/g, ' ');
 const row = (member_id: string, net_cents: number): BalanceRow => ({
@@ -16,7 +17,9 @@ const row = (member_id: string, net_cents: number): BalanceRow => ({
   settled_cents: 0,
 });
 const nameOf = (id: string) => ({ a: 'Ana', b: 'Bruno', c: 'Carla' })[id] ?? '?';
-const say = (kind: GroupKind, rows: BalanceRow[], open = false) => closing(kind, rows, 'a', nameOf, show, open);
+const spend = (status = 'accepted') => ({ status }) as Expense;
+const say = (kind: GroupKind, rows: BalanceRow[], list = [spend()], watching = false) =>
+  standing(kind, rows, list, { id: 'a', watching }, nameOf);
 
 describe('las palabras de la portada', () => {
   it('quita los ceros y nunca redondea', () => {
@@ -34,24 +37,37 @@ describe('las palabras de la portada', () => {
     expect(dayWords('2025-01-04', today)).toBe('4 ene 2025');
   });
   it('sin gastos aceptados no hay cifra', () => {
-    expect(headline('pareja', { total: 0, count: 0 }, show, null, false)).toBe('Este mes aún no cuenta ningún gasto');
-    expect(headline('pareja', { total: 140400, count: 5 }, show, null, false)).toBe('Lleváis 1.404 € juntos este mes');
-    expect(headline('pareja', { total: 140400, count: 5 }, show, '2026-11-01', false)).toBe(
-      'En noviembre fueron 1.404 €',
-    );
+    expect(headline('pareja', { total: 0, count: 0 }, show, false)).toBe('Este mes aún no cuenta ningún gasto');
+    expect(headline('pareja', { total: 140400, count: 5 }, show, false)).toBe('Lleváis 1.404 € juntos este mes');
   });
-  it('«al día» solo si nadie debe nada y no queda nada por decidir', () => {
-    const even = [row('a', 0), row('b', 0)];
-    expect(say('pareja', even)).toBe('Estáis al día.');
-    expect(say('pareja', even, true)).not.toMatch(/al día/);
-    expect(say('piso', [row('a', 0), row('b', 500), row('c', -500)])).not.toMatch(/al día/);
-    expect(say('pareja', [])).toBeNull();
+  const even = [row('a', 0), row('b', 0)];
+  const others = [row('a', 0), row('b', 500), row('c', -500)];
+  it('«en paz» solo si nadie debe nada y no queda nada por decidir', () => {
+    expect(say('pareja', even).say).toBe('Quedáis en paz');
+    expect(say('coparentalidad', even).say).toBe('Estáis al día');
+    expect(say('pareja', even, [spend(), spend('pending')]).say).toBe('De momento, en paz');
+    expect(say('pareja', even, [spend('disputed')]).say).toBe('De momento, en paz');
+    expect(say('piso', others)).toEqual({ say: 'Tú estás en paz', cents: null, hint: 'Falta 1 pago entre los demás.' });
   });
-  it('dice quién pasaría cuánto; entre dos casas, solo el saldo', () => {
+  it('sin gastos no afirma que estéis en paz, y quien solo mira no «está en paz»', () => {
+    expect(say('pareja', even, []).say).toBe('Aún no hay cuentas');
+    expect(say('pareja', even, [spend('rejected')]).say).toBe('Aún no hay cuentas');
+    expect(say('piso', others, [spend()], true).say).toBe('Falta 1 pago');
+  });
+  it('dice quién debe a quién y cuánto; entre dos casas, solo el saldo', () => {
     const owed = [row('a', 18580), row('b', -18580)];
-    expect(say('pareja', owed)).toBe('Si cerraseis hoy, Bruno te pasaría 185,80 €.');
-    expect(say('pareja', [row('a', -100), row('b', 100)])).toBe('Si cerraseis hoy, le pasarías 1,00 € a Bruno.');
-    expect(say('coparentalidad', owed)).toBe('Con lo aceptado, el saldo es de 185,80 € a tu favor.');
+    const owing = [row('a', -100), row('b', 100)];
+    expect(say('pareja', owed)).toEqual({ say: 'Bruno te debe', cents: 18580, hint: null });
+    expect(say('pareja', owing)).toEqual({ say: 'Te toca pasarle a Bruno', cents: 100, hint: null });
+    expect(say('piso', [row('a', 300), row('b', -100), row('c', -200)])).toMatchObject({ say: 'Te deben', cents: 300 });
+    expect(say('piso', [row('a', -300), row('b', 100), row('c', 200)])).toMatchObject({ say: 'Te toca poner' });
+    expect(say('coparentalidad', owed).say).toBe('Saldo a tu favor');
+    expect(say('coparentalidad', owing).say).toBe('Saldo a favor de Bruno');
+  });
+  it('la cifra protagonista cabe entera, también un millón en 320 px', () => {
+    expect(fitFigure('45,00 €', 294)).toBe(56);
+    expect(fitFigure('1.000.000,00 €', 224)).toBeLessThan(33);
+    expect(fitFigure('1.000.000,00 €', 224)).toBeGreaterThanOrEqual(24);
   });
 });
 
@@ -76,8 +92,8 @@ describe('el titular de los recibos', () => {
 
 describe('lo que cambia según el tipo de grupo', () => {
   it('coparentalidad no lleva metas ni repaso, y no se acepta de golpe', () => {
-    const { more, cards, acceptAll } = templateOf('coparentalidad');
-    expect([...more, ...cards].filter((x) => ['goals', 'goal', 'review'].includes(x))).toEqual([]);
+    const { more, signals, acceptAll } = templateOf('coparentalidad');
+    expect([...more, ...signals].filter((x) => ['goals', 'goal', 'review'].includes(x))).toEqual([]);
     expect(acceptAll).toBe(false);
   });
   it('un tipo que no conoce usa la general', () => expect(templateOf('club' as GroupKind)).toBe(templateOf('otro')));
