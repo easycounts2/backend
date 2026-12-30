@@ -38,9 +38,10 @@ function allocateByWeights(total: Cents, entries: readonly [MemberId, number][])
   const abs = Math.abs(total);
 
   const base = entries.map(([id, w]) => {
-    const exact = (abs * w) / weightSum;
-    const floor = Math.floor(exact);
-    return { id, floor, remainder: exact - floor };
+    // El resto, en enteros: con decimales, 4/3 y 1/3 dan restos distintos y el céntimo cambiaba de persona
+    // respecto a `private.repartir`, que es la misma cuenta en la base.
+    const remainder = (abs * w) % weightSum;
+    return { id, floor: (abs * w - remainder) / weightSum, remainder };
   });
 
   let leftover = abs - base.reduce((acc, b) => acc + b.floor, 0);
