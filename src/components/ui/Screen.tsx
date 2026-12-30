@@ -1,5 +1,15 @@
 import { Stack } from 'expo-router';
-import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
+import {
+  type ComponentRef,
+  createContext,
+  PropsWithChildren,
+  ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { type NativeScrollEvent, type NativeSyntheticEvent, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +37,11 @@ interface Props extends PropsWithChildren {
 /** A esta distancia el titular grande ya no se lee entero. */
 const PAST = 44;
 
+const BringUp = createContext<(target: RefObject<ComponentRef<typeof View> | null>) => void>(() => {});
+
+/** Lleva algo arriba de la pantalla: lo que se acaba de abrir no puede quedar debajo de la acción fija. */
+export const useBringUp = () => useContext(BringUp);
+
 /** Contenedor estándar de pantalla: fondo de marca, zonas seguras y ancho máximo en tablet/web. */
 export function Screen({
   children,
@@ -42,7 +57,23 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const [past, setPast] = useState(false);
   const appear = useAppear();
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPast(e.nativeEvent.contentOffset.y > PAST);
+  const ok = useMotionAllowed();
+  const scroller = useRef<Animated.ScrollView>(null);
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  const offset = useRef(0);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    offset.current = e.nativeEvent.contentOffset.y;
+    if (title) setPast(offset.current > PAST);
+  };
+  const bringUp = (target: RefObject<ComponentRef<typeof View> | null>) =>
+    // Un fotograma después: lo recién abierto ya mide lo suyo y hay sitio para subir.
+    requestAnimationFrame(() =>
+      frame.current?.measureInWindow((_x, top) =>
+        target.current?.measureInWindow((_tx, y) =>
+          scroller.current?.scrollTo({ y: Math.max(offset.current + y - top - space.sm, 0), animated: ok }),
+        ),
+      ),
+    );
   const inner = (
     <View style={[styles.inner, wide && styles.wide, padded && styles.padded, title ? styles.under : null]}>
       {children}
@@ -53,14 +84,17 @@ export function Screen({
       {title ? <BarTitle title={title} shown={pinned || past} pinned={pinned} /> : null}
       {backdrop}
       {scroll ? (
-        <Animated.ScrollView
-          style={appear}
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-          onScroll={title ? onScroll : undefined}
-          scrollEventThrottle={32}>
-          {inner}
-        </Animated.ScrollView>
+        <View ref={frame} collapsable={false} style={styles.fill}>
+          <Animated.ScrollView
+            ref={scroller}
+            style={appear}
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            onScroll={onScroll}
+            scrollEventThrottle={32}>
+            <BringUp.Provider value={bringUp}>{inner}</BringUp.Provider>
+          </Animated.ScrollView>
+        </View>
       ) : (
         <Animated.View style={[styles.fill, appear]}>{inner}</Animated.View>
       )}

@@ -109,6 +109,8 @@ async function reparto(browser) {
   await page.goto(`${URL_}/grupos/piso/gasto/nuevo`);
   await page.waitForTimeout(1500);
   await page.keyboard.type('84,61');
+  await page.getByRole('button', { name: 'Ajustar reparto' }).click();
+  await page.waitForTimeout(700);
   await page.waitForTimeout(700);
   const dial = page.getByRole('slider');
   const drag = async (dx) => {

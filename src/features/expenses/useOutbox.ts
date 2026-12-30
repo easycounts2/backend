@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
 
-import { discard } from './outbox';
-import { flushPending, listeners, load, persist, state } from './outboxStore';
+import { flushPending, listeners, load, removeQueued, state } from './outboxStore';
 
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -31,6 +30,5 @@ export function useOutbox(groupId?: string) {
   }, [userId]);
 
   const items = snap.userId === userId ? snap.items.filter((x) => !groupId || x.input.groupId === groupId) : [];
-  const remove = useCallback((clientKey: string) => persist(discard(state.items, clientKey)), []);
-  return { items, flush: flushPending, remove };
+  return { items, flush: flushPending, remove: removeQueued };
 }

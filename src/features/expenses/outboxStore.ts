@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { expenseErrorMessage, saveExpense, type SaveExpenseInput } from './api';
-import { enqueue, flushOutbox, type OutboxItem } from './outbox';
+import { discard, enqueue, flushOutbox, type OutboxItem } from './outbox';
 
 /**
  * Estado compartido de la bandeja de salida (una por usuario y dispositivo).
@@ -10,7 +10,7 @@ import { enqueue, flushOutbox, type OutboxItem } from './outbox';
 const keyFor = (userId: string) => `easycounts.outbox.v1.${userId}`;
 export let state: { userId: string | null; items: OutboxItem[] } = { userId: null, items: [] };
 export const listeners = new Set<() => void>();
-let flushing = false;
+let flushing: Promise<number> | null = null;
 
 function set(next: typeof state) {
   state = next;
@@ -42,14 +42,34 @@ export async function queueExpense(userId: string, input: SaveExpenseInput) {
 /** Intenta enviar lo pendiente. Devuelve cuántos se enviaron. */
 export async function flushPending(): Promise<number> {
   if (flushing || !state.items.some((x) => !x.failed)) return 0;
-  flushing = true;
+  flushing = send();
   try {
-    const r = await flushOutbox(state.items, saveExpense, expenseErrorMessage);
-    await persist(r.items);
-    return r.sent;
+    return await flushing;
   } finally {
-    flushing = false;
+    flushing = null;
   }
+}
+
+async function send(): Promise<number> {
+  const { userId, items } = state;
+  const r = await flushOutbox(items, saveExpense, expenseErrorMessage);
+  // Mientras se enviaba se ha podido guardar otro gasto o salir de la cuenta: ni se pisa ni se resucita.
+  if (state.userId === userId) {
+    const tried = new Set(items.map((x) => x.clientKey));
+    await persist([...r.items, ...state.items.filter((x) => !tried.has(x.clientKey))]);
+  }
+  return r.sent;
+}
+
+/**
+ * Quita un gasto que aún espera. Si justo se está enviando, espera al resultado: `false` significa que ya llegó
+ * al grupo y que quitarlo de aquí no lo desharía.
+ */
+export async function removeQueued(clientKey: string): Promise<boolean> {
+  await flushing?.catch(() => undefined);
+  if (!state.items.some((x) => x.clientKey === clientKey)) return false;
+  await persist(discard(state.items, clientKey));
+  return true;
 }
 
 /** Cuántos gastos siguen en este dispositivo sin llegar al grupo. */

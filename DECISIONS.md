@@ -471,3 +471,17 @@ Encargo de Sergio; las elecciones son de Claude salvo donde se dice. Se deshace 
 - **La portada ya no cambia de mes:** la lista va por meses y «Ver todos» lleva al resto.
 - **Los pagos salen en la lista** junto a los gastos: sin ellos, la suma de lo que te afecta no daría tu saldo.
 - **Si se pierde la respuesta al decidir, el error solo se calla cuando lo guardado es justo lo que decidiste** (`decisionLanded`). Si el plazo lo aceptó por ti mientras rechazabas, el aviso se queda.
+
+## Camino al 10, hilo 3: nuevo gasto y repartos (30/12/2026)
+
+Encargo de Sergio; las elecciones son de Claude. Se deshace revirtiendo el commit: sin migraciones ni cambios en cómo se redondea.
+
+- **Dos pliegues y nada más:** «Ajustar reparto» y «Fecha, repetir y más». Lo segundo recoge fecha, divisa, nota, repetición, extraordinario y aprobación previa. En escritorio y al editar, el reparto sale abierto: hay sitio y suele ser lo que se cambia.
+- **Al fijar la parte de una persona, las que no has tocado se recolocan** en su proporción de partida. Si las has tocado todas, cede la más antigua. Así el total cuadra siempre sin pedir restas.
+- **El desglose de ítems se guarda en la nota,** en una línea que empieza por «Desglose:». La base no guarda ítems, y una columna nueva pide migración: hilo 5. Al editar, el gasto se abre como importes fijos, y si cambias el reparto el desglose se quita para que no mienta. En los grupos sin mensajes no se escribe.
+- **Los céntimos sueltos de varios ítems se turnan,** en vez de caer siempre en la misma persona.
+- **Deshacer dura 8 s y solo sale en gastos nuevos.** Deshacer una edición no devolvería las aceptaciones. Si el gasto ya llegó al grupo, se borra como cualquier otro y queda en el historial: alguien pudo verlo.
+- **Sin conexión se guarda el gasto, pero no la foto ni el hijo al que afecta,** y se dice al guardar.
+- **La categoría propuesta va con borde discontinuo:** es una propuesta, se cambia con un toque.
+- **El error sale junto a «Guardar»,** no dentro de un pliegue cerrado.
+- **Descartar o deshacer algo que se está enviando espera al resultado** (`removeQueued`). Si ya llegó, se dice; no se da por deshecho.

@@ -93,11 +93,13 @@ async function look(p, name, target) {
     await p.goto(`${BASE}/grupos/${g}/gasto/nuevo`);
     await field(p, 'Importe').fill(amount);
     await field(p, 'Concepto').fill(what);
+    await button(p, 'Fecha, repetir y más').click();
   };
 
   console.log('\n== Al apuntarlo');
   await form(a, 'Alquiler', '700,01');
-  await radio(a, 'Por porcentaje').click();
+  await button(a, 'Ajustar reparto').click();
+  await radio(a, 'Porcentaje').click();
   await field(a, 'Parte de Ana').fill('65');
   await field(a, 'Parte de Bruno').fill('35');
   await look(a, 'alta-apagado', repeats(a));

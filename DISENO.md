@@ -58,6 +58,10 @@ trazado y no escrito (`wordmarkPath.ts`). `contrast.test.ts` vigila AA en claro 
   4. **«Por qué»** abre ahí mismo una barra por persona, quién paga a quién y «Ver gasto a gasto».
   5. **Filas** (`Signals`): lo que espera tu decisión, en bruma, y como mucho dos propias del tipo. Una fila sin nada que decir no sale.
   6. **Gastos y pagos por meses** (`Statement`), con «Todos / Me afectan». Cada gasto dice qué le hace a tu saldo: «te suma», «te resta», «no te afecta». En «Me afectan», las sumas de los meses dan tu saldo.
+- **Nuevo gasto** (`gasto/nuevo.tsx`, 30/12), de arriba abajo: importe enorme; concepto con la cámara al lado; categorías en una fila; quién pagó y para quién, con caras y «Elegir a todos / Quitar a todos»; «Ajustar reparto», cuya puerta son las dos barras de la «C» (`SplitDoor`); y «Fecha, repetir y más». Abajo, fijo: qué le hace a tu saldo, o el error, y «Guardar».
+  - Lo habitual es importe y «Guardar»: hoy, pagas tú, para todos y a partes iguales.
+  - Al abrir un pliegue, sube al principio de la pantalla (`useBringUp`): lo abierto nunca queda bajo la barra.
+  - La cuenta del reparto se escribe entera, con el céntimo que sobra y a quién le toca.
 - **Tus grupos** (`Overview`, `GroupCard`): «En total, te deben» con su cifra, por aceptar y próximo recibo; después, una tarjeta en azul pastel por grupo con tipo y personas, saldo en frase, total, último gasto, caras y una sola acción. La acción es «Revisar» si algo espera tu decisión y «Saldar» si no. Las divisas nunca se suman entre sí. Debajo, crear grupo eligiendo el tipo: dos toques y el nombre.
 - **Tokens del panel:** `hero`, `onHero`, `onHeroMuted`, `heroBar`, `onHeroBar`, `heroTrack` y `tint`, con su contraste en `contrast.test.ts`.
 - **Lo propio de cada tipo** está en sus filas y en «Más» (`template.ts`, que es la lista vigente); cada parte tiene su pantalla, `grupos/[id]/parte/[parte]`.
@@ -109,6 +113,9 @@ reducido son las mismas escenas quietas, a ritmo de «Siguiente». La app pesa m
 | Portada del grupo: la cifra sola, enorme, sobre papel | 7,5: se lee, pero no dice por qué ni es de nadie |
 | Portada del grupo: barras por persona como titular | 7: con dos personas repite la cifra y con seis no se lee en 3 s. Se queda en «Por qué» |
 | Portada del grupo: frase, cifra y las barras de la «C» como medidor | **Elegida, 9**: la marca mide algo y el «=» aparece solo al quedar en paz |
+| Nuevo gasto: el asa de reparto arriba y el resto en listas plegadas | 7,5: enseña lo avanzado a quien solo quiere apuntar una compra |
+| Nuevo gasto: paso a paso con teclado numérico propio | 7,8: rápido para el importe, lento para lo demás, y duplica el teclado del móvil |
+| Nuevo gasto: hoja corta y las barras de la «C» como puerta al reparto | **Elegida, 9**: las barras ya dicen cómo queda antes de abrirlas |
 
 ### 0.5 Imágenes
 

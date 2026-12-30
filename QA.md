@@ -191,3 +191,29 @@ Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proy
 **Puntuación** (Claude, sobre capturas; nadie ajeno): claridad 9,2 · jerarquía 9,2 · firma de marca 9 · intuición 9 · diseño 9 · originalidad 8,5 · simplicidad 8,5 · confianza 9 · movimiento sin puntuar. No llegan a 9 la originalidad (las tarjetas de «Tus grupos» son correctas, sin momento propio) ni la simplicidad (la portada sigue siendo larga): pasan al hilo 4.
 
 **Sin probar:** los 3 segundos con una persona ajena, móvil real, lector de pantalla y 60 fps.
+
+## Camino al 10, hilo 3: nuevo gasto y repartos (30/12/2026)
+
+Datos inventados, en local. Rama `camino-al-10`. Capturas en la carpeta del proyecto, `capturas/hilo-3-nuevo-gasto/`.
+
+| Qué | Resultado |
+| --- | --- |
+| Gasto habitual | Dos toques y el importe: de «+» a guardado, 1,9 s en el recorrido automático, que escribe a 4 cifras por segundo. **No es una medida con una persona** |
+| Fijar la parte de una persona | `hand.test.ts`: las demás se recolocan en su proporción y la suma es siempre el total |
+| Cosas con precio, para varias personas | `items.test.ts` y `repartos.cjs`: 16,51 € entre tres, sumados al céntimo en la base |
+| Deshacer | `repartos.cjs`: el gasto desaparece y queda en el historial. Con un gasto que se repite, solo la prueba con el servidor simulado (`outboxStore.test.ts`): primero se para la repetición |
+| Sin conexión | `outboxStore.test.ts` (nueva) y `sin-conexion.cjs` |
+| Recorrido de dos personas | Los 14 guiones del área, sin fallos. El recorrido entero lo pasa el CI del PR 96 |
+| axe AA en la hoja, el reparto y las cosas | Sin incidencias |
+| Vacío, escrito, error, guardado, sin conexión, editar; claro y oscuro; 390, 375, 320 y 1280 | Mirados en captura |
+
+**Fallos encontrados y corregidos:**
+
+- Un gasto guardado sin conexión justo mientras se enviaba otro **se perdía**: el envío pisaba la cola. Venía de antes (`outboxStore.test.ts`, en rojo antes).
+- Deshacer un gasto mientras se enviaba habría dicho «deshecho» con el gasto ya en el grupo.
+- El céntimo suelto de varias cosas caía siempre en la misma persona.
+- El asa del reparto se abría debajo de la barra de guardar.
+
+**Puntuación** (Claude, sobre capturas; nadie ajeno): claridad 9,2 · jerarquía 9,1 · firma de marca 9 · intuición 9 · diseño 9 · originalidad 9 · simplicidad 9 · confianza 9,2 · movimiento sin puntuar. Lo más flojo: a 320 px, con el importe escrito, «Para quién» queda a medias bajo la barra.
+
+**Sin probar:** los 10 segundos con una persona, cámara y teclado nativos, lector de pantalla, 60 fps y una persona ajena. Las plantillas de reparto guardadas no están hechas (hilo 5).
